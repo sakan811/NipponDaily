@@ -109,7 +109,7 @@ const measure = (page: Page) =>
       cornerShown: getComputedStyle(corner).display !== "none",
       running: first
         .getAnimations()
-        .filter((a) => a.playState === "running")
+        .filter((a) => a instanceof CSSAnimation && a.playState === "running")
         .map((a) => (a as CSSAnimation).animationName),
     };
   });
@@ -179,7 +179,9 @@ test("it is switched off for readers who ask for less motion", async ({
   const running = await page.evaluate(() =>
     document
       .getAnimations()
-      .filter((a) => a.playState === "running")
+      // Only keyframe animations: the season switch also starts ordinary
+      // CSS transitions, which have no animation name.
+      .filter((a) => a instanceof CSSAnimation && a.playState === "running")
       .map((a) => (a as CSSAnimation).animationName)
       .filter((n) => n.startsWith("seasonal-")),
   );
