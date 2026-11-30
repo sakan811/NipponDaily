@@ -204,6 +204,16 @@ describe("one owner per fact", () => {
     ).toEqual([]);
   });
 
+  it("the term heading's type is written only as .term-title in tailwind.css", () => {
+    expect(
+      typedOutside(
+        sources(["app"], [".vue"]),
+        ["app/assets/css/tailwind.css"],
+        /font-serif font-bold text-stone-900 dark:text-white leading-none/,
+      ),
+    ).toEqual([]);
+  });
+
   it("the season box's paper is written only as .season-surface in tailwind.css", () => {
     expect(
       typedOutside(

@@ -21,15 +21,12 @@
       />
 
       <article v-else-if="part" data-testid="part-detail" class="space-y-10">
-        <header class="space-y-3">
-          <p class="kicker text-primary-600 dark:text-primary-400">A part</p>
-          <h1
-            data-testid="part-text"
-            lang="ja"
-            class="text-6xl sm:text-7xl font-serif font-bold text-stone-900 dark:text-white leading-none"
-          >
-            {{ part.text }}
-          </h1>
+        <TermHeader
+          kicker="A part"
+          :term="part.text"
+          size="text-6xl sm:text-7xl"
+          testid="part-text"
+        >
           <p class="text-stone-600 dark:text-stone-400 font-body-serif">
             Shown as a part of {{ part.count }} {{ wordNoun(part.count) }} so
             far, read
@@ -39,7 +36,7 @@
                 : `${part.readings.length} ways`
             }}.
           </p>
-        </header>
+        </TermHeader>
 
         <section
           v-for="group in part.readings"
@@ -149,6 +146,7 @@
 import AppShell from "../../components/AppShell.vue";
 import { computed } from "vue";
 import { useRoute } from "#app";
+import TermHeader from "../../components/TermHeader.vue";
 import TrendingFallback from "../../components/TrendingFallback.vue";
 import { usePageSeo } from "../../composables/usePageSeo";
 import { usePart } from "../../composables/useParts";

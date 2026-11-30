@@ -21,15 +21,12 @@
       />
 
       <article v-else-if="kanji" data-testid="kanji-detail" class="space-y-10">
-        <header class="space-y-3">
-          <p class="kicker text-primary-600 dark:text-primary-400">A kanji</p>
-          <h1
-            data-testid="kanji-char"
-            lang="ja"
-            class="text-7xl sm:text-8xl font-serif font-bold text-stone-900 dark:text-white leading-none"
-          >
-            {{ kanji.char }}
-          </h1>
+        <TermHeader
+          kicker="A kanji"
+          :term="kanji.char"
+          size="text-7xl sm:text-8xl"
+          testid="kanji-char"
+        >
           <p
             data-testid="kanji-meanings"
             class="text-lg text-stone-700 dark:text-stone-300 font-body-serif"
@@ -59,7 +56,7 @@
               No. {{ kanji.freq }} of 2,500 in newspapers
             </li>
           </ul>
-        </header>
+        </TermHeader>
 
         <section
           class="grid gap-8 sm:grid-cols-2"
@@ -253,6 +250,7 @@ import { computed } from "vue";
 import { useRoute } from "#app";
 import KanjiStrokes from "../../components/KanjiStrokes.vue";
 import RichText from "../../components/RichText.vue";
+import TermHeader from "../../components/TermHeader.vue";
 import TrendingFallback from "../../components/TrendingFallback.vue";
 import { usePageSeo } from "../../composables/usePageSeo";
 import { useKanji } from "../../composables/useKanji";

@@ -1319,6 +1319,11 @@ body {
   .section-title {
     @apply text-2xl font-serif font-bold text-stone-900 dark:text-white;
   }
+
+  /* The term at the head of a page: one owner for its type. */
+  .term-title {
+    @apply font-serif font-bold text-stone-900 dark:text-white;
+  }
 }
 
 /* Divider — a soft brush-stroke rule with the season's motif knotted into
