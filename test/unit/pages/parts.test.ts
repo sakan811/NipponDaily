@@ -115,6 +115,12 @@ describe("Part Page (/parts/[text])", () => {
     const groups = wrapper.findAll('[data-testid="part-reading"]');
     const readings = groups.map((g) => g.find("h2").text().split(/\s/)[0]);
     expect(readings[0]).toBe("び");
+    // Only the reading is Japanese; the "N words" count beside it is English.
+    expect(wrapper.find('[data-testid="part-text"]').attributes("lang")).toBe(
+      "ja",
+    );
+    expect(groups[0]!.find("h2").attributes("lang")).toBeUndefined();
+    expect(groups[0]!.find('h2 [lang="ja"]').text()).toBe("び");
     expect(readings).toEqual(
       expect.arrayContaining(["ひ", "か", "にち", "じつ"]),
     );

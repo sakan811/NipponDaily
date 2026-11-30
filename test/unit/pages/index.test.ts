@@ -173,4 +173,13 @@ describe("Index Page (Landing)", () => {
     expect(wrapper.text()).toContain("Wiktionary");
     expect(wrapper.text()).toContain("CC BY-SA 4.0");
   });
+
+  it("tags the word of the day's term and reading as Japanese", async () => {
+    const wrapper = mount(IndexPage);
+    await flushPromises();
+
+    expect(wrapper.find('[data-testid="today-term"]').attributes("lang")).toBe(
+      "ja",
+    );
+  });
 });

@@ -3,6 +3,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import PatternsPage from "~/app/pages/patterns.vue";
 import { patternsFor } from "~~/shared/patterns";
 import { WORD_ENTRIES } from "~~/shared/words";
+import { WORD_STRATA } from "~~/shared/word-labels";
 
 const TODAY = "2026-03-08";
 
@@ -68,6 +69,20 @@ describe("Patterns Page (/patterns)", () => {
       .find('[role="img"]');
     expect(bar.attributes("aria-label")).toMatch(/^N5: /);
     expect(bar.attributes("aria-label")).toContain("Native Japanese");
+  });
+
+  it("shows each layer's count as text beside its bar, not only in a tooltip", async () => {
+    const wrapper = mount(PatternsPage);
+    await flushPromises();
+
+    expect(
+      wrapper
+        .find('[data-testid="pattern-levels"]')
+        .findAll('[role="img"] [title]'),
+    ).toHaveLength(0);
+    expect(wrapper.find('[data-testid="pattern-levels"]').text()).toMatch(
+      new RegExp(`${WORD_STRATA.wago.label} \\d+ \\(\\d+%\\)`),
+    );
   });
 
   it("lists process pairs with example words linking to their entries", async () => {
@@ -161,6 +176,25 @@ describe("Patterns Page (/patterns)", () => {
     expect(wrapper.find('a[href="/explore?pitch=odaka"]').text()).toBe(
       "tail-high (odaka)",
     );
+  });
+
+  it("links every pitch row's bar into Explore with that pitch", async () => {
+    const wrapper = mount(PatternsPage);
+    await flushPromises();
+
+    const rows = wrapper.find('[data-testid="pattern-pitch"]').findAll("li");
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      const links = row.findAll('a[href^="/explore?pitch="]');
+      expect(links.length).toBeGreaterThan(0);
+      for (const a of links) {
+        expect(a.attributes("href")).toMatch(
+          /^\/explore\?pitch=(heiban|atamadaka|nakadaka|odaka)$/,
+        );
+        // The bar's segment for one pitch names its label and count.
+        expect(a.attributes("aria-label")).toMatch(/ \d+ \(\d+%\)$/);
+      }
+    }
   });
 
   it("tabulates how long each level's words are", async () => {

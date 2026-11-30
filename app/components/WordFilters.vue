@@ -99,7 +99,6 @@
             type="button"
             :aria-pressed="chosen(g.key, o.value)"
             :disabled="!o.count && !chosen(g.key, o.value)"
-            :title="o.title"
             :class="chip(chosen(g.key, o.value), !o.count)"
             @click="toggle(g.key, o.value)"
           >
@@ -112,6 +111,12 @@
             <span class="chip-count">{{ o.count }}</span>
           </button>
         </div>
+        <HintList
+          v-if="explained(g).length"
+          :testid="`facet-explain-${g.key}`"
+          class="max-w-md"
+          :items="explained(g)"
+        />
       </fieldset>
 
       <fieldset
@@ -168,6 +173,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
+import HintList from "./HintList.vue";
 import { chipClass as chip } from "../utils/chip";
 import { PITCH_TYPES, PITCH_UNSTATED } from "../utils/pitch";
 import { partPath } from "../utils/seo";
@@ -331,6 +337,15 @@ const groups = computed<
     },
   ];
 });
+
+/**
+ * The explanations shown as text under a group: those of the picked options,
+ * and of the disabled ones (no word has them), so nothing needs a hover.
+ */
+const explained = (g: { key: ListFilter; options: FacetOption[] }) =>
+  g.options
+    .filter((o) => o.title && (chosen(g.key, o.value) || !o.count))
+    .map((o) => ({ label: o.label, text: o.title ?? "" }));
 
 const openKey = ref<string | null>(null);
 

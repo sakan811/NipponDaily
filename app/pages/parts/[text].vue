@@ -1,6 +1,7 @@
 <template>
   <AppShell>
     <main
+      id="main"
       class="relative z-10 container mx-auto px-4 max-w-4xl py-12 sm:py-16 flex-1"
     >
       <NuxtLink
@@ -24,6 +25,7 @@
           <p class="kicker text-primary-600 dark:text-primary-400">A part</p>
           <h1
             data-testid="part-text"
+            lang="ja"
             class="text-6xl sm:text-7xl font-serif font-bold text-stone-900 dark:text-white leading-none"
           >
             {{ part.text }}
@@ -48,7 +50,8 @@
           <h2
             class="text-2xl font-serif font-bold text-primary-600 dark:text-primary-400"
           >
-            {{ group.reading }}
+            <span lang="ja">{{ group.reading }}</span>
+            {{ " " }}
             <span
               class="text-sm font-sans font-normal text-stone-600 dark:text-stone-400"
               >{{ group.uses.length }}

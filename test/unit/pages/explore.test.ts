@@ -3,6 +3,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { useRoute, useRouter } from "#app";
 import ExplorePage from "~/app/pages/explore.vue";
 import { exploreWords } from "~~/shared/explore";
+import { WORD_STRATA } from "~~/shared/word-labels";
 import { filtersFromQuery } from "~~/shared/explore-query";
 import { EXPLORE_PAGE_SIZE, MAX_EXPLORE_LIMIT } from "~~/shared/limits";
 
@@ -341,5 +342,45 @@ describe("Explore Page (/explore)", () => {
     const wrapper = mount(ExplorePage);
 
     expect(wrapper.find('[aria-busy="true"]').exists()).toBe(true);
+  });
+
+  it("announces only the result count as a live region, not the whole list", async () => {
+    const wrapper = mount(ExplorePage);
+    await flushPromises();
+
+    const live = wrapper.findAll('[aria-live="polite"]');
+    expect(live).toHaveLength(1);
+    expect(live[0]!.attributes("data-testid")).toBe("explore-count");
+    expect(
+      wrapper.find('[data-testid="explore-results"]').attributes("aria-live"),
+    ).toBeUndefined();
+  });
+
+  it("marks each result's word and reading as Japanese text only", async () => {
+    const wrapper = mount(ExplorePage);
+    await flushPromises();
+
+    const first = wrapper.find('[data-testid="explore-word"]');
+    const ja = first.findAll('[lang="ja"]');
+    expect(ja).toHaveLength(2);
+    for (const el of ja) {
+      expect(el.text()).toMatch(/[\u3040-\u30ff\u4e00-\u9faf]/);
+    }
+    expect(first.find('[lang="ja"]').text()).not.toMatch(/[a-z]/i);
+  });
+
+  it("shows each layer's label beside its dot, not only in a tooltip", async () => {
+    const wrapper = mount(ExplorePage);
+    await flushPromises();
+
+    const dotted = wrapper
+      .findAll('[data-testid="explore-word"]')
+      .find((el) => el.find('span[class*="rounded-full"]').exists());
+    expect(dotted).toBeDefined();
+    expect(
+      dotted!.find('span[class*="rounded-full"]').attributes("title"),
+    ).toBeUndefined();
+    const labels = Object.values(WORD_STRATA).map((s) => s.label);
+    expect(dotted!.text()).toMatch(new RegExp(labels.join("|")));
   });
 });

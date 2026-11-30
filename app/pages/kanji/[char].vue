@@ -1,6 +1,7 @@
 <template>
   <AppShell>
     <main
+      id="main"
       class="relative z-10 container mx-auto px-4 max-w-4xl py-12 sm:py-16 flex-1"
     >
       <NuxtLink
@@ -24,6 +25,7 @@
           <p class="kicker text-primary-600 dark:text-primary-400">A kanji</p>
           <h1
             data-testid="kanji-char"
+            lang="ja"
             class="text-7xl sm:text-8xl font-serif font-bold text-stone-900 dark:text-white leading-none"
           >
             {{ kanji.char }}
@@ -157,11 +159,13 @@
               <NuxtLink
                 v-if="c.isKanji"
                 :to="kanjiPath(c.text)"
+                lang="ja"
                 class="font-serif text-2xl font-bold text-stone-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400"
                 >{{ c.text }}</NuxtLink
               >
               <span
                 v-else
+                lang="ja"
                 class="font-serif text-2xl font-bold text-stone-900 dark:text-white"
                 >{{ c.text }}</span
               >

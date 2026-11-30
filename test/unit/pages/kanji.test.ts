@@ -84,6 +84,9 @@ describe("Kanji Detail Page (/kanji/[char])", () => {
 
     const d = kanjiDetail("日", TODAY)!;
     expect(wrapper.find('[data-testid="kanji-char"]').text()).toBe("日");
+    expect(wrapper.find('[data-testid="kanji-char"]').attributes("lang")).toBe(
+      "ja",
+    );
     expect(wrapper.find('[data-testid="kanji-on"]').text()).toContain("ニチ");
     expect(wrapper.find('[data-testid="kanji-kun"]').text()).toContain("ひ");
     expect(wrapper.find('[data-testid="kanji-meanings"]').text()).toContain(

@@ -8,12 +8,14 @@
       <div class="flex flex-wrap items-end gap-x-6 gap-y-2">
         <h1
           data-testid="word-term"
+          lang="ja"
           class="text-6xl sm:text-7xl font-serif font-bold text-stone-900 dark:text-white leading-none"
         >
           {{ entry.term }}
         </h1>
         <p
           data-testid="word-kana"
+          lang="ja"
           class="text-2xl sm:text-3xl font-serif text-primary-600 dark:text-primary-400 pb-1"
         >
           {{ entry.kana }}
@@ -28,10 +30,9 @@
         <li
           v-for="p in pitches"
           :key="p.accent"
-          :title="p.hint"
           class="flex items-center gap-3"
         >
-          <span aria-hidden="true" class="flex">
+          <span aria-hidden="true" lang="ja" class="flex">
             <span
               v-for="(mora, i) in p.morae"
               :key="i"
@@ -52,6 +53,12 @@
           }}</span>
         </li>
       </ul>
+      <HintList
+        v-if="pitches.length"
+        testid="word-pitch-hints"
+        class="max-w-3xl"
+        :items="pitches.map((p) => ({ text: p.hint }))"
+      />
       <div
         v-if="disagreement"
         data-testid="word-pitch-disagreement"
@@ -78,7 +85,7 @@
       <p
         v-if="pitches.length"
         data-testid="word-pitch-help"
-        class="text-xs text-stone-600 dark:text-stone-400 max-w-3xl"
+        class="hint max-w-3xl"
       >
         How to read it: a line over a kana means the voice is high there, and ↓
         marks where it drops. A kana with no line is low. With no ↓ the pitch
@@ -105,7 +112,7 @@
         v-if="!covered"
         type="button"
         data-testid="word-cover"
-        class="kicker text-stone-600 dark:text-stone-400 underline hover:text-primary-600 dark:hover:text-primary-400"
+        class="kicker text-sm! py-2 text-stone-600 dark:text-stone-400 underline hover:text-primary-600 dark:hover:text-primary-400"
         @click="covered = true"
       >
         Cover the meaning to test yourself
@@ -117,7 +124,6 @@
           data-testid="word-common"
           color="gray"
           variant="outline"
-          :title="FREQUENCY_GROUPS.common.description"
         >
           {{ FREQUENCY_GROUPS.common.label }}
         </UBadge>
@@ -135,7 +141,6 @@
           :key="`${note.kind}-${note.tag}`"
           data-testid="word-note"
           :data-kind="note.kind"
-          :title="note.title"
           color="gray"
           variant="outline"
         >
@@ -158,6 +163,43 @@
           {{ WORD_PROCESSES[p].label }}
         </UBadge>
       </div>
+      <p v-if="common" data-testid="word-common-help" class="hint max-w-3xl">
+        {{ FREQUENCY_GROUPS.common.label }}:
+        {{ FREQUENCY_GROUPS.common.description }}
+      </p>
+      <HintList
+        v-if="notes.length"
+        testid="word-note-help"
+        class="max-w-3xl"
+        :items="notes.map((n) => ({ label: n.tag, text: n.title }))"
+      />
+      <nav
+        data-testid="word-jump"
+        aria-label="Jump to a section"
+        class="flex flex-wrap gap-x-5 gap-y-1 text-sm text-stone-600 dark:text-stone-400"
+      >
+        <a
+          href="#parts-heading"
+          class="underline hover:text-primary-600 dark:hover:text-primary-400"
+          >Taken apart</a
+        >
+        <a
+          href="#examples-heading"
+          class="underline hover:text-primary-600 dark:hover:text-primary-400"
+          >In a sentence</a
+        >
+        <a
+          href="#sources-heading"
+          class="underline hover:text-primary-600 dark:hover:text-primary-400"
+          >What Wiktionary says</a
+        >
+        <a
+          v-if="hasLabels"
+          href="#labels-heading"
+          class="underline hover:text-primary-600 dark:hover:text-primary-400"
+          >What the labels mean</a
+        >
+      </nav>
       <div class="rule-double max-w-[120px]" />
       <p
         v-if="entry.headline"
@@ -196,6 +238,7 @@
               class="season-box min-w-[7rem] border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900/50 px-4 py-3 text-center space-y-1 hover:border-primary-500 transition-colors"
             >
               <p
+                lang="ja"
                 class="text-3xl font-serif font-bold text-stone-900 dark:text-white"
               >
                 {{ m.text }}
@@ -203,7 +246,7 @@
               <p
                 class="text-sm font-medium text-primary-600 dark:text-primary-400"
               >
-                {{ m.reading }}
+                <span lang="ja">{{ m.reading }}</span>
                 <span
                   v-if="m.base && m.base !== m.reading"
                   class="text-stone-600 dark:text-stone-400"
@@ -269,7 +312,7 @@
           :to="kanjiPath(c)"
           :aria-label="`${c}: its readings, meanings and every word written with it`"
           class="season-chip inline-block border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900/50 px-2.5 py-0.5 font-serif text-lg text-stone-900 dark:text-white hover:border-primary-500 transition-colors"
-          >{{ c }}</NuxtLink
+          ><span lang="ja">{{ c }}</span></NuxtLink
         >
       </p>
     </section>
@@ -498,7 +541,7 @@
 
     <!-- What the labels mean -->
     <section
-      v-if="entry.stratum || entry.processes.length"
+      v-if="hasLabels"
       class="space-y-3"
       aria-labelledby="labels-heading"
     >
@@ -531,6 +574,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
+import HintList from "./HintList.vue";
 import { formatLongDate } from "../utils/date";
 import { PITCH_TYPES, moraeOf, pitchContour, pitchType } from "../utils/pitch";
 import { kanjiPath, partPath } from "../utils/seo";
@@ -634,6 +678,11 @@ const notes = computed(() => {
     })),
   ];
 });
+
+/** Whether the word has a stratum or processes, so the labels section and its jump link show. */
+const hasLabels = computed(
+  () => !!props.entry.stratum || props.entry.processes.length > 0,
+);
 
 const fromKanjidic = computed(() =>
   props.entry.morphemes.some((m) => m.glossSource === "kanjidic2"),
