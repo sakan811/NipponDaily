@@ -22,6 +22,9 @@ const WORDS = [
 
 export const countWord = (n: number): string => WORDS[n] ?? String(n);
 
+/** The noun after a count: "word" for one, "words" otherwise. */
+export const wordNoun = (n: number): string => (n === 1 ? "word" : "words");
+
 /** Capitalised, for a heading. */
 export const CountWord = (n: number): string => {
   const w = countWord(n);

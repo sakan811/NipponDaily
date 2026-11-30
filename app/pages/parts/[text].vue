@@ -31,8 +31,8 @@
             {{ part.text }}
           </h1>
           <p class="text-stone-600 dark:text-stone-400 font-body-serif">
-            Shown as a part of {{ part.count }}
-            {{ part.count === 1 ? "word" : "words" }} so far, read
+            Shown as a part of {{ part.count }} {{ wordNoun(part.count) }} so
+            far, read
             {{
               part.readings.length === 1
                 ? "one way"
@@ -54,8 +54,7 @@
             {{ " " }}
             <span
               class="text-sm font-sans font-normal text-stone-600 dark:text-stone-400"
-              >{{ group.uses.length }}
-              {{ group.uses.length === 1 ? "word" : "words" }}</span
+              >{{ group.uses.length }} {{ wordNoun(group.uses.length) }}</span
             >
           </h2>
           <ul class="space-y-2">
@@ -157,6 +156,7 @@ import TrendingFallback from "../../components/TrendingFallback.vue";
 import { usePageSeo } from "../../composables/usePageSeo";
 import { usePart } from "../../composables/useParts";
 import { partPath } from "../../utils/seo";
+import { wordNoun } from "~~/shared/count";
 
 const route = useRoute();
 // Linked parts stay on this same page component, so follow the route param.
@@ -167,7 +167,7 @@ usePageSeo({
   title: () => `${text.value} — the words it's part of`,
   description: () =>
     part.value
-      ? `${text.value} is a part of ${part.value.count} ${part.value.count === 1 ? "word" : "words"} NipponDaily has taken apart, read ${part.value.readings.map((r) => r.reading).join(", ")}.`
+      ? `${text.value} is a part of ${part.value.count} ${wordNoun(part.value.count)} NipponDaily has taken apart, read ${part.value.readings.map((r) => r.reading).join(", ")}.`
       : `The words NipponDaily has taken apart into ${text.value}.`,
   path: () => partPath(text.value),
   noindex: () => !part.value,

@@ -21,7 +21,7 @@ import { distinctKanji as kanjiOf } from "./japanese";
 import { KANJI_ALSO_LIMIT } from "./limits";
 import { partDetail } from "./parts";
 import { memoByDay, memoByDayAndKey } from "./day-memo";
-import { WORD_ENTRIES, refOf, todayJst } from "./words";
+import { openWords, refOf, todayJst } from "./words";
 
 interface KanjiRecord {
   strokeCount: number;
@@ -43,8 +43,7 @@ export const kanjiIndex = memoByDay(computeKanjiIndex, todayJst);
 
 function computeKanjiIndex(today: string): KanjiSummary[] {
   const counts = new Map<string, number>();
-  for (const e of WORD_ENTRIES) {
-    if (e.date > today) continue;
+  for (const e of openWords(today)) {
     for (const c of kanjiOf(e.term)) counts.set(c, (counts.get(c) ?? 0) + 1);
   }
   const gradeOf = (c: string) => RECORDS[c]?.grade ?? 99;
@@ -92,9 +91,9 @@ function computeKanjiDetail(
 ): KanjiDetail | undefined {
   const record = RECORDS[char];
   if (!record) return undefined;
-  const words = WORD_ENTRIES.filter(
-    (e) => e.date <= today && kanjiOf(e.term).includes(char),
-  ).map((e) => ({ ...refOf(e), level: e.level }));
+  const words = openWords(today)
+    .filter((e) => kanjiOf(e.term).includes(char))
+    .map((e) => ({ ...refOf(e), level: e.level }));
   if (!words.length) return undefined;
   return {
     char,

@@ -161,4 +161,24 @@ describe("one owner per fact", () => {
       ),
     ).toEqual([]);
   });
+
+  it("the open-word date gate is written only in shared/words.ts", () => {
+    expect(
+      typedOutside(
+        sources(["app", "server", "shared"]),
+        ["shared/words.ts"],
+        /\.date\s*(?:<=|<|>=|>)\s*[A-Za-z_]/,
+      ),
+    ).toEqual([]);
+  });
+
+  it('the plural of "word" after a count is written only in shared/count.ts', () => {
+    expect(
+      typedOutside(
+        sources(["app", "server", "shared", "scripts"]),
+        ["shared/count.ts"],
+        /["']word["']\s*:\s*["']words["']/,
+      ),
+    ).toEqual([]);
+  });
 });

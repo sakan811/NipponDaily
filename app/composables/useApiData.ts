@@ -29,11 +29,14 @@ export async function fetchPage<T>(
   nuxtApp: Parameters<typeof useRequestEvent>[0],
   load: () => Promise<ApiResponse<T>>,
   label: string,
+  quiet = false,
 ): Promise<T | null> {
   try {
     const response = await load();
     return response?.data ?? null;
   } catch (err: unknown) {
+    // A supplementary read: a failure is an empty answer, not a page error.
+    if (quiet) return null;
     console.error(`Error fetching ${label}:`, (err as Error)?.message ?? err);
     if (import.meta.server) {
       const status = (err as { statusCode?: number } | null)?.statusCode;
@@ -59,6 +62,9 @@ export interface ApiDataOptions {
   failed?: string;
   /** Specific messages for a `404` and a `400`. */
   errors?: { 400?: string; 404?: string };
+  /** A supplementary read: a failure resolves to null, with no log and no
+   *  `404` during server rendering, so it never turns the page into an error. */
+  quiet?: boolean;
 }
 
 /**
@@ -77,6 +83,7 @@ export function useApiData<T>(options: ApiDataOptions) {
             ? $fetch<ApiResponse<T>>(options.path, { query: options.query() })
             : $fetch<ApiResponse<T>>(options.path),
         options.label,
+        options.quiet,
       ),
   );
 

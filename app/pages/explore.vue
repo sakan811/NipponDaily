@@ -47,7 +47,7 @@
           class="text-sm text-stone-600 dark:text-stone-400"
         >
           {{ shown.count }} of {{ shown.total }}
-          {{ shown.total === 1 ? "word" : "words" }}
+          {{ wordNoun(shown.total) }}
         </p>
 
         <ul
@@ -162,6 +162,7 @@ import { usePageSeo } from "../composables/usePageSeo";
 import { formatLongDate } from "../utils/date";
 import { STRATUM_DOT } from "../utils/stratum";
 import { filtersFromQuery, queryFromFilters } from "~~/shared/explore-query";
+import { wordNoun } from "~~/shared/count";
 import { EXPLORE_PAGE_SIZE, MAX_EXPLORE_LIMIT } from "~~/shared/limits";
 import { WORD_STRATA } from "~~/shared/word-labels";
 import type { ExploreFilters } from "~~/types/index";

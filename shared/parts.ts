@@ -7,19 +7,11 @@
  * entry, so every function here takes `today` and looks only at open days —
  * counts and lists never reveal an upcoming word.
  */
-import type {
-  PartDetail,
-  PartSummary,
-  PartUse,
-  WordEntry,
-} from "~~/types/index";
+import type { PartDetail, PartSummary, PartUse } from "~~/types/index";
 import { memoByDay, memoByDayAndKey } from "./day-memo";
-import { WORD_ENTRIES, refOf, todayJst } from "./words";
+import { openWords, refOf, todayJst } from "./words";
 
 const HAN = /\p{Script=Han}/u;
-
-const openEntries = (today: string): WordEntry[] =>
-  WORD_ENTRIES.filter((e) => e.date <= today);
 
 /** Most-used first, ties by the order they were first seen. */
 function byFrequency(values: string[]): string[] {
@@ -35,7 +27,7 @@ export const partsIndex = memoByDay(computePartsIndex, todayJst);
 
 function computePartsIndex(today: string): PartSummary[] {
   const seen = new Map<string, { dates: Set<string>; readings: string[] }>();
-  for (const e of openEntries(today)) {
+  for (const e of openWords(today)) {
     for (const m of e.morphemes) {
       const slot = seen.get(m.text) ?? { dates: new Set(), readings: [] };
       slot.dates.add(e.date);
@@ -62,7 +54,7 @@ function computePartDetail(
 ): PartDetail | undefined {
   const uses: PartUse[] = [];
   const usedDates = new Set<string>();
-  for (const e of openEntries(today)) {
+  for (const e of openWords(today)) {
     for (const m of e.morphemes) {
       if (m.text !== text) continue;
       usedDates.add(e.date);
@@ -86,7 +78,7 @@ function computePartDetail(
   // Spelling-only matches make sense for kanji parts; a kana part like お
   // would match half the catalogue.
   const alsoIn = HAN.test(text)
-    ? openEntries(today)
+    ? openWords(today)
         .filter((e) => e.term.includes(text) && !usedDates.has(e.date))
         .map(refOf)
     : [];
