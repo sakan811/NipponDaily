@@ -116,7 +116,7 @@
             Show more
           </UButton>
           <span class="text-xs text-stone-600 dark:text-stone-400">
-            Showing the newest {{ shown.words.length }}
+            Showing the first {{ shown.words.length }}
           </span>
         </div>
         <p
@@ -161,7 +161,11 @@ import { useExplore } from "../composables/useExplore";
 import { usePageSeo } from "../composables/usePageSeo";
 import { formatLongDate } from "../utils/date";
 import { STRATUM_DOT } from "../utils/stratum";
-import { filtersFromQuery, queryFromFilters } from "~~/shared/explore-query";
+import {
+  activeFilterKeys,
+  filtersFromQuery,
+  queryFromFilters,
+} from "~~/shared/explore-query";
 import { wordNoun } from "~~/shared/count";
 import { EXPLORE_PAGE_SIZE, MAX_EXPLORE_LIMIT } from "~~/shared/limits";
 import { WORD_STRATA } from "~~/shared/word-labels";
@@ -172,7 +176,7 @@ const router = useRouter();
 
 const filters = ref<ExploreFilters>(filtersFromQuery(route.query));
 /** Any filter or search text in the URL: the empty state offers to clear them. */
-const anyActive = computed(() => Object.keys(filters.value).length > 0);
+const anyActive = computed(() => activeFilterKeys(filters.value).length > 0);
 const filtersPanel = ref<InstanceType<typeof WordFilters> | null>(null);
 
 /** How many matches are listed; "Show more" raises it, a new filter resets it. */

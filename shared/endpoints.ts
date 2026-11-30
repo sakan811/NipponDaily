@@ -16,7 +16,11 @@ import {
 } from "./limits";
 import { ROUTES } from "./routes";
 import { countWord } from "./count";
-import { FREQUENCY_IDS } from "./word-labels";
+import {
+  DEFAULT_EXPLORE_SORT,
+  EXPLORE_SORT_IDS,
+  FREQUENCY_IDS,
+} from "./word-labels";
 import { PITCH_KEY_IDS } from "./explore-query";
 
 /** "`a`, `b` or `c`", as a filter names its choices. */
@@ -30,6 +34,8 @@ const choicesText = (ids: readonly string[]): string =>
 const FREQUENCY_TEXT = choicesText(FREQUENCY_IDS);
 /** `heiban`, `atamadaka`, `nakadaka`, `odaka` or `unstated`. */
 const PITCH_TEXT = choicesText(PITCH_KEY_IDS);
+/** The sort ids, as EXPLORE_SORT_IDS lists them. */
+const SORT_TEXT = choicesText(EXPLORE_SORT_IDS);
 
 /** What the rate limiter allows one address, per window (`server/utils/rate-limit.ts`). */
 export const RATE_LIMIT = { limit: 120, windowMs: 60_000 } as const;
@@ -102,11 +108,15 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     method: "GET",
     path: ROUTES.explore,
     query:
-      "?q=&level=&stratum=&process=&pos=&frequency=&pitch=&part=&match=&limit=",
+      "?q=&level=&stratum=&process=&pos=&frequency=&pitch=&part=&match=&sort=&limit=",
     returns:
-      "The open words matching every filter, newest first: `{ filters, total, count, words, facets }`. `count` is every match, but `words` holds only the newest " +
+      "The open words matching every filter, in the order `sort` gives (" +
+      SORT_TEXT +
+      "; `" +
+      DEFAULT_EXPLORE_SORT +
+      "` when it is left out): `{ filters, total, count, words, facets }`. `count` is every match, but `words` holds only the first " +
       EXPLORE_PAGE_SIZE +
-      " unless `limit` asks for more, up to " +
+      " in that order unless `limit` asks for more, up to " +
       MAX_EXPLORE_LIMIT +
       " (a whole number from 1 to that maximum). Every filter is optional and an empty value means “no filter”; anything else invalid is a `400`. `level`, `stratum` (which also takes `unstated`), `process`, `pos` (a group such as `verb`), `frequency` (" +
       FREQUENCY_TEXT +

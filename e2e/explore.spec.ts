@@ -187,3 +187,33 @@ test("Show more lists another page and the count stays the whole", async ({
   await expect.poll(() => words.count()).toBeGreaterThan(before);
   expect(await count(page)).toBe(all);
 });
+
+test("the sort orders the list, writes the URL, and newest leaves it out", async ({
+  page,
+  request,
+}) => {
+  const firstDate = async (query: string) =>
+    (await (await request.get(`/api/explore?${query}`)).json()).data.words[0]
+      .date as string;
+  const firstLink = page.getByTestId("explore-word").first();
+  // The check below only means something if the oldest word is not the newest.
+  expect(await firstDate("sort=oldest")).not.toBe(await firstDate(""));
+
+  await page.goto("/explore");
+  await hydrated(page);
+  await expect(page.getByTestId("explore-count")).toBeVisible();
+  await expect(firstLink).toHaveAttribute(
+    "href",
+    `/words/${await firstDate("")}`,
+  );
+
+  await page.getByTestId("explore-sort").selectOption("oldest");
+  await expect(page).toHaveURL(/[?&]sort=oldest/);
+  await expect(firstLink).toHaveAttribute(
+    "href",
+    `/words/${await firstDate("sort=oldest")}`,
+  );
+
+  await page.getByTestId("explore-sort").selectOption("newest");
+  await expect(page).not.toHaveURL(/sort=/);
+});

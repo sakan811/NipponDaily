@@ -4,6 +4,7 @@
  * entries themselves, including future days') must never reach the browser.
  */
 import type {
+  ExploreSort,
   FrequencyGroup,
   PosGroup,
   WordProcess,
@@ -217,6 +218,37 @@ export function frequencyOf(priority: readonly string[] = []): FrequencyGroup {
     return "common";
   return priority.length ? "less" : "unlisted";
 }
+
+/** The orders Explore lists its matches in. Each is a sort of the entries'
+ *  own fields (date, level, reading); none states anything about a word. */
+export const EXPLORE_SORTS: Record<
+  ExploreSort,
+  { label: string; description: string }
+> = {
+  newest: {
+    label: "Newest first",
+    description: "The word that opened most recently comes first.",
+  },
+  oldest: {
+    label: "Oldest first",
+    description: "The word that opened first comes first.",
+  },
+  easiest: {
+    label: "Easiest first",
+    description:
+      "The JLPT level easiest first, then the oldest first within each level.",
+  },
+  reading: {
+    label: "Reading",
+    description:
+      "By the reading in kana order, katakana read as hiragana, then the oldest first where readings match.",
+  },
+};
+
+export const EXPLORE_SORT_IDS = Object.keys(EXPLORE_SORTS) as ExploreSort[];
+
+/** The order Explore uses when the URL names none. It is never written into a URL. */
+export const DEFAULT_EXPLORE_SORT: ExploreSort = "newest";
 
 /** What KANJIDIC2's school grade means. */
 export function kanjiGradeLabel(grade: number): string {

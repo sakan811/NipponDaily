@@ -10,12 +10,14 @@ import {
 import type {
   ExploreFilters,
   ExplorePayload,
+  ExploreSort,
   PitchKey,
   WordEntry,
 } from "~~/types/index";
 import { PITCH_KEY_IDS } from "~~/shared/explore-query";
 import { JLPT_LEVELS } from "~~/shared/jlpt";
 import {
+  EXPLORE_SORT_IDS,
   FREQUENCY_IDS,
   POS_GROUP_IDS,
   frequencyOf,
@@ -24,9 +26,36 @@ import {
 import { pitchTypesOf } from "~/app/utils/pitch";
 import { WORD_ENTRIES } from "~~/shared/words";
 
-/** The search as it was before the folded fields and labels were cached: every
- *  entry folded and every facet pool rebuilt on each call. The new code must
- *  return exactly what this returns. */
+/** The sort orders, written out again for the reference (the same total order
+ *  as the code: each tie is broken by term, kana and meaning). */
+const REFERENCE_ORDER: Record<
+  ExploreSort,
+  (a: WordEntry, b: WordEntry) => number
+> = {
+  newest: (a, b) => b.date.localeCompare(a.date) || textOrder(a, b),
+  oldest: (a, b) => a.date.localeCompare(b.date) || textOrder(a, b),
+  easiest: (a, b) =>
+    JLPT_LEVELS.indexOf(a.level) - JLPT_LEVELS.indexOf(b.level) ||
+    a.date.localeCompare(b.date) ||
+    textOrder(a, b),
+  reading: (a, b) =>
+    hiraKana(a.kana).localeCompare(hiraKana(b.kana), "ja") ||
+    a.date.localeCompare(b.date) ||
+    textOrder(a, b),
+};
+function textOrder(a: WordEntry, b: WordEntry): number {
+  return (
+    a.term.localeCompare(b.term, "ja") ||
+    a.kana.localeCompare(b.kana, "ja") ||
+    a.meaning.localeCompare(b.meaning)
+  );
+}
+const hiraKana = (s: string) =>
+  s.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+
+/** The uncached search, with the current sort order: every entry folded and
+ *  every facet pool rebuilt on each call. The new code must return exactly
+ *  what this returns. */
 function referenceExplore(
   open: readonly WordEntry[],
   filters: ExploreFilters = {},
@@ -96,9 +125,11 @@ function referenceExplore(
     filters,
     total: open.length,
     count: matches.length,
-    words: matches
-      .slice(-limit)
-      .reverse()
+    // The order the filters ask for (newest first by default), one total order,
+    // so the answer does not depend on the order the entries came in.
+    words: [...matches]
+      .sort(REFERENCE_ORDER[filters.sort ?? "newest"])
+      .slice(0, limit)
       .map((e) => ({
         date: e.date,
         term: e.term,
@@ -158,6 +189,8 @@ const FILTERS: ExploreFilters[] = [
   { pitch: PITCH_KEY_IDS.slice(0, 2) as PitchKey[] },
   { part: "日" },
   { level: ["N5"], stratum: ["wago"], process: ["rendaku"] },
+  ...EXPLORE_SORT_IDS.map((sort) => ({ sort })),
+  { sort: "easiest", level: ["N5"] },
 ];
 
 describe("exploreWords matches the uncached reference byte for byte", () => {
@@ -231,7 +264,11 @@ describe("the cache is keyed by entry and does not leak between entries", () => 
     for (const filters of FILTERS) {
       same(exploreEntries(list, filters), referenceExplore(list, filters));
     }
-    // Reversing the order changes the newest-first list and nothing else.
+    // Reversing the input changes nothing: the list is one total order.
+    same(
+      exploreEntries([...list].reverse(), { q: "" }),
+      exploreEntries(list, { q: "" }),
+    );
     same(
       exploreEntries([...list].reverse(), { q: "" }),
       referenceExplore([...list].reverse(), { q: "" }),

@@ -195,3 +195,45 @@ describe("GET /api/explore with several choices", () => {
     }
   });
 });
+
+describe("GET /api/explore with a sort", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-03-08T12:00:00Z"));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("lists the words in the order sort asks for", async () => {
+    const handler = await getExplore();
+    const open = WORD_ENTRIES.filter((e) => e.date <= "2026-03-08").map(
+      (e) => e.date,
+    );
+
+    (global as any).getQuery.mockReturnValue({ sort: "oldest" });
+    const oldest = handler({} as any);
+    expect(oldest.data.filters).toEqual({ sort: "oldest" });
+    expect(oldest.data.words[0].date).toBe([...open].sort()[0]);
+
+    (global as any).getQuery.mockReturnValue({ sort: "easiest", limit: "250" });
+    const easiest = handler({} as any);
+    expect(easiest.data.words).toHaveLength(250);
+    expect(easiest.data.words[0].level).toBe("N5");
+    expect(easiest.data.count).toBe(easiest.data.total);
+  });
+
+  it("treats sort=newest as the default and leaves it out", async () => {
+    (global as any).getQuery.mockReturnValue({ sort: "newest" });
+    const result = (await getExplore())({} as any);
+
+    expect(result.data.filters).toEqual({});
+    expect(result.data.words[0].date).toBe("2026-03-08");
+  });
+
+  it("400s a sort that is not one of the orders", async () => {
+    const handler = await getExplore();
+    for (const sort of ["alphabetical", "Oldest", "oldest,reading"]) {
+      (global as any).getQuery.mockReturnValue({ sort });
+      expect(thrownBy(() => handler({} as any))?.statusCode).toBe(400);
+    }
+  });
+});

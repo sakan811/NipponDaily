@@ -9,7 +9,8 @@
     :maxlength="MAX_QUERY_LENGTH"
     autocomplete="off"
     :placeholder="placeholder"
-    class="flex-1 border border-stone-500 bg-white dark:bg-stone-900/50 px-4 py-2.5 font-body-serif text-base focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30"
+    class="flex-1 px-4 py-2.5 font-body-serif text-base"
+    :class="FIELD_CLASS"
     @input="
       emit('update:modelValue', ($event.target as HTMLInputElement).value)
     "
@@ -18,6 +19,7 @@
 
 <script setup lang="ts">
 import { MAX_QUERY_LENGTH } from "~~/shared/limits";
+import { FIELD_CLASS } from "../utils/chip";
 
 /**
  * The search box shared by the front page and the Explore filters: a labelled

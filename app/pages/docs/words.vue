@@ -138,22 +138,26 @@
       katakana folded to hiragana, and romaji read as kana and matched against
       the readings only), <code>level</code>, <code>stratum</code>,
       <code>process</code>, <code>pos</code>, <code>frequency</code>,
-      <code>pitch</code> and <code>part</code>, newest first.
+      <code>pitch</code> and <code>part</code>. <code>sort</code> orders the
+      matches before the list is cut,
+      {{ EXPLORE_SORTS[DEFAULT_EXPLORE_SORT].label.toLowerCase() }}
+      unless it says otherwise, and is not a filter.
       <code>count</code> is every match, but <code>words</code> holds only the
-      newest {{ EXPLORE_PAGE_SIZE }}; the page's “Show more” asks again with
-      <code>limit</code> raised by a page, up to {{ MAX_EXPLORE_LIMIT }} (a
-      larger <code>limit</code> is a <code>400</code>), so the list (which grows
-      by a word a day) never reaches the browser whole. Different filters always
-      narrow together. Within <code>level</code>, <code>stratum</code>,
-      <code>process</code>, <code>pos</code>, <code>frequency</code> and
-      <code>pitch</code> several choices are joined by commas
-      (<code>?process=rendaku,compound</code>), and <code>match</code> says how
-      they combine: by default a word needs <em>any</em> of them, with
-      <code>match=all</code> it needs <em>every</em> process, every part of
-      speech and every accent pattern. A word has one level, one layer and one
-      frequency group, so those always read as “any”. The filters are read
-      through <code>server/utils/explore-filters.ts</code>, and the page has one
-      form, <code>WordFilters</code>.
+      first {{ EXPLORE_PAGE_SIZE }} in that order; the page's “Show more” asks
+      again with <code>limit</code> raised by a page, up to
+      {{ MAX_EXPLORE_LIMIT }} (a larger <code>limit</code> is a
+      <code>400</code>), so the list (which grows by a word a day) never reaches
+      the browser whole. Different filters always narrow together. Within
+      <code>level</code>, <code>stratum</code>, <code>process</code>,
+      <code>pos</code>, <code>frequency</code> and <code>pitch</code> several
+      choices are joined by commas (<code>?process=rendaku,compound</code>), and
+      <code>match</code> says how they combine: by default a word needs
+      <em>any</em> of them, with <code>match=all</code> it needs
+      <em>every</em> process, every part of speech and every accent pattern. A
+      word has one level, one layer and one frequency group, so those always
+      read as “any”. The filters are read through
+      <code>server/utils/explore-filters.ts</code>, and the page has one form,
+      <code>WordFilters</code>.
     </p>
     <p>
       The layer <code>unstated</code> picks the words with no stated layer.
@@ -311,6 +315,8 @@ import type { DiagramSpec } from "../../utils/diagram";
 import { JLPT_RANGE, REFERENCE_FILES } from "~~/shared/jlpt";
 import {
   COMMON_PRIORITY_TEXT,
+  DEFAULT_EXPLORE_SORT,
+  EXPLORE_SORTS,
   FREQUENCY_GROUPS,
   POS_GROUP_IDS,
   POS_GROUPS,

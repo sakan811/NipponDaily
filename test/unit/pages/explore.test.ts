@@ -3,9 +3,10 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { useRoute, useRouter } from "#app";
 import ExplorePage from "~/app/pages/explore.vue";
 import { exploreWords } from "~~/shared/explore";
-import { WORD_STRATA } from "~~/shared/word-labels";
+import { EXPLORE_SORT_IDS, WORD_STRATA } from "~~/shared/word-labels";
 import { filtersFromQuery } from "~~/shared/explore-query";
 import { EXPLORE_PAGE_SIZE, MAX_EXPLORE_LIMIT } from "~~/shared/limits";
+import { WORD_ENTRIES } from "~~/shared/words";
 
 const TODAY = "2012-10-09";
 
@@ -417,5 +418,120 @@ describe("Explore Page (/explore)", () => {
     ).toBeUndefined();
     const labels = Object.values(WORD_STRATA).map((s) => s.label);
     expect(dotted!.text()).toMatch(new RegExp(labels.join("|")));
+  });
+
+  it("offers a labelled Sort by control, newest first by default", async () => {
+    const wrapper = mount(ExplorePage);
+    await flushPromises();
+
+    expect(wrapper.find('label[for="explore-sort"]').text()).toBe("Sort by");
+    const select = wrapper.find('[data-testid="explore-sort"]')
+      .element as HTMLSelectElement;
+    expect(select.value).toBe("newest");
+    expect([...select.options].map((o) => o.value)).toEqual(EXPLORE_SORT_IDS);
+  });
+
+  it("lists the chosen order, keeps it in the URL, and newest is left out", async () => {
+    const wrapper = mount(ExplorePage);
+    await flushPromises();
+
+    await wrapper.find('[data-testid="explore-sort"]').setValue("oldest");
+    await flushPromises();
+    expect(replace).toHaveBeenLastCalledWith({ query: { sort: "oldest" } });
+    expect((global as any).$fetch).toHaveBeenLastCalledWith("/api/explore", {
+      query: { sort: "oldest" },
+    });
+    const oldest = exploreWords({ sort: "oldest" }, TODAY).words[0]!.date;
+    expect(
+      wrapper.find('[data-testid="explore-word"]').attributes("href"),
+    ).toBe(`/words/${oldest}`);
+
+    await wrapper.find('[data-testid="explore-sort"]').setValue("newest");
+    await flushPromises();
+    expect(replace).toHaveBeenLastCalledWith({ query: {} });
+  });
+
+  it("Show more pages through the chosen order, not the newest", async () => {
+    const wrapper = mount(ExplorePage);
+    await flushPromises();
+
+    await wrapper.find('[data-testid="explore-sort"]').setValue("oldest");
+    await flushPromises();
+    await wrapper.find('[data-testid="explore-more"]').trigger("click");
+    await flushPromises();
+
+    expect((global as any).$fetch).toHaveBeenLastCalledWith("/api/explore", {
+      query: { sort: "oldest", limit: String(EXPLORE_PAGE_SIZE * 2) },
+    });
+    // Oldest first, read from the entries without the search helper.
+    const oldest = WORD_ENTRIES.filter((e) => e.date <= TODAY)
+      .map((e) => e.date)
+      .sort()
+      .slice(0, EXPLORE_PAGE_SIZE * 2);
+    expect(
+      wrapper
+        .findAll('[data-testid="explore-word"]')
+        .map((el) => el.attributes("href")),
+    ).toEqual(oldest.map((date) => `/words/${date}`));
+  });
+
+  it("starts from a sort in the URL, which is not counted as a filter", async () => {
+    vi.mocked(useRoute).mockReturnValue({
+      path: "/explore",
+      query: { sort: "easiest" },
+      params: {},
+    } as any);
+    const wrapper = mount(ExplorePage);
+    await flushPromises();
+
+    expect(
+      (
+        wrapper.find('[data-testid="explore-sort"]')
+          .element as HTMLSelectElement
+      ).value,
+    ).toBe("easiest");
+    expect(wrapper.find('[data-testid="filter-count"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="explore-clear"]').exists()).toBe(false);
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it("Clear filters resets the order as well as the filters", async () => {
+    vi.mocked(useRoute).mockReturnValue({
+      path: "/explore",
+      query: { level: "N5", sort: "reading" },
+      params: {},
+    } as any);
+    const wrapper = mount(ExplorePage);
+    await flushPromises();
+
+    await wrapper.find('[data-testid="explore-clear"]').trigger("click");
+    await flushPromises();
+
+    expect(replace).toHaveBeenLastCalledWith({ query: {} });
+    expect(
+      (
+        wrapper.find('[data-testid="explore-sort"]')
+          .element as HTMLSelectElement
+      ).value,
+    ).toBe("newest");
+  });
+
+  it("keeps the order when a filter changes", async () => {
+    vi.mocked(useRoute).mockReturnValue({
+      path: "/explore",
+      query: { sort: "oldest" },
+      params: {},
+    } as any);
+    const wrapper = mount(ExplorePage);
+    await flushPromises();
+
+    await wrapper
+      .findAll('[data-testid="facet-level"] button')[0]!
+      .trigger("click");
+    await flushPromises();
+
+    expect(replace).toHaveBeenLastCalledWith({
+      query: { level: expect.any(String), sort: "oldest" },
+    });
   });
 });

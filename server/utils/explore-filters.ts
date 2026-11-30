@@ -7,7 +7,12 @@ import {
 } from "~~/shared/explore-query";
 import { MAX_PART_LENGTH, MAX_QUERY_LENGTH } from "~~/shared/limits";
 import { JLPT_LEVELS } from "~~/shared/jlpt";
-import { FREQUENCY_IDS, POS_GROUP_IDS } from "~~/shared/word-labels";
+import {
+  DEFAULT_EXPLORE_SORT,
+  EXPLORE_SORT_IDS,
+  FREQUENCY_IDS,
+  POS_GROUP_IDS,
+} from "~~/shared/word-labels";
 import type { ExploreFilters } from "~~/types/index";
 
 /**
@@ -45,6 +50,10 @@ export const exploreFilterShape = {
   // "any" is the default, so only "all" is kept in the echoed filters.
   match: optional(z.enum(["any", "all"])).transform((m) =>
     m === "all" ? m : undefined,
+  ),
+  // The order of the list, not a filter. The default is left out, like "any".
+  sort: optional(z.enum(EXPLORE_SORT_IDS as [string, ...string[]])).transform(
+    (s) => (s === DEFAULT_EXPLORE_SORT ? undefined : s),
   ),
 };
 
