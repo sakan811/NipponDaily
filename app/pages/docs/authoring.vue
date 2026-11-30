@@ -223,10 +223,10 @@
         the new files in the repo root and record their date, size and
         checksum), then run <code>pnpm data:reference</code> and
         <code>pnpm data:reference:jlpt</code> <em>together</em>, then
-        <code>pnpm data:sentences</code>, <code>pnpm data:words</code> and
-        <code>pnpm data:kanji</code>, and review every diff. A newer JMdict can
-        reword a tag or a gloss, and then a test or a correction in
-        <code>shared/meanings.ts</code> says so.
+        <code>pnpm data:pos</code>, <code>pnpm data:sentences</code>,
+        <code>pnpm data:words</code> and <code>pnpm data:kanji</code>, and
+        review every diff. A newer JMdict can reword a tag or a gloss, and then
+        a test or a correction in <code>shared/meanings.ts</code> says so.
       </li>
       <li>
         <strong>Wiktionary:</strong>
@@ -306,7 +306,7 @@ const pieces = [
   },
   {
     path: "data/words/YYYY-MM.json",
-    what: "Generated entries, one compact entry per line so a diff shows the entries that changed. Never edit by hand. An example's `ja` is left out where its furigana gives it, and its `form` where it is the entry's term; `shared/stored-words.ts` restores both.",
+    what: "Generated entries, one compact entry per line so a diff shows the entries that changed. Never edit by hand. An example's `ja` is left out where its furigana gives it, and its `form` where it is the entry's term, and each part-of-speech tag is stored as its JMdict code; `shared/stored-words.ts` restores all three.",
   },
   {
     path: "shared/meanings.ts",
@@ -334,6 +334,10 @@ const commands = [
   {
     cmd: "pnpm data:kanji",
     does: "Copies KANJIDIC2's record of every kanji the entries use out of the level snapshots into `data/reference/kanji.json`. Fetches nothing; `--check` fails if it is out of date.",
+  },
+  {
+    cmd: "pnpm data:pos",
+    does: "Writes JMdict's part-of-speech codes and the descriptions its DOCTYPE gives them into `data/reference/pos.json`, from the pinned JMdict file in the repo root (`--check` fails if it is out of date). The entries store the codes, so run it before `pnpm data:words`.",
   },
   {
     cmd: "pnpm data:pitch",

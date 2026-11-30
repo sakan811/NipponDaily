@@ -19,7 +19,7 @@
  */
 import { toHiragana } from "wanakana";
 import { meaningWords } from "../../shared/meanings.ts";
-import { storedExample } from "../../shared/stored-words.ts";
+import { storedExample, storedPos } from "../../shared/stored-words.ts";
 import { wordKey } from "./pool-words.mjs";
 
 const KANA = "\\p{sc=Hiragana}\\p{sc=Katakana}ー";
@@ -994,7 +994,7 @@ function originOf(plan, word, ctx) {
   }
 }
 
-/** plan: { date, term, kana?, headline? }.  ctx: { vocab(term) → [{...ref vocab, level}], kanji, snapshot }
+/** plan: { date, term, kana?, headline? }.  ctx: { vocab(term) → [{...ref vocab, level}], kanji, snapshot, posCodes }
  *  A word with no usable Etymology section is still built: it has no sources
  *  and no morphemes (nothing says how it is put together), and its layer and
  *  processes come from KANJIDIC2 and JMdict alone. */
@@ -1091,7 +1091,7 @@ export function buildEntry(plan, ctx) {
     kana: word.kana,
     meaning: word.meaning,
     level: word.level,
-    pos: posOf(word),
+    pos: storedPos(posOf(word), ctx.posCodes),
     ...(priorityOf(word).length ? { priority: priorityOf(word) } : {}),
     ...(registerOf(word).length ? { register: registerOf(word) } : {}),
     ...(fieldOf(word).length ? { field: fieldOf(word) } : {}),

@@ -6,6 +6,7 @@ import { BGM_LOUDNESS_LUFS } from "~~/shared/audio";
 import { OG_HEIGHT, OG_WIDTH } from "~~/shared/og-card";
 import { API_ENDPOINTS } from "~~/shared/endpoints";
 import { countWord } from "~~/shared/count";
+import { restoredMonth, type StoredEntry } from "~~/shared/stored-words";
 import { nodeRangeText, stackOf } from "~~/shared/stack";
 import { ROOT, read } from "../helpers/repo";
 
@@ -223,9 +224,11 @@ describe("figures typed in a chapter that code could not generate", () => {
       data: { entry: { date: string }; prev: { date: string; term: string } };
     };
     const [y, mo] = example.data.entry.date.split("-");
-    const month = JSON.parse(read(`data/words/${y}-${mo}.json`)) as {
-      date: string;
-    }[];
+    // As the app reads it: the file stores tags as codes.
+    const month = restoredMonth(
+      JSON.parse(read(`data/words/${y}-${mo}.json`)) as StoredEntry[],
+      JSON.parse(read("data/reference/pos.json")).pos,
+    );
     const real = month.find((e) => e.date === example.data.entry.date)!;
     // abridged: every field it shows must be the entry's own
     expect(real).toMatchObject(example.data.entry);

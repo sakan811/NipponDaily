@@ -5,6 +5,7 @@ import {
   restoredEntry,
   type StoredEntry,
 } from "~~/shared/stored-words";
+import posReference from "~~/data/reference/pos.json";
 
 /**
  * Every field of an entry except its headline is derived from sources by
@@ -28,7 +29,7 @@ describe("generated word entries", () => {
     // it; the app reads it back, so both sides are compared as the app sees them.
     const generated = (Object.values(months) as StoredEntry[][])
       .flat()
-      .map(restoredEntry);
+      .map((e) => restoredEntry(e, posReference.pos));
     expect(generated.length).toBe(WORD_ENTRIES.length);
 
     const stale = generated
