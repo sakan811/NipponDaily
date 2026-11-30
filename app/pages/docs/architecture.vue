@@ -418,7 +418,7 @@ const sharedModules = [
   },
   {
     file: "stored-words.ts",
-    role: "How an entry is stored in `data/words/` and read back: `storedExample` leaves out an example's `ja` where its furigana spells it, `restoredEntry` and `restoredMonth` put it back when the entries load. Data-free, so the generator, the loader and the tests share it.",
+    role: "How an entry is stored in `data/words/` and read back: `storedExample` leaves out an example's `ja` where its furigana spells it and its `form` where it is the entry's term, `restoredEntry` and `restoredMonth` put both back when the entries load. Data-free, so the generator, the loader and the tests share it.",
   },
   {
     file: "day-memo.ts",

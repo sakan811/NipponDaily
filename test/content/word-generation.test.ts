@@ -46,7 +46,7 @@ describe("generated word entries", () => {
     ).toEqual([]);
   });
 
-  it("stores an example's ja only where its furigana does not give it", async () => {
+  it("stores an example's ja only where its furigana does not give it, and form only where it is not the term", async () => {
     const { readFileSync, readdirSync } = await import("node:fs");
     const { join } = await import("node:path");
     const dir = join(import.meta.dirname, "../../data/words");
@@ -64,6 +64,8 @@ describe("generated word entries", () => {
             // Left out: the furigana is what restores it.
             expect(ex.furigana, where).toBeDefined();
           }
+          // `form` is stored only where it is not the term, which restores it.
+          if ("form" in ex) expect(ex.form, where).not.toBe(e.term);
         }
       }
     }

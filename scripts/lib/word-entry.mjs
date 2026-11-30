@@ -1106,7 +1106,9 @@ export function buildEntry(plan, ctx) {
     morphemes,
     sources: lines.map((quote) => ({ quote })),
     ...(origin?.others.length ? { otherReadings: origin.others } : {}),
-    ...(examples.length ? { examples: examples.map(storedExample) } : {}),
+    ...(examples.length
+      ? { examples: examples.map((ex) => storedExample(ex, plan.term)) }
+      : {}),
     ...(origin ? { wiktionaryDump: origin.dump } : {}),
   };
 }
