@@ -377,5 +377,9 @@ const commands = [
     cmd: "pnpm docs:sync / docs:check",
     does: "Fill, or verify, the README's generated regions.",
   },
+  {
+    cmd: "pnpm assets:showcase",
+    does: "Record the README's tour of the app, `.github/showcase.gif`, from the built app in Playwright's Chromium (run `pnpm build` first; needs `ffmpeg`). Re-record it when a change alters how the pages look.",
+  },
 ];
 </script>
