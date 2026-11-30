@@ -122,3 +122,20 @@ describe("kanjiDetail", () => {
     expect(kanjiDetail("x", TODAY)).toBeUndefined();
   });
 });
+
+describe("kanjiDetail memo", () => {
+  it("equals its uncached computation for real kanji", () => {
+    for (const char of ["日", "月", "本"]) {
+      expect(kanjiDetail(char, TODAY)).toEqual(
+        kanjiDetail.uncached(char, TODAY),
+      );
+    }
+  });
+
+  it("does not freeze the shared kanji records it copies", () => {
+    const detail = kanjiDetail("日", TODAY)!;
+    expect(Object.isFrozen(detail.on)).toBe(true);
+    expect(Object.isFrozen(detail.meanings)).toBe(true);
+    expect(detail.on).not.toBe(kanjiDetail.uncached("日", TODAY)!.on);
+  });
+});

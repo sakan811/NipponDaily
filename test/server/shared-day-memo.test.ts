@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { memoByDay } from "~~/shared/day-memo";
+import { memoByDay, memoByDayAndKey } from "~~/shared/day-memo";
+import { KEYED_MEMO_MAX_KEYS } from "~~/shared/limits";
 import { kanjiIndex } from "~~/shared/kanji";
 import { partsIndex } from "~~/shared/parts";
 import { patternsFor } from "~~/shared/patterns";
@@ -122,5 +123,87 @@ describe("day gating through the memo", () => {
     expect(partsIndex(dayBefore(EARLY))).toEqual([]);
     expect(kanjiIndex(dayBefore(EARLY))).toEqual([]);
     expect(patternsFor(dayBefore(EARLY)).total).toBe(0);
+  });
+});
+
+describe("memoByDayAndKey", () => {
+  const D1 = "2030-01-02";
+  const D2 = "2030-01-03";
+
+  it("answers a repeated key for the same day from the memo", () => {
+    const compute = vi.fn((key: string, today: string) => ({ key, today }));
+    const memo = memoByDayAndKey(compute, () => D1);
+
+    expect(memo("a", D1)).toEqual({ key: "a", today: D1 });
+    expect(memo("a", D1)).toBe(memo("a", D1));
+    expect(memo("b", D1)).toEqual({ key: "b", today: D1 });
+    expect(compute).toHaveBeenCalledTimes(2);
+  });
+
+  it("clears every key when the day changes", () => {
+    const compute = vi.fn((key: string, today: string) => ({ key, today }));
+    const memo = memoByDayAndKey(compute, () => D1);
+
+    const first = memo("a", D1);
+    memo("b", D1);
+    expect(memo("a", D2)).toEqual({ key: "a", today: D2 });
+    expect(memo("a", D1)).not.toBe(first);
+    expect(memo("a", D1)).toEqual(first);
+    expect(compute).toHaveBeenCalledTimes(4);
+  });
+
+  it("uses the current day when no day is given", () => {
+    const memo = memoByDayAndKey(
+      (key: string, today: string) => `${key}@${today}`,
+      () => D2,
+    );
+    expect(memo("x")).toBe("x@" + D2);
+  });
+
+  it("drops the oldest key once the cap is reached", () => {
+    const compute = vi.fn((key: string) => ({ key }));
+    const memo = memoByDayAndKey(compute, () => D1);
+
+    for (let i = 0; i < KEYED_MEMO_MAX_KEYS; i++) memo(`k${i}`, D1);
+    expect(compute).toHaveBeenCalledTimes(KEYED_MEMO_MAX_KEYS);
+
+    memo("newest", D1); // evicts k0, the oldest inserted
+    expect(compute).toHaveBeenCalledTimes(KEYED_MEMO_MAX_KEYS + 1);
+    memo("k1", D1); // still kept
+    expect(compute).toHaveBeenCalledTimes(KEYED_MEMO_MAX_KEYS + 1);
+    memo("k0", D1); // was evicted, so it is computed again
+    expect(compute).toHaveBeenCalledTimes(KEYED_MEMO_MAX_KEYS + 2);
+  });
+
+  it("freezes results so a caller cannot corrupt the memo", () => {
+    const memo = memoByDayAndKey(
+      (key: string, today: string) => ({ rows: [{ n: 1 }], key, today }),
+      () => D1,
+    );
+    const value = memo("a", D1);
+    expect(Object.isFrozen(value)).toBe(true);
+    expect(Object.isFrozen(value.rows[0])).toBe(true);
+    expect(() => {
+      (value.rows[0] as { n: number }).n = 2;
+    }).toThrow();
+    expect(memo("a", D1).rows[0]!.n).toBe(1);
+  });
+
+  it("keeps an undefined answer without freezing it", () => {
+    const compute = vi.fn((_key: string, _today: string) => undefined);
+    const memo = memoByDayAndKey(compute, () => D1);
+
+    expect(memo("none", D1)).toBeUndefined();
+    expect(memo("none", D1)).toBeUndefined();
+    expect(compute).toHaveBeenCalledTimes(1);
+  });
+
+  it("equals the uncached computation", () => {
+    const compute = (key: string, today: string) => ({
+      key,
+      n: key.length + today.length,
+    });
+    const memo = memoByDayAndKey(compute, () => D1);
+    expect(memo("abc", D1)).toEqual(memo.uncached("abc", D1));
   });
 });

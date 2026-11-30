@@ -20,7 +20,7 @@ import componentReference from "~~/data/reference/components.json";
 import { distinctKanji as kanjiOf } from "./japanese";
 import { KANJI_ALSO_LIMIT } from "./limits";
 import { partDetail } from "./parts";
-import { memoByDay } from "./day-memo";
+import { memoByDay, memoByDayAndKey } from "./day-memo";
 import { WORD_ENTRIES, refOf, todayJst } from "./words";
 
 interface KanjiRecord {
@@ -83,10 +83,12 @@ function componentsOf(char: string, index: KanjiSummary[]): KanjiComponent[] {
 }
 
 /** One kanji with the open words written with it, or undefined when no open
- *  word uses it. */
-export function kanjiDetail(
+ *  word uses it. Memoized by kanji and day. */
+export const kanjiDetail = memoByDayAndKey(computeKanjiDetail, todayJst);
+
+function computeKanjiDetail(
   char: string,
-  today: string = todayJst(),
+  today: string,
 ): KanjiDetail | undefined {
   const record = RECORDS[char];
   if (!record) return undefined;
@@ -99,13 +101,14 @@ export function kanjiDetail(
     strokeCount: record.strokeCount,
     ...(record.grade ? { grade: record.grade } : {}),
     ...(record.freq ? { freq: record.freq } : {}),
-    on: record.on,
-    kun: record.kun,
-    meanings: record.meanings,
+    // Copies: the answer is frozen, and the records are shared data.
+    on: [...record.on],
+    kun: [...record.kun],
+    meanings: [...record.meanings],
     count: words.length,
     words,
     isPart: partDetail(char, today) !== undefined,
-    ...(STROKES[char] ? { strokes: STROKES[char] } : {}),
+    ...(STROKES[char] ? { strokes: [...STROKES[char]] } : {}),
     ...(COMPONENTS[char]
       ? { components: componentsOf(char, kanjiIndex(today)) }
       : {}),

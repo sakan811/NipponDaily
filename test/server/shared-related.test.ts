@@ -198,3 +198,36 @@ describe("soundAlikesOf", () => {
     expect(readingKey("ハシ")).toBe("はし");
   });
 });
+
+describe("memoized answers", () => {
+  const withReferences = WORD_ENTRIES.filter(
+    (e) => e.antonyms?.length || e.seeAlso?.length,
+  ).slice(0, 2);
+  const keys = [
+    "2009-07-10",
+    "2010-02-10",
+    ...withReferences.map((e) => e.date),
+  ];
+
+  it("relatedWords equals its uncached computation for real words", () => {
+    for (const date of keys) {
+      expect(relatedWords(entry(date), TODAY)).toEqual(
+        relatedWords.uncached(entry(date), TODAY),
+      );
+    }
+  });
+
+  it("referencesFor equals its uncached computation for real words", () => {
+    for (const e of withReferences) {
+      expect(referencesFor(e, TODAY)).toEqual(referencesFor.uncached(e, TODAY));
+    }
+  });
+
+  it("does not freeze the catalogue's own reference objects", () => {
+    for (const e of withReferences) {
+      referencesFor(e, TODAY);
+      for (const ref of e.antonyms ?? [])
+        expect(Object.isFrozen(ref)).toBe(false);
+    }
+  });
+});

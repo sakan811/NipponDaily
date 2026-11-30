@@ -116,3 +116,11 @@ describe("partDetail", () => {
     expect(partDetail("存在しない", "2011-05-10")).toBeUndefined();
   });
 });
+
+describe("partDetail memo", () => {
+  it("equals its uncached computation for real parts", () => {
+    for (const text of ["日", "月"]) {
+      expect(partDetail(text, TODAY)).toEqual(partDetail.uncached(text, TODAY));
+    }
+  });
+});

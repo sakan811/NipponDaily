@@ -50,3 +50,9 @@ export const SOUND_ALIKE_GROUP_LIMIT = 12;
 
 /** How many other kanji a kanji page names under each part it is built from. */
 export const KANJI_ALSO_LIMIT = 8;
+
+/** The most answers a keyed day memo keeps (`memoByDayAndKey`), one per key
+ *  (an entry, a kanji or a part) for the one day it holds. Past it the oldest
+ *  key is dropped, so a client asking for every key cannot grow the memory
+ *  without bound. */
+export const KEYED_MEMO_MAX_KEYS = 1000;
