@@ -32,6 +32,7 @@
     "data:pitch": "node --experimental-strip-types --no-warnings scripts/build-pitch-reference.mjs",
     "data:sentences": "node scripts/build-sentences-reference.mjs",
     "assets:og-font": "node scripts/build-og-font.mjs",
+    "assets:showcase": "node --experimental-strip-types --no-warnings scripts/record-showcase.mjs",
     "docs:sync": "node --experimental-strip-types --no-warnings scripts/sync-docs.mjs",
     "docs:check": "node --experimental-strip-types --no-warnings scripts/sync-docs.mjs --check"
   },
