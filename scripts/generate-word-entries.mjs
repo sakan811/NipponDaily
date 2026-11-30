@@ -42,6 +42,7 @@ export function loadContext(root = ROOT) {
 // A JSON array with one compact entry per line, so a diff shows the entries
 // that changed (JSON.parse reads it back the same way).
 export function monthText(entries) {
+  if (entries.length === 0) return "[]\n";
   return (
     "[\n" + entries.map((e) => "  " + JSON.stringify(e)).join(",\n") + "\n]\n"
   );

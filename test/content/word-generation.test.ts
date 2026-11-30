@@ -102,4 +102,13 @@ describe("generated word entries", () => {
       expect(text, f).toBe(monthText(JSON.parse(text)));
     }
   });
+
+  it("writes an empty month as an empty JSON array", async () => {
+    const { monthText } = await import(
+      // @ts-expect-error — plain .mjs module without type declarations
+      "../../scripts/generate-word-entries.mjs"
+    );
+    expect(monthText([])).toBe("[]\n");
+    expect(JSON.parse(monthText([]))).toEqual([]);
+  });
 });
