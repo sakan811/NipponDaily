@@ -152,6 +152,18 @@ describe("one owner per fact", () => {
     ).toEqual([]);
   });
 
+  it("the Explore sort ids are quoted as a sort's value only in shared/word-labels.ts", () => {
+    // The core theme's diagram names a node "newest", which is not a sort, so
+    // only a sort's value (sort: "…" or sort=…) counts as a second copy.
+    expect(
+      typedOutside(
+        code,
+        ["shared/word-labels.ts"],
+        /sort:\s*["'](?:newest|oldest|easiest|reading)["']|sort=(?:newest|oldest|easiest|reading)\b/,
+      ),
+    ).toEqual([]);
+  });
+
   it("the furigana join is written only in shared/stored-words.ts", () => {
     expect(
       typedOutside(

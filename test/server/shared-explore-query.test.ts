@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  activeFilterKeys,
   filtersFromQuery,
   queryFromFilters,
   splitList,
@@ -71,5 +72,37 @@ describe("queryFromFilters", () => {
       match: "all" as const,
     };
     expect(filtersFromQuery(queryFromFilters(filters))).toEqual(filters);
+  });
+});
+
+describe("the sort", () => {
+  it("keeps a valid sort and drops an unknown one", () => {
+    expect(filtersFromQuery({ sort: "oldest" })).toEqual({ sort: "oldest" });
+    expect(filtersFromQuery({ sort: "easiest" })).toEqual({ sort: "easiest" });
+    expect(filtersFromQuery({ sort: "reading" })).toEqual({ sort: "reading" });
+    expect(filtersFromQuery({ sort: "alphabetical" })).toEqual({});
+  });
+
+  it("leaves the default out of the filters and out of the URL", () => {
+    expect(filtersFromQuery({ sort: "newest" })).toEqual({});
+    expect(queryFromFilters({ sort: "newest" })).toEqual({});
+    expect(queryFromFilters({ level: ["N5"], sort: "newest" })).toEqual({
+      level: "N5",
+    });
+  });
+
+  it("writes a sort that is not the default", () => {
+    expect(queryFromFilters({ sort: "easiest" })).toEqual({ sort: "easiest" });
+  });
+
+  it("round-trips a sort through the query", () => {
+    const filters = { level: ["N4" as const], sort: "reading" as const };
+    expect(filtersFromQuery(queryFromFilters(filters))).toEqual(filters);
+  });
+
+  it("is not counted as a filter", () => {
+    expect(activeFilterKeys({ sort: "oldest" })).toEqual([]);
+    expect(activeFilterKeys({ sort: "oldest", q: "water" })).toEqual(["q"]);
+    expect(activeFilterKeys({})).toEqual([]);
   });
 });

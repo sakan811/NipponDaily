@@ -337,6 +337,9 @@ export type PitchKey = PitchType | "unstated";
  *  a word has one level and one layer, so those always read "any". */
 export type ExploreMatch = "any" | "all";
 
+/** The order Explore lists its matches in (see EXPLORE_SORTS in shared/word-labels.ts). */
+export type ExploreSort = "newest" | "oldest" | "easiest" | "reading";
+
 /** The filters GET /api/explore accepts. Every one is optional; different
  *  filters narrow together, and several choices within one filter combine
  *  according to `match`. */
@@ -357,6 +360,9 @@ export interface ExploreFilters {
   part?: string;
   /** Defaults to "any". */
   match?: ExploreMatch;
+  /** The order of the matches; not a filter. Defaults to "newest", which is
+   *  never kept here. */
+  sort?: ExploreSort;
 }
 
 /** How many words a filter option would leave, given the other active filters. */
@@ -372,8 +378,8 @@ export interface ExplorePayload {
   total: number;
   /** Open words matching every filter. */
   count: number;
-  /** The newest matches, newest first: all of them, or the first page of
-   *  `count` when the request asked for a `limit`. */
+  /** The matches in the `sort` order (newest first by default): all of them,
+   *  or the first page of `count` when the request asked for a `limit`. */
   words: WordSummary[];
   facets: ExploreFacets;
 }

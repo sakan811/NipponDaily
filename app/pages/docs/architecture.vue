@@ -428,7 +428,7 @@ const sharedModules = [
   },
   {
     file: "explore.ts",
-    role: "`exploreWords(filters, today, limit?)`: search and filters (several choices, any or all) with facet counts, listing only the newest `limit` matches.",
+    role: "`exploreWords(filters, today, limit?)`: search and filters (several choices, any or all) with facet counts, sorted by `sort` before listing only the first `limit` matches.",
   },
   {
     file: "related.ts",

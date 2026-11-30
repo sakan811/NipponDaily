@@ -9,7 +9,7 @@ import { useApiData } from "./useApiData";
 import { EXPLORE_PAGE_SIZE } from "~~/shared/limits";
 import { ROUTES } from "~~/shared/routes";
 
-/** GET /api/explore — the newest `limit` open words matching `filters`;
+/** GET /api/explore — the first `limit` open words in the `sort` order, matching `filters`;
  *  refetches when either changes. */
 export function useExplore(
   filters: MaybeRefOrGetter<ExploreFilters>,

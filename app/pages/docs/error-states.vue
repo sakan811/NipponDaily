@@ -148,8 +148,8 @@
               ?date= is not a real calendar date, or is a day that hasn't
               arrived yet in Japan (an upcoming word is never served early).
               /api/explore rejects an unknown level, layer, process, part of
-              speech, frequency or accent pattern, or an over-long search or
-              part, and /api/part a missing or over-long text.
+              speech, frequency, accent pattern or sort order, or an over-long
+              search or part, and /api/part a missing or over-long text.
             </p>
             <pre
               class="text-[11px] leading-relaxed overflow-x-auto bg-white dark:bg-stone-950 rounded p-2 m-0"

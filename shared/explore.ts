@@ -11,6 +11,7 @@
 import type {
   ExploreFilters,
   ExplorePayload,
+  ExploreSort,
   FacetCount,
   FrequencyGroup,
   JlptLevel,
@@ -28,6 +29,7 @@ import { pitchTypesOf } from "../app/utils/pitch";
 import { PITCH_KEY_IDS } from "./explore-query";
 import { JLPT_LEVELS } from "./jlpt";
 import {
+  DEFAULT_EXPLORE_SORT,
   FREQUENCY_IDS,
   POS_GROUP_IDS,
   WORD_PROCESSES,
@@ -191,10 +193,36 @@ function gatesOf(
   };
 }
 
-/** The open words matching every filter, newest first, with each facet's counts.
- *  `limit` keeps only that many of the newest in `words`; `count` still says
- *  how many matched. `open` is the entries to search: the caller keeps only
- *  the days that have opened. */
+/** The last tie-break of every order, so two entries never compare equal and
+ *  the list does not depend on the order the entries came in. */
+const byText = (a: WordEntry, b: WordEntry): number =>
+  a.term.localeCompare(b.term, "ja") ||
+  a.kana.localeCompare(b.kana, "ja") ||
+  a.meaning.localeCompare(b.meaning);
+
+const byDateAsc = (a: WordEntry, b: WordEntry): number =>
+  a.date.localeCompare(b.date) || byText(a, b);
+
+/** The order each sort puts the matches in. "Newest" and "oldest" go by date;
+ *  the others break their ties by date, oldest first. */
+const SORTS: Record<ExploreSort, (a: WordEntry, b: WordEntry) => number> = {
+  newest: (a, b) => b.date.localeCompare(a.date) || byText(a, b),
+  oldest: byDateAsc,
+  easiest: (a, b) =>
+    JLPT_LEVELS.indexOf(a.level) - JLPT_LEVELS.indexOf(b.level) ||
+    byDateAsc(a, b),
+  reading: (a, b) =>
+    katakanaToHiragana(a.kana).localeCompare(
+      katakanaToHiragana(b.kana),
+      "ja",
+    ) || byDateAsc(a, b),
+};
+
+/** The open words matching every filter, in the order `filters.sort` gives
+ *  (newest first by default), with each facet's counts. The matches are sorted
+ *  before `limit` keeps the first that many in `words`; `count` still says how
+ *  many matched. `open` is the entries to search: the caller keeps only the
+ *  days that have opened. */
 export function exploreEntries(
   open: readonly WordEntry[],
   filters: ExploreFilters = {},
@@ -225,7 +253,10 @@ export function exploreEntries(
     filters,
     total: open.length,
     count: matches.length,
-    words: matches.slice(-limit).reverse().map(summaryOf),
+    words: [...matches]
+      .sort(SORTS[filters.sort ?? DEFAULT_EXPLORE_SORT])
+      .slice(0, limit)
+      .map(summaryOf),
     facets: {
       level: facet<JlptLevel>(JLPT_LEVELS, "level"),
       stratum: facet<StratumKey>(STRATUM_KEYS, "stratum"),

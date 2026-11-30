@@ -32,10 +32,19 @@ import {
 } from "~~/shared/limits";
 import { SEASON_IDS, seasonName } from "~~/shared/seasons";
 import { LICENCES } from "~~/shared/sources";
+import {
+  DEFAULT_EXPLORE_SORT,
+  EXPLORE_SORT_IDS,
+  EXPLORE_SORTS,
+} from "~~/shared/word-labels";
 
 const seasonsText = andList(
   SEASON_IDS.map((id) => seasonName(id).toLowerCase()),
 );
+const exploreSortText = andList(
+  EXPLORE_SORT_IDS.map((id) => EXPLORE_SORTS[id].label.toLowerCase()),
+);
+const defaultSortText = EXPLORE_SORTS[DEFAULT_EXPLORE_SORT].label.toLowerCase();
 
 // The word range and count come from GET /api/catalogue, never typed here.
 const { catalogue } = useCatalogue();
@@ -59,7 +68,11 @@ const features = computed(() => [
   {
     title: "Explore by How Words Are Built",
     description:
-      "`/explore` searches every word that has opened — by the word, its reading (katakana, hiragana or romaji, so `taberu` finds 食べる) or its meaning — and narrows by JLPT level, layer (including “not stated”), process, part of speech, how common JMdict says the word is, or the pattern of its pitch accent (flat, head-high, middle-high, tail-high, or none shown). Pick several options in a group and choose whether a word needs any or all of them. Each option shows how many words it would leave, the list shows the newest matches with “Show more” for the rest, and the filters live in the URL so a search can be shared. When nothing matches, “Clear filters” resets the search and every filter at once. Upcoming words are never searched.",
+      "`/explore` searches every word that has opened — by the word, its reading (katakana, hiragana or romaji, so `taberu` finds 食べる) or its meaning — and narrows by JLPT level, layer (including “not stated”), process, part of speech, how common JMdict says the word is, or the pattern of its pitch accent (flat, head-high, middle-high, tail-high, or none shown). Pick several options in a group and choose whether a word needs any or all of them. Each option shows how many words it would leave. The list is in the order “Sort by” gives (" +
+      exploreSortText +
+      "; " +
+      defaultSortText +
+      " unless another is picked), with “Show more” for the rest, and the filters and the order live in the URL so a search can be shared. The order is not a filter. When nothing matches, “Clear filters” resets the search, every filter and the order at once. Upcoming words are never searched.",
   },
   {
     title: "Patterns Across the Vocabulary",

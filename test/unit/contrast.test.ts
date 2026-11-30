@@ -321,9 +321,20 @@ describe("non-text contrast", () => {
     expect(bare).toEqual([]);
 
     // A text box with a border draws it in the measured step, light and dark.
+    // A field takes the shared FIELD_CLASS (app/utils/chip.ts) by :class, so
+    // its classes are resolved from there as well as from the literal class.
+    const fieldClass = /export const FIELD_CLASS =\s*"([^"]*)"/.exec(
+      appFiles(/\.ts$/).find(({ path }) => path.endsWith("utils/chip.ts"))!
+        .text,
+    )![1]!;
     const fields = files.flatMap(({ path, text }) =>
-      [...text.matchAll(/<input\b[^>]*?class="([^"]*)"/g)]
-        .map((m) => m[1]!)
+      [...text.matchAll(/<input\b[^>]*>/g)]
+        .map((m) => {
+          const literal = /\sclass="([^"]*)"/.exec(m[0])?.[1] ?? "";
+          return /:class="FIELD_CLASS"/.test(m[0])
+            ? `${literal} ${fieldClass}`
+            : literal;
+        })
         .filter((c) => /(^|\s)border(\s|$)/.test(c))
         .map((c) => ({ path, c })),
     );

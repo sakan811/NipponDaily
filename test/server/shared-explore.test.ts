@@ -1,6 +1,17 @@
 import { describe, it, expect } from "vitest";
-import { exploreWords, foldForSearch, searchFor } from "~~/shared/explore";
-import { frequencyOf, posGroupsOf } from "~~/shared/word-labels";
+import {
+  exploreEntries,
+  exploreWords,
+  foldForSearch,
+  searchFor,
+} from "~~/shared/explore";
+import type { ExploreSort, WordEntry } from "~~/types/index";
+import {
+  EXPLORE_SORT_IDS,
+  frequencyOf,
+  posGroupsOf,
+} from "~~/shared/word-labels";
+import { EXPLORE_PAGE_SIZE } from "~~/shared/limits";
 import { pitchTypesOf } from "~/app/utils/pitch";
 import { WORD_ENTRIES } from "~~/shared/words";
 
@@ -298,5 +309,127 @@ describe("exploreWords limit", () => {
       all.words.slice(0, 2).map((w) => w.date),
     );
     expect(some.facets).toEqual(all.facets);
+  });
+});
+
+describe("exploreWords sort", () => {
+  const datesOf = (r: { words: { date: string }[] }) =>
+    r.words.map((w) => w.date);
+  /** ISO dates compare as strings, so this is the calendar order. */
+  const byDate = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+  /** Katakana to hiragana by hand: the katakana block sits 0x60 above the hiragana.
+   *  Deliberately not shared/japanese.ts: this is an independent oracle for the sort. */
+  const hira = (s: string) =>
+    s.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+  /** N5 is -5, N1 is -1, so ascending puts the easiest level first. */
+  const levelRank = (level: string) => -Number(level.slice(1));
+  /** Each order written out by hand; every tie is broken by date, oldest first. */
+  const ORDER: Record<ExploreSort, (a: WordEntry, b: WordEntry) => number> = {
+    newest: (a, b) => byDate(b.date, a.date),
+    oldest: (a, b) => byDate(a.date, b.date),
+    easiest: (a, b) =>
+      levelRank(a.level) - levelRank(b.level) || byDate(a.date, b.date),
+    reading: (a, b) =>
+      hira(a.kana).localeCompare(hira(b.kana), "ja") || byDate(a.date, b.date),
+  };
+
+  it("newest first is the default, and sort=newest is the same list", () => {
+    const expected = open.map((e) => e.date).sort((a, b) => byDate(b, a));
+
+    expect(datesOf(exploreWords({}, TODAY))).toEqual(expected);
+    expect(datesOf(exploreWords({ sort: "newest" }, TODAY))).toEqual(expected);
+  });
+
+  it("oldest first lists the earliest opening date first", () => {
+    expect(datesOf(exploreWords({ sort: "oldest" }, TODAY))).toEqual(
+      open.map((e) => e.date).sort(byDate),
+    );
+  });
+
+  it("easiest first puts N5 first through N1, each level oldest first", () => {
+    const expected = [...open]
+      .sort(
+        (a, b) =>
+          levelRank(a.level) - levelRank(b.level) || byDate(a.date, b.date),
+      )
+      .map((e) => e.date);
+    const got = exploreWords({ sort: "easiest" }, TODAY).words;
+
+    expect(got.map((w) => w.date)).toEqual(expected);
+    // Within one level the dates run oldest first, and the levels never go back.
+    const levels = got.map((w) => levelRank(w.level));
+    expect(levels).toEqual([...levels].sort((a, b) => a - b));
+  });
+
+  it("reading orders by the kana with katakana read as hiragana, ties oldest first", () => {
+    const expected = [...open]
+      .sort(
+        (a, b) =>
+          hira(a.kana).localeCompare(hira(b.kana), "ja") ||
+          byDate(a.date, b.date),
+      )
+      .map((e) => e.date);
+
+    expect(datesOf(exploreWords({ sort: "reading" }, TODAY))).toEqual(expected);
+
+    // Two open words with the same reading are told apart by date, oldest first.
+    const sameReading = open.find((e) =>
+      open.some((o) => o !== e && hira(o.kana) === hira(e.kana)),
+    );
+    expect(sameReading).toBeDefined();
+    const tied = open
+      .filter((o) => hira(o.kana) === hira(sameReading!.kana))
+      .map((o) => o.date)
+      .sort(byDate);
+    const order = datesOf(exploreWords({ sort: "reading" }, TODAY));
+    const positions = tied.map((d) => order.indexOf(d));
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+  });
+
+  it("filters first, then sorts the matches", () => {
+    const rendaku = open
+      .filter((e) => e.processes.includes("rendaku"))
+      .map((e) => e.date)
+      .sort(byDate);
+
+    expect(
+      datesOf(exploreWords({ process: ["rendaku"], sort: "oldest" }, TODAY)),
+    ).toEqual(rendaku);
+  });
+
+  it.each(EXPLORE_SORT_IDS)(
+    "%s: a limit keeps the first matches in that order and still counts all",
+    (sort) => {
+      const all = exploreWords({ sort }, TODAY);
+      for (const n of [1, EXPLORE_PAGE_SIZE, EXPLORE_PAGE_SIZE * 2]) {
+        const page = exploreWords({ sort }, TODAY, n);
+        // Show more asks for a longer limit of the same order, so each page is a prefix.
+        expect(datesOf(page)).toEqual(datesOf(all).slice(0, n));
+        expect(page.count).toBe(all.count);
+      }
+    },
+  );
+
+  it("the sort leaves the count, total and every facet alone", () => {
+    const base = exploreWords({ level: ["N5"] }, TODAY);
+    for (const sort of EXPLORE_SORT_IDS) {
+      const r = exploreWords({ level: ["N5"], sort }, TODAY);
+      expect(r.count).toBe(base.count);
+      expect(r.total).toBe(base.total);
+      expect(r.facets).toEqual(base.facets);
+    }
+  });
+
+  it("is deterministic: the input order does not change the answer, and the entries stay in their own order", () => {
+    const before = WORD_ENTRIES.map((e) => e.date);
+    const reversed = [...open].reverse();
+    const rotated = [...open.slice(1), open[0]!];
+    for (const sort of EXPLORE_SORT_IDS) {
+      const expected = [...open].sort(ORDER[sort]).map((e) => e.date);
+      expect(datesOf(exploreWords({ sort }, TODAY))).toEqual(expected);
+      expect(datesOf(exploreEntries(reversed, { sort }))).toEqual(expected);
+      expect(datesOf(exploreEntries(rotated, { sort }))).toEqual(expected);
+    }
+    expect(WORD_ENTRIES.map((e) => e.date)).toEqual(before);
   });
 });

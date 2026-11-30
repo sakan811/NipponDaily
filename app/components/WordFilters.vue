@@ -44,6 +44,29 @@
         />
       </div>
 
+      <div class="space-y-1">
+        <label
+          for="explore-sort"
+          class="block text-sm text-stone-900 dark:text-white"
+          >Sort by</label
+        >
+        <select
+          id="explore-sort"
+          data-testid="explore-sort"
+          :value="sort"
+          class="min-h-11 w-full sm:max-w-xs px-3 py-2 text-base text-stone-900 dark:text-white"
+          :class="FIELD_CLASS"
+          @change="onSortChange"
+        >
+          <option v-for="id in EXPLORE_SORT_IDS" :key="id" :value="id">
+            {{ EXPLORE_SORTS[id].label }}
+          </option>
+        </select>
+        <p class="text-xs text-stone-600 dark:text-stone-400 max-w-md">
+          {{ EXPLORE_SORTS[sort].description }}
+        </p>
+      </div>
+
       <div
         class="flex flex-wrap gap-2"
         role="group"
@@ -168,11 +191,15 @@ import { computed, onBeforeUnmount, ref, watch } from "vue";
 import ClearFiltersButton from "./ClearFiltersButton.vue";
 import HintList from "./HintList.vue";
 import SearchField from "./SearchField.vue";
-import { chipClass as chip } from "../utils/chip";
+import { FIELD_CLASS, chipClass as chip } from "../utils/chip";
 import { PITCH_TYPES, PITCH_UNSTATED } from "../utils/pitch";
 import { partPath } from "../utils/seo";
 import { STRATUM_DOT } from "../utils/stratum";
+import { activeFilterKeys } from "~~/shared/explore-query";
 import {
+  DEFAULT_EXPLORE_SORT,
+  EXPLORE_SORT_IDS,
+  EXPLORE_SORTS,
   FREQUENCY_GROUPS,
   POS_GROUPS,
   STRATUM_UNSTATED,
@@ -183,6 +210,7 @@ import type {
   ExploreFacets,
   ExploreFilters,
   ExploreMatch,
+  ExploreSort,
   StratumKey,
 } from "~~/types/index";
 
@@ -240,7 +268,12 @@ watch(
   },
 );
 
-const activeCount = computed(() => Object.keys(props.modelValue).length);
+/** The order of the list; the default when the filters name none. */
+const sort = computed<ExploreSort>(
+  () => props.modelValue.sort ?? DEFAULT_EXPLORE_SORT,
+);
+// The sort orders the list, it does not narrow it, so it is not counted as a filter.
+const activeCount = computed(() => activeFilterKeys(props.modelValue).length);
 const active = computed(() => activeCount.value > 0);
 const open = ref(props.startOpen || active.value);
 const matchMode = computed<ExploreMatch>(() => props.modelValue.match ?? "any");
@@ -374,6 +407,19 @@ const removePart = (): void => {
 
 const setMatch = (match: ExploreMatch): void => {
   set({ ...props.modelValue, match: match === "all" ? "all" : undefined });
+};
+
+/** The default order is left out of the filters, so it is never written into the URL. */
+const setSort = (value: string): void => {
+  const next =
+    EXPLORE_SORT_IDS.find((id) => id === value) ?? DEFAULT_EXPLORE_SORT;
+  set({
+    ...props.modelValue,
+    sort: next === DEFAULT_EXPLORE_SORT ? undefined : next,
+  });
+};
+const onSortChange = (event: Event): void => {
+  setSort((event.target as HTMLSelectElement).value);
 };
 
 let timer: ReturnType<typeof setTimeout> | undefined;
