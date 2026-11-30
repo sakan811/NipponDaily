@@ -23,6 +23,7 @@
       </div>
 
       <WordFilters
+        ref="filtersPanel"
         v-model="filters"
         class="mt-10"
         start-open
@@ -126,6 +127,11 @@
           No word that has opened matches all of those. Remove a filter to widen
           the search.
         </p>
+        <ClearFiltersButton
+          v-if="anyActive && !shown.words.length"
+          data-testid="explore-empty-clear"
+          @click="filtersPanel?.clear()"
+        />
 
         <p class="pt-6 text-xs text-stone-600 dark:text-stone-400 max-w-2xl">
           Only words that have opened are searched. A layer is shown only when
@@ -149,6 +155,7 @@ import AppShell from "../components/AppShell.vue";
 import { computed, ref, shallowRef, watch } from "vue";
 import { useRoute, useRouter } from "#app";
 import TrendingFallback from "../components/TrendingFallback.vue";
+import ClearFiltersButton from "../components/ClearFiltersButton.vue";
 import WordFilters from "../components/WordFilters.vue";
 import { useExplore } from "../composables/useExplore";
 import { usePageSeo } from "../composables/usePageSeo";
@@ -163,6 +170,9 @@ const route = useRoute();
 const router = useRouter();
 
 const filters = ref<ExploreFilters>(filtersFromQuery(route.query));
+/** Any filter or search text in the URL: the empty state offers to clear them. */
+const anyActive = computed(() => Object.keys(filters.value).length > 0);
+const filtersPanel = ref<InstanceType<typeof WordFilters> | null>(null);
 
 /** How many matches are listed; "Show more" raises it, a new filter resets it. */
 const limit = ref(EXPLORE_PAGE_SIZE);

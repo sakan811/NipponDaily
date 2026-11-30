@@ -44,7 +44,7 @@ const wordsFeature = computed(() => {
   const base =
     "The front page shows one word, the same for every reader, and a new one opens at midnight in Japan (JST), all from the JLPT " +
     JLPT_RANGE +
-    " vocabulary, first the words chosen for their origin, then the rest, easiest list first, and last the words that share a spelling with an earlier one, easiest list first again. Each section shows what its source holds for the word and otherwise says the data is missing: the origin needs a Wiktionary Etymology section, the pitch accent an accent list and a second dictionary that agree, the sentences a Tatoeba match.";
+    " vocabulary, first the words chosen for their origin, then the rest, easiest list first, and last the words that share a spelling with an earlier one, easiest list first again. A search box under it sends you to Explore for the words that match. Each section shows what its source holds for the word and otherwise says the data is missing: the origin needs a Wiktionary Etymology section, the pitch accent an accent list and a second dictionary that agree, the sentences a Tatoeba match.";
   const c = catalogue.value;
   return c
     ? `${base} ${c.total} words are written, ${rangeMonthsText(c)}, and ${c.open} have opened so far.`
@@ -59,7 +59,7 @@ const features = computed(() => [
   {
     title: "Explore by How Words Are Built",
     description:
-      "`/explore` searches every word that has opened — by the word, its reading (katakana, hiragana or romaji, so `taberu` finds 食べる) or its meaning — and narrows by JLPT level, layer (including “not stated”), process, part of speech, how common JMdict says the word is, or the pattern of its pitch accent (flat, head-high, middle-high, tail-high, or none shown). Pick several options in a group and choose whether a word needs any or all of them. Each option shows how many words it would leave, the list shows the newest matches with “Show more” for the rest, and the filters live in the URL so a search can be shared. Upcoming words are never searched.",
+      "`/explore` searches every word that has opened — by the word, its reading (katakana, hiragana or romaji, so `taberu` finds 食べる) or its meaning — and narrows by JLPT level, layer (including “not stated”), process, part of speech, how common JMdict says the word is, or the pattern of its pitch accent (flat, head-high, middle-high, tail-high, or none shown). Pick several options in a group and choose whether a word needs any or all of them. Each option shows how many words it would leave, the list shows the newest matches with “Show more” for the rest, and the filters live in the URL so a search can be shared. When nothing matches, “Clear filters” resets the search and every filter at once. Upcoming words are never searched.",
   },
   {
     title: "Patterns Across the Vocabulary",
@@ -158,7 +158,7 @@ const features = computed(() => [
   {
     title: "Kana Reference",
     description:
-      "A hiragana/katakana chart with romaji and shape mnemonics at `/kana`, laid out as 学業守 omamori charms and ema plaques.",
+      "A hiragana/katakana chart with romaji and shape mnemonics at `/kana`, laid out as 学業守 omamori charms and ema plaques. Each kana in the main chart links to the words that use it in Explore.",
   },
   {
     title: "Nothing Stored About You",

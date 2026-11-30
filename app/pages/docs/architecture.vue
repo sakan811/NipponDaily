@@ -131,8 +131,10 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         frame each), <code>RelatedWords</code>, <code>WordReferences</code> (the
         words JMdict points a sense at), <code>SoundAlikes</code> (the words
         read alike, with their accents), <code>WordFilters</code> (the filter
-        form of Explore), <code>HintList</code> (the one-line explanations under
-        a control or a section), <code>AppHeader</code>, <code>AppFooter</code>,
+        form of Explore), <code>SearchField</code> (the search box of the front
+        page and Explore), <code>ClearFiltersButton</code> (Explore's reset),
+        <code>HintList</code> (the one-line explanations under a control or a
+        section), <code>AppHeader</code>, <code>AppFooter</code>,
         <code>AppShell</code> (the header, backdrop and footer every page sits
         in), <code>DocsBook</code> (a docs page), <code>DocDiagram</code>,
         <code>SeasonButton</code>, <code>BgmControl</code>,

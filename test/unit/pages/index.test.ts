@@ -1,8 +1,10 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
+import { useRouter } from "#app";
 import IndexPage from "~/app/pages/index.vue";
 import { WORD_ENTRIES } from "~~/shared/words";
 import { DOC_CHAPTERS, docPath } from "~~/shared/docs";
+import { MAX_QUERY_LENGTH } from "~~/shared/limits";
 
 const entry = WORD_ENTRIES.find((e) => e.date === "2010-02-08")!;
 
@@ -13,11 +15,15 @@ const payload = {
 };
 
 describe("Index Page (Landing)", () => {
+  const push = vi.fn();
+
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2010-02-08T03:00:00Z"));
     (global as any).$fetch.mockReset();
     (global as any).$fetch.mockResolvedValue(payload);
+    push.mockReset();
+    vi.mocked(useRouter).mockReturnValue({ push, replace: vi.fn() } as any);
   });
 
   afterEach(() => {
@@ -180,6 +186,53 @@ describe("Index Page (Landing)", () => {
 
     expect(wrapper.find('[data-testid="today-term"]').attributes("lang")).toBe(
       "ja",
+    );
+  });
+
+  it("puts the word of the day right under the heading, the explanation and the steps after it", () => {
+    const wrapper = mount(IndexPage);
+
+    const h1 = wrapper.find("h1").element;
+    const today = wrapper.find('[aria-labelledby="today-heading"]').element;
+    const explain = wrapper.find("main > div.mt-14 p").element;
+    const steps = wrapper.find('[data-testid="how-it-works"]').element;
+    const follows = (a: Element, b: Element) =>
+      (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+
+    expect(follows(h1, today)).toBe(true);
+    expect(follows(today, explain)).toBe(true);
+    expect(follows(explain, steps)).toBe(true);
+  });
+
+  it("sends a front-page search to Explore's URL on the client, and ignores an empty one", async () => {
+    const wrapper = mount(IndexPage);
+    await flushPromises();
+    const input = wrapper.find('[data-testid="front-search-input"]');
+    const requestsBefore = (global as any).$fetch.mock.calls.length;
+
+    await input.setValue("  taberu  ");
+    await wrapper.find('[data-testid="front-search"]').trigger("submit");
+    expect(push).toHaveBeenLastCalledWith("/explore?q=taberu");
+
+    await input.setValue("   ");
+    await wrapper.find('[data-testid="front-search"]').trigger("submit");
+    expect(push).toHaveBeenCalledTimes(1);
+    expect((global as any).$fetch.mock.calls.length).toBe(requestsBefore);
+  });
+
+  it("labels the search box and caps what it sends at the query limit", async () => {
+    const wrapper = mount(IndexPage);
+    await flushPromises();
+
+    const label = wrapper.find('label[for="front-search-q"]');
+    expect(label.text()).toBe("Search the words");
+    const input = wrapper.find("#front-search-q");
+    expect(input.attributes("maxlength")).toBe(String(MAX_QUERY_LENGTH));
+
+    await input.setValue("a".repeat(MAX_QUERY_LENGTH + 10));
+    await wrapper.find('[data-testid="front-search"]').trigger("submit");
+    expect(push).toHaveBeenLastCalledWith(
+      `/explore?q=${"a".repeat(MAX_QUERY_LENGTH)}`,
     );
   });
 });

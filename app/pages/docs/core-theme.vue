@@ -109,7 +109,8 @@
     <p>
       The front page shows one word, and which word depends only on the date, so
       any reader gets the same complete page. It is a way in, not the whole app:
-      a reader may open it daily, or never, and go straight to Explore. A word's
+      a reader may open it daily, or never, and go straight to Explore, or to a
+      search box under the word that only asks Explore for its answer. A word's
       own page is at <code>/words/&lt;date&gt;</code>, the day it first opened;
       that address is its permanent link, and nothing in the app lists or steps
       through dates.

@@ -19,36 +19,7 @@
             >every JLPT word.</span
           >
         </h1>
-
-        <p
-          class="text-base sm:text-lg leading-relaxed text-stone-600 dark:text-stone-400 max-w-2xl mx-auto font-body-serif"
-        >
-          NipponDaily is a web app of linguistic data on the JLPT
-          {{ JLPT_RANGE }} words, to browse a little each day. Every word shows
-          what its sources say: the reading, meaning and pitch accent, example
-          sentences, and the kanji it is written with. Where a dictionary
-          records how the word was built, such as its parts, its layer of the
-          vocabulary and the sound changes behind it, that is shown too, quoted
-          and linked. Where the sources are silent, the page says so instead of
-          guessing.
-        </p>
       </div>
-
-      <!-- How it works -->
-      <ol
-        data-testid="how-it-works"
-        class="mt-10 max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-4 text-center font-sans"
-        aria-label="How it works"
-      >
-        <li v-for="(step, idx) in howItWorks" :key="idx" class="space-y-1">
-          <p class="kicker text-primary-600 dark:text-primary-400">
-            {{ step.title }}
-          </p>
-          <p class="text-sm text-stone-600 dark:text-stone-400">
-            {{ step.text }}
-          </p>
-        </li>
-      </ol>
 
       <!-- Today's word -->
       <section class="mt-14 max-w-3xl mx-auto" aria-labelledby="today-heading">
@@ -136,7 +107,65 @@
             class="px-6 py-3 font-medium tracking-wide"
           />
         </div>
+
+        <!-- Search asks Explore for its answer; nothing is sent or stored here. -->
+        <form
+          data-testid="front-search"
+          role="search"
+          aria-label="Search the words"
+          class="max-w-xl mx-auto pt-8 flex flex-col sm:flex-row gap-3"
+          @submit.prevent="searchWords"
+        >
+          <SearchField
+            id="front-search-q"
+            v-model="query"
+            name="q"
+            label="Search the words"
+            testid="front-search-input"
+            placeholder="A word, its reading (kana or romaji) or its meaning"
+          />
+          <UButton
+            data-testid="front-search-submit"
+            type="submit"
+            label="Search"
+            color="primary"
+            variant="outline"
+            class="min-h-11"
+          />
+        </form>
       </section>
+
+      <!-- Longer explanation, below the day's word -->
+      <div class="mt-14 text-center max-w-3xl mx-auto">
+        <p
+          class="text-base sm:text-lg leading-relaxed text-stone-600 dark:text-stone-400 max-w-2xl mx-auto font-body-serif"
+        >
+          NipponDaily is a web app of linguistic data on the JLPT
+          {{ JLPT_RANGE }} words, to browse a little each day. Every word shows
+          what its sources say: the reading, meaning and pitch accent, example
+          sentences, and the kanji it is written with. Where a dictionary
+          records how the word was built, such as its parts, its layer of the
+          vocabulary and the sound changes behind it, that is shown too, quoted
+          and linked. Where the sources are silent, the page says so instead of
+          guessing.
+        </p>
+      </div>
+
+      <!-- How it works -->
+      <ol
+        data-testid="how-it-works"
+        class="mt-10 max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-4 text-center font-sans"
+        aria-label="How it works"
+      >
+        <li v-for="(step, idx) in howItWorks" :key="idx" class="space-y-1">
+          <p class="kicker text-primary-600 dark:text-primary-400">
+            {{ step.title }}
+          </p>
+          <p class="text-sm text-stone-600 dark:text-stone-400">
+            {{ step.text }}
+          </p>
+        </li>
+      </ol>
 
       <div class="rule-double my-16 sm:my-24" />
 
@@ -260,17 +289,30 @@
 </template>
 
 <script setup lang="ts">
+import { ref } from "vue";
 import AppShell from "../components/AppShell.vue";
+import SearchField from "../components/SearchField.vue";
 import TrendingFallback from "../components/TrendingFallback.vue";
+import { useRouter } from "#app";
 import { useDailyWord } from "../composables/useDailyWord";
 import { usePageSeo } from "../composables/usePageSeo";
-import { shareImagePath, wordTitle } from "../utils/seo";
+import { explorePath, shareImagePath, wordTitle } from "../utils/seo";
 import { formatLongDate } from "../utils/date";
 import { JLPT_RANGE } from "~~/shared/jlpt";
+import { filtersFromQuery } from "~~/shared/explore-query";
 import { LICENCES } from "~~/shared/sources";
 import { DOC_CHAPTERS, chapterNumber, docPath } from "~~/shared/docs";
 
 const { payload, loading, error, refresh } = useDailyWord();
+
+const router = useRouter();
+const query = ref("");
+
+/** Sends the reader to Explore's answer for the text; nothing is fetched or kept here. */
+const searchWords = (): void => {
+  const { q } = filtersFromQuery({ q: query.value });
+  if (q) void router.push(explorePath({ q }));
+};
 
 usePageSeo({
   title: "Linguistic data on JLPT words, with its sources",
@@ -288,7 +330,7 @@ usePageSeo({
 const howItWorks = [
   {
     title: "1 · Today's word",
-    text: "The front page opens one word, new every day at midnight in Japan. Today's is below.",
+    text: "The front page opens one word, new every day at midnight in Japan. Today's is above.",
   },
   {
     title: "2 · Read what is known",

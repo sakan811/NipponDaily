@@ -29,25 +29,17 @@
       @submit.prevent="applySearch"
     >
       <div class="flex flex-col sm:flex-row gap-3">
-        <label class="sr-only" for="word-filter-q">Search words</label>
-        <input
+        <SearchField
           id="word-filter-q"
           v-model="text"
-          data-testid="explore-search"
-          type="search"
-          :maxlength="MAX_QUERY_LENGTH"
-          autocomplete="off"
+          label="Search words"
+          testid="explore-search"
           placeholder="Search a word, its reading (kana or romaji), or its meaning"
-          class="flex-1 border border-stone-500 bg-white dark:bg-stone-900/50 px-4 py-2.5 font-body-serif text-base focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30"
-          @input="onType"
+          @update:model-value="onType"
         />
-        <UButton
+        <ClearFiltersButton
           v-if="active"
           data-testid="explore-clear"
-          label="Clear filters"
-          color="secondary"
-          variant="outline"
-          size="sm"
           @click="clear"
         />
       </div>
@@ -173,12 +165,13 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
+import ClearFiltersButton from "./ClearFiltersButton.vue";
 import HintList from "./HintList.vue";
+import SearchField from "./SearchField.vue";
 import { chipClass as chip } from "../utils/chip";
 import { PITCH_TYPES, PITCH_UNSTATED } from "../utils/pitch";
 import { partPath } from "../utils/seo";
 import { STRATUM_DOT } from "../utils/stratum";
-import { MAX_QUERY_LENGTH } from "~~/shared/limits";
 import {
   FREQUENCY_GROUPS,
   POS_GROUPS,
@@ -399,6 +392,9 @@ const clear = (): void => {
   text.value = "";
   set({});
 };
+
+// The page's empty state offers the same reset, so it calls this rather than copy it.
+defineExpose({ clear });
 </script>
 
 <style scoped>
