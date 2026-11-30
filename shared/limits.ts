@@ -12,6 +12,10 @@ export const MAX_QUERY_LENGTH = 50;
  *  The list is every word that has opened, so it grows by one each day. */
 export const EXPLORE_PAGE_SIZE = 100;
 
+/** The most words one Explore request lists (`limit`), so a request cannot
+ *  pull the whole list; a larger `limit` is a `400`. "Show more" stops here. */
+export const MAX_EXPLORE_LIMIT = 500;
+
 /** The longest part text the API accepts (the longest in the data is far shorter). */
 export const MAX_PART_LENGTH = 12;
 

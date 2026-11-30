@@ -95,11 +95,14 @@
           class="flex flex-wrap items-center gap-3"
         >
           <UButton
+            v-if="limit < MAX_EXPLORE_LIMIT"
             data-testid="explore-more"
             color="neutral"
             variant="outline"
             :loading="loading"
-            @click="limit += EXPLORE_PAGE_SIZE"
+            @click="
+              limit = Math.min(limit + EXPLORE_PAGE_SIZE, MAX_EXPLORE_LIMIT)
+            "
           >
             Show more
           </UButton>
@@ -143,7 +146,7 @@ import { usePageSeo } from "../composables/usePageSeo";
 import { formatLongDate } from "../utils/date";
 import { STRATUM_DOT } from "../utils/stratum";
 import { filtersFromQuery, queryFromFilters } from "~~/shared/explore-query";
-import { EXPLORE_PAGE_SIZE } from "~~/shared/limits";
+import { EXPLORE_PAGE_SIZE, MAX_EXPLORE_LIMIT } from "~~/shared/limits";
 import { WORD_STRATA } from "~~/shared/word-labels";
 import type { ExploreFilters } from "~~/types/index";
 
