@@ -135,7 +135,11 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         form of Explore), <code>SearchField</code> (the search box of the front
         page and Explore), <code>ClearFiltersButton</code> (Explore's reset),
         <code>HintList</code> (the one-line explanations under a control or a
-        section), <code>AppHeader</code>, <code>AppFooter</code>,
+        section), <code>PageHero</code> (the kicker, title, rule and lede at the
+        top of a page), <code>GroupedIndex</code> (the parts and kanji indexes,
+        split into the recurring and the once-seen),
+        <code>PageSkeleton</code> (the placeholder while a page's data loads),
+        <code>AppHeader</code>, <code>AppFooter</code>,
         <code>AppShell</code> (the header, backdrop and footer every page sits
         in), <code>DocsBook</code> (a docs page), <code>DocDiagram</code>,
         <code>SeasonButton</code>, <code>BgmControl</code>,

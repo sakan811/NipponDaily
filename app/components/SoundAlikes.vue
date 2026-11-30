@@ -1,9 +1,6 @@
 <template>
   <section class="space-y-4" aria-labelledby="sound-alikes-heading">
-    <h2
-      id="sound-alikes-heading"
-      class="text-2xl font-serif font-bold text-stone-900 dark:text-white"
-    >
+    <h2 id="sound-alikes-heading" class="section-title">
       Also read <span lang="ja">{{ entry.kana }}</span>
     </h2>
     <p class="text-sm text-stone-600 dark:text-stone-400 max-w-3xl">
@@ -20,20 +17,13 @@
         v-for="w in rows"
         :key="w.date"
         :data-testid="w.self ? 'sound-alike-self' : 'sound-alike'"
-        class="season-box border bg-white dark:bg-stone-900/50 px-4 py-3 space-y-1"
-        :class="
-          w.self
-            ? 'border-primary-500/60'
-            : 'border-stone-300 dark:border-stone-700'
-        "
+        class="season-box season-surface px-4 py-3 space-y-1"
+        :class="w.self ? 'border-primary-500/60' : ''"
       >
         <p class="flex flex-wrap items-baseline gap-x-3">
-          <span
-            v-if="w.self"
-            lang="ja"
-            class="text-2xl font-serif font-bold text-stone-900 dark:text-white"
-            >{{ w.term }}</span
-          >
+          <span v-if="w.self" lang="ja" class="section-title">{{
+            w.term
+          }}</span>
           <NuxtLink
             v-else
             :to="`/words/${w.date}`"

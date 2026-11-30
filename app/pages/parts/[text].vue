@@ -61,7 +61,7 @@
             <li v-for="(use, n) in group.uses" :key="`${use.word.date}-${n}`">
               <div
                 data-testid="part-use"
-                class="season-box border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900/50 px-4 py-3"
+                class="season-box season-surface px-4 py-3"
               >
                 <NuxtLink
                   :to="`/words/${use.word.date}`"
@@ -112,10 +112,7 @@
           class="space-y-3"
           aria-labelledby="also-heading"
         >
-          <h2
-            id="also-heading"
-            class="text-2xl font-serif font-bold text-stone-900 dark:text-white"
-          >
+          <h2 id="also-heading" class="section-title">
             Also written with {{ part.text }}
           </h2>
           <p class="text-sm text-stone-600 dark:text-stone-400 max-w-2xl">
@@ -127,7 +124,7 @@
             <li v-for="w in part.alsoIn" :key="w.date">
               <NuxtLink
                 :to="`/words/${w.date}`"
-                class="season-chip inline-block border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900/50 px-3 py-1 hover:border-primary-500 transition-colors"
+                class="season-chip season-card inline-block px-3 py-1"
               >
                 <span class="font-serif text-lg">{{ w.term }}</span>
                 <span class="ml-2 text-xs text-stone-600 dark:text-stone-400">{{

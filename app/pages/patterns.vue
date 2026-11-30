@@ -4,22 +4,11 @@
       id="main"
       class="relative z-10 container mx-auto px-4 max-w-5xl py-16 flex-1"
     >
-      <div class="max-w-2xl space-y-4">
-        <p class="kicker text-primary-600 dark:text-primary-400">Patterns</p>
-        <h1
-          class="text-4xl sm:text-5xl font-serif font-bold tracking-tight text-stone-900 dark:text-white leading-tight"
-        >
-          What the vocabulary is made of
-        </h1>
-        <div class="rule-double max-w-[120px]" />
-        <p
-          class="text-base sm:text-lg leading-relaxed text-stone-600 dark:text-stone-400 font-body-serif"
-        >
-          The same entries, counted across words instead of read one at a time:
-          which layer of the vocabulary they come from, how the JLPT levels
-          differ, and which processes keep turning up together.
-        </p>
-      </div>
+      <PageHero kicker="Patterns" title="What the vocabulary is made of">
+        The same entries, counted across words instead of read one at a time:
+        which layer of the vocabulary they come from, how the JLPT levels
+        differ, and which processes keep turning up together.
+      </PageHero>
 
       <TrendingFallback
         v-if="error"
@@ -38,7 +27,7 @@
           <div
             v-for="stat in totals"
             :key="stat.label"
-            class="season-box border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900/50 px-4 py-3"
+            class="season-box season-surface px-4 py-3"
           >
             <dt class="kicker text-stone-600 dark:text-stone-400">
               {{ stat.label }}
@@ -65,12 +54,7 @@
 
         <!-- Layers -->
         <section class="mt-10 space-y-4" aria-labelledby="layers-heading">
-          <h2
-            id="layers-heading"
-            class="text-2xl font-serif font-bold text-stone-900 dark:text-white"
-          >
-            Layers
-          </h2>
+          <h2 id="layers-heading" class="section-title">Layers</h2>
           <ul data-testid="pattern-strata" class="space-y-2">
             <li v-for="s in patterns.strata" :key="s.value">
               <NuxtLink
@@ -100,10 +84,7 @@
 
         <!-- Levels × layers -->
         <section class="mt-12 space-y-4" aria-labelledby="levels-heading">
-          <h2
-            id="levels-heading"
-            class="text-2xl font-serif font-bold text-stone-900 dark:text-white"
-          >
+          <h2 id="levels-heading" class="section-title">
             Each JLPT level, by layer
           </h2>
           <p
@@ -149,12 +130,7 @@
 
         <!-- Processes -->
         <section class="mt-12 space-y-4" aria-labelledby="processes-heading">
-          <h2
-            id="processes-heading"
-            class="text-2xl font-serif font-bold text-stone-900 dark:text-white"
-          >
-            Processes
-          </h2>
+          <h2 id="processes-heading" class="section-title">Processes</h2>
           <p
             class="text-stone-600 dark:text-stone-400 font-body-serif max-w-2xl"
           >
@@ -211,10 +187,7 @@
           class="mt-12 space-y-4"
           aria-labelledby="pairs-heading"
         >
-          <h2
-            id="pairs-heading"
-            class="text-2xl font-serif font-bold text-stone-900 dark:text-white"
-          >
+          <h2 id="pairs-heading" class="section-title">
             Processes that travel together
           </h2>
           <ul
@@ -224,7 +197,7 @@
             <li
               v-for="pair in patterns.pairs"
               :key="`${pair.a}-${pair.b}`"
-              class="season-box border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900/50 px-4 py-3"
+              class="season-box season-surface px-4 py-3"
             >
               <p class="flex items-baseline justify-between gap-3">
                 <span class="font-semibold"
@@ -258,10 +231,7 @@
           class="mt-12 space-y-4"
           aria-labelledby="combinations-heading"
         >
-          <h2
-            id="combinations-heading"
-            class="text-2xl font-serif font-bold text-stone-900 dark:text-white"
-          >
+          <h2 id="combinations-heading" class="section-title">
             Three or more together
           </h2>
           <p
@@ -278,7 +248,7 @@
             <li
               v-for="combo in patterns.combinations"
               :key="combinationKey(combo)"
-              class="season-box border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900/50 px-4 py-3"
+              class="season-box season-surface px-4 py-3"
             >
               <p class="flex items-baseline justify-between gap-3">
                 <NuxtLink
@@ -313,10 +283,7 @@
           class="mt-12 space-y-4"
           aria-labelledby="rendaku-heading"
         >
-          <h2
-            id="rendaku-heading"
-            class="text-2xl font-serif font-bold text-stone-900 dark:text-white"
-          >
+          <h2 id="rendaku-heading" class="section-title">
             Readings that change inside a word
           </h2>
           <p
@@ -390,7 +357,7 @@
             v-for="group in otherChanges"
             :key="group.id"
             :data-testid="`rendaku-${group.id}`"
-            class="season-box border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900/50 px-4 py-3"
+            class="season-box season-surface px-4 py-3"
           >
             <p class="font-semibold">{{ group.title }}</p>
             <p class="text-sm text-stone-600 dark:text-stone-400">
@@ -427,10 +394,7 @@
           class="mt-12 space-y-4"
           aria-labelledby="pitch-heading"
         >
-          <h2
-            id="pitch-heading"
-            class="text-2xl font-serif font-bold text-stone-900 dark:text-white"
-          >
+          <h2 id="pitch-heading" class="section-title">
             How the pitch falls, by layer
           </h2>
           <p
@@ -493,10 +457,7 @@
           class="mt-12 space-y-4"
           aria-labelledby="lengths-heading"
         >
-          <h2
-            id="lengths-heading"
-            class="text-2xl font-serif font-bold text-stone-900 dark:text-white"
-          >
+          <h2 id="lengths-heading" class="section-title">
             How long the words are, by level
           </h2>
           <p
@@ -560,10 +521,7 @@
           class="mt-12 space-y-4"
           aria-labelledby="sound-alikes-heading"
         >
-          <h2
-            id="sound-alikes-heading"
-            class="text-2xl font-serif font-bold text-stone-900 dark:text-white"
-          >
+          <h2 id="sound-alikes-heading" class="section-title">
             Words that sound the same
           </h2>
           <p
@@ -585,7 +543,7 @@
             <li
               v-for="g in patterns.soundAlikes.groups"
               :key="g.reading"
-              class="season-box border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900/50 px-4 py-3 space-y-2"
+              class="season-box season-surface px-4 py-3 space-y-2"
             >
               <p class="flex flex-wrap items-baseline justify-between gap-2">
                 <span
@@ -630,10 +588,7 @@
         </p>
       </template>
 
-      <div v-else class="mt-10 space-y-3" aria-busy="true">
-        <USkeleton class="h-8 w-64" />
-        <USkeleton class="h-48 w-full" />
-      </div>
+      <PageSkeleton v-else />
     </main>
   </AppShell>
 </template>
@@ -642,6 +597,8 @@
 import AppShell from "../components/AppShell.vue";
 import { computed } from "vue";
 import TrendingFallback from "../components/TrendingFallback.vue";
+import PageHero from "../components/PageHero.vue";
+import PageSkeleton from "../components/PageSkeleton.vue";
 import { usePatterns } from "../composables/useExplore";
 import { usePageSeo } from "../composables/usePageSeo";
 import { explorePath, partPath } from "../utils/seo";

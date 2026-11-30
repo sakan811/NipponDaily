@@ -1,11 +1,6 @@
 <template>
   <section class="space-y-4" aria-labelledby="related-heading">
-    <h2
-      id="related-heading"
-      class="text-2xl font-serif font-bold text-stone-900 dark:text-white"
-    >
-      More like this
-    </h2>
+    <h2 id="related-heading" class="section-title">More like this</h2>
     <p class="text-sm text-stone-600 dark:text-stone-400 max-w-3xl">
       Other words so far that share a part, a process or a layer with this one,
       closest first. Each tag says what is shared; nothing here is a claim
@@ -19,7 +14,7 @@
         v-for="w in words"
         :key="w.date"
         data-testid="related-word"
-        class="season-box border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900/50 px-4 py-3 space-y-2"
+        class="season-box season-surface px-4 py-3 space-y-2"
       >
         <p class="flex flex-wrap items-baseline gap-x-3">
           <NuxtLink

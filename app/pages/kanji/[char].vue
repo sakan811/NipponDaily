@@ -66,12 +66,7 @@
           aria-labelledby="read-heading"
         >
           <div class="space-y-2">
-            <h2
-              id="read-heading"
-              class="text-2xl font-serif font-bold text-stone-900 dark:text-white"
-            >
-              On'yomi
-            </h2>
+            <h2 id="read-heading" class="section-title">On'yomi</h2>
             <p
               v-if="kanji.on.length"
               data-testid="kanji-on"
@@ -84,11 +79,7 @@
             </p>
           </div>
           <div class="space-y-2">
-            <h2
-              class="text-2xl font-serif font-bold text-stone-900 dark:text-white"
-            >
-              Kun'yomi
-            </h2>
+            <h2 class="section-title">Kun'yomi</h2>
             <p
               v-if="kanji.kun.length"
               data-testid="kanji-kun"
@@ -109,12 +100,7 @@
         </section>
 
         <section class="space-y-3" aria-labelledby="strokes-heading">
-          <h2
-            id="strokes-heading"
-            class="text-2xl font-serif font-bold text-stone-900 dark:text-white"
-          >
-            Stroke order
-          </h2>
+          <h2 id="strokes-heading" class="section-title">Stroke order</h2>
           <p
             v-if="!kanji.strokes"
             data-testid="kanji-no-strokes"
@@ -137,10 +123,7 @@
           class="space-y-3"
           aria-labelledby="components-heading"
         >
-          <h2
-            id="components-heading"
-            class="text-2xl font-serif font-bold text-stone-900 dark:text-white"
-          >
+          <h2 id="components-heading" class="section-title">
             Shapes inside it
           </h2>
           <p class="text-sm text-stone-600 dark:text-stone-400 max-w-3xl">
@@ -191,10 +174,7 @@
         </section>
 
         <section class="space-y-3" aria-labelledby="words-heading">
-          <h2
-            id="words-heading"
-            class="text-2xl font-serif font-bold text-stone-900 dark:text-white"
-          >
+          <h2 id="words-heading" class="section-title">
             Written with {{ kanji.char }}
             <span
               class="text-sm font-sans font-normal text-stone-600 dark:text-stone-400"
@@ -222,7 +202,7 @@
                 <NuxtLink
                   :to="`/words/${w.date}`"
                   data-testid="kanji-word"
-                  class="season-box flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900/50 px-4 py-3 hover:border-primary-500 transition-colors"
+                  class="season-box season-card flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-4 py-3"
                 >
                   <span class="text-2xl font-serif font-bold">{{
                     w.term

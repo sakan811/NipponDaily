@@ -5,25 +5,12 @@
       class="relative z-10 container mx-auto px-4 max-w-5xl py-16 flex-1"
     >
       <!-- Intro -->
-      <div class="max-w-2xl space-y-4">
-        <p class="kicker text-primary-600 dark:text-primary-400">
-          The Kana Guide
-        </p>
-        <h1
-          class="text-4xl sm:text-5xl font-serif font-bold tracking-tight text-stone-900 dark:text-white leading-tight"
-        >
-          Hiragana &amp; Katakana
-        </h1>
-        <div class="rule-double max-w-[120px]" />
-        <p
-          class="text-base sm:text-lg leading-relaxed text-stone-600 dark:text-stone-400 font-body-serif"
-        >
-          Two scripts, one sound system. Every kana below is grouped with its
-          same-sounding partner in the other script, plus a shape mnemonic to
-          make it stick — study the pair together, then meet them in a real word
-          each day.
-        </p>
-      </div>
+      <PageHero kicker="The Kana Guide" title="Hiragana &amp; Katakana">
+        Two scripts, one sound system. Every kana below is grouped with its
+        same-sounding partner in the other script, plus a shape mnemonic to make
+        it stick — study the pair together, then meet them in a real word each
+        day.
+      </PageHero>
 
       <!-- Why two scripts -->
       <section class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-10">
@@ -224,6 +211,7 @@
 
 <script setup lang="ts">
 import AppShell from "../components/AppShell.vue";
+import PageHero from "../components/PageHero.vue";
 import { usePageSeo } from "../composables/usePageSeo";
 import { explorePath } from "../utils/seo";
 import EmaPlaque from "../components/EmaPlaque.vue";
