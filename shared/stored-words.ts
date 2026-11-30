@@ -6,9 +6,12 @@
  * An example's `ja` is left out of the stored file when its `furigana` is there
  * and joins back to it (the parts are the sentence, cut up; see
  * scripts/lib/furigana.mjs), and its `form` is left out when it is the entry's
- * own `term`. Everywhere else the entry carries both as before: restoredEntry()
- * gives every example its `ja` and `form` again, so WordEntry, the API and the
- * pages see the same shape as the stored file once had.
+ * own `term`. An entry's `pos` holds JMdict's codes (`n`), not their
+ * descriptions; data/reference/pos.json (`pnpm data:pos`) pairs the two.
+ * restoredEntry() gives every example its `ja` and `form` again and every tag
+ * its description, so WordEntry, the API and the pages see the same shape as
+ * the stored file once had. The code table is passed in, so this module stays
+ * free of data and the browser can import `furiganaText`.
  */
 import type { SentencePart, WordEntry, WordExample } from "../types/index";
 
@@ -23,6 +26,48 @@ export type StoredExample = Omit<WordExample, "ja" | "form"> & {
 export type StoredEntry = Omit<WordEntry, "examples"> & {
   examples?: StoredExample[];
 };
+
+/** JMdict's part-of-speech codes and their descriptions (data/reference/pos.json `pos`). */
+export type PosLabels = Readonly<Record<string, string>>;
+
+/** The code for each description, for the generator; throws if two codes share one. */
+export function posCodes(labels: PosLabels): Map<string, string> {
+  const codes = new Map<string, string>();
+  for (const [code, label] of Object.entries(labels)) {
+    if (codes.has(label))
+      throw new Error(
+        `pos codes ${codes.get(label)} and ${code} share "${label}"`,
+      );
+    codes.set(label, code);
+  }
+  return codes;
+}
+
+/** The tags ready for the file: each description as its JMdict code. */
+export function storedPos(
+  pos: readonly string[],
+  codes: ReadonlyMap<string, string>,
+): string[] {
+  return pos.map((label) => {
+    const code = codes.get(label);
+    if (code === undefined)
+      throw new Error(`no JMdict pos code for "${label}"; run pnpm data:pos`);
+    return code;
+  });
+}
+
+/** The tags as the app reads them: each code as its description. */
+export function restoredPos(
+  pos: readonly string[],
+  labels: PosLabels,
+): string[] {
+  return pos.map((code) => {
+    const label = labels[code];
+    if (label === undefined)
+      throw new Error(`unknown JMdict pos code "${code}"; run pnpm data:pos`);
+    return label;
+  });
+}
 
 /** The sentence the furigana parts spell out. */
 export const furiganaText = (parts: SentencePart[]): string =>
@@ -63,16 +108,26 @@ export function restoredExample(ex: StoredExample, term: string): WordExample {
   };
 }
 
-/** An entry as the app reads it, every example's `ja` and `form` restored. */
-export function restoredEntry(entry: StoredEntry): WordEntry {
-  return entry.examples
-    ? {
-        ...entry,
-        examples: entry.examples.map((ex) => restoredExample(ex, entry.term)),
-      }
-    : (entry as WordEntry);
+/** An entry as the app reads it: every tag's description and every example's
+ *  `ja` and `form` restored. */
+export function restoredEntry(
+  entry: StoredEntry,
+  labels: PosLabels,
+): WordEntry {
+  // Spread, then overwrite in place, so the entry keeps the file's key order.
+  return {
+    ...entry,
+    pos: restoredPos(entry.pos, labels),
+    ...(entry.examples
+      ? {
+          examples: entry.examples.map((ex) => restoredExample(ex, entry.term)),
+        }
+      : {}),
+  } as WordEntry;
 }
 
 /** One month's entries as the app reads them. */
-export const restoredMonth = (entries: StoredEntry[]): WordEntry[] =>
-  entries.map(restoredEntry);
+export const restoredMonth = (
+  entries: StoredEntry[],
+  labels: PosLabels,
+): WordEntry[] => entries.map((e) => restoredEntry(e, labels));

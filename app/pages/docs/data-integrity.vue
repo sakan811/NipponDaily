@@ -119,11 +119,21 @@
             <td><code>data/reference/components.json</code></td>
           </tr>
           <tr>
+            <td>Part-of-speech codes</td>
+            <td>
+              Each part-of-speech code JMdict uses, with the description its
+              DOCTYPE gives it, read from the same pinned JMdict file (<code
+                >pnpm data:pos</code
+              >); the entries store the code
+            </td>
+            <td><code>data/reference/pos.json</code></td>
+          </tr>
+          <tr>
             <td>Daily words</td>
             <td>
               Generated from the word-list snapshots, the Etymology pins, the
-              sentence snapshot and the pitch snapshot, plus the hand-written
-              headlines in
+              sentence snapshot, the pitch snapshot and the part-of-speech
+              codes, plus the hand-written headlines in
               <code>data/word-plan/</code>
             </td>
             <td><code>data/words/YYYY-MM.json</code></td>
@@ -168,7 +178,8 @@
       large, and only its dictionary file is kept;
       <NuxtLink to="/docs/authoring">Adding and fixing words</NuxtLink> says how
       much); <code>pnpm data:sentences</code> reuses the same JMdict and
-      KANJIDIC2 files to check furigana, and every other step, from
+      KANJIDIC2 files to check furigana, <code>pnpm data:pos</code> reads the
+      part-of-speech codes from the same JMdict file, and every other step, from
       <code>pnpm data:etymology</code> to <code>pnpm data:kanji</code>,
       <code>pnpm data:words</code> and the tests, reads only local files. The
       running site reads none of these sources: the data is committed and served
@@ -484,7 +495,8 @@ const provenance = [
   },
   {
     field: "pos",
-    source: "JMdict's tags for the sense matching the pool meaning, verbatim.",
+    source:
+      "JMdict's tags for the sense matching the pool meaning, verbatim. The file stores each tag's JMdict code (`n`); `shared/stored-words.ts` puts back the description JMdict's DOCTYPE gives it, from `data/reference/pos.json` (`pnpm data:pos`).",
   },
   {
     field: "priority",

@@ -133,6 +133,14 @@ function elements(xml, tag) {
 const attr = (attrs, name) =>
   attrs.match(new RegExp(`(?:^|\\s)${name}="([^"]*)"`))?.[1];
 
+/** The tags the file's own DOCTYPE defines, `{ n: "noun (common) (futsuumeishi)", … }`. */
+export function jmdictEntities(xml) {
+  const entities = {};
+  for (const m of xml.matchAll(/<!ENTITY ([\w-]+) "([^"]*)">/g))
+    entities[m[1]] = unescapeXml(m[2]);
+  return entities;
+}
+
 /**
  * JMdict as a model: `entries` by sequence number, and the sequence numbers
  * each written form and each reading belongs to. Tags are the descriptions
@@ -140,9 +148,7 @@ const attr = (attrs, name) =>
  * A sense with no part of speech has the previous sense's, as JMdict says.
  */
 export function parseJmdict(xml) {
-  const entities = {};
-  for (const m of xml.matchAll(/<!ENTITY ([\w-]+) "([^"]*)">/g))
-    entities[m[1]] = unescapeXml(m[2]);
+  const entities = jmdictEntities(xml);
   const tag = (text) => {
     const m = /^&([\w-]+);$/.exec(text.trim());
     if (!m) return unescapeXml(text);

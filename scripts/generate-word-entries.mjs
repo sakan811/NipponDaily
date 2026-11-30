@@ -20,6 +20,7 @@ import { buildEntry } from "./lib/word-entry.mjs";
 import { poolKanji, poolVocab } from "./lib/pool-words.mjs";
 import { loadEtymologySnapshot } from "./lib/etymology-snapshot.mjs";
 import { loadSentenceSnapshot } from "./lib/sentence-snapshot.mjs";
+import { posCodes } from "../shared/stored-words.ts";
 
 export function loadContext(root = ROOT) {
   const vocab = poolVocab(root);
@@ -30,8 +31,12 @@ export function loadContext(root = ROOT) {
   const pitch = existsSync(pitchFile)
     ? JSON.parse(readFileSync(pitchFile, "utf8"))
     : { entries: {} };
+  const posFile = JSON.parse(
+    readFileSync(join(root, "data/reference/pos.json"), "utf8"),
+  );
   return {
     vocab: (term) => vocab.filter((v) => v.term === term),
+    posCodes: posCodes(posFile.pos),
     kanji,
     snapshot,
     sentences,

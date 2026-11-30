@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { restoredExample, storedExample } from "~~/shared/stored-words";
+import {
+  posCodes,
+  restoredEntry,
+  restoredExample,
+  restoredPos,
+  storedExample,
+  storedPos,
+  type StoredEntry,
+} from "~~/shared/stored-words";
 import type { WordExample } from "~~/types/index";
 
 /** An example with only the fields the stored-word rules read. */
@@ -102,5 +110,46 @@ describe("restoredExample", () => {
     expect(() => restoredExample(bare, "手紙")).toThrow(
       "example 7 has neither ja nor furigana",
     );
+  });
+});
+
+describe("part-of-speech codes", () => {
+  const labels = {
+    n: "noun (common) (futsuumeishi)",
+    adv: "adverb (fukushi)",
+  };
+
+  it("stores each description as its code and reads it back", () => {
+    const stored = storedPos(
+      ["noun (common) (futsuumeishi)", "adverb (fukushi)"],
+      posCodes(labels),
+    );
+    expect(stored).toEqual(["n", "adv"]);
+    expect(restoredPos(stored, labels)).toEqual([
+      "noun (common) (futsuumeishi)",
+      "adverb (fukushi)",
+    ]);
+  });
+
+  it("refuses a description with no code, and a code with no description", () => {
+    expect(() => storedPos(["pronoun"], posCodes(labels))).toThrow(
+      'no JMdict pos code for "pronoun"',
+    );
+    expect(() => restoredPos(["pn"], labels)).toThrow(
+      'unknown JMdict pos code "pn"',
+    );
+  });
+
+  it("refuses two codes with the same description", () => {
+    expect(() => posCodes({ a: "noun", b: "noun" })).toThrow(
+      'pos codes a and b share "noun"',
+    );
+  });
+
+  it("restores an entry's tags in place, keeping its key order", () => {
+    const entry = { date: "2005-05-11", term: "響き", pos: ["n"], level: "N2" };
+    const restored = restoredEntry(entry as unknown as StoredEntry, labels);
+    expect(restored.pos).toEqual(["noun (common) (futsuumeishi)"]);
+    expect(Object.keys(restored)).toEqual(["date", "term", "pos", "level"]);
   });
 });

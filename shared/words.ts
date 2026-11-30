@@ -11,6 +11,7 @@
  */
 import { DAY_MS, toJst } from "./jst";
 import { restoredMonth, type StoredEntry } from "./stored-words";
+import posReference from "~~/data/reference/pos.json";
 import type { DailyWordPayload, PartWordRef, WordEntry } from "~~/types/index";
 import may2005 from "~~/data/words/2005-05.json";
 import june2005 from "~~/data/words/2005-06.json";
@@ -542,7 +543,9 @@ const STORED: StoredEntry[][] = [
 ];
 
 /** Every month's entries, oldest first, each example's `ja` restored. */
-const MONTHS: WordEntry[][] = STORED.map(restoredMonth);
+const MONTHS: WordEntry[][] = STORED.map((m) =>
+  restoredMonth(m, posReference.pos),
+);
 
 export const WORD_ENTRIES: readonly WordEntry[] = MONTHS.flat().sort((a, b) =>
   a.date.localeCompare(b.date),
