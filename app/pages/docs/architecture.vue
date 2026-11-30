@@ -203,16 +203,22 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
     </p>
     <p>
       This saves invocations, not computation: with every entry in memory a
-      patterns, parts or explore answer takes a few milliseconds, so no
-      in-process cache is kept.
+      patterns, parts or explore answer takes a few milliseconds. The answers
+      that depend only on the day (the patterns, parts and kanji indexes, the
+      catalogue's coverage and the sitemap's paths) are the one in-process
+      exception: <code>shared/day-memo.ts</code> keeps one slot per answer,
+      keyed by the Japan date, so the first request of a day computes it and the
+      rest reuse it, and a new day replaces it. Each instance keeps its own
+      copy, and an answer is identical to an unmemoized computation.
     </p>
 
     <h2>Conventions</h2>
     <ul>
       <li>
         <strong>No service layer.</strong> The server holds no state of its own
-        and calls nothing outside the process: the daily words are in-repo data,
-        so handlers read them through <code>shared/</code>.
+        beyond the one-day memo in the Caching section, and calls nothing
+        outside the process: the daily words are in-repo data, so handlers read
+        them through <code>shared/</code>.
       </li>
       <li>
         <strong>Configuration</strong> is one optional setting, the public site
@@ -383,6 +389,10 @@ const sharedModules = [
   {
     file: "words.ts",
     role: "The catalogue (`WORD_ENTRIES`), JST date logic (`todayJst`…), `entryForDate`, `lapEntryForDate`, `payloadFor`.",
+  },
+  {
+    file: "day-memo.ts",
+    role: "`memoByDay`: a one-slot memo, keyed by the Japan date, for the answers that depend only on the day (see Caching).",
   },
   {
     file: "parts.ts",

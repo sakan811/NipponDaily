@@ -7,6 +7,7 @@
  * the whole archive at once.
  */
 import { DOC_PATHS } from "./docs";
+import { memoByDay } from "./day-memo";
 import { kanjiIndex } from "./kanji";
 import { partsIndex } from "./parts";
 import { API_PREFIX, ROUTES } from "./routes";
@@ -54,7 +55,9 @@ const escapeXml = (s: string): string =>
 /** Every page worth indexing: the static pages, the newest open words
  *  (`SITEMAP_RECENT_DAYS` of them), and each part or kanji seen in more than
  *  one open word (one seen once is a thin page). */
-export function sitemapPaths(today: string = todayJst()): string[] {
+export const sitemapPaths = memoByDay(computeSitemapPaths, todayJst);
+
+function computeSitemapPaths(today: string): string[] {
   const words = WORD_ENTRIES.filter((e) => e.date <= today)
     .slice(-SITEMAP_RECENT_DAYS)
     .map((e) => `/words/${e.date}`);
