@@ -72,7 +72,7 @@ const features = computed(() => [
       exploreSortText +
       "; " +
       defaultSortText +
-      " unless another is picked), with “Show more” for the rest, and the filters and the order live in the URL so a search can be shared. The order is not a filter. When nothing matches, “Clear filters” resets the search, every filter and the order at once. Upcoming words are never searched.",
+      " unless another is picked), with “Show more” for the rest, and the filters and the order live in the URL so a search can be shared. The order is not a filter. When nothing matches, “Clear filters” resets the search and every filter, and keeps the order. Upcoming words are never searched.",
   },
   {
     title: "Patterns Across the Vocabulary",

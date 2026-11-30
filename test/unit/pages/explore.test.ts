@@ -495,7 +495,7 @@ describe("Explore Page (/explore)", () => {
     expect(replace).not.toHaveBeenCalled();
   });
 
-  it("Clear filters resets the order as well as the filters", async () => {
+  it("Clear filters resets the filters and keeps the order", async () => {
     vi.mocked(useRoute).mockReturnValue({
       path: "/explore",
       query: { level: "N5", sort: "reading" },
@@ -507,13 +507,13 @@ describe("Explore Page (/explore)", () => {
     await wrapper.find('[data-testid="explore-clear"]').trigger("click");
     await flushPromises();
 
-    expect(replace).toHaveBeenLastCalledWith({ query: {} });
+    expect(replace).toHaveBeenLastCalledWith({ query: { sort: "reading" } });
     expect(
       (
         wrapper.find('[data-testid="explore-sort"]')
           .element as HTMLSelectElement
       ).value,
-    ).toBe("newest");
+    ).toBe("reading");
   });
 
   it("keeps the order when a filter changes", async () => {
