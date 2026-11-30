@@ -468,7 +468,7 @@ const sharedModules = [
   },
   {
     file: "limits.ts",
-    role: "The numbers the rules turn on: `MAX_PART_LENGTH`, `MAX_QUERY_LENGTH`, the Explore page size, the related-words limit, weight and minimum score, `MAX_EXAMPLES`, `STROKE_SQUARE` and the Patterns combination sizes and example limit.",
+    role: "The numbers the rules turn on: `MAX_PART_LENGTH`, `MAX_QUERY_LENGTH`, the Explore page size and maximum, the related-words limit, weight and minimum score, `MAX_EXAMPLES`, `STROKE_SQUARE` and the Patterns combination sizes and example limit.",
   },
   {
     file: "jst.ts",

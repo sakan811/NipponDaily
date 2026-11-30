@@ -8,7 +8,12 @@
  * Data-free, plain erasable TypeScript, importing only the other number
  * modules. `returns` is "markdown-light": `code` spans only.
  */
-import { EXPLORE_PAGE_SIZE, RELATED_LIMIT, STROKE_SQUARE } from "./limits";
+import {
+  EXPLORE_PAGE_SIZE,
+  MAX_EXPLORE_LIMIT,
+  RELATED_LIMIT,
+  STROKE_SQUARE,
+} from "./limits";
 import { ROUTES } from "./routes";
 import { countWord } from "./count";
 import { FREQUENCY_IDS } from "./word-labels";
@@ -93,7 +98,9 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     returns:
       "The open words matching every filter, newest first: `{ filters, total, count, words, facets }`. `count` is every match, but `words` holds only the newest " +
       EXPLORE_PAGE_SIZE +
-      " unless `limit` asks for more (a whole number of at least 1). Every filter is optional and an empty value means “no filter”; anything else invalid is a `400`. `level`, `stratum` (which also takes `unstated`), `process`, `pos` (a group such as `verb`), `frequency` (" +
+      " unless `limit` asks for more, up to " +
+      MAX_EXPLORE_LIMIT +
+      " (a whole number from 1 to that maximum). Every filter is optional and an empty value means “no filter”; anything else invalid is a `400`. `level`, `stratum` (which also takes `unstated`), `process`, `pos` (a group such as `verb`), `frequency` (" +
       FREQUENCY_TEXT +
       ", from JMdict's priority codes) and `pitch` (" +
       PITCH_TEXT +

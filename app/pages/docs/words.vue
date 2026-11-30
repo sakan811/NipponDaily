@@ -141,9 +141,10 @@
       <code>pitch</code> and <code>part</code>, newest first.
       <code>count</code> is every match, but <code>words</code> holds only the
       newest {{ EXPLORE_PAGE_SIZE }}; the page's “Show more” asks again with
-      <code>limit</code> raised by a page, so the list (which grows by a word a
-      day) never reaches the browser whole. Different filters always narrow
-      together. Within <code>level</code>, <code>stratum</code>,
+      <code>limit</code> raised by a page, up to {{ MAX_EXPLORE_LIMIT }} (a
+      larger <code>limit</code> is a <code>400</code>), so the list (which grows
+      by a word a day) never reaches the browser whole. Different filters always
+      narrow together. Within <code>level</code>, <code>stratum</code>,
       <code>process</code>, <code>pos</code>, <code>frequency</code> and
       <code>pitch</code> several choices are joined by commas
       (<code>?process=rendaku,compound</code>), and <code>match</code> says how
@@ -318,6 +319,7 @@ import type { FrequencyGroup } from "~~/types/index";
 import { countWord } from "~~/shared/count";
 import {
   EXPLORE_PAGE_SIZE,
+  MAX_EXPLORE_LIMIT,
   MAX_EXAMPLES,
   SOUND_ALIKE_GROUP_LIMIT,
   PATTERN_EXAMPLE_LIMIT,

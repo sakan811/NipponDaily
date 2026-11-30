@@ -4,7 +4,7 @@ import { useRoute, useRouter } from "#app";
 import ExplorePage from "~/app/pages/explore.vue";
 import { exploreWords } from "~~/shared/explore";
 import { filtersFromQuery } from "~~/shared/explore-query";
-import { EXPLORE_PAGE_SIZE } from "~~/shared/limits";
+import { EXPLORE_PAGE_SIZE, MAX_EXPLORE_LIMIT } from "~~/shared/limits";
 
 const TODAY = "2012-10-09";
 
@@ -80,6 +80,25 @@ describe("Explore Page (/explore)", () => {
     expect((global as any).$fetch).toHaveBeenLastCalledWith("/api/explore", {
       query: { level: "N5" },
     });
+  });
+
+  it("never asks for more than MAX_EXPLORE_LIMIT, and drops Show more there", async () => {
+    const wrapper = mount(ExplorePage);
+    await flushPromises();
+
+    for (let i = 0; i < 20; i++) {
+      const more = wrapper.find('[data-testid="explore-more"]');
+      if (!more.exists()) break;
+      await more.trigger("click");
+      await flushPromises();
+    }
+
+    for (const [, opts] of (global as any).$fetch.mock.calls) {
+      expect(Number(opts?.query?.limit ?? 0)).toBeLessThanOrEqual(
+        MAX_EXPLORE_LIMIT,
+      );
+    }
+    expect(wrapper.find('[data-testid="explore-more"]').exists()).toBe(false);
   });
 
   it("hides Show more when every match is listed", async () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { EXPLORE_PAGE_SIZE } from "~~/shared/limits";
+import { EXPLORE_PAGE_SIZE, MAX_EXPLORE_LIMIT } from "~~/shared/limits";
 import { WORD_ENTRIES } from "~~/shared/words";
 
 const SECOND = WORD_ENTRIES[1]!.date;
@@ -58,6 +58,25 @@ describe("GET /api/explore", () => {
       (global as any).getQuery.mockReturnValue({ limit });
       expect(thrownBy(() => handler({} as any))?.statusCode).toBe(400);
     }
+  });
+
+  it("lists at most MAX_EXPLORE_LIMIT, and 400s a limit above it", async () => {
+    const handler = await getExplore();
+    (global as any).getQuery.mockReturnValue({
+      limit: String(MAX_EXPLORE_LIMIT),
+    });
+    const atMax = handler({} as any);
+    expect(atMax.data.words).toHaveLength(
+      Math.min(MAX_EXPLORE_LIMIT, atMax.data.count),
+    );
+
+    (global as any).getQuery.mockReturnValue({
+      limit: String(MAX_EXPLORE_LIMIT + 1),
+    });
+    expect(thrownBy(() => handler({} as any))?.statusCode).toBe(400);
+
+    (global as any).getQuery.mockReturnValue({ limit: "100000" });
+    expect(thrownBy(() => handler({} as any))?.statusCode).toBe(400);
   });
 
   it("applies the filters it is given", async () => {
