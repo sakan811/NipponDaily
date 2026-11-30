@@ -198,8 +198,7 @@
             Written with {{ kanji.char }}
             <span
               class="text-sm font-sans font-normal text-stone-600 dark:text-stone-400"
-              >{{ kanji.count }}
-              {{ kanji.count === 1 ? "word" : "words" }}</span
+              >{{ kanji.count }} {{ wordNoun(kanji.count) }}</span
             >
           </h2>
           <p class="text-sm text-stone-600 dark:text-stone-400">
@@ -216,7 +215,7 @@
             <h3 class="kicker text-stone-600 dark:text-stone-400">
               JLPT {{ group.level }} ·
               {{ group.words.length }}
-              {{ group.words.length === 1 ? "word" : "words" }}
+              {{ wordNoun(group.words.length) }}
             </h3>
             <ul class="space-y-2">
               <li v-for="w in group.words" :key="w.date">
@@ -278,6 +277,7 @@ import TrendingFallback from "../../components/TrendingFallback.vue";
 import { usePageSeo } from "../../composables/usePageSeo";
 import { useKanji } from "../../composables/useKanji";
 import { kanjiPath, partPath } from "../../utils/seo";
+import { wordNoun } from "~~/shared/count";
 import { JLPT_LEVELS } from "~~/shared/jlpt";
 import { SOURCES } from "~~/shared/sources";
 import { kanjiGradeLabel } from "~~/shared/word-labels";
@@ -302,7 +302,7 @@ usePageSeo({
       : `${char.value}: the words written with it`,
   description: () =>
     kanji.value
-      ? `${char.value} (${[...kanji.value.on, ...kanji.value.kun].slice(0, 4).join(", ")}): ${kanji.value.meanings.slice(0, 4).join(", ")}. In ${kanji.value.count} ${kanji.value.count === 1 ? "word" : "words"} on NipponDaily.`
+      ? `${char.value} (${[...kanji.value.on, ...kanji.value.kun].slice(0, 4).join(", ")}): ${kanji.value.meanings.slice(0, 4).join(", ")}. In ${kanji.value.count} ${wordNoun(kanji.value.count)} on NipponDaily.`
       : `The words NipponDaily has shown that are written with ${char.value}.`,
   path: () => kanjiPath(char.value),
   noindex: () => !kanji.value,

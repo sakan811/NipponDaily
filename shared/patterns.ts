@@ -38,7 +38,7 @@ import {
 import { PROCESS_IDS, STRATUM_IDS } from "./explore";
 import { readingKey } from "./related";
 import { memoByDay } from "./day-memo";
-import { WORD_ENTRIES, todayJst } from "./words";
+import { openWords, todayJst } from "./words";
 
 /** How many pairs and larger combinations to list. */
 const PAIR_LIMIT = 10;
@@ -347,7 +347,7 @@ function soundAlikesFor(open: WordEntry[]): SoundAlikesPayload {
 export const patternsFor = memoByDay(computePatternsFor, todayJst);
 
 function computePatternsFor(today: string): PatternsPayload {
-  const open = WORD_ENTRIES.filter((e) => e.date <= today);
+  const open = openWords(today);
 
   const strata: PatternCount<StratumKey>[] = STRATUM_KEYS.map((value) => ({
     value,

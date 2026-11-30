@@ -11,7 +11,7 @@ import { memoByDay } from "./day-memo";
 import { kanjiIndex } from "./kanji";
 import { partsIndex } from "./parts";
 import { API_PREFIX, ROUTES } from "./routes";
-import { WORD_ENTRIES, todayJst } from "./words";
+import { openWords, todayJst } from "./words";
 
 /** How many of the newest open days the sitemap lists. */
 export const SITEMAP_RECENT_DAYS = 60;
@@ -58,7 +58,7 @@ const escapeXml = (s: string): string =>
 export const sitemapPaths = memoByDay(computeSitemapPaths, todayJst);
 
 function computeSitemapPaths(today: string): string[] {
-  const words = WORD_ENTRIES.filter((e) => e.date <= today)
+  const words = openWords(today)
     .slice(-SITEMAP_RECENT_DAYS)
     .map((e) => `/words/${e.date}`);
   const parts = partsIndex(today)

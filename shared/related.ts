@@ -25,21 +25,21 @@ import {
 } from "./limits";
 import { katakanaToHiragana } from "./japanese";
 import { memoByDayAndKey } from "./day-memo";
-import { WORD_ENTRIES, entryForDate, refOf, todayJst } from "./words";
+import { entryForDate, openWords, refOf, todayJst } from "./words";
 
-/** The open words closest to `entry`, closest first, never the entry itself.
- *  Memoized by the entry's date and day when `entry` is the catalogue's own
- *  object; a copy of an entry, or one the catalogue lacks, is computed. */
-export function relatedWords(
-  entry: WordEntry,
-  today: string = todayJst(),
-): RelatedWord[] {
-  return entryForDate(entry.date) === entry
-    ? relatedMemo(entry.date, today)
-    : computeRelatedWords(entry, today);
+/** A function of an entry that is memoized by the entry's date and day when
+ *  `entry` is the catalogue's own object; a copy of an entry, or one the
+ *  catalogue lacks, is computed. `uncached` is the computation with no memo. */
+function memoOnCatalogueEntry<T>(
+  memo: (date: string, today: string) => T,
+  compute: (entry: WordEntry, today: string) => T,
+) {
+  const answer = (entry: WordEntry, today: string = todayJst()): T =>
+    entryForDate(entry.date) === entry
+      ? memo(entry.date, today)
+      : compute(entry, today);
+  return Object.assign(answer, { uncached: compute });
 }
-relatedWords.uncached = (entry: WordEntry, today: string): RelatedWord[] =>
-  computeRelatedWords(entry, today);
 
 const relatedMemo = memoByDayAndKey(
   (date: string, today: string) =>
@@ -47,8 +47,14 @@ const relatedMemo = memoByDayAndKey(
   todayJst,
 );
 
+/** The open words closest to `entry`, closest first, never the entry itself. */
+export const relatedWords = memoOnCatalogueEntry(
+  relatedMemo,
+  computeRelatedWords,
+);
+
 function computeRelatedWords(entry: WordEntry, today: string): RelatedWord[] {
-  const open = WORD_ENTRIES.filter((e) => e.date <= today);
+  const open = openWords(today);
 
   // How common a process or a layer is among the open words. Each is the same
   // number for every candidate, so it is counted once per call: counting it
@@ -117,13 +123,14 @@ export function soundAlikesOf(
   today: string = todayJst(),
 ): SoundAlike[] {
   const reading = readingKey(entry.kana);
-  return WORD_ENTRIES.filter(
-    (e) =>
-      e.date <= today &&
-      e.date !== entry.date &&
-      e.term !== entry.term &&
-      readingKey(e.kana) === reading,
-  ).map((e) => (e.pitch?.length ? { ...refOf(e), pitch: e.pitch } : refOf(e)));
+  return openWords(today)
+    .filter(
+      (e) =>
+        e.date !== entry.date &&
+        e.term !== entry.term &&
+        readingKey(e.kana) === reading,
+    )
+    .map((e) => (e.pitch?.length ? { ...refOf(e), pitch: e.pitch } : refOf(e)));
 }
 
 /** The open daily word a JMdict reference points at: the spelling, and the
@@ -144,36 +151,25 @@ function openWordFor(
   return hits.length === 1 ? hits[0] : undefined;
 }
 
-/** Where the words JMdict points an entry at stand among the open words, each
- *  with the open word it is (never an upcoming one). The references are the
- *  entry's own `antonyms` and `seeAlso`: nothing is added to them. Memoized by
- *  the entry's date and day when `entry` is the catalogue's own object; a copy
- *  of an entry, or one the catalogue lacks, is computed. */
-export function referencesFor(
-  entry: WordEntry,
-  today: string = todayJst(),
-): { antonyms: ResolvedReference[]; seeAlso: ResolvedReference[] } {
-  return entryForDate(entry.date) === entry
-    ? referencesMemo(entry.date, today)
-    : computeReferences(entry, today);
-}
-referencesFor.uncached = (
-  entry: WordEntry,
-  today: string,
-): { antonyms: ResolvedReference[]; seeAlso: ResolvedReference[] } =>
-  computeReferences(entry, today);
-
 const referencesMemo = memoByDayAndKey(
   (date: string, today: string) =>
     computeReferences(entryForDate(date)!, today),
   todayJst,
 );
 
+/** Where the words JMdict points an entry at stand among the open words, each
+ *  with the open word it is (never an upcoming one). The references are the
+ *  entry's own `antonyms` and `seeAlso`: nothing is added to them. */
+export const referencesFor = memoOnCatalogueEntry(
+  referencesMemo,
+  computeReferences,
+);
+
 function computeReferences(
   entry: WordEntry,
   today: string,
 ): { antonyms: ResolvedReference[]; seeAlso: ResolvedReference[] } {
-  const open = WORD_ENTRIES.filter((e) => e.date <= today);
+  const open = openWords(today);
   // A copy when it is not linked: the answer is frozen, and the reference is
   // the catalogue's own object.
   const resolve = (refs: WordReference[] = []): ResolvedReference[] =>

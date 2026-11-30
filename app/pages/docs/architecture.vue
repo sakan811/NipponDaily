@@ -118,10 +118,11 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <code>usePart</code>, <code>useKanjiIndex</code>, <code>useKanji</code>,
         <code>useExplore</code>, <code>usePatterns</code> and
         <code>useCatalogue</code> are each a call to it.
-        <code>useRelatedWords</code> alone fetches by itself, because its
-        failure must never make the page a <code>404</code>. Besides these are
-        <code>usePageSeo</code> (with <code>useSiteUrl</code>, the canonical
-        origin), <code>useSiteTheme</code>, <code>useBgm</code> and
+        <code>useRelatedWords</code> is the one call that passes
+        <code>quiet</code>, because its failure must never make the page a
+        <code>404</code>. Besides these are <code>usePageSeo</code> (with
+        <code>useSiteUrl</code>, the canonical origin),
+        <code>useSiteTheme</code>, <code>useBgm</code> and
         <code>useDropdown</code> (the open state of the header's season and
         music panels).
       </li>
@@ -407,7 +408,7 @@ const system: Required<DiagramSpec> = {
 const sharedModules = [
   {
     file: "words.ts",
-    role: "The catalogue (`WORD_ENTRIES`), JST date logic (`todayJst`…), `entryForDate`, `lapEntryForDate`, `payloadFor`.",
+    role: "The catalogue (`WORD_ENTRIES`), JST date logic (`todayJst`…), the open-word gate (`openWords`), `entryForDate`, `lapEntryForDate`, `payloadFor`.",
   },
   {
     file: "stored-words.ts",
@@ -493,7 +494,7 @@ const sharedModules = [
   },
   {
     file: "count.ts",
-    role: "`countWord()` and `andList()`: a count (“four”) and a list of names as prose says them, so a chapter can say how many, and which, without typing them.",
+    role: "`countWord()` and `andList()`: a count (“four”) and a list of names as prose says them, so a chapter can say how many, and which, without typing them. `wordNoun()` gives the noun after a count (“word” or “words”).",
   },
   {
     file: "audio.ts",

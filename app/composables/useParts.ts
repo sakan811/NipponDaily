@@ -1,7 +1,5 @@
-import { computed, toValue, type MaybeRefOrGetter } from "vue";
-import { useAsyncData } from "#app";
+import { toValue, type MaybeRefOrGetter } from "vue";
 import type {
-  ApiResponse,
   PartDetail,
   PartsIndexPayload,
   RelatedPayload,
@@ -36,21 +34,14 @@ export function usePart(text: MaybeRefOrGetter<string>) {
 /** GET /api/related?date= — open words that resemble one entry. Supplementary:
  *  the page shows the row only when it loads, so a failure is not an error state. */
 export function useRelatedWords(date: MaybeRefOrGetter<string>) {
-  const { data } = useAsyncData(
-    () => `related:${toValue(date)}`,
-    async () => {
-      // Not fetchPage: a failure here must never turn the whole page into a 404.
-      try {
-        const response = await $fetch<ApiResponse<RelatedPayload>>(
-          ROUTES.related,
-          { query: { date: toValue(date) } },
-        );
-        return response?.data ?? null;
-      } catch {
-        return null;
-      }
-    },
-  );
+  // quiet: a failure here must never turn the whole page into a 404.
+  const { data } = useApiData<RelatedPayload>({
+    key: () => `related:${toValue(date)}`,
+    path: ROUTES.related,
+    query: () => ({ date: toValue(date) }),
+    label: "related words",
+    quiet: true,
+  });
 
-  return { related: computed(() => data.value ?? null) };
+  return { related: data };
 }

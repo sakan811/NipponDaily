@@ -35,7 +35,7 @@ import {
   frequencyOf,
   posGroupsOf,
 } from "./word-labels";
-import { WORD_ENTRIES, todayJst } from "./words";
+import { openWords, todayJst } from "./words";
 
 export const STRATUM_IDS = Object.keys(WORD_STRATA) as WordStratum[];
 export const PROCESS_IDS = Object.keys(WORD_PROCESSES) as WordProcess[];
@@ -243,9 +243,5 @@ export function exploreWords(
   today: string = todayJst(),
   limit: number = Infinity,
 ): ExplorePayload {
-  return exploreEntries(
-    WORD_ENTRIES.filter((e) => e.date <= today),
-    filters,
-    limit,
-  );
+  return exploreEntries(openWords(today), filters, limit);
 }

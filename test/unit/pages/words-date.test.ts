@@ -3,13 +3,11 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { useHead, useRoute, useSeoMeta } from "#app";
 import WordPage from "~/app/pages/words/[date].vue";
 import { relatedWords, soundAlikesOf } from "~~/shared/related";
-import { WORD_ENTRIES, payloadFor } from "~~/shared/words";
-
-const entryOn = (date: string) => WORD_ENTRIES.find((e) => e.date === date)!;
+import { WORD_ENTRIES, entryForDate, payloadFor } from "~~/shared/words";
 
 const respond = (date: string) => ({
   success: true,
-  data: payloadFor(entryOn(date)),
+  data: payloadFor(entryForDate(date)!),
   timestamp: "2010-03-10T00:00:00Z",
 });
 
@@ -49,7 +47,7 @@ describe("Word Page (/words/[date])", () => {
             success: true,
             data: {
               date,
-              words: relatedWords(entryOn(date), "2010-03-10"),
+              words: relatedWords(entryForDate(date)!, "2010-03-10"),
             },
             timestamp: "2010-03-10T00:00:00Z",
           }
@@ -64,6 +62,19 @@ describe("Word Page (/words/[date])", () => {
     expect(
       wrapper.findAll('[data-testid="related-word"]').length,
     ).toBeGreaterThan(0);
+  });
+
+  it("keeps the word when the related read fails", async () => {
+    (global as any).$fetch.mockImplementation(async (url: string) => {
+      if (url === "/api/related")
+        throw Object.assign(new Error("boom"), { statusCode: 500 });
+      return respond("2010-02-20");
+    });
+    const wrapper = mount(WordPage);
+    await flushPromises();
+
+    expect(wrapper.find('[data-testid="word-entry"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="related-words"]').exists()).toBe(false);
   });
 
   it("shows the words read alike, with their accents", async () => {

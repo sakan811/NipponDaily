@@ -569,6 +569,12 @@ export function todayJst(now: Date = new Date()): string {
   return toJst(now).toISOString().slice(0, 10);
 }
 
+/** The entries open on `today` (dated on or before it), in catalogue order. A
+ *  fresh array each call: the caller may sort or filter its copy. */
+export function openWords(today: string): WordEntry[] {
+  return WORD_ENTRIES.filter((e) => e.date <= today);
+}
+
 export function entryForDate(date: string): WordEntry | undefined {
   return WORD_ENTRIES.find((e) => e.date === date);
 }

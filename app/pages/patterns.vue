@@ -342,8 +342,7 @@
                 >
                 <span
                   class="tabular-nums text-sm text-stone-600 dark:text-stone-400"
-                  >{{ sound.count }}
-                  {{ sound.count === 1 ? "word" : "words" }}</span
+                  >{{ sound.count }} {{ wordNoun(sound.count) }}</span
                 >
               </p>
               <span class="mt-1 block h-2 bg-stone-200/70 dark:bg-stone-800">
@@ -647,6 +646,7 @@ import { usePatterns } from "../composables/useExplore";
 import { usePageSeo } from "../composables/usePageSeo";
 import { explorePath, partPath } from "../utils/seo";
 import { STRATUM_DOT } from "../utils/stratum";
+import { wordNoun } from "~~/shared/count";
 import { WORD_PROCESSES, WORD_STRATA } from "~~/shared/word-labels";
 import { PITCH_TYPES, markFall } from "../utils/pitch";
 import type { PitchType } from "../utils/pitch";
