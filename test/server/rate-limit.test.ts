@@ -51,19 +51,20 @@ describe("createRateLimiter", () => {
 
   it("scans for expired windows at most once per window", () => {
     const l = createRateLimiter(5, 1000);
-    // 1001 addresses from t=500: all live at t=1000, when the first scan runs.
-    for (let i = 0; i < 1001; i++) l.hit(`ip${i}`, 500);
-    expect(l.size).toBe(1001);
-    l.hit("trigger", 1000); // scans (1000 ms since the start); nothing has expired yet
-    expect(l.size).toBe(1002);
+    l.hit("a", 1000); // first scan (a window since the start); nothing to drop
+    l.hit("b", 1500); // no scan: under a window since the last one
+    expect(l.size).toBe(2);
 
-    // At t=1500 the t=500 addresses have expired, but a scan ran at t=1000,
-    // so this hit does not scan again.
-    l.hit("within", 1500);
-    expect(l.size).toBe(1003);
+    // At t=2000 a scan runs: a has expired and is dropped, b has not.
+    l.hit("c", 2000);
+    expect(l.size).toBe(2);
 
-    // A full window after that scan, the expired addresses are forgotten once.
-    l.hit("next", 2000);
+    // b expired at t=2500, but no scan is due until t=3000, so it is still held.
+    l.hit("d", 2999);
+    expect(l.size).toBe(3);
+
+    // The scan at t=3000 drops b and c, both expired; d is still live.
+    l.hit("e", 3000);
     expect(l.size).toBe(2);
   });
 

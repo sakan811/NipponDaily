@@ -129,7 +129,8 @@ describe("No reader data", () => {
 
   it("never reads the reader's address or headers except to count requests", () => {
     // The rate limiter is the one place a client address is read; it holds it
-    // in memory for a window and writes it nowhere.
+    // in memory for one window, until a later request sweeps it, and writes
+    // it nowhere.
     const readers = SERVER.filter((f) =>
       /getRequestIP|getRequestHeaders?\(|x-forwarded-for|remoteAddress/i.test(
         code(f),

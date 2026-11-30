@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { afterAll, describe, it, expect } from "vitest";
 import { $fetch, fetch, setup } from "@nuxt/test-utils/e2e";
 import { DOC_CHAPTERS, docPath } from "~~/shared/docs";
+import { AUDIO_CACHE_CONTROL } from "~~/shared/endpoints";
 
 /**
  * The one place the whole app runs: Nuxt builds into a throwaway directory,
@@ -127,5 +128,12 @@ describe("server routes", () => {
     expect(ok.headers.get("cache-control")).toMatch(/s-maxage=\d+/);
     const bad = await fetch("/api/daily-word?date=2999-01-01");
     expect(bad.headers.get("cache-control") ?? "").not.toMatch(/s-maxage/);
+  });
+
+  it("a background track is served with the audio cache rule", async () => {
+    const res = await fetch("/audio/summer-bgm.mp3");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe(AUDIO_CACHE_CONTROL);
+    await res.body?.cancel();
   });
 });

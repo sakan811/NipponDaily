@@ -34,10 +34,6 @@ const PITCH_TEXT = choicesText(PITCH_KEY_IDS);
 /** What the rate limiter allows one address, per window (`server/utils/rate-limit.ts`). */
 export const RATE_LIMIT = { limit: 120, windowMs: 60_000 } as const;
 
-/** The limiter forgets expired addresses only once it holds more than this many,
- *  and at most once per window, so a busy client is not re-scanned on each hit. */
-export const RATE_SWEEP_ABOVE = 1000;
-
 /** How many days a browser keeps a `/audio` file (the background music). Not
  *  `immutable`: the file names are not hashed, so a changed track keeps its
  *  name and is fetched again once the week is up. */
