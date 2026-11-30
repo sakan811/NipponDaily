@@ -408,6 +408,10 @@ const sharedModules = [
     role: "The catalogue (`WORD_ENTRIES`), JST date logic (`todayJst`…), `entryForDate`, `lapEntryForDate`, `payloadFor`.",
   },
   {
+    file: "stored-words.ts",
+    role: "How an entry is stored in `data/words/` and read back: `storedExample` leaves out an example's `ja` where its furigana spells it, `restoredEntry` and `restoredMonth` put it back when the entries load. Data-free, so the generator, the loader and the tests share it.",
+  },
+  {
     file: "day-memo.ts",
     role: "`memoByDay`: a one-slot memo, keyed by the Japan date, for the answers that depend only on the day. `memoByDayAndKey`: the same per key (an entry, a kanji or a part), capped and cleared each day (see Caching).",
   },
@@ -552,6 +556,12 @@ const sources = [
     file: "shared/limits.ts",
     readers:
       "The code that applies them, the tests and the Daily words chapter",
+  },
+  {
+    fact: "How an entry is stored in `data/words/`, and read back with each example's `ja`",
+    file: "shared/stored-words.ts",
+    readers:
+      "The generator (`scripts/lib/word-entry.mjs`), `shared/words.ts`, the content tests",
   },
   {
     fact: "The `localStorage` keys",

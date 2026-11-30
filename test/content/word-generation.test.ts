@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { WORD_ENTRIES } from "~~/shared/words";
+import {
+  furiganaText,
+  restoredEntry,
+  type StoredEntry,
+} from "~~/shared/stored-words";
 
 /**
  * Every field of an entry except its headline is derived from sources by
@@ -19,7 +24,11 @@ describe("generated word entries", () => {
     const { months, failures } = generateAll();
     expect(failures, "entries the generator could not build").toEqual([]);
 
-    const generated = (Object.values(months) as unknown[][]).flat();
+    // The generator stores an example without its `ja` where the furigana gives
+    // it; the app reads it back, so both sides are compared as the app sees them.
+    const generated = (Object.values(months) as StoredEntry[][])
+      .flat()
+      .map(restoredEntry);
     expect(generated.length).toBe(WORD_ENTRIES.length);
 
     const stale = generated
@@ -35,6 +44,29 @@ describe("generated word entries", () => {
       stale,
       "committed entries that differ — run pnpm data:words",
     ).toEqual([]);
+  });
+
+  it("stores an example's ja only where its furigana does not give it", async () => {
+    const { readFileSync, readdirSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const dir = join(import.meta.dirname, "../../data/words");
+    for (const f of readdirSync(dir)) {
+      for (const e of JSON.parse(readFileSync(join(dir, f), "utf8"))) {
+        for (const ex of e.examples ?? []) {
+          const where = `${f} ${e.date} example ${ex.id}`;
+          if ("ja" in ex) {
+            // Kept: the furigana (if any) does not spell this sentence.
+            expect(
+              ex.furigana === undefined || furiganaText(ex.furigana) !== ex.ja,
+              where,
+            ).toBe(true);
+          } else {
+            // Left out: the furigana is what restores it.
+            expect(ex.furigana, where).toBeDefined();
+          }
+        }
+      }
+    }
   });
 
   it("has only a date, a word, a reading where needed and a headline in the plan", async () => {
@@ -54,6 +86,20 @@ describe("generated word entries", () => {
         if ("headline" in p)
           expect(p.headline.length, `${p.date} headline`).toBeGreaterThan(10);
       }
+    }
+  });
+
+  it("writes every month in the layout the generator writes", async () => {
+    const { readFileSync, readdirSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const { monthText } = await import(
+      // @ts-expect-error — plain .mjs module without type declarations
+      "../../scripts/generate-word-entries.mjs"
+    );
+    const dir = join(import.meta.dirname, "../../data/words");
+    for (const f of readdirSync(dir)) {
+      const text = readFileSync(join(dir, f), "utf8");
+      expect(text, f).toBe(monthText(JSON.parse(text)));
     }
   });
 });

@@ -306,7 +306,7 @@ const pieces = [
   },
   {
     path: "data/words/YYYY-MM.json",
-    what: "Generated entries. Never edit by hand.",
+    what: "Generated entries, one compact entry per line so a diff shows the entries that changed. Never edit by hand. An example's `ja` is left out where its furigana gives it; `shared/stored-words.ts` restores it.",
   },
   {
     path: "shared/meanings.ts",

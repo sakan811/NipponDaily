@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 // @ts-expect-error — plain .mjs module without type declarations
 import * as lib from "../../../scripts/lib/furigana.mjs";
+import { furiganaText } from "~~/shared/stored-words";
 
 type Token = { surface_form: string; reading?: string; basic_form?: string };
 const { furiganaFor } = lib as {
@@ -56,7 +57,7 @@ describe("furiganaFor", () => {
       ["書", "か"],
       ["いた。"],
     ]);
-    expect(parts.map((p) => p[0]).join("")).toBe(ja);
+    expect(furiganaText(parts)).toBe(ja);
   });
 
   it("leaves a spelling JMdict reads several ways plain unless the index says which", () => {
