@@ -1300,6 +1300,27 @@ body {
   @apply text-xs text-stone-600 dark:text-stone-400;
 }
 
+/* The paper of a season-shaped box: its border and fill. Padding and layout
+   stay on the element. Layered in components so a page's own utilities still
+   win over it. */
+@layer components {
+  /* The tokens are written once, for both classes: a season-card is the same
+     paper plus its hover edge (tailwind v4 cannot @apply a components class). */
+  .season-surface,
+  .season-card {
+    @apply border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900/50;
+  }
+
+  .season-card {
+    @apply hover:border-primary-500 transition-colors;
+  }
+
+  /* The heading of a section: one owner for its type. */
+  .section-title {
+    @apply text-2xl font-serif font-bold text-stone-900 dark:text-white;
+  }
+}
+
 /* Divider — a soft brush-stroke rule with the season's motif knotted into
    its centre (blossom / leaf / snowflake). Summer replaces the stroke with
    a wave line; winter with a dotted line of falling snow. Kept the

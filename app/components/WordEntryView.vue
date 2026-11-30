@@ -212,12 +212,7 @@
 
     <!-- Taken apart -->
     <section class="space-y-4" aria-labelledby="parts-heading">
-      <h2
-        id="parts-heading"
-        class="text-2xl font-serif font-bold text-stone-900 dark:text-white"
-      >
-        Taken apart
-      </h2>
+      <h2 id="parts-heading" class="section-title">Taken apart</h2>
       <ol
         v-if="entry.morphemes.length"
         data-testid="word-morphemes"
@@ -235,7 +230,7 @@
             <NuxtLink
               :to="partPath(m.text)"
               :aria-label="`${m.text}: every word taken apart with it`"
-              class="season-box min-w-[7rem] border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900/50 px-4 py-3 text-center space-y-1 hover:border-primary-500 transition-colors"
+              class="season-box season-card min-w-[7rem] px-4 py-3 text-center space-y-1"
             >
               <p
                 lang="ja"
@@ -311,7 +306,7 @@
           :key="c"
           :to="kanjiPath(c)"
           :aria-label="`${c}: its readings, meanings and every word written with it`"
-          class="season-chip inline-block border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900/50 px-2.5 py-0.5 font-serif text-lg text-stone-900 dark:text-white hover:border-primary-500 transition-colors"
+          class="season-chip season-card inline-block px-2.5 py-0.5 font-serif text-lg text-stone-900 dark:text-white"
           ><span lang="ja">{{ c }}</span></NuxtLink
         >
       </p>
@@ -319,12 +314,7 @@
 
     <!-- In a sentence -->
     <section class="space-y-4" aria-labelledby="examples-heading">
-      <h2
-        id="examples-heading"
-        class="text-2xl font-serif font-bold text-stone-900 dark:text-white"
-      >
-        In a sentence
-      </h2>
+      <h2 id="examples-heading" class="section-title">In a sentence</h2>
       <button
         v-if="hasFurigana"
         type="button"
@@ -428,12 +418,7 @@
 
     <!-- What Wiktionary says -->
     <section class="space-y-4" aria-labelledby="sources-heading">
-      <h2
-        id="sources-heading"
-        class="text-2xl font-serif font-bold text-stone-900 dark:text-white"
-      >
-        What Wiktionary says
-      </h2>
+      <h2 id="sources-heading" class="section-title">What Wiktionary says</h2>
       <p
         v-if="!entry.sources.length"
         data-testid="word-no-sources"

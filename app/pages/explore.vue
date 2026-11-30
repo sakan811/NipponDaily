@@ -4,23 +4,12 @@
       id="main"
       class="relative z-10 container mx-auto px-4 max-w-5xl py-16 flex-1"
     >
-      <div class="max-w-2xl space-y-4">
-        <p class="kicker text-primary-600 dark:text-primary-400">Explore</p>
-        <h1
-          class="text-4xl sm:text-5xl font-serif font-bold tracking-tight text-stone-900 dark:text-white leading-tight"
-        >
-          Find words by how they're built
-        </h1>
-        <div class="rule-double max-w-[120px]" />
-        <p
-          class="text-base sm:text-lg leading-relaxed text-stone-600 dark:text-stone-400 font-body-serif"
-        >
-          Search every word that has opened, then narrow by JLPT level, layer of
-          the vocabulary, the process that shaped it or part of speech. Pick as
-          many options as you like in each group. Each option shows how many
-          words it would leave.
-        </p>
-      </div>
+      <PageHero kicker="Explore" title="Find words by how they're built">
+        Search every word that has opened, then narrow by JLPT level, layer of
+        the vocabulary, the process that shaped it or part of speech. Pick as
+        many options as you like in each group. Each option shows how many words
+        it would leave.
+      </PageHero>
 
       <WordFilters
         ref="filtersPanel"
@@ -59,7 +48,7 @@
             <NuxtLink
               :to="`/words/${w.date}`"
               data-testid="explore-word"
-              class="season-box block h-full border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900/50 px-4 py-3 hover:border-primary-500 transition-colors"
+              class="season-box season-card block h-full px-4 py-3"
             >
               <span class="flex items-baseline justify-between gap-3">
                 <span
@@ -157,6 +146,7 @@ import { useRoute, useRouter } from "#app";
 import TrendingFallback from "../components/TrendingFallback.vue";
 import ClearFiltersButton from "../components/ClearFiltersButton.vue";
 import WordFilters from "../components/WordFilters.vue";
+import PageHero from "../components/PageHero.vue";
 import { useExplore } from "../composables/useExplore";
 import { usePageSeo } from "../composables/usePageSeo";
 import { formatLongDate } from "../utils/date";

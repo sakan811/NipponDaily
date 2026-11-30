@@ -4,122 +4,75 @@
       id="main"
       class="relative z-10 container mx-auto px-4 max-w-5xl py-16 flex-1"
     >
-      <div class="max-w-2xl space-y-4">
-        <p class="kicker text-primary-600 dark:text-primary-400">The Kanji</p>
-        <h1
-          class="text-4xl sm:text-5xl font-serif font-bold tracking-tight text-stone-900 dark:text-white leading-tight"
-        >
-          The characters the words are written with
-        </h1>
-        <div class="rule-double max-w-[120px]" />
-        <p
-          class="text-base sm:text-lg leading-relaxed text-stone-600 dark:text-stone-400 font-body-serif"
-        >
+      <GroupedIndex
+        kicker="The Kanji"
+        title="The characters the words are written with"
+        error-title="Unable to Load the Kanji"
+        :items="index?.kanji ?? null"
+        :item-key="(k) => k.char"
+        :loading="loading"
+        :error="error"
+        columns="grid-cols-3 sm:grid-cols-4 md:grid-cols-6"
+        recurring-title="In more than one word"
+        recurring-empty="No kanji has turned up twice yet. Check back as more words open."
+        recurring-testid="kanji-recurring"
+        once-title="In one word so far"
+        once-testid="kanji-once"
+        @retry="refresh()"
+      >
+        <template #lede>
           Every kanji an open word is spelled with, with what KANJIDIC2 says
           about it: its readings, its meanings, its school grade. Open one to
           see each word so far that uses it.
-        </p>
-      </div>
+        </template>
 
-      <TrendingFallback
-        v-if="error"
-        class="mt-10"
-        :error="error"
-        :loading="loading"
-        title="Unable to Load the Kanji"
-        @retry="refresh()"
-      />
+        <template #recurring="{ item: k }">
+          <NuxtLink
+            :to="kanjiPath(k.char)"
+            data-testid="kanji-link"
+            class="season-box season-card block px-3 py-3 text-center"
+          >
+            <span
+              class="block text-4xl font-serif font-bold text-stone-900 dark:text-white"
+              >{{ k.char }}</span
+            >
+            <span class="block text-xs text-stone-600 dark:text-stone-400"
+              >{{ k.count }} words</span
+            >
+          </NuxtLink>
+        </template>
 
-      <template v-else-if="index">
-        <section class="mt-10 space-y-4" aria-labelledby="recurring-heading">
-          <h2
-            id="recurring-heading"
-            class="text-2xl font-serif font-bold text-stone-900 dark:text-white"
+        <template #once="{ item: k }">
+          <NuxtLink
+            :to="kanjiPath(k.char)"
+            data-testid="kanji-link"
+            class="season-chip season-card inline-block px-3 py-1 font-serif text-xl"
+            >{{ k.char }}</NuxtLink
           >
-            In more than one word
-          </h2>
-          <ul
-            v-if="recurring.length"
-            data-testid="kanji-recurring"
-            class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3"
-          >
-            <li v-for="k in recurring" :key="k.char">
-              <NuxtLink
-                :to="kanjiPath(k.char)"
-                data-testid="kanji-link"
-                class="season-box block border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900/50 px-3 py-3 text-center hover:border-primary-500 transition-colors"
-              >
-                <span
-                  class="block text-4xl font-serif font-bold text-stone-900 dark:text-white"
-                  >{{ k.char }}</span
-                >
-                <span class="block text-xs text-stone-600 dark:text-stone-400"
-                  >{{ k.count }} words</span
-                >
-              </NuxtLink>
-            </li>
-          </ul>
-          <p v-else class="text-stone-600 dark:text-stone-400 font-body-serif">
-            No kanji has turned up twice yet. Check back as more words open.
+        </template>
+
+        <template #note>
+          <p class="mt-12 text-xs text-stone-600 dark:text-stone-400 max-w-2xl">
+            Readings, meanings, grades and frequency ranks are KANJIDIC2's own
+            (<RichText :text="SOURCES.edrdg.credit" />). They describe the
+            character, not each word it appears in.
           </p>
-        </section>
-
-        <section
-          v-if="once.length"
-          class="mt-12 space-y-4"
-          aria-labelledby="once-heading"
-        >
-          <h2
-            id="once-heading"
-            class="text-2xl font-serif font-bold text-stone-900 dark:text-white"
-          >
-            In one word so far
-          </h2>
-          <ul data-testid="kanji-once" class="flex flex-wrap gap-2">
-            <li v-for="k in once" :key="k.char">
-              <NuxtLink
-                :to="kanjiPath(k.char)"
-                data-testid="kanji-link"
-                class="season-chip inline-block border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900/50 px-3 py-1 font-serif text-xl hover:border-primary-500 transition-colors"
-                >{{ k.char }}</NuxtLink
-              >
-            </li>
-          </ul>
-        </section>
-
-        <p class="mt-12 text-xs text-stone-600 dark:text-stone-400 max-w-2xl">
-          Readings, meanings, grades and frequency ranks are KANJIDIC2's own
-          (<RichText :text="SOURCES.edrdg.credit" />). They describe the
-          character, not each word it appears in.
-        </p>
-      </template>
-
-      <div v-else class="mt-10 space-y-3" aria-busy="true">
-        <USkeleton class="h-8 w-64" />
-        <USkeleton class="h-48 w-full" />
-      </div>
+        </template>
+      </GroupedIndex>
     </main>
   </AppShell>
 </template>
 
 <script setup lang="ts">
 import AppShell from "../../components/AppShell.vue";
-import { computed } from "vue";
+import GroupedIndex from "../../components/GroupedIndex.vue";
 import RichText from "../../components/RichText.vue";
-import TrendingFallback from "../../components/TrendingFallback.vue";
 import { usePageSeo } from "../../composables/usePageSeo";
 import { useKanjiIndex } from "../../composables/useKanji";
 import { kanjiPath } from "../../utils/seo";
 import { SOURCES } from "~~/shared/sources";
 
 const { index, loading, error, refresh } = useKanjiIndex();
-
-const recurring = computed(
-  () => index.value?.kanji.filter((k) => k.count > 1) ?? [],
-);
-const once = computed(
-  () => index.value?.kanji.filter((k) => k.count === 1) ?? [],
-);
 
 usePageSeo({
   title: "The kanji the words are written with",

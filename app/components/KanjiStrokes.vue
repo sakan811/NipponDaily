@@ -7,7 +7,7 @@
       v-for="(_, i) in strokes"
       :key="i"
       data-testid="kanji-stroke"
-      class="season-box border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900/50 p-1"
+      class="season-box season-surface p-1"
     >
       <svg
         :viewBox="STROKE_VIEWBOX"

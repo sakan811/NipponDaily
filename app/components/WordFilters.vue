@@ -5,7 +5,7 @@
       data-testid="filter-toggle"
       :aria-expanded="open"
       aria-controls="word-filters"
-      class="season-chip inline-flex items-center gap-2 border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900/50 px-3 py-1.5 text-sm hover:border-primary-500 transition-colors"
+      class="season-chip season-card inline-flex items-center gap-2 px-3 py-1.5 text-sm"
       @click="open = !open"
     >
       <UIcon

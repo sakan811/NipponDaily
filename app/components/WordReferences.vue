@@ -1,9 +1,6 @@
 <template>
   <section class="space-y-4" aria-labelledby="references-heading">
-    <h2
-      id="references-heading"
-      class="text-2xl font-serif font-bold text-stone-900 dark:text-white"
-    >
+    <h2 id="references-heading" class="section-title">
       Related in the dictionary
     </h2>
     <p class="text-sm text-stone-600 dark:text-stone-400 max-w-3xl">
@@ -21,7 +18,7 @@
               v-for="ref in group.refs"
               :key="`${ref.term}-${ref.kana ?? ''}`"
               data-testid="word-reference"
-              class="season-box border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900/50 px-3 py-2"
+              class="season-box season-surface px-3 py-2"
             >
               <NuxtLink
                 v-if="ref.word"
