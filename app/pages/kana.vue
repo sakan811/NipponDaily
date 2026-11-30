@@ -106,9 +106,11 @@
                 </p>
 
                 <div class="flex items-start gap-2">
-                  <span
-                    class="font-serif text-3xl leading-none text-stone-900 dark:text-white shrink-0"
-                    >{{ entry.hiragana }}</span
+                  <NuxtLink
+                    :to="explorePath({ q: entry.hiragana })"
+                    lang="ja"
+                    class="font-serif text-3xl leading-none text-stone-900 dark:text-white shrink-0 no-underline hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+                    >{{ entry.hiragana }}</NuxtLink
                   >
                   <p
                     class="text-xs leading-relaxed text-stone-600 dark:text-stone-400"
@@ -122,9 +124,11 @@
                 />
 
                 <div class="flex items-start gap-2">
-                  <span
-                    class="font-serif text-3xl leading-none text-stone-900 dark:text-white shrink-0"
-                    >{{ entry.katakana }}</span
+                  <NuxtLink
+                    :to="explorePath({ q: entry.katakana })"
+                    lang="ja"
+                    class="font-serif text-3xl leading-none text-stone-900 dark:text-white shrink-0 no-underline hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+                    >{{ entry.katakana }}</NuxtLink
                   >
                   <p
                     class="text-xs leading-relaxed text-stone-600 dark:text-stone-400"
@@ -221,6 +225,7 @@
 <script setup lang="ts">
 import AppShell from "../components/AppShell.vue";
 import { usePageSeo } from "../composables/usePageSeo";
+import { explorePath } from "../utils/seo";
 import EmaPlaque from "../components/EmaPlaque.vue";
 import OmamoriCharm from "../components/OmamoriCharm.vue";
 import { KANA_ROWS, DAKUTEN_GROUPS, DIGRAPH_GROUPS } from "../data/kana-guide";

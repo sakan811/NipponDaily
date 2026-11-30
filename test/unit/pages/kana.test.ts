@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { mount } from "@vue/test-utils";
 import KanaPage from "~/app/pages/kana.vue";
 import { KANA_ROWS } from "~/app/data/kana-guide";
+import { exploreWords } from "~~/shared/explore";
 
 describe("Kana Page", () => {
   beforeEach(() => {
@@ -49,6 +50,36 @@ describe("Kana Page", () => {
 
     expect(wrapper.text()).toContain("Voicing Marks");
     expect(wrapper.text()).toContain("Combos & Small Kana");
+  });
+
+  it("links each kana to the Explore search for it, reading it as Japanese", () => {
+    const wrapper = mount(KanaPage);
+    const links = wrapper.findAll("a");
+
+    for (const group of KANA_ROWS) {
+      for (const entry of group.entries) {
+        for (const kana of [entry.hiragana, entry.katakana]) {
+          const link = links.find((a) => a.text() === kana);
+          expect(link, kana).toBeDefined();
+          expect(link!.attributes("href")).toBe(
+            `/explore?q=${encodeURIComponent(kana)}`,
+          );
+          expect(link!.attributes("lang")).toBe("ja");
+        }
+      }
+    }
+  });
+
+  it("finds the same words for a hiragana and its katakana, and some for each", () => {
+    for (const group of KANA_ROWS) {
+      for (const entry of group.entries) {
+        const hira = exploreWords({ q: entry.hiragana }).count;
+        expect(hira, entry.hiragana).toBeGreaterThan(0);
+        expect(exploreWords({ q: entry.katakana }).count, entry.katakana).toBe(
+          hira,
+        );
+      }
+    }
   });
 
   it("links to today's word as a CTA", () => {

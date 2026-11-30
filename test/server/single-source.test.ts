@@ -142,6 +142,16 @@ describe("one owner per fact", () => {
     ).toEqual([]);
   });
 
+  it("the Explore query string is built only in app/utils/seo.ts", () => {
+    expect(
+      typedOutside(
+        sources(["app"], [".ts", ".vue"]),
+        ["app/utils/seo.ts"],
+        /\/explore\?/,
+      ),
+    ).toEqual([]);
+  });
+
   it("the furigana join is written only in shared/stored-words.ts", () => {
     expect(
       typedOutside(

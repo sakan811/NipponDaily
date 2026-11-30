@@ -325,6 +325,41 @@ describe("Explore Page (/explore)", () => {
     expect(wrapper.find('[data-testid="explore-empty"]').exists()).toBe(true);
   });
 
+  it("offers Clear filters in the empty state, which resets the search", async () => {
+    vi.mocked(useRoute).mockReturnValue({
+      path: "/explore",
+      query: { q: "zzzzzz-no-such-word" },
+      params: {},
+    } as any);
+    const wrapper = mount(ExplorePage);
+    await flushPromises();
+
+    expect(wrapper.find('[data-testid="explore-empty"]').exists()).toBe(true);
+    await wrapper.find('[data-testid="explore-empty-clear"]').trigger("click");
+    await flushPromises();
+
+    expect(replace).toHaveBeenLastCalledWith({ query: {} });
+    expect(
+      (
+        wrapper.find('[data-testid="explore-search"]')
+          .element as HTMLInputElement
+      ).value,
+    ).toBe("");
+  });
+
+  it("offers no Clear filters in the empty state when no filter is set", async () => {
+    (global as any).$fetch.mockResolvedValue(
+      respond(exploreWords({ q: "zzzzzz-no-such-word" }, TODAY)),
+    );
+    const wrapper = mount(ExplorePage);
+    await flushPromises();
+
+    expect(wrapper.find('[data-testid="explore-empty"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="explore-empty-clear"]').exists()).toBe(
+      false,
+    );
+  });
+
   it("shows the fallback when the fetch fails", async () => {
     (global as any).$fetch.mockRejectedValue({ statusCode: 500 });
     const consoleError = vi

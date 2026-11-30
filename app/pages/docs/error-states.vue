@@ -175,12 +175,32 @@
           </div>
         </div>
       </section>
+
+      <!-- 7. Explore with no match -->
+      <section id="explore-empty" class="scroll-mt-24 space-y-3">
+        <ErrorStateHeading
+          index="07"
+          title="Explore with no match"
+          component="pages/explore.vue"
+          trigger="No opened word matches the filters or the search. The page says so and offers “Clear filters”, which resets the search and every filter at once."
+        />
+        <div
+          class="border border-stone-300 dark:border-stone-800 season-box bg-white dark:bg-stone-900 p-5 space-y-3"
+        >
+          <p class="text-stone-600 dark:text-stone-400 font-body-serif">
+            No word that has opened matches all of those. Remove a filter to
+            widen the search.
+          </p>
+          <ClearFiltersButton @click="noop" />
+        </div>
+      </section>
     </div>
   </DocsBook>
 </template>
 
 <script setup lang="ts">
 import DocsBook from "../../components/DocsBook.vue";
+import ClearFiltersButton from "../../components/ClearFiltersButton.vue";
 import ErrorStateHeading from "../../components/ErrorStateHeading.vue";
 import TrendingFallback from "../../components/TrendingFallback.vue";
 import WordEntryView from "../../components/WordEntryView.vue";
@@ -220,6 +240,7 @@ const sections = [
   { id: "strata", label: "04 Layer badges" },
   { id: "not-found", label: "05 404" },
   { id: "api-errors", label: "06 API errors" },
+  { id: "explore-empty", label: "07 Explore empty" },
 ];
 
 const badRequestSample = JSON.stringify(
