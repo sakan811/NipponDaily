@@ -235,7 +235,7 @@ const props = withDefaults(
      *  searching) opens them so nothing active is hidden. */
     startOpen?: boolean;
   }>(),
-  { label: "Filter the words" },
+  { label: "Filter the words", facets: undefined },
 );
 const emit = defineEmits<{
   "update:modelValue": [filters: ExploreFilters];
