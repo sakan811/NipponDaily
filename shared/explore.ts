@@ -75,20 +75,24 @@ interface FoldedFields {
   meaning: string;
 }
 
-const foldedFieldsCache = new WeakMap<WordEntry, FoldedFields>();
-
-function foldedFieldsOf(e: WordEntry): FoldedFields {
-  let folded = foldedFieldsCache.get(e);
-  if (!folded) {
-    folded = {
-      term: foldForSearch(e.term),
-      kana: foldForSearch(e.kana),
-      meaning: foldForSearch(e.meaning),
-    };
-    foldedFieldsCache.set(e, folded);
-  }
-  return folded;
+/** Computes a value from one entry once, and remembers it on the entry object. */
+function memoOnEntry<T>(compute: (e: WordEntry) => T): (e: WordEntry) => T {
+  const cache = new WeakMap<WordEntry, T>();
+  return (e) => {
+    let value = cache.get(e);
+    if (value === undefined) {
+      value = compute(e);
+      cache.set(e, value);
+    }
+    return value;
+  };
 }
+
+const foldedFieldsOf = memoOnEntry<FoldedFields>((e) => ({
+  term: foldForSearch(e.term),
+  kana: foldForSearch(e.kana),
+  meaning: foldForSearch(e.meaning),
+}));
 
 const summaryOf = (e: WordEntry): WordSummary => ({
   date: e.date,
@@ -130,23 +134,14 @@ const pitchKeysOf = (e: WordEntry): PitchKey[] =>
  *  depend on the entry alone, so each entry's are computed once. */
 type Labels = Record<Facet, readonly string[]>;
 
-const labelsCache = new WeakMap<WordEntry, Labels>();
-
-function labelsOf(e: WordEntry): Labels {
-  let labels = labelsCache.get(e);
-  if (!labels) {
-    labels = {
-      level: [e.level],
-      stratum: strataOf(e),
-      process: e.processes,
-      pos: posGroupsOf(e.pos),
-      frequency: frequencyGroupOf(e),
-      pitch: pitchKeysOf(e),
-    };
-    labelsCache.set(e, labels);
-  }
-  return labels;
-}
+const labelsOf = memoOnEntry<Labels>((e) => ({
+  level: [e.level],
+  stratum: strataOf(e),
+  process: e.processes,
+  pos: posGroupsOf(e.pos),
+  frequency: frequencyGroupOf(e),
+  pitch: pitchKeysOf(e),
+}));
 
 /** Whether `have` satisfies the choices: any one of them, or every one. */
 const satisfies = (
@@ -193,15 +188,22 @@ function gatesOf(
   };
 }
 
+/** One Japanese collator for every sort, built once: `localeCompare(x, "ja")`
+ *  per comparison would build one each time. */
+const JA = new Intl.Collator("ja");
+
 /** The last tie-break of every order, so two entries never compare equal and
  *  the list does not depend on the order the entries came in. */
 const byText = (a: WordEntry, b: WordEntry): number =>
-  a.term.localeCompare(b.term, "ja") ||
-  a.kana.localeCompare(b.kana, "ja") ||
+  JA.compare(a.term, b.term) ||
+  JA.compare(a.kana, b.kana) ||
   a.meaning.localeCompare(b.meaning);
 
 const byDateAsc = (a: WordEntry, b: WordEntry): number =>
   a.date.localeCompare(b.date) || byText(a, b);
+
+/** The reading in hiragana, converted once per entry for the reading sort. */
+const hiraganaKanaOf = memoOnEntry<string>((e) => katakanaToHiragana(e.kana));
 
 /** The order each sort puts the matches in. "Newest" and "oldest" go by date;
  *  the others break their ties by date, oldest first. */
@@ -212,10 +214,7 @@ const SORTS: Record<ExploreSort, (a: WordEntry, b: WordEntry) => number> = {
     JLPT_LEVELS.indexOf(a.level) - JLPT_LEVELS.indexOf(b.level) ||
     byDateAsc(a, b),
   reading: (a, b) =>
-    katakanaToHiragana(a.kana).localeCompare(
-      katakanaToHiragana(b.kana),
-      "ja",
-    ) || byDateAsc(a, b),
+    JA.compare(hiraganaKanaOf(a), hiraganaKanaOf(b)) || byDateAsc(a, b),
 };
 
 /** The open words matching every filter, in the order `filters.sort` gives
