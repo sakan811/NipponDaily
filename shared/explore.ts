@@ -65,6 +65,29 @@ export function searchFor(raw: string): Search {
   return /^[\p{sc=Hiragana}ー]+$/u.test(reading) ? { text, reading } : { text };
 }
 
+/** The folded term, reading and meaning of one entry. Entries are immutable
+ *  module data and folding depends on nothing else, so each is folded once. */
+interface FoldedFields {
+  term: string;
+  kana: string;
+  meaning: string;
+}
+
+const foldedFieldsCache = new WeakMap<WordEntry, FoldedFields>();
+
+function foldedFieldsOf(e: WordEntry): FoldedFields {
+  let folded = foldedFieldsCache.get(e);
+  if (!folded) {
+    folded = {
+      term: foldForSearch(e.term),
+      kana: foldForSearch(e.kana),
+      meaning: foldForSearch(e.meaning),
+    };
+    foldedFieldsCache.set(e, folded);
+  }
+  return folded;
+}
+
 const summaryOf = (e: WordEntry): WordSummary => ({
   date: e.date,
   term: e.term,
@@ -76,7 +99,19 @@ const summaryOf = (e: WordEntry): WordSummary => ({
   hasParts: e.morphemes.length > 0,
 });
 
+/** The filters that narrow Explore: the six facets, and the part and text. */
 type Facet = "level" | "stratum" | "process" | "pos" | "frequency" | "pitch";
+type Gate = Facet | "part" | "text";
+const GATES: readonly Gate[] = [
+  "level",
+  "stratum",
+  "process",
+  "pos",
+  "frequency",
+  "pitch",
+  "part",
+  "text",
+];
 
 const strataOf = (e: WordEntry): StratumKey[] => [e.stratum ?? "unstated"];
 
@@ -89,6 +124,28 @@ const frequencyGroupOf = (e: WordEntry): FrequencyGroup[] => [
 const pitchKeysOf = (e: WordEntry): PitchKey[] =>
   e.pitch?.length ? [...new Set(pitchTypesOf(e.kana, e.pitch))] : ["unstated"];
 
+/** The labels an entry carries for each facet. Like the folded fields, they
+ *  depend on the entry alone, so each entry's are computed once. */
+type Labels = Record<Facet, readonly string[]>;
+
+const labelsCache = new WeakMap<WordEntry, Labels>();
+
+function labelsOf(e: WordEntry): Labels {
+  let labels = labelsCache.get(e);
+  if (!labels) {
+    labels = {
+      level: [e.level],
+      stratum: strataOf(e),
+      process: e.processes,
+      pos: posGroupsOf(e.pos),
+      frequency: frequencyGroupOf(e),
+      pitch: pitchKeysOf(e),
+    };
+    labelsCache.set(e, labels);
+  }
+  return labels;
+}
+
 /** Whether `have` satisfies the choices: any one of them, or every one. */
 const satisfies = (
   chosen: readonly string[] | undefined,
@@ -100,67 +157,69 @@ const satisfies = (
     ? chosen.every((c) => have.includes(c))
     : chosen.some((c) => have.includes(c)));
 
-/** Whether an entry passes every filter except `skip` (used for facet counts).
- *  A word has one level, one layer and one frequency group, so those read
- *  "any" whatever `match` says: "all" of two levels could never match. */
-function passes(
-  e: WordEntry,
-  f: ExploreFilters,
-  q: Search,
-  skip?: Facet,
-): boolean {
-  const match = f.match ?? "any";
-  if (skip !== "level" && !satisfies(f.level, [e.level], "any")) return false;
-  if (skip !== "stratum" && !satisfies(f.stratum, strataOf(e), "any"))
-    return false;
-  if (skip !== "process" && !satisfies(f.process, e.processes, match))
-    return false;
-  if (skip !== "pos" && !satisfies(f.pos, posGroupsOf(e.pos), match))
-    return false;
-  if (
-    skip !== "frequency" &&
-    !satisfies(f.frequency, frequencyGroupOf(e), "any")
-  )
-    return false;
-  if (skip !== "pitch" && !satisfies(f.pitch, pitchKeysOf(e), match))
-    return false;
-  if (f.part && !e.morphemes.some((m) => m.text === f.part)) return false;
-  if (q.text) {
-    const haystack = [e.term, e.kana, e.meaning].map(foldForSearch);
-    const found =
-      haystack.some((h) => h.includes(q.text)) ||
-      (q.reading !== undefined && foldForSearch(e.kana).includes(q.reading));
-    if (!found) return false;
-  }
-  return true;
+/** Whether the folded text, or the reading a romaji search reads as, is in the entry. */
+function textMatches(e: WordEntry, q: Search): boolean {
+  if (!q.text) return true;
+  const folded = foldedFieldsOf(e);
+  return (
+    [folded.term, folded.kana, folded.meaning].some((h) =>
+      h.includes(q.text),
+    ) ||
+    (q.reading !== undefined && folded.kana.includes(q.reading))
+  );
 }
 
-function facet<T extends string>(
-  values: readonly T[],
-  entries: WordEntry[],
+/** Each filter's verdict on one entry. A word has one level, one layer and one
+ *  frequency group, so those read "any" whatever `match` says: "all" of two
+ *  levels could never match. */
+function gatesOf(
+  e: WordEntry,
+  labels: Labels,
   f: ExploreFilters,
   q: Search,
-  key: Facet,
-  valuesOf: (e: WordEntry) => readonly string[],
-): FacetCount<T>[] {
-  const pool = entries.filter((e) => passes(e, f, q, key));
-  return values.map((value) => ({
-    value,
-    count: pool.filter((e) => valuesOf(e).includes(value)).length,
-  }));
+): Record<Gate, boolean> {
+  const match = f.match ?? "any";
+  return {
+    level: satisfies(f.level, labels.level, "any"),
+    stratum: satisfies(f.stratum, labels.stratum, "any"),
+    process: satisfies(f.process, labels.process, match),
+    pos: satisfies(f.pos, labels.pos, match),
+    frequency: satisfies(f.frequency, labels.frequency, "any"),
+    pitch: satisfies(f.pitch, labels.pitch, match),
+    part: !f.part || e.morphemes.some((m) => m.text === f.part),
+    text: textMatches(e, q),
+  };
 }
 
 /** The open words matching every filter, newest first, with each facet's counts.
  *  `limit` keeps only that many of the newest in `words`; `count` still says
- *  how many matched. */
-export function exploreWords(
+ *  how many matched. `open` is the entries to search: the caller keeps only
+ *  the days that have opened. */
+export function exploreEntries(
+  open: readonly WordEntry[],
   filters: ExploreFilters = {},
-  today: string = todayJst(),
   limit: number = Infinity,
 ): ExplorePayload {
-  const open = WORD_ENTRIES.filter((e) => e.date <= today);
   const q = searchFor(filters.q ?? "");
-  const matches = open.filter((e) => passes(e, filters, q));
+  // One pass over the entries answers every count: a facet's pool is the
+  // entries that pass every gate but its own.
+  const rows = open.map((entry) => {
+    const labels = labelsOf(entry);
+    return { entry, labels, gates: gatesOf(entry, labels, filters, q) };
+  });
+  const poolWithout = (skip?: Gate) =>
+    rows.filter((r) => GATES.every((g) => g === skip || r.gates[g]));
+  const facet = <T extends string>(
+    values: readonly T[],
+    key: Facet,
+  ): FacetCount<T>[] => {
+    const pool = poolWithout(key);
+    return values.map((value) => ({
+      value,
+      count: pool.filter((r) => r.labels[key].includes(value)).length,
+    }));
+  };
+  const matches = poolWithout().map((r) => r.entry);
 
   return {
     filters,
@@ -168,44 +227,25 @@ export function exploreWords(
     count: matches.length,
     words: matches.slice(-limit).reverse().map(summaryOf),
     facets: {
-      level: facet<JlptLevel>(JLPT_LEVELS, open, filters, q, "level", (e) => [
-        e.level,
-      ]),
-      stratum: facet<StratumKey>(
-        STRATUM_KEYS,
-        open,
-        filters,
-        q,
-        "stratum",
-        strataOf,
-      ),
-      process: facet<WordProcess>(
-        PROCESS_IDS,
-        open,
-        filters,
-        q,
-        "process",
-        (e) => e.processes,
-      ),
-      pos: facet<PosGroup>(POS_GROUP_IDS, open, filters, q, "pos", (e) =>
-        posGroupsOf(e.pos),
-      ),
-      frequency: facet<FrequencyGroup>(
-        FREQUENCY_IDS,
-        open,
-        filters,
-        q,
-        "frequency",
-        frequencyGroupOf,
-      ),
-      pitch: facet<PitchKey>(
-        PITCH_KEY_IDS as PitchKey[],
-        open,
-        filters,
-        q,
-        "pitch",
-        pitchKeysOf,
-      ),
+      level: facet<JlptLevel>(JLPT_LEVELS, "level"),
+      stratum: facet<StratumKey>(STRATUM_KEYS, "stratum"),
+      process: facet<WordProcess>(PROCESS_IDS, "process"),
+      pos: facet<PosGroup>(POS_GROUP_IDS, "pos"),
+      frequency: facet<FrequencyGroup>(FREQUENCY_IDS, "frequency"),
+      pitch: facet<PitchKey>(PITCH_KEY_IDS as PitchKey[], "pitch"),
     },
   };
+}
+
+/** The open words matching every filter on `today` (see exploreEntries). */
+export function exploreWords(
+  filters: ExploreFilters = {},
+  today: string = todayJst(),
+  limit: number = Infinity,
+): ExplorePayload {
+  return exploreEntries(
+    WORD_ENTRIES.filter((e) => e.date <= today),
+    filters,
+    limit,
+  );
 }
