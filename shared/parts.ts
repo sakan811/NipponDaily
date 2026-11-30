@@ -13,6 +13,7 @@ import type {
   PartUse,
   WordEntry,
 } from "~~/types/index";
+import { memoByDay } from "./day-memo";
 import { WORD_ENTRIES, refOf, todayJst } from "./words";
 
 const HAN = /\p{Script=Han}/u;
@@ -29,8 +30,10 @@ function byFrequency(values: string[]): string[] {
     .map(([value]) => value);
 }
 
-/** Every morpheme shown by an open word, most-used first. */
-export function partsIndex(today: string = todayJst()): PartSummary[] {
+/** Every morpheme shown by an open word, most-used first. Memoized by day. */
+export const partsIndex = memoByDay(computePartsIndex, todayJst);
+
+function computePartsIndex(today: string): PartSummary[] {
   const seen = new Map<string, { dates: Set<string>; readings: string[] }>();
   for (const e of openEntries(today)) {
     for (const m of e.morphemes) {

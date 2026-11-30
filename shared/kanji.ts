@@ -20,6 +20,7 @@ import componentReference from "~~/data/reference/components.json";
 import { distinctKanji as kanjiOf } from "./japanese";
 import { KANJI_ALSO_LIMIT } from "./limits";
 import { partDetail } from "./parts";
+import { memoByDay } from "./day-memo";
 import { WORD_ENTRIES, refOf, todayJst } from "./words";
 
 interface KanjiRecord {
@@ -36,8 +37,11 @@ const STROKES = strokeReference.strokes as Record<string, string[]>;
 const COMPONENTS = componentReference.components as Record<string, string[]>;
 
 /** Every kanji an open word is written with: most-used first, then by grade
- *  (earlier grades first, the ungraded last), then by character. */
-export function kanjiIndex(today: string = todayJst()): KanjiSummary[] {
+ *  (earlier grades first, the ungraded last), then by character. Memoized by
+ *  day. */
+export const kanjiIndex = memoByDay(computeKanjiIndex, todayJst);
+
+function computeKanjiIndex(today: string): KanjiSummary[] {
   const counts = new Map<string, number>();
   for (const e of WORD_ENTRIES) {
     if (e.date > today) continue;
