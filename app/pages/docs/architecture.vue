@@ -136,21 +136,23 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         page and Explore), <code>ClearFiltersButton</code> (Explore's reset),
         <code>HintList</code> (the one-line explanations under a control or a
         section), <code>PageHero</code> (the kicker, title, rule and lede at the
-        top of a page), <code>GroupedIndex</code> (the parts and kanji indexes,
-        split into the recurring and the once-seen),
-        <code>PageSkeleton</code> (the placeholder while a page's data loads),
-        <code>AppHeader</code>, <code>AppFooter</code>,
-        <code>AppShell</code> (the header, backdrop and footer every page sits
-        in), <code>DocsBook</code> (a docs page), <code>DocDiagram</code>,
-        <code>SeasonButton</code>, <code>BgmControl</code>,
-        <code>SeasonalEffects</code>, <code>TrendingFallback</code> (the generic
-        fetch-error card), <code>OmamoriCharm</code> and
-        <code>EmaPlaque</code> (the charms of <code>/kana</code>), the book's
-        own parts (<code>DocsContents</code>, <code>CatalogueRange</code>,
-        <code>RichText</code> for the light markup in tables,
-        <code>ColorSwatchBadge</code> and <code>ErrorStateHeading</code>), and
-        small local <code>U*.vue</code> primitives that mimic the
-        <code>@nuxt/ui</code> API (the project does not depend on it).
+        top of a page), <code>TermHeader</code> (the kicker, the Japanese term
+        and its lines at the top of a kanji or part page),
+        <code>GroupedIndex</code> (the parts and kanji indexes, split into the
+        recurring and the once-seen), <code>PageSkeleton</code> (the placeholder
+        while a page's data loads), <code>AppHeader</code>,
+        <code>AppFooter</code>, <code>AppShell</code> (the header, backdrop and
+        footer every page sits in), <code>DocsBook</code> (a docs page),
+        <code>DocDiagram</code>, <code>SeasonButton</code>,
+        <code>BgmControl</code>, <code>SeasonalEffects</code>,
+        <code>TrendingFallback</code> (the generic fetch-error card),
+        <code>OmamoriCharm</code> and <code>EmaPlaque</code> (the charms of
+        <code>/kana</code>), the book's own parts (<code>DocsContents</code>,
+        <code>CatalogueRange</code>, <code>RichText</code> for the light markup
+        in tables, <code>ColorSwatchBadge</code> and
+        <code>ErrorStateHeading</code>), and small local
+        <code>U*.vue</code> primitives that mimic the <code>@nuxt/ui</code> API
+        (the project does not depend on it).
       </li>
       <li>
         <strong>SEO:</strong> every page calls <code>usePageSeo</code> (title,

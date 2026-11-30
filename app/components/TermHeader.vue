@@ -1,0 +1,24 @@
+<template>
+  <header class="space-y-3">
+    <p class="kicker text-primary-600 dark:text-primary-400">{{ kicker }}</p>
+    <h1
+      :data-testid="testid"
+      lang="ja"
+      :class="[size, 'term-title leading-none']"
+    >
+      {{ term }}
+    </h1>
+    <slot />
+  </header>
+</template>
+
+<script setup lang="ts">
+/** The head of a term's page: the kicker, the term in Japanese, and the lines in the slot. */
+defineProps<{
+  kicker: string;
+  term: string;
+  /** Text size classes for the term, e.g. "text-7xl sm:text-8xl". */
+  size: string;
+  testid: string;
+}>();
+</script>
