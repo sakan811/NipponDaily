@@ -39,6 +39,14 @@ export function loadContext(root = ROOT) {
   };
 }
 
+// A JSON array with one compact entry per line, so a diff shows the entries
+// that changed (JSON.parse reads it back the same way).
+export function monthText(entries) {
+  return (
+    "[\n" + entries.map((e) => "  " + JSON.stringify(e)).join(",\n") + "\n]\n"
+  );
+}
+
 export function generateAll(root = ROOT) {
   const ctx = loadContext(root);
   const planDir = join(root, "data/word-plan");
@@ -72,12 +80,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   let changed = 0;
   for (const [file, entries] of Object.entries(months)) {
     const out = join(ROOT, "data/words", file);
-    const next = JSON.stringify(entries, null, 2) + "\n";
+    const next = monthText(entries);
     const prev = existsSync(out) ? readFileSync(out, "utf8") : "";
     if (args.includes("--check")) {
-      if (
-        JSON.stringify(JSON.parse(prev || "[]")) !== JSON.stringify(entries)
-      ) {
+      if (prev !== next) {
         console.error(`${file} is out of date — run pnpm data:words`);
         changed++;
       }

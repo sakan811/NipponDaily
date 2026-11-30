@@ -1,4 +1,5 @@
 import type { SentencePart } from "~~/types/index";
+import { furiganaText } from "~~/shared/stored-words";
 
 /** A stretch of a sentence to draw: its text, the reading shown over it (if
  *  any), and whether it is the word's own form, which the page marks. */
@@ -20,7 +21,7 @@ export function sentencePieces(
   furigana?: SentencePart[],
 ): SentencePiece[] {
   const parts: SentencePart[] =
-    furigana && furigana.map((p) => p[0]).join("") === ja ? furigana : [[ja]];
+    furigana && furiganaText(furigana) === ja ? furigana : [[ja]];
   const from = ja.indexOf(form);
   const to = from + form.length;
   const pieces: SentencePiece[] = [];

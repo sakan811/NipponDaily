@@ -141,4 +141,14 @@ describe("one owner per fact", () => {
       typedOutside(pages, ["app/components/AppShell.vue"], /season-backdrop"/),
     ).toEqual([]);
   });
+
+  it("the furigana join is written only in shared/stored-words.ts", () => {
+    expect(
+      typedOutside(
+        sources(["app", "server", "shared", "scripts", "test"]),
+        ["shared/stored-words.ts"],
+        /\.map\(\(p\) => p\[0\]\)\.join\(""\)/,
+      ),
+    ).toEqual([]);
+  });
 });

@@ -19,6 +19,7 @@
  */
 import { toHiragana } from "wanakana";
 import { meaningWords } from "../../shared/meanings.ts";
+import { storedExample } from "../../shared/stored-words.ts";
 import { wordKey } from "./pool-words.mjs";
 
 const KANA = "\\p{sc=Hiragana}\\p{sc=Katakana}ー";
@@ -1105,7 +1106,7 @@ export function buildEntry(plan, ctx) {
     morphemes,
     sources: lines.map((quote) => ({ quote })),
     ...(origin?.others.length ? { otherReadings: origin.others } : {}),
-    ...(examples.length ? { examples } : {}),
+    ...(examples.length ? { examples: examples.map(storedExample) } : {}),
     ...(origin ? { wiktionaryDump: origin.dump } : {}),
   };
 }

@@ -12,6 +12,7 @@ import { TATOEBA_EXPORT } from "../../scripts/lib/tatoeba-export.mjs";
 // @ts-expect-error — untyped .mjs script helper
 import { snapshotMeta } from "../../scripts/build-sentences-reference.mjs";
 import { MAX_EXAMPLES } from "~~/shared/limits";
+import { furiganaText } from "~~/shared/stored-words";
 // @ts-expect-error — untyped .mjs script helper
 import { SENTENCE_LENGTH } from "../../scripts/lib/example-sentences.mjs";
 
@@ -88,11 +89,17 @@ describe("the example sentences of every entry", () => {
     let readings = 0;
     for (const e of WORD_ENTRIES)
       for (const ex of e.examples ?? []) {
+        // The Tatoeba text the snapshot cites. The file may leave `ja` out, so
+        // the entry's (restored) `ja` and the furigana are each checked against it.
+        const cited = snapshot.entries[wordKey(e.term, e.kana)]?.find(
+          (s) => s.id === ex.id,
+        )?.ja;
+        expect(ex.ja, `${ex.id} is the sentence its entry cites`).toBe(cited);
         if (!ex.furigana) continue;
         expect(
-          ex.furigana.map((p) => p[0]).join(""),
+          furiganaText(ex.furigana),
           `${ex.id} furigana joins back to its sentence`,
-        ).toBe(ex.ja);
+        ).toBe(cited);
         for (const part of ex.furigana) {
           expect([1, 2], `${ex.id} part shape`).toContain(part.length);
           if (part.length === 1) continue;
