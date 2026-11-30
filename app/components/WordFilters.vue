@@ -436,7 +436,8 @@ onBeforeUnmount(() => clearTimeout(timer));
 const clear = (): void => {
   clearTimeout(timer);
   text.value = "";
-  set({});
+  // The order is not a filter, so clearing the filters keeps it.
+  set(props.modelValue.sort ? { sort: props.modelValue.sort } : {});
 };
 
 // The page's empty state offers the same reset, so it calls this rather than copy it.

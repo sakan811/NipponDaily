@@ -182,7 +182,7 @@
           index="07"
           title="Explore with no match"
           component="pages/explore.vue"
-          trigger="No opened word matches the filters or the search. The page says so and offers “Clear filters”, which resets the search and every filter at once."
+          trigger="No opened word matches the filters or the search. The page says so and offers “Clear filters”, which resets the search and every filter, and keeps the order."
         />
         <div
           class="border border-stone-300 dark:border-stone-800 season-box bg-white dark:bg-stone-900 p-5 space-y-3"
