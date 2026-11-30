@@ -208,17 +208,27 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       catalogue's coverage and the sitemap's paths) are the one in-process
       exception: <code>shared/day-memo.ts</code> keeps one slot per answer,
       keyed by the Japan date, so the first request of a day computes it and the
-      rest reuse it, and a new day replaces it. Each instance keeps its own
-      copy, and an answer is identical to an unmemoized computation.
+      rest reuse it, and a new day replaces it. The related, kanji-detail and
+      part answers also depend on the entry, kanji or part asked for, so they
+      keep one answer per key for that day instead, up to
+      {{ KEYED_MEMO_MAX_KEYS }} keys (the oldest is dropped first), and a new
+      day clears them all. Each instance keeps its own copy, and an answer is
+      identical to an unmemoized computation.
+    </p>
+    <p>
+      The background music in <code>/audio</code> is kept by the browser for
+      {{ AUDIO_CACHE_DAYS }} days. It is not marked <code>immutable</code>: the
+      track file names are not hashed, so a track replaced under the same name
+      would otherwise never be fetched again.
     </p>
 
     <h2>Conventions</h2>
     <ul>
       <li>
         <strong>No service layer.</strong> The server holds no state of its own
-        beyond the one-day memo in the Caching section, and calls nothing
-        outside the process: the daily words are in-repo data, so handlers read
-        them through <code>shared/</code>.
+        beyond the day memos in the Caching section, and calls nothing outside
+        the process: the daily words are in-repo data, so handlers read them
+        through <code>shared/</code>.
       </li>
       <li>
         <strong>Configuration</strong> is one optional setting, the public site
@@ -328,7 +338,12 @@ import CatalogueRange from "../../components/CatalogueRange.vue";
 import RichText from "../../components/RichText.vue";
 import type { DiagramSpec } from "../../utils/diagram";
 import pkg from "~~/package.json";
-import { PAST_DAY_CACHE_DAYS, RATE_LIMIT } from "~~/shared/endpoints";
+import {
+  AUDIO_CACHE_DAYS,
+  PAST_DAY_CACHE_DAYS,
+  RATE_LIMIT,
+} from "~~/shared/endpoints";
+import { KEYED_MEMO_MAX_KEYS } from "~~/shared/limits";
 import {
   ENTRIES_DIR,
   SERVER_ONLY_MODULES,
@@ -392,7 +407,7 @@ const sharedModules = [
   },
   {
     file: "day-memo.ts",
-    role: "`memoByDay`: a one-slot memo, keyed by the Japan date, for the answers that depend only on the day (see Caching).",
+    role: "`memoByDay`: a one-slot memo, keyed by the Japan date, for the answers that depend only on the day. `memoByDayAndKey`: the same per key (an entry, a kanji or a part), capped and cleared each day (see Caching).",
   },
   {
     file: "parts.ts",

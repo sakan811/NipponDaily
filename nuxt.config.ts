@@ -2,6 +2,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import { pastDayRoutes } from "./scripts/lib/past-day-routes";
+import { AUDIO_CACHE_CONTROL } from "./shared/endpoints";
 import { seasonBootScript } from "./shared/seasons";
 import { STORAGE_KEYS } from "./shared/storage-keys";
 
@@ -145,6 +146,9 @@ export default defineNuxtConfig({
     "/game": { redirect: { to: "/", statusCode: 302 } },
     "/learn/**": { redirect: { to: "/", statusCode: 302 } },
     "/vocab/**": { redirect: { to: "/", statusCode: 302 } },
+    // The background music: a browser keeps a track for a week. Not immutable,
+    // since the file names are not hashed.
+    "/audio/**": { headers: { "cache-control": AUDIO_CACHE_CONTROL } },
   },
   runtimeConfig: {
     public: {

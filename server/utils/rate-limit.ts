@@ -5,7 +5,7 @@
  * client, not a quota.
  */
 
-import { RATE_LIMIT } from "~~/shared/endpoints";
+import { RATE_LIMIT, RATE_SWEEP_ABOVE } from "~~/shared/endpoints";
 import { API_PREFIX, ROUTES } from "~~/shared/routes";
 
 /** What the limiter guards: the JSON API and the share images, the two places
@@ -25,6 +25,7 @@ export function createRateLimiter(
   windowMs: number = RATE_LIMIT.windowMs,
 ) {
   const windows = new Map<string, { start: number; count: number }>();
+  let lastSweep = 0;
 
   function sweep(now: number) {
     for (const [key, w] of windows) {
@@ -35,8 +36,12 @@ export function createRateLimiter(
   return {
     hit(key: string, now: number = Date.now()): RateVerdict {
       // Expired windows are dropped as the map grows, so it cannot fill up
-      // with every address ever seen.
-      if (windows.size > 1000) sweep(now);
+      // with every address ever seen. At most once per window, so a busy map
+      // is not scanned on every hit.
+      if (windows.size > RATE_SWEEP_ABOVE && now - lastSweep >= windowMs) {
+        sweep(now);
+        lastSweep = now;
+      }
       let w = windows.get(key);
       if (!w || now - w.start >= windowMs) {
         w = { start: now, count: 0 };

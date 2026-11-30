@@ -13,7 +13,7 @@ import type {
   PartUse,
   WordEntry,
 } from "~~/types/index";
-import { memoByDay } from "./day-memo";
+import { memoByDay, memoByDayAndKey } from "./day-memo";
 import { WORD_ENTRIES, refOf, todayJst } from "./words";
 
 const HAN = /\p{Script=Han}/u;
@@ -53,10 +53,12 @@ function computePartsIndex(today: string): PartSummary[] {
 }
 
 /** One morpheme with every open word that uses it, or undefined when no open
- *  word shows it as a part. */
-export function partDetail(
+ *  word shows it as a part. Memoized by part and day. */
+export const partDetail = memoByDayAndKey(computePartDetail, todayJst);
+
+function computePartDetail(
   text: string,
-  today: string = todayJst(),
+  today: string,
 ): PartDetail | undefined {
   const uses: PartUse[] = [];
   const usedDates = new Set<string>();
