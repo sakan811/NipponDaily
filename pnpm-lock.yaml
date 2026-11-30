@@ -225,15 +225,9 @@ importers:
       satori:
         specifier: 0.35.1
         version: 0.35.1
-      tailwindcss:
-        specifier: ^4.3.5
-        version: 4.3.5
       vue:
         specifier: ^3.5.45
         version: 3.5.45(typescript@6.0.3)
-      vue-router:
-        specifier: ^5.5.0
-        version: 5.5.0(@vue/compiler-sfc@3.5.45)(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.68.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1))(vue@3.5.45(typescript@6.0.3))
       wanakana:
         specifier: ^5.3.1
         version: 5.3.1
@@ -301,6 +295,9 @@ importers:
       subset-font:
         specifier: ^2.9.0
         version: 2.9.0
+      tailwindcss:
+        specifier: ^4.3.5
+        version: 4.3.5
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
