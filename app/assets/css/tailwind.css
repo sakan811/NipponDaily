@@ -1272,7 +1272,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1292,6 +1292,12 @@ body {
 /* A kicker that already leads with a season-glyph doesn't need the dot too. */
 .kicker:has(.season-glyph)::before {
   display: none;
+}
+
+/* The small grey explanation under a control or a section: one owner for the
+   hint text, used by the single-paragraph hints and by HintList. */
+.hint {
+  @apply text-xs text-stone-600 dark:text-stone-400;
 }
 
 /* Divider — a soft brush-stroke rule with the season's motif knotted into
@@ -1831,5 +1837,16 @@ body {
   .ema,
   .ema__swing {
     animation: none !important;
+  }
+}
+
+/* One visible focus ring for every keyboard focus. Components that style their
+   own focus (BgmControl, UButton) keep their rings; this covers the rest.
+   Layered in base so the utilities (focus:outline-none plus their own ring)
+   still win over it. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--primary-500);
+    outline-offset: 2px;
   }
 }

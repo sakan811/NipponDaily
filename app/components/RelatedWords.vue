@@ -24,10 +24,11 @@
         <p class="flex flex-wrap items-baseline gap-x-3">
           <NuxtLink
             :to="`/words/${w.date}`"
+            lang="ja"
             class="text-2xl font-serif font-bold text-stone-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400"
             >{{ w.term }}</NuxtLink
           >
-          <span class="text-primary-600 dark:text-primary-400">{{
+          <span lang="ja" class="text-primary-600 dark:text-primary-400">{{
             w.kana
           }}</span>
         </p>

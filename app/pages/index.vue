@@ -1,6 +1,7 @@
 <template>
   <AppShell>
     <main
+      id="main"
       class="relative z-10 container mx-auto px-4 max-w-6xl py-16 sm:py-24 flex-1"
     >
       <!-- Hero -->
@@ -81,10 +82,12 @@
           <div class="mt-3 flex flex-wrap items-end gap-x-5 gap-y-1">
             <span
               data-testid="today-term"
+              lang="ja"
               class="text-5xl sm:text-6xl font-serif font-bold text-stone-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors leading-none"
               >{{ payload.entry.term }}</span
             >
             <span
+              lang="ja"
               class="text-xl sm:text-2xl font-serif text-primary-600 dark:text-primary-400 pb-0.5"
               >{{ payload.entry.kana }}</span
             >
@@ -247,7 +250,7 @@
         <p class="text-center">
           <NuxtLink
             to="/docs"
-            class="kicker text-stone-600 dark:text-stone-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+            class="kicker text-sm! py-2 text-stone-600 dark:text-stone-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
             >Open the book</NuxtLink
           >
         </p>

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { mount } from "@vue/test-utils";
 import WordEntryView from "~/app/components/WordEntryView.vue";
+import { PITCH_TYPES, pitchType } from "~/app/utils/pitch";
 import type { WordEntry } from "~~/types/index";
 
 /** A hand-built fixture: this tests the component, not the catalogue. */
@@ -457,5 +458,83 @@ describe("WordEntryView", () => {
         .exists(),
     ).toBe(false);
     expect(render().find('[data-testid="word-common"]').exists()).toBe(false);
+  });
+
+  it("tags the Japanese term and reading with lang=ja", () => {
+    const wrapper = render();
+
+    expect(wrapper.find('[data-testid="word-term"]').attributes("lang")).toBe(
+      "ja",
+    );
+    expect(wrapper.find('[data-testid="word-kana"]').attributes("lang")).toBe(
+      "ja",
+    );
+  });
+
+  it("links to each section that is on the entry, by its visible title", () => {
+    const wrapper = render();
+    const jump = wrapper.find('[data-testid="word-jump"]');
+
+    expect(jump.find('a[href="#parts-heading"]').text()).toBe("Taken apart");
+    expect(jump.find('a[href="#examples-heading"]').text()).toBe(
+      "In a sentence",
+    );
+    expect(jump.find('a[href="#sources-heading"]').text()).toBe(
+      "What Wiktionary says",
+    );
+    expect(jump.find('a[href="#labels-heading"]').exists()).toBe(true);
+    expect(wrapper.find("#labels-heading").exists()).toBe(true);
+  });
+
+  it("leaves out the labels link when the entry has no label section", () => {
+    const wrapper = render({ stratum: undefined, processes: [] });
+
+    expect(wrapper.find("#labels-heading").exists()).toBe(false);
+    expect(
+      wrapper
+        .find('[data-testid="word-jump"] a[href="#labels-heading"]')
+        .exists(),
+    ).toBe(false);
+  });
+
+  it("shows the common-word and note explanations as text, not in a title", () => {
+    const wrapper = render({ priority: ["news1"], register: ["col"] });
+
+    expect(
+      wrapper.find('[data-testid="word-common"]').attributes("title"),
+    ).toBeUndefined();
+    expect(wrapper.find('[data-testid="word-common-help"]').exists()).toBe(
+      true,
+    );
+    expect(wrapper.find('[data-testid="word-note-help"]').text()).toContain(
+      "col",
+    );
+  });
+
+  it("gives each pitch accent's hint as text, with no tooltip", () => {
+    const wrapper = render({ pitch: [0, 2] });
+    // てがみ is three morae.
+    const hints = wrapper
+      .find('[data-testid="word-pitch-hints"]')
+      .findAll("li")
+      .map((li) => li.text());
+
+    expect(hints).toEqual(
+      [0, 2].map((accent) => PITCH_TYPES[pitchType(3, accent)].hint),
+    );
+    expect(
+      wrapper.find('[data-testid="word-pitch-hints"]').findAll("[title]"),
+    ).toHaveLength(0);
+    expect(
+      wrapper.find('[data-testid="word-pitch"]').findAll("[title]"),
+    ).toHaveLength(0);
+  });
+
+  it("keeps the English name of a kanji link out of its Japanese text", () => {
+    const wrapper = render();
+    const link = wrapper.find('[data-testid="word-kanji"] a');
+
+    expect(link.attributes("lang")).toBeUndefined();
+    expect(link.find('span[lang="ja"]').text()).toBe("手");
   });
 });

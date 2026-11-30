@@ -1,6 +1,9 @@
 <template>
   <AppShell>
-    <main class="relative z-10 container mx-auto px-4 max-w-5xl py-16 flex-1">
+    <main
+      id="main"
+      class="relative z-10 container mx-auto px-4 max-w-5xl py-16 flex-1"
+    >
       <div class="max-w-2xl space-y-4">
         <p class="kicker text-primary-600 dark:text-primary-400">Patterns</p>
         <h1
@@ -134,13 +137,11 @@
                     :key="seg.key"
                     :class="['h-full', STRATUM_DOT[seg.key]]"
                     :style="{ width: seg.width }"
-                    :title="`${layerName(seg.key)}: ${seg.count}`"
                   />
                 </span>
-                <span
-                  class="mt-1 block text-xs text-stone-600 dark:text-stone-400"
-                  >{{ shares(row.byStratum, row.count) }}</span
-                >
+                <span class="hint mt-1 block">{{
+                  shares(row.byStratum, row.count)
+                }}</span>
               </NuxtLink>
             </li>
           </ul>
@@ -190,13 +191,15 @@
                     :key="seg.key"
                     :class="['h-full', STRATUM_DOT[seg.key]]"
                     :style="{ width: seg.width }"
-                    :title="`${layerName(seg.key)}: ${seg.count}`"
                   />
                 </span>
                 <span
                   class="mt-0.5 block text-xs text-stone-600 dark:text-stone-400"
                   >{{ WORD_PROCESSES[row.value].description }}</span
                 >
+                <span class="hint mt-0.5 block">{{
+                  shares(row.byStratum, row.count)
+                }}</span>
               </NuxtLink>
             </li>
           </ul>
@@ -468,21 +471,19 @@
               </span>
               <span
                 class="mt-1 flex h-4 bg-stone-200/70 dark:bg-stone-800"
-                role="img"
+                role="group"
                 :aria-label="pitchBreakdown(row)"
               >
-                <span
+                <NuxtLink
                   v-for="p in PITCH_IDS.filter((id) => row.accents[id] > 0)"
                   :key="p"
-                  :class="['h-full', PITCH_DOT[p]]"
+                  :to="explorePath({ pitch: [p] })"
+                  :aria-label="pitchPart(row, p)"
+                  :class="['block h-full', PITCH_DOT[p]]"
                   :style="{ width: pitchWidth(row, p) }"
-                  :title="`${PITCH_TYPES[p].label}: ${row.accents[p]}`"
                 />
               </span>
-              <span
-                class="mt-1 block text-xs text-stone-600 dark:text-stone-400"
-                >{{ pitchBreakdown(row) }}</span
-              >
+              <span class="hint mt-1 block">{{ pitchBreakdown(row) }}</span>
             </li>
           </ul>
         </section>
@@ -726,10 +727,22 @@ const segments = (by: Record<StratumKey, number>, total: number) =>
     width: `${(by[key] / (total || 1)) * 100}%`,
   }));
 
-const shares = (by: Record<StratumKey, number>, total: number): string =>
-  STRATUM_KEYS.filter((key) => by[key] > 0)
-    .map((key) => `${layerName(key)} ${percent(by[key], total)}`)
+/** "Native Japanese 12 (40%)": one part's count and share of the total, as text. */
+const sharePart = (label: string, count: number, total: number): string =>
+  `${label} ${count} (${percent(count, total)})`;
+
+/** "Native Japanese 12 (40%) · Loanword 8 (27%)": the non-zero parts, joined. */
+const shareList = (parts: [string, number][], total: number): string =>
+  parts
+    .filter(([, count]) => count > 0)
+    .map(([label, count]) => sharePart(label, count, total))
     .join(" · ");
+
+const shares = (by: Record<StratumKey, number>, total: number): string =>
+  shareList(
+    STRATUM_KEYS.map((key) => [layerName(key), by[key]]),
+    total,
+  );
 
 const breakdown = (label: string, by: Record<StratumKey, number>): string =>
   `${label}: ${STRATUM_KEYS.filter((k) => by[k] > 0)
@@ -752,13 +765,14 @@ const pitchTotal = (row: PitchByLayer): number =>
 const pitchWidth = (row: PitchByLayer, id: PitchType): string =>
   `${(row.accents[id] / (pitchTotal(row) || 1)) * 100}%`;
 
+const pitchPart = (row: PitchByLayer, id: PitchType): string =>
+  sharePart(PITCH_TYPES[id].label, row.accents[id], pitchTotal(row));
+
 const pitchBreakdown = (row: PitchByLayer): string =>
-  PITCH_IDS.filter((id) => row.accents[id] > 0)
-    .map(
-      (id) =>
-        `${PITCH_TYPES[id].label} ${percent(row.accents[id], pitchTotal(row))}`,
-    )
-    .join(" · ");
+  shareList(
+    PITCH_IDS.map((id) => [PITCH_TYPES[id].label, row.accents[id]]),
+    pitchTotal(row),
+  );
 
 const maxVoiced = computed(() =>
   Math.max(1, ...(patterns.value?.rendaku.voiced.map((s) => s.count) ?? [])),

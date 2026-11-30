@@ -1,6 +1,9 @@
 <template>
   <AppShell>
-    <main class="relative z-10 container mx-auto px-4 max-w-5xl py-16 flex-1">
+    <main
+      id="main"
+      class="relative z-10 container mx-auto px-4 max-w-5xl py-16 flex-1"
+    >
       <div class="max-w-2xl space-y-4">
         <p class="kicker text-primary-600 dark:text-primary-400">Explore</p>
         <h1
@@ -36,9 +39,10 @@
         @retry="refresh()"
       />
 
-      <section v-else-if="shown" class="mt-10 space-y-4" aria-live="polite">
+      <section v-else-if="shown" class="mt-10 space-y-4">
         <p
           data-testid="explore-count"
+          aria-live="polite"
           class="text-sm text-stone-600 dark:text-stone-400"
         >
           {{ shown.count }} of {{ shown.total }}
@@ -58,6 +62,7 @@
             >
               <span class="flex items-baseline justify-between gap-3">
                 <span
+                  lang="ja"
                   class="text-2xl font-serif font-bold text-stone-900 dark:text-white break-all"
                   >{{ w.term }}</span
                 >
@@ -70,12 +75,15 @@
                       'inline-block h-2 w-2 rounded-full',
                       STRATUM_DOT[w.stratum],
                     ]"
-                    :title="WORD_STRATA[w.stratum].label"
                   />
+                  <span v-if="w.stratum">{{
+                    WORD_STRATA[w.stratum].label
+                  }}</span>
                   {{ w.level }}
                 </span>
               </span>
               <span
+                lang="ja"
                 class="block text-sm text-primary-600 dark:text-primary-400"
                 >{{ w.kana }}</span
               >
@@ -122,8 +130,9 @@
         <p class="pt-6 text-xs text-stone-600 dark:text-stone-400 max-w-2xl">
           Only words that have opened are searched. A layer is shown only when
           KANJIDIC2 or the cited text establishes it; the words with none are
-          under “Not stated”. Parts of speech are groups of JMdict's tags (see
-          each option's tooltip), and a word can sit in more than one.
+          under “Not stated”. Parts of speech are groups of JMdict's tags, and
+          the explanation of each one you pick shows under its filter; a word
+          can sit in more than one.
         </p>
       </section>
 

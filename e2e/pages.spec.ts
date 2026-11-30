@@ -12,6 +12,11 @@ const PAGES = [
 
 test.describe("every page", () => {
   for (const [path] of PAGES) {
+    test(`${path} has exactly one main#main`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator("main#main")).toHaveCount(1);
+    });
+
     test(`${path} renders one heading and no errors`, async ({ page }) => {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
@@ -24,6 +29,23 @@ test.describe("every page", () => {
       expect(scrolled).toBe(0);
     });
   }
+});
+
+test("Tab from the top of the front page reaches a skip link to main", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  const skip = page.locator('a[href="#main"]');
+  await expect(skip).toBeFocused();
+  await page.keyboard.press("Enter");
+  // Activating the link moves the keyboard position into main: the next Tab
+  // lands on something inside it.
+  await page.keyboard.press("Tab");
+  const inMain = await page.evaluate(
+    () => !!document.activeElement?.closest("main#main"),
+  );
+  expect(inMain).toBe(true);
 });
 
 test("the home page opens today's word", async ({ page }) => {
