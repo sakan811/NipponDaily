@@ -66,7 +66,9 @@ export function memoByDay<T>(
 /**
  * Memoizes `compute` per key for the last day it was asked about. A different
  * day empties the map; a new key past `KEYED_MEMO_MAX_KEYS` evicts the oldest
- * inserted key. An `undefined` answer is kept like any other.
+ * inserted key. An `undefined` answer is not kept: it is computed again on the
+ * next call, so a key that matches nothing (typed by a reader) leaves nothing
+ * in memory.
  */
 export function memoByDayAndKey<K extends string, T>(
   compute: (key: K, today: string) => T,
@@ -81,6 +83,7 @@ export function memoByDayAndKey<K extends string, T>(
     }
     if (answers.has(key)) return answers.get(key) as T;
     const value = deepFreeze(compute(key, today));
+    if (value === undefined) return value;
     if (answers.size >= KEYED_MEMO_MAX_KEYS) {
       answers.delete(answers.keys().next().value as K);
     }

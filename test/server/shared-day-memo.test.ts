@@ -189,13 +189,13 @@ describe("memoByDayAndKey", () => {
     expect(memo("a", D1).rows[0]!.n).toBe(1);
   });
 
-  it("keeps an undefined answer without freezing it", () => {
+  it("undefined is not kept: compute is called again for the same key", () => {
     const compute = vi.fn((_key: string, _today: string) => undefined);
     const memo = memoByDayAndKey(compute, () => D1);
 
     expect(memo("none", D1)).toBeUndefined();
     expect(memo("none", D1)).toBeUndefined();
-    expect(compute).toHaveBeenCalledTimes(1);
+    expect(compute).toHaveBeenCalledTimes(2);
   });
 
   it("equals the uncached computation", () => {

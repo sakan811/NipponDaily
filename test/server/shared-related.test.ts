@@ -230,4 +230,33 @@ describe("memoized answers", () => {
         expect(Object.isFrozen(ref)).toBe(false);
     }
   });
+
+  it("answers a modified copy of an entry as that copy, not as the catalogue's", () => {
+    const base = entry("2009-07-10");
+    const copy = { ...base, morphemes: [] };
+
+    expect(relatedWords(copy, TODAY)).toEqual(
+      relatedWords.uncached(copy, TODAY),
+    );
+    expect(relatedWords(copy, TODAY)).not.toEqual(relatedWords(base, TODAY));
+    for (const e of withReferences) {
+      const bare = { ...e, antonyms: [], seeAlso: [] };
+      expect(referencesFor(bare, TODAY)).toEqual(
+        referencesFor.uncached(bare, TODAY),
+      );
+    }
+  });
+
+  it("does not throw for an entry whose date the catalogue lacks", () => {
+    const stray = { ...entry("2009-07-10"), date: "2001-01-01" };
+
+    expect(() => relatedWords(stray, TODAY)).not.toThrow();
+    expect(relatedWords(stray, TODAY)).toEqual(
+      relatedWords.uncached(stray, TODAY),
+    );
+    expect(() => referencesFor(stray, TODAY)).not.toThrow();
+    expect(referencesFor(stray, TODAY)).toEqual(
+      referencesFor.uncached(stray, TODAY),
+    );
+  });
 });

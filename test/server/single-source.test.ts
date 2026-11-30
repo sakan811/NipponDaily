@@ -55,6 +55,22 @@ describe("one owner per fact", () => {
     expect(typedOutside(sources(["app"]), [], /\bmaxlength="\d+"/)).toEqual([]);
   });
 
+  it("the audio cache rule is written only in shared/endpoints.ts", () => {
+    expect(
+      typedOutside(
+        code,
+        ["shared/endpoints.ts"],
+        /public, max-age=\$\{|AUDIO_CACHE_DAYS\s*\*/,
+      ),
+    ).toEqual([]);
+  });
+
+  it("the keyed memo's size is set only in shared/limits.ts", () => {
+    expect(
+      typedOutside(code, ["shared/limits.ts"], /KEYED_MEMO_MAX_KEYS\s*=/),
+    ).toEqual([]);
+  });
+
   it("the music's crossfade and loudness are written only in shared/audio.ts", () => {
     expect(
       typedOutside(

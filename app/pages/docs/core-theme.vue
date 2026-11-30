@@ -132,8 +132,9 @@
         Nothing about a reader is stored by the app: only a colour mode, a
         season pick and a music volume stay, in the reader's own browser. The
         server sees a request only to answer it (a page, a day, a search) and
-        records nothing of it; the rate limiter's count per address lives in
-        memory for {{ RATE_LIMIT.windowMs / 1000 }} seconds and is written
+        records nothing of it; the rate limiter's count per address is kept in
+        memory for one window of {{ RATE_LIMIT.windowMs / 1000 }} seconds,
+        dropped at the first sweep after the window ends, and is written
         nowhere. The site is the same for everyone.
       </li>
       <li>

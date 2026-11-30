@@ -25,26 +25,25 @@ import {
 } from "./limits";
 import { katakanaToHiragana } from "./japanese";
 import { memoByDayAndKey } from "./day-memo";
-import { WORD_ENTRIES, refOf, todayJst } from "./words";
-
-/** The entry a memo key names. Keys are the entries' own dates, so this is the
- *  catalogue's entry for that day. */
-const entryOn = (date: string): WordEntry =>
-  WORD_ENTRIES.find((e) => e.date === date)!;
+import { WORD_ENTRIES, entryForDate, refOf, todayJst } from "./words";
 
 /** The open words closest to `entry`, closest first, never the entry itself.
- *  Memoized by the entry's date and day. */
+ *  Memoized by the entry's date and day when `entry` is the catalogue's own
+ *  object; a copy of an entry, or one the catalogue lacks, is computed. */
 export function relatedWords(
   entry: WordEntry,
   today: string = todayJst(),
 ): RelatedWord[] {
-  return relatedMemo(entry.date, today);
+  return entryForDate(entry.date) === entry
+    ? relatedMemo(entry.date, today)
+    : computeRelatedWords(entry, today);
 }
 relatedWords.uncached = (entry: WordEntry, today: string): RelatedWord[] =>
   computeRelatedWords(entry, today);
 
 const relatedMemo = memoByDayAndKey(
-  (date: string, today: string) => computeRelatedWords(entryOn(date), today),
+  (date: string, today: string) =>
+    computeRelatedWords(entryForDate(date)!, today),
   todayJst,
 );
 
@@ -148,12 +147,15 @@ function openWordFor(
 /** Where the words JMdict points an entry at stand among the open words, each
  *  with the open word it is (never an upcoming one). The references are the
  *  entry's own `antonyms` and `seeAlso`: nothing is added to them. Memoized by
- *  the entry's date and day. */
+ *  the entry's date and day when `entry` is the catalogue's own object; a copy
+ *  of an entry, or one the catalogue lacks, is computed. */
 export function referencesFor(
   entry: WordEntry,
   today: string = todayJst(),
 ): { antonyms: ResolvedReference[]; seeAlso: ResolvedReference[] } {
-  return referencesMemo(entry.date, today);
+  return entryForDate(entry.date) === entry
+    ? referencesMemo(entry.date, today)
+    : computeReferences(entry, today);
 }
 referencesFor.uncached = (
   entry: WordEntry,
@@ -162,7 +164,8 @@ referencesFor.uncached = (
   computeReferences(entry, today);
 
 const referencesMemo = memoByDayAndKey(
-  (date: string, today: string) => computeReferences(entryOn(date), today),
+  (date: string, today: string) =>
+    computeReferences(entryForDate(date)!, today),
   todayJst,
 );
 
