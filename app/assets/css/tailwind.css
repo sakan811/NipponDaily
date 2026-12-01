@@ -1463,6 +1463,18 @@ body {
   display: none;
 }
 
+/* The sticky header's height: its top row (min-h-8), its bar (h-16) and the
+   3px rule under it (UHeader.vue). Anything that sticks below the header, and
+   any jump target, sits this far down so the header never covers it. */
+:root {
+  --header-height: calc(6rem + 3px);
+}
+
+/* A jump target: lands below the header and the word page's sticky nav. */
+.below-header {
+  scroll-margin-top: calc(var(--header-height) + 3.5rem);
+}
+
 /* The small grey explanation under a control or a section: one owner for the
    hint text, used by the single-paragraph hints and by HintList. */
 .hint {
@@ -1487,6 +1499,12 @@ body {
   /* The heading of a section: one owner for its type. */
   .section-title {
     @apply text-2xl font-serif font-bold text-stone-900 dark:text-white;
+  }
+
+  /* The sticky bar of section links (JumpNav): one owner for its paper and
+     its place under the header. */
+  .paper-bar {
+    @apply sticky top-(--header-height) z-30 -mx-4 px-4 py-2 bg-(--canvas)/95 border-b border-stone-200 dark:border-stone-800;
   }
 
   /* The term at the head of a page: one owner for its type. */

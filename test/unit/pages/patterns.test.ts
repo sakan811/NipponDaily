@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 import PatternsPage from "~/app/pages/patterns.vue";
+import { PATTERN_PREVIEW_GROUPS } from "~~/shared/limits";
 import { patternsFor } from "~~/shared/patterns";
 import { WORD_ENTRIES } from "~~/shared/words";
 import { WORD_STRATA } from "~~/shared/word-labels";
@@ -219,12 +220,75 @@ describe("Patterns Page (/patterns)", () => {
       '[data-testid="pattern-sound-alikes-summary"]',
     );
     expect(summary.text()).toContain(`${soundAlikes.readings} readings`);
-    const groups = wrapper
+    const groups = () =>
+      wrapper
+        .find('[data-testid="pattern-sound-alikes"]')
+        .findAll(":scope > li");
+    expect(groups()).toHaveLength(
+      Math.min(PATTERN_PREVIEW_GROUPS, soundAlikes.groups.length),
+    );
+    expect(groups()[0]!.text()).toContain(soundAlikes.groups[0]!.reading);
+    expect(groups()[0]!.text()).toContain(
+      soundAlikes.groups[0]!.words[0]!.term,
+    );
+
+    // "Show all" opens the rest in place, and folds them back.
+    const all = wrapper
       .find('[data-testid="pattern-sound-alikes"]')
-      .findAll(":scope > li");
-    expect(groups).toHaveLength(soundAlikes.groups.length);
-    expect(groups[0]!.text()).toContain(soundAlikes.groups[0]!.reading);
-    expect(groups[0]!.text()).toContain(soundAlikes.groups[0]!.words[0]!.term);
+      .element.parentElement!.querySelector(
+        ':scope > [data-testid="show-all"]',
+      ) as HTMLButtonElement;
+    all.click();
+    await flushPromises();
+    expect(groups()).toHaveLength(soundAlikes.groups.length);
+    all.click();
+    await flushPromises();
+    expect(groups()).toHaveLength(PATTERN_PREVIEW_GROUPS);
+  });
+
+  it("sums up the largest counts at a glance, each linked to its words", async () => {
+    const wrapper = mount(PatternsPage);
+    await flushPromises();
+
+    const links = wrapper
+      .find('[data-testid="pattern-findings"]')
+      .findAll("a")
+      .map((a) => a.attributes("href"));
+    expect(links.length).toBeGreaterThan(0);
+    for (const href of links) expect(href).toMatch(/^\/explore\?/);
+  });
+
+  it("leaves a layer out at a glance when no word has one", async () => {
+    const p = patternsFor(TODAY);
+    (global as any).$fetch.mockResolvedValue(
+      respond({
+        ...p,
+        strata: p.strata.map((s) =>
+          s.value === "unstated" ? s : { ...s, count: 0 },
+        ),
+      }),
+    );
+    const wrapper = mount(PatternsPage);
+    await flushPromises();
+
+    const findings = wrapper.find('[data-testid="pattern-findings"]').text();
+    expect(findings).not.toContain("is the largest layer");
+    expect(findings).not.toContain(" in 0 words");
+  });
+
+  it("lists a contents link for every section it shows, and only those", async () => {
+    const wrapper = mount(PatternsPage);
+    await flushPromises();
+
+    const targets = wrapper
+      .find('[data-testid="pattern-contents"]')
+      .findAll("a")
+      .map((a) => a.attributes("href")!.slice(1));
+    const headings = wrapper
+      .findAll("section h2[id]")
+      .map((h) => h.attributes("id"))
+      .filter((id) => id !== "findings-heading");
+    expect(targets).toEqual(headings);
   });
 
   it("says what the counts can't tell you", async () => {
