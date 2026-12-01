@@ -70,6 +70,7 @@
 </template>
 
 <script setup lang="ts">
+import { SECTION_PATHS } from "~~/shared/nav";
 import AppShell from "../../components/AppShell.vue";
 import GroupedIndex from "../../components/GroupedIndex.vue";
 import { usePageSeo } from "../../composables/usePageSeo";
@@ -82,6 +83,6 @@ usePageSeo({
   title: "The parts words are built from",
   description:
     "Every part NipponDaily's words have been taken apart into — and each word it turns up in, with the reading it takes there.",
-  path: "/parts",
+  path: SECTION_PATHS.parts,
 });
 </script>

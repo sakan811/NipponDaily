@@ -90,7 +90,7 @@
           <UButton
             data-testid="hero-explore-cta"
             label="Explore the Words"
-            to="/explore"
+            :to="SECTION_PATHS.explore"
             color="primary"
             size="lg"
             icon="i-heroicons-arrow-right"
@@ -99,8 +99,8 @@
           />
           <UButton
             data-testid="hero-kana-cta"
-            label="Learn the Kana"
-            to="/kana"
+            label="Browse the Kana"
+            :to="SECTION_PATHS.kana"
             color="gray"
             variant="outline"
             size="lg"
@@ -166,6 +166,32 @@
           </p>
         </li>
       </ol>
+
+      <!-- A map of the site: each section, and what it holds -->
+      <nav
+        data-testid="site-map"
+        aria-labelledby="site-map-heading"
+        class="mt-14 max-w-4xl mx-auto"
+      >
+        <h2
+          id="site-map-heading"
+          class="kicker text-center text-stone-600 dark:text-stone-400"
+        >
+          Find your way around
+        </h2>
+        <ul class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <li v-for="section in SITE_MAP_SECTIONS" :key="section.to">
+            <NuxtLink :to="section.to" class="block h-full no-underline">
+              <UPageCard
+                class="h-full"
+                :title="section.label"
+                :description="section.summary"
+                :icon="section.icon"
+              />
+            </NuxtLink>
+          </li>
+        </ul>
+      </nav>
 
       <div class="rule-double my-16 sm:my-24" />
 
@@ -278,7 +304,7 @@
         </ol>
         <p class="text-center">
           <NuxtLink
-            to="/docs"
+            :to="SECTION_PATHS.docs"
             class="kicker text-sm! py-2 text-stone-600 dark:text-stone-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
             >Open the book</NuxtLink
           >
@@ -303,6 +329,7 @@ import { filtersFromQuery } from "~~/shared/explore-query";
 import { seasonsText as seasonsTextOf } from "~~/shared/seasons";
 import { LICENCES } from "~~/shared/sources";
 import { DOC_CHAPTERS, chapterNumber, docPath } from "~~/shared/docs";
+import { SECTION_PATHS, SITE_MAP_SECTIONS } from "~~/shared/nav";
 
 const seasonsText = seasonsTextOf();
 const { payload, loading, error, refresh } = useDailyWord();

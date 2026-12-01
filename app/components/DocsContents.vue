@@ -1,6 +1,8 @@
 <template>
   <nav class="docs-contents" aria-label="Contents">
-    <NuxtLink to="/docs" class="docs-contents-title">Contents</NuxtLink>
+    <NuxtLink :to="SECTION_PATHS.docs" class="docs-contents-title"
+      >Contents</NuxtLink
+    >
     <template v-for="part in DOC_PARTS" :key="part">
       <p class="docs-contents-part">{{ part }}</p>
       <ol>
@@ -22,6 +24,7 @@
 </template>
 
 <script setup lang="ts">
+import { SECTION_PATHS } from "~~/shared/nav";
 import { DOC_PARTS, chapterNumber, chaptersOf, docPath } from "~~/shared/docs";
 
 defineProps<{ current?: string }>();

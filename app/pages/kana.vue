@@ -198,7 +198,7 @@
           />
           <UButton
             label="Explore the Words"
-            to="/explore"
+            :to="SECTION_PATHS.explore"
             color="gray"
             variant="ghost"
             size="md"
@@ -210,6 +210,7 @@
 </template>
 
 <script setup lang="ts">
+import { SECTION_PATHS } from "~~/shared/nav";
 import AppShell from "../components/AppShell.vue";
 import PageHero from "../components/PageHero.vue";
 import { usePageSeo } from "../composables/usePageSeo";
@@ -241,6 +242,6 @@ usePageSeo({
   title: "Hiragana & Katakana",
   description:
     "The 46 hiragana and katakana, side by side, each with a shape mnemonic.",
-  path: "/kana",
+  path: SECTION_PATHS.kana,
 });
 </script>

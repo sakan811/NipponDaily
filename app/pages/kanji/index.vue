@@ -64,6 +64,7 @@
 </template>
 
 <script setup lang="ts">
+import { SECTION_PATHS } from "~~/shared/nav";
 import AppShell from "../../components/AppShell.vue";
 import GroupedIndex from "../../components/GroupedIndex.vue";
 import RichText from "../../components/RichText.vue";
@@ -78,6 +79,6 @@ usePageSeo({
   title: "The kanji the words are written with",
   description:
     "Every kanji NipponDaily's words are spelled with, with KANJIDIC2's readings, meanings and school grade, and each word it turns up in.",
-  path: "/kanji",
+  path: SECTION_PATHS.kanji,
 });
 </script>

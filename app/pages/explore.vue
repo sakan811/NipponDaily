@@ -140,6 +140,7 @@
 </template>
 
 <script setup lang="ts">
+import { SECTION_PATHS } from "~~/shared/nav";
 import AppShell from "../components/AppShell.vue";
 import { computed, ref, shallowRef, watch } from "vue";
 import { useRoute, useRouter } from "#app";
@@ -189,7 +190,7 @@ usePageSeo({
   title: "Explore the words",
   description:
     "Search every word NipponDaily has opened and filter by JLPT level, layer of the vocabulary, the process that shaped it and part of speech.",
-  path: "/explore",
+  path: SECTION_PATHS.explore,
 });
 
 /** Keeps the filters in the URL, so a search can be shared. */

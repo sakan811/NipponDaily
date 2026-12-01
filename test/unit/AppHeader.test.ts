@@ -1,8 +1,10 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { useRoute } from "#app";
 import { mount } from "@vue/test-utils";
 import AppHeader from "~/app/components/AppHeader.vue";
 import UHeader from "~/app/components/UHeader.vue";
 import UButton from "~/app/components/UButton.vue";
+import { NAV_SECTIONS, SECTION_PATHS, inSection } from "~~/shared/nav";
 
 const mountHeader = () =>
   mount(AppHeader, {
@@ -19,9 +21,30 @@ const mountHeader = () =>
     },
   });
 
-const LINKS = ["/explore", "/patterns", "/parts", "/kanji", "/kana", "/docs"];
+const LINKS = NAV_SECTIONS.map((s) => s.to);
+
+describe("inSection", () => {
+  it("holds a section's own page and the pages under it, not a lookalike", () => {
+    expect(inSection(SECTION_PATHS.kanji, SECTION_PATHS.kanji)).toBe(true);
+    expect(inSection(`${SECTION_PATHS.kanji}/日`, SECTION_PATHS.kanji)).toBe(
+      true,
+    );
+    expect(inSection(`${SECTION_PATHS.kana}`, SECTION_PATHS.kanji)).toBe(false);
+    expect(inSection(`${SECTION_PATHS.kanji}x`, SECTION_PATHS.kanji)).toBe(
+      false,
+    );
+  });
+});
 
 describe("AppHeader", () => {
+  afterEach(() => {
+    vi.mocked(useRoute).mockReturnValue({
+      path: "/",
+      query: {},
+      params: {},
+    } as any);
+  });
+
   it("has a menu button on small screens that opens every nav link", async () => {
     const wrapper = mountHeader();
     const toggle = wrapper.find('button[aria-label="Open menu"]');
@@ -43,6 +66,32 @@ describe("AppHeader", () => {
     await wrapper.find('nav[aria-label="Main"] a').trigger("click");
 
     expect(wrapper.find('button[aria-label="Open menu"]').exists()).toBe(true);
+  });
+
+  it("marks the section a reader is in, on its sub-pages too", async () => {
+    vi.mocked(useRoute).mockReturnValue({
+      path: `${SECTION_PATHS.kanji}/日`,
+      query: {},
+      params: {},
+    } as any);
+    const wrapper = mountHeader();
+    await wrapper.find('button[aria-label="Open menu"]').trigger("click");
+
+    const marked = (nav: string) =>
+      wrapper
+        .findAll(`${nav} a`)
+        .filter((a) => a.classes().includes("text-primary-600"))
+        .map((a) => a.attributes("href"));
+    expect(marked("nav.hidden")).toEqual([SECTION_PATHS.kanji]);
+    expect(marked('nav[aria-label="Main"]')).toEqual([SECTION_PATHS.kanji]);
+  });
+
+  it("says what each section holds in the phone menu", async () => {
+    const wrapper = mountHeader();
+    await wrapper.find('button[aria-label="Open menu"]').trigger("click");
+
+    const menu = wrapper.find('nav[aria-label="Main"]').text();
+    for (const section of NAV_SECTIONS) expect(menu).toContain(section.summary);
   });
 
   it("keeps the desktop nav in the header with the same links", () => {

@@ -65,7 +65,10 @@ describe("Kanji Page (/kanji)", () => {
 describe("Kanji Detail Page (/kanji/[char])", () => {
   beforeEach(() => {
     (global as any).$fetch.mockReset();
-    vi.mocked(useRoute).mockReturnValue({ params: { char: "日" } } as any);
+    vi.mocked(useRoute).mockReturnValue({
+      path: "/kanji/日",
+      params: { char: "日" },
+    } as any);
     (global as any).$fetch.mockResolvedValue(respond(kanjiDetail("日", TODAY)));
   });
 

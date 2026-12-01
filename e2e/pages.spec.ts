@@ -1,4 +1,5 @@
 import { test, expect } from "./fixtures";
+import { SECTION_PATHS } from "../shared/nav";
 
 const PAGES = [
   ["/", "NipponDaily"],
@@ -54,4 +55,23 @@ test("the home page opens today's word", async ({ page }) => {
   await page.getByTestId("today-word").click();
   await expect(page).toHaveURL(/\/words\/\d{4}-\d{2}-\d{2}$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(term);
+});
+
+test("the header marks the section a reader is in, on its sub-pages too", async ({
+  page,
+}) => {
+  // The active class, not its hover: variant.
+  const ACTIVE = /(?:^|\s)text-primary-600(?:\s|$)/;
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const desktopLink = (path: string) =>
+    page.locator(`header nav a[href="${path}"]`).first();
+
+  await page.goto(SECTION_PATHS.kanji);
+  await expect(desktopLink(SECTION_PATHS.kanji)).toHaveClass(ACTIVE);
+  await expect(desktopLink(SECTION_PATHS.explore)).not.toHaveClass(ACTIVE);
+
+  // A single kanji's page still belongs to the Kanji section.
+  await page.locator(`main a[href^="${SECTION_PATHS.kanji}/"]`).first().click();
+  await expect(page).toHaveURL(new RegExp(`${SECTION_PATHS.kanji}/.+`));
+  await expect(desktopLink(SECTION_PATHS.kanji)).toHaveClass(ACTIVE);
 });

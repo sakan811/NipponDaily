@@ -5,6 +5,7 @@ import IndexPage from "~/app/pages/index.vue";
 import { WORD_ENTRIES } from "~~/shared/words";
 import { DOC_CHAPTERS, docPath } from "~~/shared/docs";
 import { MAX_QUERY_LENGTH } from "~~/shared/limits";
+import { SITE_MAP_SECTIONS } from "~~/shared/nav";
 
 const entry = WORD_ENTRIES.find((e) => e.date === "2010-02-08")!;
 
@@ -202,6 +203,16 @@ describe("Index Page (Landing)", () => {
     expect(follows(h1, today)).toBe(true);
     expect(follows(today, explain)).toBe(true);
     expect(follows(explain, steps)).toBe(true);
+  });
+
+  it("maps every section but the docs, each with what it holds", () => {
+    const wrapper = mount(IndexPage);
+    const map = wrapper.find('[data-testid="site-map"]');
+
+    expect(map.findAll("a").map((a) => a.attributes("href"))).toEqual(
+      SITE_MAP_SECTIONS.map((s) => s.to),
+    );
+    for (const s of SITE_MAP_SECTIONS) expect(map.text()).toContain(s.summary);
   });
 
   it("sends a front-page search to Explore's URL on the client, and ignores an empty one", async () => {

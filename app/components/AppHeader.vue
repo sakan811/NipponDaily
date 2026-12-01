@@ -45,10 +45,11 @@
           class="hidden md:flex items-center gap-4 text-sm font-medium text-stone-600 dark:text-stone-300"
         >
           <NuxtLink
-            v-for="link in NAV_LINKS"
+            v-for="link in NAV_SECTIONS"
             :key="link.to"
             :to="link.to"
-            class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+            :class="inSection(route.path, link.to) && ACTIVE_CLASS"
+            class="py-1 border-b-2 border-transparent hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
             >{{ link.label }}</NuxtLink
           >
         </nav>
@@ -68,13 +69,26 @@
         aria-label="Main"
       >
         <NuxtLink
-          v-for="link in NAV_LINKS"
+          v-for="link in NAV_SECTIONS"
           :key="link.to"
           :to="link.to"
-          class="py-2.5 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+          :class="inSection(route.path, link.to) && ACTIVE_CLASS"
+          class="group flex items-start gap-3 py-2.5 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
           @click="menuOpen = false"
-          >{{ link.label }}</NuxtLink
         >
+          <UIcon
+            :name="link.icon"
+            class="w-5 h-5 mt-0.5 shrink-0"
+            aria-hidden="true"
+          />
+          <span class="flex flex-col">
+            <span>{{ link.label }}</span>
+            <span
+              class="text-sm font-normal text-stone-600 dark:text-stone-400"
+              >{{ link.summary }}</span
+            >
+          </span>
+        </NuxtLink>
       </nav>
     </template>
   </UHeader>
@@ -84,14 +98,11 @@
 import { ref, watch, onMounted } from "vue";
 import { useRoute } from "#app";
 
-const NAV_LINKS = [
-  { to: "/explore", label: "Explore" },
-  { to: "/patterns", label: "Patterns" },
-  { to: "/parts", label: "Parts" },
-  { to: "/kanji", label: "Kanji" },
-  { to: "/kana", label: "Kana" },
-  { to: "/docs", label: "Docs" },
-];
+import { NAV_SECTIONS, inSection } from "~~/shared/nav";
+
+/** Marks the section the reader is in (its sub-pages too), so they can tell where they are. */
+const ACTIVE_CLASS =
+  "text-primary-600 dark:text-primary-400 border-primary-500!";
 
 const menuOpen = ref(false);
 const route = useRoute();
