@@ -1,6 +1,6 @@
 <template>
   <UFooter
-    class="relative z-10 border-t border-stone-200 dark:border-stone-800 bg-[#FDFBF7] dark:bg-[#0B0E14]"
+    class="relative z-10 border-t border-stone-200 dark:border-stone-800 bg-(--canvas)"
   >
     <template #left>
       <p class="text-xs text-stone-600 dark:text-stone-400 font-sans">

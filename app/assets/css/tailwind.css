@@ -111,8 +111,13 @@
 }
 
 :root {
+  /* The page paper: one canvas value for the shell, body and sticky bars. */
+  --canvas: #fdfbf7;
+  /* Outfit has no kana or kanji: the system's Japanese sans comes next, and
+     the bundled Noto Serif JP last, so a machine with none never shows boxes. */
   --font-sans:
-    "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Hiragino Sans", "Yu Gothic", "Noto Sans JP", "Noto Serif JP", sans-serif;
   --font-serif: "Zen Old Mincho", "Noto Serif JP", serif;
   --font-body-serif: "Noto Serif JP", "Zen Old Mincho", Georgia, serif;
 
@@ -197,6 +202,7 @@
 }
 
 .dark {
+  --canvas: #0b0e14;
   /* Complementary Dark Mode (Midnight Leaves & Evening Plum) */
   --primary-50: #e6f8f3;
   --primary-100: #c1f0e3;
@@ -1390,7 +1396,7 @@ body {
      viewport edge; that must never make the page scroll sideways. */
   overflow-x: clip;
   font-family: var(--font-sans);
-  background-color: #fdfbf7;
+  background-color: var(--canvas);
   background-image:
     radial-gradient(circle at 18% 22%, rgba(0, 0, 0, 0.018) 0, transparent 42%),
     radial-gradient(circle at 82% 58%, rgba(0, 0, 0, 0.014) 0, transparent 48%),
@@ -1399,7 +1405,7 @@ body {
 }
 
 .dark body {
-  background-color: #0b0e14;
+  background-color: var(--canvas);
   background-image:
     radial-gradient(
       circle at 18% 22%,
