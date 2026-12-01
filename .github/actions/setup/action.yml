@@ -11,6 +11,7 @@ runs:
       uses: actions/setup-node@v4
       with:
         node-version-file: package.json
+        cache: pnpm
 
     - name: Install dependencies
       shell: bash

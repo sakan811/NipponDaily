@@ -29,6 +29,14 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Browsers and their system libraries come with the image: installing them
+    # with `--with-deps` took twelve minutes a run. Keep the tag equal to the
+    # @playwright/test version in package.json.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.0-noble
+      options: --ipc=host
+    env:
+      HOME: /root
 
     steps:
       - name: Checkout code
@@ -36,9 +44,6 @@ jobs:
 
       - name: Set up pnpm, Node.js and the dependencies
         uses: ./.github/actions/setup
-
-      - name: Install the browsers
-        run: pnpm exec playwright install --with-deps chromium firefox webkit
 
       - name: Build and run the browser tests
         run: pnpm test:e2e
@@ -56,6 +61,14 @@ jobs:
   e2e-dev:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Browsers and their system libraries come with the image: installing them
+    # with `--with-deps` took twelve minutes a run. Keep the tag equal to the
+    # @playwright/test version in package.json.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.0-noble
+      options: --ipc=host
+    env:
+      HOME: /root
 
     steps:
       - name: Checkout code
@@ -63,9 +76,6 @@ jobs:
 
       - name: Set up pnpm, Node.js and the dependencies
         uses: ./.github/actions/setup
-
-      - name: Install Chromium
-        run: pnpm exec playwright install --with-deps chromium
 
       - name: Run the app in dev mode and fail on a Vue warning
         run: pnpm test:e2e:dev
