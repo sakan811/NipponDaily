@@ -101,20 +101,54 @@ describe("WordEntryView", () => {
     ]);
   });
 
-  it("shows JMdict's part-of-speech tags verbatim, one badge each", () => {
+  it("names the part of speech plainly at a glance, linked to Explore", () => {
     const wrapper = render({ pos: ["Ichidan verb", "transitive verb"] });
 
-    const tags = wrapper.findAll('[data-testid="word-pos"]');
-    expect(tags.map((t) => t.text())).toEqual([
-      "Ichidan verb",
-      "transitive verb",
-    ]);
+    const groups = wrapper.findAll('[data-testid="word-pos"]');
+    expect(groups.map((t) => t.text())).toEqual(["Verb"]);
+    expect(groups[0]!.attributes("href")).toBe("/explore?pos=verb");
   });
 
-  it("shows no part-of-speech badge when JMdict gave none", () => {
-    expect(render({ pos: [] }).find('[data-testid="word-pos"]').exists()).toBe(
-      false,
+  it("keeps JMdict's part-of-speech tags verbatim in the labels", () => {
+    const wrapper = render({ pos: ["Ichidan verb", "transitive verb"] });
+
+    expect(
+      wrapper.findAll('[data-testid="word-pos-tag"]').map((t) => t.text()),
+    ).toEqual(["Ichidan verb", "; transitive verb"]);
+  });
+
+  it("says the part of speech is not stated when JMdict gave none, unlinked", () => {
+    const wrapper = render({ pos: [] });
+    const groups = wrapper.findAll('[data-testid="word-pos"]');
+
+    expect(groups.map((t) => t.text())).toEqual(["Not stated"]);
+    expect(groups[0]!.attributes("href")).toBeUndefined();
+    expect(wrapper.find('[data-testid="word-pos-tags"]').exists()).toBe(false);
+  });
+
+  it("puts the meaning straight under the word, before the pitch accent", () => {
+    const html = render({ pitch: [0] }).html();
+
+    expect(html.indexOf('data-testid="word-meaning"')).toBeLessThan(
+      html.indexOf('data-testid="word-pitch"'),
     );
+  });
+
+  it("links each fact at a glance to the words that share it", () => {
+    const links = render({ pitch: [0], priority: ["ichi1"] })
+      .find('[data-testid="word-badges"]')
+      .findAll("a")
+      .map((a) => a.attributes("href"));
+
+    expect(links).toEqual([
+      "/explore?level=N5",
+      "/explore?pos=noun",
+      "/explore?stratum=wago",
+      "/explore?process=compound",
+      "/explore?process=rendaku",
+      "/explore?pitch=heiban",
+      "/explore?frequency=common",
+    ]);
   });
 
   it("formats the date in a fixed calendar, not the reader's timezone", () => {
@@ -426,6 +460,15 @@ describe("WordEntryView", () => {
     expect(render().findAll('[data-testid="word-note"]')).toHaveLength(0);
   });
 
+  it("shows a pitch type once in the glance when two accents share it", () => {
+    // とうきょう is 4 morae: accents 2 and 3 are both middle-high (nakadaka).
+    expect(pitchType(4, 2)).toBe(pitchType(4, 3));
+    const wrapper = render({ term: "東京", kana: "とうきょう", pitch: [2, 3] });
+    const badges = wrapper.find('[data-testid="word-badges"]').text();
+    const label = PITCH_TYPES.nakadaka.label;
+    expect(badges.split(label)).toHaveLength(2);
+  });
+
   it("shows the pitch accent over the reading, one line for each accent", () => {
     const wrapper = render({ pitch: [0, 2] });
     const lines = wrapper.findAll('[data-testid="word-pitch"] li');
@@ -440,7 +483,7 @@ describe("WordEntryView", () => {
       render({ pitch: [0] })
         .find('[data-testid="word-pitch-help"]')
         .text(),
-    ).toContain("How to read it");
+    ).toContain("A line over a kana");
     expect(render().find('[data-testid="word-pitch-help"]').exists()).toBe(
       false,
     );
@@ -471,23 +514,63 @@ describe("WordEntryView", () => {
     );
   });
 
-  it("links to each section that is on the entry, by its visible title", () => {
+  it("links to each section, saying what it holds for this word", () => {
     const wrapper = render();
     const jump = wrapper.find('[data-testid="word-jump"]');
+    const link = (href: string) =>
+      jump.find(`a[href="${href}"]`).text().replace(/\s+/g, " ");
 
-    expect(jump.find('a[href="#parts-heading"]').text()).toBe("Taken apart");
-    expect(jump.find('a[href="#examples-heading"]').text()).toBe(
-      "In a sentence",
-    );
-    expect(jump.find('a[href="#sources-heading"]').text()).toBe(
-      "What Wiktionary says",
-    );
+    expect(link("#pitch-heading")).toBe("Pitch accent none");
+    expect(link("#parts-heading")).toBe("Taken apart 2 parts");
+    expect(link("#examples-heading")).toBe("In a sentence none");
+    expect(link("#sources-heading")).toBe("What Wiktionary says 2 lines");
     expect(jump.find('a[href="#labels-heading"]').exists()).toBe(true);
     expect(wrapper.find("#labels-heading").exists()).toBe(true);
+    expect(
+      jump
+        .find('a[href="#labels-heading"] [data-testid="word-jump-count"]')
+        .exists(),
+    ).toBe(false);
+  });
+
+  it("counts the pitch accents in the jump link", () => {
+    const wrapper = render({ pitch: [0, 2] });
+    const link = wrapper
+      .find('[data-testid="word-jump"] a[href="#pitch-heading"]')
+      .text()
+      .replace(/\s+/g, " ");
+
+    expect(link).toBe("Pitch accent 2 accents");
+  });
+
+  it("says only the underlined values open Explore, not every value", () => {
+    const wrapper = render();
+    const hint = wrapper.find(".hint").text();
+
+    expect(hint).toBe(
+      "Underlined values open Explore on every word that shares them.",
+    );
+    expect(hint).not.toContain("Each value");
+  });
+
+  it("points every section link at a heading on the page", () => {
+    for (const over of [
+      {},
+      { pitch: [0] },
+      { pos: [], stratum: undefined, processes: [] },
+    ]) {
+      const wrapper = render(over);
+      const hrefs = wrapper
+        .findAll('[data-testid="word-jump"] a')
+        .map((a) => a.attributes("href")!);
+      expect(hrefs.length).toBeGreaterThan(0);
+      for (const href of hrefs)
+        expect(wrapper.find(`h2${href}`).exists(), href).toBe(true);
+    }
   });
 
   it("leaves out the labels link when the entry has no label section", () => {
-    const wrapper = render({ stratum: undefined, processes: [] });
+    const wrapper = render({ pos: [], stratum: undefined, processes: [] });
 
     expect(wrapper.find("#labels-heading").exists()).toBe(false);
     expect(

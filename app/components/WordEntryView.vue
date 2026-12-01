@@ -1,6 +1,6 @@
 <template>
   <article data-testid="word-entry" class="space-y-10">
-    <!-- The word -->
+    <!-- The word: what it is and what it means, then its data at a glance -->
     <header class="space-y-4">
       <p class="kicker text-primary-600 dark:text-primary-400">
         First opened {{ formatLongDate(entry.date) }}
@@ -21,6 +21,97 @@
           {{ entry.kana }}
         </p>
       </div>
+      <p
+        v-if="!covered"
+        data-testid="word-meaning"
+        class="text-xl sm:text-2xl text-stone-800 dark:text-stone-200 font-body-serif"
+      >
+        {{ entry.meaning }}
+      </p>
+      <button
+        v-else
+        type="button"
+        data-testid="word-reveal"
+        class="season-box border border-dashed border-stone-400 dark:border-stone-600 px-4 py-2 text-lg text-stone-600 dark:text-stone-400 hover:border-primary-500"
+        @click="covered = false"
+      >
+        Show the meaning
+      </button>
+      <button
+        v-if="!covered"
+        type="button"
+        data-testid="word-cover"
+        class="kicker text-sm! py-2 text-stone-600 dark:text-stone-400 underline hover:text-primary-600 dark:hover:text-primary-400"
+        @click="covered = true"
+      >
+        Cover the meaning to test yourself
+      </button>
+
+      <!-- At a glance: each value opens Explore on the words that share it. -->
+      <dl
+        data-testid="word-badges"
+        aria-label="At a glance"
+        class="season-box border border-stone-200 dark:border-stone-800 bg-white/60 dark:bg-stone-900/40 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm max-w-3xl"
+      >
+        <template v-for="row in glance" :key="row.label">
+          <dt
+            class="kicker text-stone-600 dark:text-stone-400 sm:pt-0.5"
+            :data-testid="`glance-${row.id}`"
+          >
+            {{ row.label }}
+          </dt>
+          <dd class="flex flex-wrap gap-x-3 gap-y-1 mb-2 sm:mb-0">
+            <template v-for="item in row.items" :key="item.text">
+              <NuxtLink
+                v-if="item.to"
+                :to="item.to"
+                :data-testid="item.testid"
+                :data-kind="item.kind"
+                class="underline decoration-dotted underline-offset-4 text-stone-800 dark:text-stone-200 hover:text-primary-600 dark:hover:text-primary-400"
+                >{{ item.text }}</NuxtLink
+              >
+              <span
+                v-else
+                :data-testid="item.testid"
+                :data-kind="item.kind"
+                class="text-stone-800 dark:text-stone-200"
+                >{{ item.text }}</span
+              >
+            </template>
+          </dd>
+        </template>
+      </dl>
+      <p class="hint max-w-3xl">
+        Underlined values open Explore on every word that shares them.
+      </p>
+      <p v-if="common" data-testid="word-common-help" class="hint max-w-3xl">
+        {{ FREQUENCY_GROUPS.common.label }}:
+        {{ FREQUENCY_GROUPS.common.description }}
+      </p>
+      <HintList
+        v-if="notes.length"
+        testid="word-note-help"
+        class="max-w-3xl"
+        :items="notes.map((n) => ({ label: n.tag, text: n.title }))"
+      />
+      <div class="rule-double max-w-[120px]" />
+      <p
+        v-if="entry.headline"
+        data-testid="word-headline"
+        class="text-xl sm:text-2xl font-serif italic leading-snug text-stone-800 dark:text-stone-200 max-w-3xl"
+      >
+        {{ entry.headline }}
+      </p>
+    </header>
+
+    <!-- The sections, and what each holds; stays in view below the header. -->
+    <JumpNav :items="jumps" aria-label="Jump to a section" testid="word-jump" />
+
+    <!-- Pitch accent -->
+    <section class="space-y-3" aria-labelledby="pitch-heading">
+      <h2 id="pitch-heading" class="section-title below-header">
+        Pitch accent
+      </h2>
       <ul
         v-if="pitches.length"
         data-testid="word-pitch"
@@ -82,137 +173,23 @@
         Pitch accent: {{ NO_DATA }} No accent list gives this spelling and
         reading, or the two we check against disagree.
       </p>
-      <p
-        v-if="pitches.length"
-        data-testid="word-pitch-help"
-        class="hint max-w-3xl"
-      >
-        How to read it: a line over a kana means the voice is high there, and ↓
-        marks where it drops. A kana with no line is low. With no ↓ the pitch
-        stays high to the end and does not drop even on a following particle
-        (が, は).
-      </p>
-      <p
-        v-if="!covered"
-        data-testid="word-meaning"
-        class="text-lg sm:text-xl text-stone-700 dark:text-stone-300 font-body-serif"
-      >
-        {{ entry.meaning }}
-      </p>
-      <button
-        v-else
-        type="button"
-        data-testid="word-reveal"
-        class="season-box border border-dashed border-stone-400 dark:border-stone-600 px-4 py-2 text-lg text-stone-600 dark:text-stone-400 hover:border-primary-500"
-        @click="covered = false"
-      >
-        Show the meaning
-      </button>
-      <button
-        v-if="!covered"
-        type="button"
-        data-testid="word-cover"
-        class="kicker text-sm! py-2 text-stone-600 dark:text-stone-400 underline hover:text-primary-600 dark:hover:text-primary-400"
-        @click="covered = true"
-      >
-        Cover the meaning to test yourself
-      </button>
-      <div class="flex flex-wrap gap-2" data-testid="word-badges">
-        <UBadge color="gray" variant="outline">JLPT {{ entry.level }}</UBadge>
-        <UBadge
-          v-if="common"
-          data-testid="word-common"
-          color="gray"
-          variant="outline"
+      <details v-if="pitches.length" class="max-w-3xl">
+        <summary
+          class="cursor-pointer text-sm text-stone-600 dark:text-stone-400 hover:text-primary-600 dark:hover:text-primary-400"
         >
-          {{ FREQUENCY_GROUPS.common.label }}
-        </UBadge>
-        <UBadge
-          v-for="tag in entry.pos"
-          :key="tag"
-          data-testid="word-pos"
-          color="gray"
-          variant="soft"
-        >
-          {{ tag }}
-        </UBadge>
-        <UBadge
-          v-for="note in notes"
-          :key="`${note.kind}-${note.tag}`"
-          data-testid="word-note"
-          :data-kind="note.kind"
-          color="gray"
-          variant="outline"
-        >
-          {{ note.tag }}
-        </UBadge>
-        <UBadge
-          v-if="entry.stratum"
-          :color="STRATUM_BADGE[entry.stratum]"
-          variant="soft"
-        >
-          {{ WORD_STRATA[entry.stratum].native }} ·
-          {{ WORD_STRATA[entry.stratum].label }}
-        </UBadge>
-        <UBadge
-          v-for="p in entry.processes"
-          :key="p"
-          color="secondary"
-          variant="outline"
-        >
-          {{ WORD_PROCESSES[p].label }}
-        </UBadge>
-      </div>
-      <p v-if="common" data-testid="word-common-help" class="hint max-w-3xl">
-        {{ FREQUENCY_GROUPS.common.label }}:
-        {{ FREQUENCY_GROUPS.common.description }}
-      </p>
-      <HintList
-        v-if="notes.length"
-        testid="word-note-help"
-        class="max-w-3xl"
-        :items="notes.map((n) => ({ label: n.tag, text: n.title }))"
-      />
-      <nav
-        data-testid="word-jump"
-        aria-label="Jump to a section"
-        class="flex flex-wrap gap-x-5 gap-y-1 text-sm text-stone-600 dark:text-stone-400"
-      >
-        <a
-          href="#parts-heading"
-          class="underline hover:text-primary-600 dark:hover:text-primary-400"
-          >Taken apart</a
-        >
-        <a
-          href="#examples-heading"
-          class="underline hover:text-primary-600 dark:hover:text-primary-400"
-          >In a sentence</a
-        >
-        <a
-          href="#sources-heading"
-          class="underline hover:text-primary-600 dark:hover:text-primary-400"
-          >What Wiktionary says</a
-        >
-        <a
-          v-if="hasLabels"
-          href="#labels-heading"
-          class="underline hover:text-primary-600 dark:hover:text-primary-400"
-          >What the labels mean</a
-        >
-      </nav>
-      <div class="rule-double max-w-[120px]" />
-      <p
-        v-if="entry.headline"
-        data-testid="word-headline"
-        class="text-xl sm:text-2xl font-serif italic leading-snug text-stone-800 dark:text-stone-200 max-w-3xl"
-      >
-        {{ entry.headline }}
-      </p>
-    </header>
+          How to read the diagram
+        </summary>
+        <p data-testid="word-pitch-help" class="hint mt-2">
+          A line over a kana means the voice is high there, and ↓ marks where it
+          drops. A kana with no line is low. With no ↓ the pitch stays high to
+          the end and does not drop even on a following particle (が, は).
+        </p>
+      </details>
+    </section>
 
     <!-- Taken apart -->
     <section class="space-y-4" aria-labelledby="parts-heading">
-      <h2 id="parts-heading" class="section-title">Taken apart</h2>
+      <h2 id="parts-heading" class="section-title below-header">Taken apart</h2>
       <ol
         v-if="entry.morphemes.length"
         data-testid="word-morphemes"
@@ -314,7 +291,9 @@
 
     <!-- In a sentence -->
     <section class="space-y-4" aria-labelledby="examples-heading">
-      <h2 id="examples-heading" class="section-title">In a sentence</h2>
+      <h2 id="examples-heading" class="section-title below-header">
+        In a sentence
+      </h2>
       <button
         v-if="hasFurigana"
         type="button"
@@ -418,7 +397,9 @@
 
     <!-- What Wiktionary says -->
     <section class="space-y-4" aria-labelledby="sources-heading">
-      <h2 id="sources-heading" class="section-title">What Wiktionary says</h2>
+      <h2 id="sources-heading" class="section-title below-header">
+        What Wiktionary says
+      </h2>
       <p
         v-if="!entry.sources.length"
         data-testid="word-no-sources"
@@ -532,13 +513,26 @@
     >
       <h2
         id="labels-heading"
-        class="text-sm font-sans font-semibold uppercase tracking-wide text-stone-600 dark:text-stone-400"
+        class="below-header text-sm font-sans font-semibold uppercase tracking-wide text-stone-600 dark:text-stone-400"
       >
         What the labels mean
       </h2>
       <dl
         class="grid gap-x-6 gap-y-2 sm:grid-cols-2 text-sm text-stone-600 dark:text-stone-400"
       >
+        <div v-if="entry.pos.length" data-testid="word-pos-tags">
+          <dt class="font-semibold text-stone-800 dark:text-stone-200">
+            Part of speech, in JMdict's words
+          </dt>
+          <dd>
+            <span
+              v-for="(tag, i) in entry.pos"
+              :key="tag"
+              data-testid="word-pos-tag"
+              >{{ i ? "; " : "" }}{{ tag }}</span
+            >
+          </dd>
+        </div>
         <div v-if="entry.stratum">
           <dt class="font-semibold text-stone-800 dark:text-stone-200">
             {{ WORD_STRATA[entry.stratum].native }}
@@ -560,17 +554,20 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import HintList from "./HintList.vue";
+import JumpNav from "./JumpNav.vue";
 import { formatLongDate } from "../utils/date";
 import { PITCH_TYPES, moraeOf, pitchContour, pitchType } from "../utils/pitch";
-import { kanjiPath, partPath } from "../utils/seo";
+import { explorePath, kanjiPath, partPath } from "../utils/seo";
 import { sentencePieces } from "../utils/sentence";
-import { STRATUM_BADGE } from "../utils/stratum";
 import {
   FREQUENCY_GROUPS,
+  POS_GROUPS,
+  STRATUM_UNSTATED,
   WORD_PROCESSES,
   WORD_STRATA,
   frequencyOf,
   isHedged,
+  posGroupsOf,
 } from "~~/shared/word-labels";
 import {
   SOURCES,
@@ -612,6 +609,7 @@ const pitches = computed(() => {
     const type = pitchType(morae.length, accent);
     return {
       accent,
+      type,
       morae,
       contour: pitchContour(morae.length, accent),
       hint: PITCH_TYPES[type].hint,
@@ -664,10 +662,146 @@ const notes = computed(() => {
   ];
 });
 
-/** Whether the word has a stratum or processes, so the labels section and its jump link show. */
+/** Whether the word has a part of speech, stratum or processes, so the labels section and its jump link show. */
 const hasLabels = computed(
-  () => !!props.entry.stratum || props.entry.processes.length > 0,
+  () =>
+    props.entry.pos.length > 0 ||
+    !!props.entry.stratum ||
+    props.entry.processes.length > 0,
 );
+
+interface GlanceItem {
+  text: string;
+  to?: string;
+  testid?: string;
+  /** For a JMdict note: register, field or dialect. */
+  kind?: string;
+}
+
+/** The entry's facts in one place, each read from the entry as it stands and
+ *  linked to Explore's words that share it. Nothing here is new about the word. */
+const glance = computed(() => {
+  const e = props.entry;
+  const rows: { id: string; label: string; items: GlanceItem[] }[] = [
+    {
+      id: "level",
+      label: "JLPT level",
+      items: [
+        { text: `JLPT ${e.level}`, to: explorePath({ level: [e.level] }) },
+      ],
+    },
+    {
+      id: "pos",
+      label: "Part of speech",
+      items: posGroupsOf(e.pos).map((g) => ({
+        text: POS_GROUPS[g].label,
+        to: g === "unstated" ? undefined : explorePath({ pos: [g] }),
+        testid: "word-pos",
+      })),
+    },
+    {
+      id: "layer",
+      label: "Layer",
+      items: e.stratum
+        ? [
+            {
+              text: `${WORD_STRATA[e.stratum].native} · ${WORD_STRATA[e.stratum].label}`,
+              to: explorePath({ stratum: [e.stratum] }),
+            },
+          ]
+        : [{ text: STRATUM_UNSTATED.label }],
+    },
+  ];
+  if (e.processes.length)
+    rows.push({
+      id: "process",
+      label: "How it was formed",
+      items: e.processes.map((p) => ({
+        text: WORD_PROCESSES[p].label,
+        to: explorePath({ process: [p] }),
+      })),
+    });
+  rows.push({
+    id: "pitch",
+    label: "Pitch accent",
+    items: pitches.value.length
+      ? [...new Set(pitches.value.map((p) => p.type))].map((type) => ({
+          text: PITCH_TYPES[type].label,
+          to: explorePath({ pitch: [type] }),
+        }))
+      : [{ text: NO_DATA }],
+  });
+  if (common.value)
+    rows.push({
+      id: "frequency",
+      label: "How common",
+      items: [
+        {
+          text: FREQUENCY_GROUPS.common.label,
+          to: explorePath({ frequency: ["common"] }),
+          testid: "word-common",
+        },
+      ],
+    });
+  if (notes.value.length)
+    rows.push({
+      id: "usage",
+      label: "Usage, per JMdict",
+      items: notes.value.map((n) => ({
+        text: n.tag,
+        testid: "word-note",
+        kind: n.kind,
+      })),
+    });
+  return rows;
+});
+
+/** The sections in reading order, each with what it holds for this word, so a
+ *  reader sees the shape of the entry before scrolling. Counts are of the
+ *  entry's own data. */
+const jumps = computed(() => {
+  const e = props.entry;
+  const n = (count: number, one: string, many: string) =>
+    count ? `${count} ${count === 1 ? one : many}` : "none";
+  const list: {
+    href: string;
+    label: string;
+    count?: string;
+    empty: boolean;
+  }[] = [
+    {
+      href: "#pitch-heading",
+      label: "Pitch accent",
+      count: n(pitches.value.length, "accent", "accents"),
+      empty: !pitches.value.length,
+    },
+    {
+      href: "#parts-heading",
+      label: "Taken apart",
+      count: n(e.morphemes.length, "part", "parts"),
+      empty: !e.morphemes.length,
+    },
+    {
+      href: "#examples-heading",
+      label: "In a sentence",
+      count: n(e.examples?.length ?? 0, "sentence", "sentences"),
+      empty: !e.examples?.length,
+    },
+    {
+      href: "#sources-heading",
+      label: "What Wiktionary says",
+      count: n(e.sources.length, "line", "lines"),
+      empty: !e.sources.length,
+    },
+  ];
+  if (hasLabels.value)
+    list.push({
+      href: "#labels-heading",
+      label: "What the labels mean",
+      empty: false,
+    });
+  return list;
+});
 
 const fromKanjidic = computed(() =>
   props.entry.morphemes.some((m) => m.glossSource === "kanjidic2"),
