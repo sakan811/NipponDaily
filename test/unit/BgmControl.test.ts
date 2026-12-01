@@ -53,6 +53,8 @@ describe("BgmControl", () => {
     for (const season of ["sakura", "summer", "autumn", "winter"] as const) {
       expect(BGM_TRACKS[season]).toBe(`/audio/${season}-bgm.mp3`);
     }
+    // Christmas has no recording of its own: it plays winter's.
+    expect(BGM_TRACKS.christmas).toBe(BGM_TRACKS.winter);
   });
 
   it("is hidden until a season is active", async () => {

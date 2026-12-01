@@ -197,7 +197,7 @@ import { percentText } from "~~/shared/catalogue";
 import { andList, countWord } from "~~/shared/count";
 import { RATE_LIMIT } from "~~/shared/endpoints";
 import { JLPT_RANGE } from "~~/shared/jlpt";
-import { SEASON_IDS, seasonName } from "~~/shared/seasons";
+import { SEASON_IDS, seasonsText as seasonsTextOf } from "~~/shared/seasons";
 import { WORD_STRATA } from "~~/shared/word-labels";
 
 // The counts come from GET /api/catalogue, never typed here. With no answer
@@ -231,9 +231,7 @@ const coverageRows = computed(() => {
 const strataText = andList(
   Object.values(WORD_STRATA).map((s) => `${s.native} (${s.label})`),
 );
-const seasonsText = andList(
-  SEASON_IDS.map((id) => seasonName(id).toLowerCase()),
-);
+const seasonsText = seasonsTextOf();
 
 const clocks: Required<DiagramSpec> = {
   nodes: [

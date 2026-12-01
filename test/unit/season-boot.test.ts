@@ -9,7 +9,7 @@ import { STORAGE_KEYS } from "~~/shared/storage-keys";
 
 /**
  * The inline script that sets `data-season` before first paint is plain
- * JavaScript pasted into <head>, with a twelve-entry table embedded in it.
+ * JavaScript pasted into <head>, with a twelve-entry table and the day windows embedded in it.
  * These tests run that real source, so it cannot drift from `seasonForDate`.
  */
 const run = () => new Function(seasonBootScript(STORAGE_KEYS.seasonChoice))();
@@ -53,6 +53,23 @@ describe("the pre-paint season script", () => {
     vi.setSystemTime(new Date("2026-02-28T14:59:59Z")); // still 28 Feb in Japan
     run();
     expect(season()).toBe("winter");
+  });
+
+  it("sets christmas only in its December window, winter around it", () => {
+    vi.useFakeTimers();
+    for (const [iso, expected] of [
+      ["2026-12-01T00:00:00Z", "winter"],
+      ["2026-12-14T14:59:59Z", "winter"], // 23:59 on 14 December in Japan
+      ["2026-12-14T15:00:00Z", "christmas"], // 00:00 on 15 December in Japan
+      ["2026-12-25T14:59:59Z", "christmas"], // 23:59 on 25 December in Japan
+      ["2026-12-25T15:00:00Z", "winter"], // 00:00 on 26 December in Japan
+      ["2026-12-31T15:00:00Z", "winter"], // 1 January in Japan
+      ["2027-02-15T00:00:00Z", "winter"],
+    ] as const) {
+      vi.setSystemTime(new Date(iso));
+      run();
+      expect(season(), iso).toBe(expected);
+    }
   });
 
   it("prefers the reader's pick over the calendar", () => {

@@ -1,5 +1,6 @@
 import type { SeasonId } from "../types/index";
 import { MONTH_SHORT } from "./catalogue";
+import { andList } from "./count";
 import { JST_OFFSET_MS, toJst } from "./jst";
 
 /**
@@ -35,13 +36,27 @@ export const PALETTE_ROLES: readonly PaletteRole[] = [
 
 export type SeasonPalette = Record<PaletteRole, Swatch>;
 
+/** A run of days inside one month (JST, both ends inclusive). */
+export interface DayWindow {
+  /** Calendar month, 1-12. */
+  month: number;
+  /** First day of the run, 1-31. */
+  from: number;
+  /** Last day of the run, 1-31. */
+  to: number;
+}
+
 export interface SeasonPreset {
   id: SeasonId;
   label: string;
   /** Emoji for light / dark mode, matching .season-glyph in tailwind.css. */
   glyph: { light: string; dark: string };
-  /** Calendar months (1-12, Japan Standard Time) this preset belongs to. */
+  /** Whole calendar months (1-12, Japan Standard Time) this preset owns;
+   *  empty for a preset that only has a `window`. */
   months: readonly number[];
+  /** Days that belong to this preset whichever preset owns their month: a
+   *  window wins over the month table. A preset has months, a window, or both. */
+  window?: DayWindow;
   /** One-line description of the palette + shape language. */
   motif: string;
   palette: { light: SeasonPalette; dark: SeasonPalette };
@@ -125,6 +140,28 @@ export const SEASONS: Record<SeasonId, SeasonPreset> = {
       },
     },
   },
+  christmas: {
+    id: "christmas",
+    label: "Christmas (kurisumasu)",
+    glyph: { light: "🎄", dark: "⭐" },
+    months: [],
+    // In Japan the decorations come down on the 25th, when New Year's go up.
+    window: { month: 12, from: 15, to: 25 },
+    motif:
+      "Matsu pine green and akane madder red; frosted round-cornered panels with a ribbon edge, pill buttons and badges like baubles, falling snow with the odd star by night.",
+    palette: {
+      light: {
+        primary: { name: "Matsu Green", hex: "#1f6b45" },
+        secondary: { name: "Akane Madder", hex: "#a8233f" },
+        ...BASE_LIGHT_STATES,
+      },
+      dark: {
+        primary: { name: "Moonlit Pine", hex: "#3da371" },
+        secondary: { name: "Nanten Berry", hex: "#d1566e" },
+        ...BASE_DARK_STATES,
+      },
+    },
+  },
   winter: {
     id: "winter",
     label: "Winter (fuyu)",
@@ -152,6 +189,7 @@ export const SEASON_IDS = [
   "sakura",
   "summer",
   "autumn",
+  "christmas",
   "winter",
 ] as const satisfies readonly SeasonId[];
 
@@ -165,20 +203,33 @@ export function isSeasonId(value: unknown): value is SeasonId {
   );
 }
 
-/** Month (1-12) of the given instant in Japan Standard Time. */
-function jstMonth(date: Date): number {
-  return toJst(date).getUTCMonth() + 1;
-}
-
 /** "Autumn (koyo)" -> "Autumn": the name without its romanised gloss. */
 export const seasonName = (id: SeasonId): string =>
   SEASONS[id].label.replace(/\s*\(.*\)$/, "");
 
-/** "Mar–May": the first and last of a season's months, three letters each. */
+/** "spring, summer, autumn, christmas and winter": every season's name as
+ *  prose lists them. */
+export const seasonsText = (): string =>
+  andList(SEASON_IDS.map((id) => seasonName(id).toLowerCase()));
+
+/** "Mar–May": the first and last of a season's months, three letters each
+ *  (a one-month season is just "Dec"). */
 export function monthsText(months: readonly number[]): string {
   const abbr = (m: number | undefined) => MONTH_SHORT[(m ?? 1) - 1] ?? "";
-  return `${abbr(months[0])}–${abbr(months[months.length - 1])}`;
+  const first = abbr(months[0]);
+  const last = abbr(months[months.length - 1]);
+  return first === last ? first : `${first}–${last}`;
 }
+
+/** "Dec 15–25": a day window. */
+export function windowText(w: DayWindow): string {
+  return `${MONTH_SHORT[w.month - 1] ?? ""} ${w.from}–${w.to}`;
+}
+
+/** A preset's calendar for the docs: its window if it has one, else its
+ *  months. */
+export const seasonSpanText = (preset: SeasonPreset): string =>
+  preset.window ? windowText(preset.window) : monthsText(preset.months);
 
 const SEASON_BY_MONTH = new Map<number, SeasonId>(
   SEASON_IDS.flatMap((id) => SEASONS[id].months.map((m) => [m, id] as const)),
@@ -192,15 +243,28 @@ export const SEASON_BY_MONTH_INDEX: readonly SeasonId[] = Array.from(
   (_, i) => SEASON_BY_MONTH.get(i + 1) ?? DEFAULT_SEASON,
 );
 
-/** The preset whose months cover `date` in JST. */
+/** Every day window, with its season; they win over the month table. */
+const SEASON_WINDOWS: readonly (DayWindow & { id: SeasonId })[] =
+  SEASON_IDS.flatMap((id) => {
+    const w = SEASONS[id].window;
+    return w ? [{ id, ...w }] : [];
+  });
+
+/** The preset for `date` in JST: a day window first, else the month's. */
 export function seasonForDate(date: Date = new Date()): SeasonId {
-  return SEASON_BY_MONTH.get(jstMonth(date)) ?? DEFAULT_SEASON;
+  const jst = toJst(date);
+  const month = jst.getUTCMonth() + 1;
+  const day = jst.getUTCDate();
+  const hit = SEASON_WINDOWS.find(
+    (w) => w.month === month && day >= w.from && day <= w.to,
+  );
+  return hit?.id ?? SEASON_BY_MONTH.get(month) ?? DEFAULT_SEASON;
 }
 
 /**
  * Plain JavaScript (an IIFE body) that sets `data-season` on <html> before
  * first paint: the reader's own pick if `localStorage[choiceKey]` names a
- * season, else the one for this month in Japan. It needs no request and
+ * season, else the one for today in Japan. It needs no request and
  * survives blocked storage. `nuxt.config.ts` inlines it into <head>;
  * `test/unit/season-boot.test.ts` runs it. Everything it uses is embedded, so
  * it must stay free of imports.
@@ -209,10 +273,17 @@ export function seasonBootScript(choiceKey: string): string {
   return `try {
   const seasons = ${JSON.stringify(SEASON_IDS)};
   const byMonth = ${JSON.stringify(SEASON_BY_MONTH_INDEX)};
+  const windows = ${JSON.stringify(SEASON_WINDOWS)};
   let choice = null;
   try { choice = localStorage.getItem(${JSON.stringify(choiceKey)}); } catch (_) {}
-  const month = new Date(Date.now() + ${JST_OFFSET_MS}).getUTCMonth();
-  document.documentElement.setAttribute('data-season', seasons.indexOf(choice) !== -1 ? choice : byMonth[month]);
+  const now = new Date(Date.now() + ${JST_OFFSET_MS});
+  const month = now.getUTCMonth();
+  const day = now.getUTCDate();
+  let season = byMonth[month];
+  for (const w of windows) {
+    if (w.month === month + 1 && day >= w.from && day <= w.to) season = w.id;
+  }
+  document.documentElement.setAttribute('data-season', seasons.indexOf(choice) !== -1 ? choice : season);
 } catch (_) {}`;
 }
 

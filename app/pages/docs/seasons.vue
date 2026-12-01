@@ -15,6 +15,14 @@
       be added only once its CSS preset exists in
       <code>app/assets/css/tailwind.css</code> <em>and</em> its id is in both.
     </p>
+    <p>
+      Christmas is the season that owns days rather than months: it covers the
+      days {{ christmasDays }} (the preset's <code>window</code>), and winter is
+      the rest of December, January and February. In Japan the Christmas
+      decorations come down on Christmas Day itself and the New Year ones go up,
+      so the season ends with that day. It is a full preset of its own, with its
+      own palette, shapes, snow and a star or two by night.
+    </p>
     <div class="table-wrap">
       <table>
         <thead>
@@ -31,7 +39,7 @@
               <code>{{ s.id }}</code
               ><template v-if="s.id === DEFAULT_SEASON"> (default)</template>
             </td>
-            <td>{{ monthsText(s.months) }}</td>
+            <td>{{ seasonSpanText(s) }}</td>
           </tr>
         </tbody>
       </table>
@@ -48,29 +56,31 @@
       <li>
         <strong>The calendar.</strong> <code>seasonForDate()</code> in
         <code>shared/seasons.ts</code> maps the month in Japan (UTC+9, no
-        daylight saving) to a season. It is a pure function of the date, which
-        is why no server, cron or datastore is involved: the same answer is
-        worked out anywhere, and it cannot go stale.
+        daylight saving) to a season: a preset's day window first, then the
+        month. It is a pure function of the date, which is why no server, cron
+        or datastore is involved: the same answer is worked out anywhere, and it
+        cannot go stale.
       </li>
       <li>
         <strong>Before first paint.</strong> An inline script in
         <code>nuxt.config.ts</code> (built by <code>seasonBootScript()</code>)
         sets <code>data-season</code> on <code>&lt;html&gt;</code>: the reader's
         <code>{{ STORAGE_KEYS.seasonChoice }}</code> if there is one, else the
-        season for this month in Japan, read from a table of the months embedded
-        in the script. A first visit therefore never flashes the default
-        palette, and blocked storage cannot stop it. The season is applied in
-        the browser, never in the HTML, which is why a page cached for everyone
-        is safe.
+        season for this month in Japan, read from the month table and the day
+        windows embedded in the script. A first visit therefore never flashes
+        the default palette, and blocked storage cannot stop it. The season is
+        applied in the browser, never in the HTML, which is why a page cached
+        for everyone is safe.
       </li>
       <li>
         <strong>The daily check.</strong> Once the page is up,
         <code>useSiteTheme()</code> (started from <code>app.vue</code>) applies
         the season again, then checks at the next midnight in Japan and at every
         midnight after, and whenever the tab becomes visible again. A page left
-        open past the turn of a month therefore changes season without a reload,
-        and a hidden tab, whose timers sleep, catches up the moment it returns.
-        The check does nothing while the reader has picked a season.
+        open past the turn of a season (Christmas included) therefore changes
+        season without a reload, and a hidden tab, whose timers sleep, catches
+        up the moment it returns. The check does nothing while the reader has
+        picked a season.
       </li>
       <li>
         <strong>Season button.</strong> <code>SeasonButton.vue</code> lets a
@@ -81,11 +91,11 @@
       <li>
         <strong>Music.</strong> <code>BgmControl.vue</code> and
         <code>useBgm.ts</code> play a looping track for each season, all encoded
-        to the same integrated loudness (−{{
-          Math.abs(BGM_LOUDNESS_LUFS)
-        }}
+        to the same integrated loudness (−{{ Math.abs(BGM_LOUDNESS_LUFS) }}
         LUFS, measured on the MP3s) so a season change never changes the level.
-        It is off on every load; only the volume (<code>{{
+        Christmas has no track of its own and plays winter's (the same file in
+        <code>BGM_TRACKS</code>), so switching between the two does not restart
+        the music. It is off on every load; only the volume (<code>{{
           STORAGE_KEYS.bgmVolume
         }}</code
         >) is remembered. Looping is gapless through a decoded audio buffer and
@@ -111,7 +121,7 @@ import DocDiagram from "../../components/DocDiagram.vue";
 import type { DiagramSpec } from "../../utils/diagram";
 import {
   DEFAULT_SEASON,
-  monthsText,
+  seasonSpanText,
   SEASON_IDS,
   SEASONS,
 } from "~~/shared/seasons";
@@ -120,6 +130,7 @@ import { countWord } from "~~/shared/count";
 import { STORAGE_KEYS } from "~~/shared/storage-keys";
 
 const seasons = SEASON_IDS.map((id) => SEASONS[id]);
+const christmasDays = seasonSpanText(SEASONS.christmas);
 
 const flow: Required<DiagramSpec> = {
   nodes: [

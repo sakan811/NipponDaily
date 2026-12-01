@@ -24,8 +24,8 @@
         deep rose primary and sage secondary in light, teal and orchid in dark.
         <code>sakura</code> has no palette block under
         <code>[data-season]</code>; <code>autumn</code> overrides all five
-        colour families, and <code>summer</code> and <code>winter</code> only
-        primary and secondary.
+        colour families, and <code>summer</code>, <code>christmas</code> and
+        <code>winter</code> only primary and secondary.
       </li>
       <li>
         <strong>Dark mode</strong> is a <code>.dark</code> class on
@@ -48,7 +48,7 @@
       <h3>
         {{ season.glyph.light }} {{ season.label }}
         <small
-          ><code>{{ season.id }}</code> · {{ monthsText(season.months) }}</small
+          ><code>{{ season.id }}</code> · {{ seasonSpanText(season) }}</small
         >
       </h3>
       <div v-for="mode in MODES" :key="mode" class="palette-row">
@@ -92,6 +92,10 @@
       <li><strong>Summer:</strong> squircle pebble panels, droplet buttons.</li>
       <li><strong>Autumn:</strong> bevel-cut leaf cards, pointed tags.</li>
       <li>
+        <strong>Christmas:</strong> frosted round-cornered cards with a ribbon
+        edge, pill buttons and badges, a star motif.
+      </li>
+      <li>
         <strong>Winter:</strong> frosted octagons, hexagonal buttons and badges.
       </li>
     </ul>
@@ -99,9 +103,10 @@
       Browsers without <code>corner-shape</code> fall back to rounded corners.
       Plain boxes opt in with <code>.season-box</code> and
       <code>.season-chip</code>, and <code>SeasonalEffects.vue</code> adds the
-      ambient layer: petals, bubbles by day and fireflies by night, leaves, or
-      snow. This book's pages keep that shape language for their notes, tables
-      of swatches and code, and add the paper, running head and folio on top.
+      ambient layer: petals, bubbles by day and fireflies by night, leaves,
+      snow, or snow with a star now and then by night for Christmas. This book's
+      pages keep that shape language for their notes, tables of swatches and
+      code, and add the paper, running head and folio on top.
     </p>
     <p>
       The <NuxtLink to="/kana">kana chart</NuxtLink> adds education charms:
@@ -120,7 +125,7 @@ import ColorSwatchBadge from "../../components/ColorSwatchBadge.vue";
 import { countWord } from "~~/shared/count";
 import {
   NEUTRALS,
-  monthsText,
+  seasonSpanText,
   PALETTE_ROLES,
   SEASON_IDS,
   SEASONS,
