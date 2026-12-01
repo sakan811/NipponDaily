@@ -379,7 +379,7 @@ const commands = [
   },
   {
     cmd: "pnpm assets:showcase",
-    does: "Record the README's tour of the app, `.github/showcase.gif`, from the built app in Playwright's Chromium (run `pnpm build` first; needs `ffmpeg`). Re-record it when a change alters how the pages look.",
+    does: "Record the README's GIFs, the tour `.github/showcase.gif` and one clip per feature in `.github/gifs/` (name clips to record only those), from the built app in Playwright's Chromium (run `pnpm build` first; needs `ffmpeg`). Re-record it when a change alters how the pages look.",
   },
 ];
 </script>
