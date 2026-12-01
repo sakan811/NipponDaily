@@ -45,6 +45,12 @@ export const PATTERN_MAX_COMBINATION = 4;
 /** How many example words a Patterns row carries. */
 export const PATTERN_EXAMPLE_LIMIT = 3;
 
+/** How many rows of a long Patterns list show before “Show all” opens the
+ *  rest: the readings under each sound change, and the groups of words that
+ *  sound the same. */
+export const PATTERN_PREVIEW_ROWS = 3;
+export const PATTERN_PREVIEW_GROUPS = 4;
+
 /** How many readings Patterns lists among the words that sound the same. */
 export const SOUND_ALIKE_GROUP_LIMIT = 12;
 

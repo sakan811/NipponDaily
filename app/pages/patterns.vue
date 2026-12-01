@@ -52,9 +52,42 @@
           </li>
         </ul>
 
+        <!-- At a glance: the largest counts below, read from the same data -->
+        <section
+          v-if="findings.length"
+          data-testid="pattern-findings"
+          class="mt-8 season-box border border-stone-200 dark:border-stone-800 bg-white/60 dark:bg-stone-900/40 p-4 sm:p-5"
+          aria-labelledby="findings-heading"
+        >
+          <h2
+            id="findings-heading"
+            class="kicker text-stone-600 dark:text-stone-400"
+          >
+            At a glance
+          </h2>
+          <ul class="mt-2 space-y-1.5 font-body-serif">
+            <li v-for="f in findings" :key="f.to">
+              <NuxtLink
+                :to="f.to"
+                class="font-semibold text-primary-600 dark:text-primary-400 hover:underline"
+                >{{ f.lead }}</NuxtLink
+              >
+              {{ f.rest }}
+            </li>
+          </ul>
+        </section>
+
+        <!-- The sections; stays in view below the header -->
+        <JumpNav
+          class="mt-8"
+          :items="contentLinks"
+          aria-label="Sections of this page"
+          testid="pattern-contents"
+        />
+
         <!-- Layers -->
         <section class="mt-10 space-y-4" aria-labelledby="layers-heading">
-          <h2 id="layers-heading" class="section-title">Layers</h2>
+          <h2 id="layers-heading" class="section-title below-header">Layers</h2>
           <ul data-testid="pattern-strata" class="space-y-2">
             <li v-for="s in patterns.strata" :key="s.value">
               <NuxtLink
@@ -68,7 +101,7 @@
                   >
                   <span class="tabular-nums text-stone-600 dark:text-stone-400"
                     >{{ s.count }} ·
-                    {{ percent(s.count, patterns.total) }}</span
+                    {{ percentText(s.count, patterns.total) || "0%" }}</span
                   >
                 </span>
                 <span class="mt-1 block h-3 bg-stone-200/70 dark:bg-stone-800">
@@ -84,7 +117,7 @@
 
         <!-- Levels × layers -->
         <section class="mt-12 space-y-4" aria-labelledby="levels-heading">
-          <h2 id="levels-heading" class="section-title">
+          <h2 id="levels-heading" class="section-title below-header">
             Each JLPT level, by layer
           </h2>
           <p
@@ -130,7 +163,9 @@
 
         <!-- Processes -->
         <section class="mt-12 space-y-4" aria-labelledby="processes-heading">
-          <h2 id="processes-heading" class="section-title">Processes</h2>
+          <h2 id="processes-heading" class="section-title below-header">
+            Processes
+          </h2>
           <p
             class="text-stone-600 dark:text-stone-400 font-body-serif max-w-2xl"
           >
@@ -187,7 +222,7 @@
           class="mt-12 space-y-4"
           aria-labelledby="pairs-heading"
         >
-          <h2 id="pairs-heading" class="section-title">
+          <h2 id="pairs-heading" class="section-title below-header">
             Processes that travel together
           </h2>
           <ul
@@ -231,7 +266,7 @@
           class="mt-12 space-y-4"
           aria-labelledby="combinations-heading"
         >
-          <h2 id="combinations-heading" class="section-title">
+          <h2 id="combinations-heading" class="section-title below-header">
             Three or more together
           </h2>
           <p
@@ -283,7 +318,7 @@
           class="mt-12 space-y-4"
           aria-labelledby="rendaku-heading"
         >
-          <h2 id="rendaku-heading" class="section-title">
+          <h2 id="rendaku-heading" class="section-title below-header">
             Readings that change inside a word
           </h2>
           <p
@@ -320,36 +355,28 @@
               </span>
               <ul class="mt-2 space-y-1 text-sm">
                 <li
-                  v-for="r in sound.readings"
+                  v-for="r in shown(
+                    `voiced-${sound.from}`,
+                    sound.readings,
+                    PATTERN_PREVIEW_ROWS,
+                  )"
                   :key="`${r.part}-${r.base}-${r.reading}-${r.position}`"
                   data-testid="rendaku-reading"
                 >
-                  <NuxtLink
-                    :to="partPath(r.part)"
-                    class="font-serif font-bold text-primary-600 dark:text-primary-400 hover:underline"
-                    >{{ r.part }}</NuxtLink
-                  >
-                  {{ r.base }} → {{ r.reading }}
-                  <span
-                    v-if="r.position === 'first'"
-                    class="text-stone-600 dark:text-stone-400"
-                    >(the first part)</span
-                  >
-                  ·
-                  <template v-for="(ex, i) in r.examples" :key="ex.date"
-                    ><NuxtLink
-                      :to="`/words/${ex.date}`"
-                      class="font-serif hover:underline"
-                      >{{ ex.term }}</NuxtLink
-                    ><span v-if="i < r.examples.length - 1">、</span></template
-                  ><span
-                    v-if="moreCount(r) > 0"
-                    class="text-stone-600 dark:text-stone-400"
-                  >
-                    and {{ moreCount(r) }} more</span
-                  >
+                  <ReadingChangeRow
+                    :reading="r"
+                    :more="moreCount(r)"
+                    show-position
+                  />
                 </li>
               </ul>
+              <ShowAllButton
+                v-if="sound.readings.length > PATTERN_PREVIEW_ROWS"
+                :open="isOpen(`voiced-${sound.from}`)"
+                :total="sound.readings.length"
+                noun="readings"
+                @toggle="toggle(`voiced-${sound.from}`)"
+              />
             </li>
           </ul>
 
@@ -364,27 +391,24 @@
               {{ group.note }}
             </p>
             <ul class="mt-2 space-y-1 text-sm">
-              <li v-for="r in group.readings" :key="`${r.part}-${r.reading}`">
-                <NuxtLink
-                  :to="partPath(r.part)"
-                  class="font-serif font-bold text-primary-600 dark:text-primary-400 hover:underline"
-                  >{{ r.part }}</NuxtLink
-                >
-                {{ r.base }} → {{ r.reading }} ·
-                <template v-for="(ex, i) in r.examples" :key="ex.date"
-                  ><NuxtLink
-                    :to="`/words/${ex.date}`"
-                    class="font-serif hover:underline"
-                    >{{ ex.term }}</NuxtLink
-                  ><span v-if="i < r.examples.length - 1">、</span></template
-                ><span
-                  v-if="moreCount(r) > 0"
-                  class="text-stone-600 dark:text-stone-400"
-                >
-                  and {{ moreCount(r) }} more</span
-                >
+              <li
+                v-for="r in shown(
+                  `other-${group.id}`,
+                  group.readings,
+                  PATTERN_PREVIEW_ROWS,
+                )"
+                :key="`${r.part}-${r.reading}`"
+              >
+                <ReadingChangeRow :reading="r" :more="moreCount(r)" />
               </li>
             </ul>
+            <ShowAllButton
+              v-if="group.readings.length > PATTERN_PREVIEW_ROWS"
+              :open="isOpen(`other-${group.id}`)"
+              :total="group.readings.length"
+              noun="readings"
+              @toggle="toggle(`other-${group.id}`)"
+            />
           </div>
         </section>
 
@@ -394,7 +418,7 @@
           class="mt-12 space-y-4"
           aria-labelledby="pitch-heading"
         >
-          <h2 id="pitch-heading" class="section-title">
+          <h2 id="pitch-heading" class="section-title below-header">
             How the pitch falls, by layer
           </h2>
           <p
@@ -457,7 +481,7 @@
           class="mt-12 space-y-4"
           aria-labelledby="lengths-heading"
         >
-          <h2 id="lengths-heading" class="section-title">
+          <h2 id="lengths-heading" class="section-title below-header">
             How long the words are, by level
           </h2>
           <p
@@ -507,7 +531,9 @@
                   <td class="px-4 py-3 text-right">{{ row.meanMorae }}</td>
                   <td class="px-4 py-3 text-right">{{ row.meanKanji }}</td>
                   <td class="px-4 py-3 text-right">
-                    {{ row.kanaOnly }} ({{ percent(row.kanaOnly, row.words) }})
+                    {{ row.kanaOnly }} ({{
+                      percentText(row.kanaOnly, row.words) || "0%"
+                    }})
                   </td>
                 </tr>
               </tbody>
@@ -521,7 +547,7 @@
           class="mt-12 space-y-4"
           aria-labelledby="sound-alikes-heading"
         >
-          <h2 id="sound-alikes-heading" class="section-title">
+          <h2 id="sound-alikes-heading" class="section-title below-header">
             Words that sound the same
           </h2>
           <p
@@ -541,7 +567,11 @@
             class="grid grid-cols-1 gap-3 sm:grid-cols-2"
           >
             <li
-              v-for="g in patterns.soundAlikes.groups"
+              v-for="g in shown(
+                'sound-alikes',
+                patterns.soundAlikes.groups,
+                PATTERN_PREVIEW_GROUPS,
+              )"
               :key="g.reading"
               class="season-box season-surface px-4 py-3 space-y-2"
             >
@@ -576,6 +606,13 @@
               </ul>
             </li>
           </ul>
+          <ShowAllButton
+            v-if="patterns.soundAlikes.groups.length > PATTERN_PREVIEW_GROUPS"
+            :open="isOpen('sound-alikes')"
+            :total="patterns.soundAlikes.groups.length"
+            noun="readings"
+            @toggle="toggle('sound-alikes')"
+          />
         </section>
 
         <p class="mt-12 text-xs text-stone-600 dark:text-stone-400 max-w-2xl">
@@ -594,16 +631,22 @@
 </template>
 
 <script setup lang="ts">
+import { SECTION_PATHS } from "~~/shared/nav";
 import AppShell from "../components/AppShell.vue";
-import { computed } from "vue";
+import { computed, ref } from "vue";
+import JumpNav from "../components/JumpNav.vue";
+import ShowAllButton from "../components/ShowAllButton.vue";
+import ReadingChangeRow from "../components/ReadingChangeRow.vue";
 import TrendingFallback from "../components/TrendingFallback.vue";
 import PageHero from "../components/PageHero.vue";
 import PageSkeleton from "../components/PageSkeleton.vue";
 import { usePatterns } from "../composables/useExplore";
 import { usePageSeo } from "../composables/usePageSeo";
-import { explorePath, partPath } from "../utils/seo";
+import { explorePath } from "../utils/seo";
 import { STRATUM_DOT } from "../utils/stratum";
 import { wordNoun } from "~~/shared/count";
+import { percentText } from "~~/shared/catalogue";
+import { PATTERN_PREVIEW_GROUPS, PATTERN_PREVIEW_ROWS } from "~~/shared/limits";
 import { WORD_PROCESSES, WORD_STRATA } from "~~/shared/word-labels";
 import { PITCH_TYPES, markFall } from "../utils/pitch";
 import type { PitchType } from "../utils/pitch";
@@ -620,7 +663,7 @@ usePageSeo({
   title: "What the vocabulary is made of",
   description:
     "NipponDaily's words counted across the whole set: layers of the vocabulary, JLPT levels, the processes that shaped them and which ones turn up together.",
-  path: "/patterns",
+  path: SECTION_PATHS.patterns,
 });
 
 const STRATUM_KEYS: StratumKey[] = [
@@ -653,6 +696,92 @@ const combinationPath = (c: TagCombination): string =>
     match: "all",
   });
 
+// Which long lists the reader has opened. Page state only: it resets on the
+// next visit and is never stored.
+const opened = ref(new Set<string>());
+const isOpen = (key: string): boolean => opened.value.has(key);
+const toggle = (key: string): void => {
+  const next = new Set(opened.value);
+  if (next.has(key)) next.delete(key);
+  else next.add(key);
+  opened.value = next;
+};
+/** A long list's first `n` rows, or all of it once opened. */
+const shown = <T,>(key: string, list: readonly T[], n: number): readonly T[] =>
+  isOpen(key) ? list : list.slice(0, n);
+
+/** The row with the highest count, or undefined for an empty list. */
+const largest = <T extends { count: number }>(rows: readonly T[]) =>
+  rows.reduce<T | undefined>(
+    (best, row) => (!best || row.count > best.count ? row : best),
+    undefined,
+  );
+
+/** The biggest numbers on this page in one sentence each, each linked to the
+ *  words it counts. Read from the same counts as the sections below. */
+const findings = computed(() => {
+  const p = patterns.value;
+  if (!p) return [];
+  const out: { lead: string; rest: string; to: string }[] = [];
+  const layer = largest(
+    p.strata.filter((s) => s.value !== "unstated" && s.count > 0),
+  );
+  if (layer)
+    out.push({
+      lead: layerName(layer.value),
+      rest: `is the largest layer: ${layer.count} of ${p.total} words (${percentText(layer.count, p.total) || "0%"}).`,
+      to: explorePath({ stratum: [layer.value] }),
+    });
+  const process = largest(p.processes.filter((r) => r.count > 0));
+  if (process)
+    out.push({
+      lead: WORD_PROCESSES[process.value].label,
+      rest: `is the most common process, in ${process.count} ${wordNoun(process.count)}.`,
+      to: explorePath({ process: [process.value] }),
+    });
+  const pair = largest(p.pairs);
+  if (pair)
+    out.push({
+      lead: `${WORD_PROCESSES[pair.a].label} + ${WORD_PROCESSES[pair.b].label}`,
+      rest: `turn up together most often, in ${pair.count} ${wordNoun(pair.count)}.`,
+      to: explorePath({ process: [pair.a, pair.b], match: "all" }),
+    });
+  return out;
+});
+
+/** The sections this page shows, in order, for its contents nav. */
+const contents = computed(() => {
+  const p = patterns.value;
+  if (!p) return [];
+  return [
+    { id: "layers-heading", label: "Layers", show: true },
+    { id: "levels-heading", label: "By JLPT level", show: true },
+    { id: "processes-heading", label: "Processes", show: true },
+    { id: "pairs-heading", label: "Pairs", show: p.pairs.length > 0 },
+    {
+      id: "combinations-heading",
+      label: "Three or more",
+      show: p.combinations.length > 0,
+    },
+    {
+      id: "rendaku-heading",
+      label: "Changed readings",
+      show: p.rendaku.words > 0,
+    },
+    { id: "pitch-heading", label: "Pitch", show: p.pitch.length > 0 },
+    { id: "lengths-heading", label: "Length", show: p.lengths.length > 0 },
+    {
+      id: "sound-alikes-heading",
+      label: "Sound-alikes",
+      show: !!p.soundAlikes?.readings,
+    },
+  ].filter((c) => c.show);
+});
+
+const contentLinks = computed(() =>
+  contents.value.map((c) => ({ href: `#${c.id}`, label: c.label })),
+);
+
 const totals = computed(() =>
   patterns.value
     ? [
@@ -673,9 +802,6 @@ const maxProcess = computed(() =>
 const width = (count: number, max: number): string =>
   `${Math.max(count > 0 ? 2 : 0, (count / max) * 100)}%`;
 
-const percent = (count: number, total: number): string =>
-  total ? `${Math.round((count / total) * 100)}%` : "0%";
-
 /** The layer segments of one bar, in a fixed order, empty ones dropped. */
 const segments = (by: Record<StratumKey, number>, total: number) =>
   STRATUM_KEYS.filter((key) => by[key] > 0).map((key) => ({
@@ -686,7 +812,7 @@ const segments = (by: Record<StratumKey, number>, total: number) =>
 
 /** "Native Japanese 12 (40%)": one part's count and share of the total, as text. */
 const sharePart = (label: string, count: number, total: number): string =>
-  `${label} ${count} (${percent(count, total)})`;
+  `${label} ${count} (${percentText(count, total) || "0%"})`;
 
 /** "Native Japanese 12 (40%) · Loanword 8 (27%)": the non-zero parts, joined. */
 const shareList = (parts: [string, number][], total: number): string =>
