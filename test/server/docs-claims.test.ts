@@ -150,8 +150,8 @@ describe("the download sizes the Adding words chapter quotes", () => {
 });
 
 describe("the browsers the Development chapter names", () => {
-  // The projects in playwright.config.ts, the install line in CI and the
-  // chapter's install line must agree.
+  // The projects in playwright.config.ts and the chapter's install line must
+  // agree, and CI's Playwright image must be the version package.json pins.
   const installed = (text: string) =>
     text
       .match(
@@ -160,22 +160,25 @@ describe("the browsers the Development chapter names", () => {
       ?.trim()
       .split(/\s+/)
       .sort();
-  const ci = read(".github/workflows/webpage-test.yml");
-  const e2eJob = ci.slice(ci.indexOf("  e2e:"), ci.indexOf("  e2e-dev:"));
-
-  it("are the ones CI installs for the browser tests", () => {
-    const chapter = prose(read(`${DOCS_DIR}/development.vue`));
-    expect(installed(chapter)).toEqual(installed(e2eJob));
-  });
+  const chapter = prose(read(`${DOCS_DIR}/development.vue`));
 
   it("are the engines the Playwright projects run", () => {
-    const config = read("playwright.config.ts");
-    for (const engine of installed(e2eJob)!)
-      expect(config.toLowerCase(), engine).toContain(
+    const config = read("playwright.config.ts").toLowerCase();
+    for (const engine of installed(chapter)!)
+      expect(config, engine).toContain(
         engine === "chromium"
           ? "desktop chrome"
           : `desktop ${engine === "webkit" ? "safari" : engine}`,
       );
+  });
+
+  it("come from the image CI runs the browser tests in", () => {
+    const ci = read(".github/workflows/webpage-test.yml");
+    const image = ci.match(/playwright:v([\d.]+)-/)?.[1];
+    const pinned = read("pnpm-lock.yaml").match(
+      /"@playwright\/test@([\d.]+)"/,
+    )?.[1];
+    expect(image).toBe(pinned);
   });
 });
 

@@ -165,9 +165,11 @@ pnpm dev          # http://localhost:3000</code></pre>
       (<code>.github/workflows/webpage-test.yml</code>; every job sets up
       through <code>.github/actions/setup</code>, which names the pnpm version
       once and takes Node's from <code>engines</code> in
-      <code>package.json</code>) runs <code>pnpm run test</code>,
-      <code>pnpm test:e2e</code> and <code>pnpm test:e2e:dev</code> as separate
-      jobs on pushes to <code>main</code> and on pull requests targeting it.
+      <code>package.json</code>) runs <code>pnpm run test</code> in three
+      parallel jobs, <code>pnpm test:e2e</code> as one job per browser project
+      and <code>pnpm test:e2e:dev</code>, the browser jobs inside the Playwright
+      Docker image (its tag is the Playwright version in the lockfile), on
+      pushes to <code>main</code> and on pull requests targeting it.
     </p>
     <p>Tests that guard against drift:</p>
     <ul>
