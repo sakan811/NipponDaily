@@ -1,7 +1,5 @@
 <template>
-  <header
-    class="u-header sticky top-0 z-40 w-full bg-[#FDFBF7] dark:bg-[#0B0E14]"
-  >
+  <header class="u-header sticky top-0 z-40 w-full bg-(--canvas)">
     <div v-if="$slots.top" class="mx-auto px-4 max-w-6xl">
       <slot name="top" />
     </div>
@@ -43,7 +41,7 @@
     >
       <div
         v-if="open && $slots.body"
-        class="md:hidden border-b border-stone-200 dark:border-stone-800 bg-[#FDFBF7] dark:bg-[#0B0E14] px-4 py-4 space-y-3 shadow-lg"
+        class="md:hidden border-b border-stone-200 dark:border-stone-800 bg-(--canvas) px-4 py-4 space-y-3 shadow-lg"
       >
         <slot name="body" />
       </div>

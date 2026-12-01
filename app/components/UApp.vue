@@ -1,6 +1,6 @@
 <template>
   <div
-    class="u-app min-h-screen font-sans antialiased text-stone-900 dark:text-stone-100 bg-[#FDFBF7] dark:bg-[#0B0E14] relative"
+    class="u-app min-h-screen font-sans antialiased text-stone-900 dark:text-stone-100 bg-(--canvas) relative"
   >
     <slot />
   </div>
