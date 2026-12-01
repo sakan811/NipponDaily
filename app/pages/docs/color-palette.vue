@@ -64,9 +64,11 @@
 
     <h3>Shared canvas</h3>
     <p>
-      <code>neutral</code> (with <code>stone</code> and <code>gray</code>
-      aliased to it) is the one family that is the same in every season: page
-      backgrounds, body text, gridlines and borders.
+      <code>neutral</code> (with <code>stone</code> and
+      <code>gray</code> aliased to it) is the one family that is the same in
+      every season: page backgrounds, body text, gridlines and borders. The page
+      paper under them is one token, <code>--canvas</code> in tailwind.css, also
+      the same in every season.
     </p>
     <div class="swatches">
       <ColorSwatchBadge
@@ -109,10 +111,10 @@
       code, and add the paper, running head and folio on top.
     </p>
     <p>
-      The <NuxtLink to="/kana">kana chart</NuxtLink> adds education charms:
-      学業守 omamori (<code>OmamoriCharm.vue</code>) and ema plaques
-      (<code>EmaPlaque.vue</code>), coloured through <code>--charm-*</code> and
-      <code>--ema-*</code>, with motion off under
+      The <NuxtLink :to="SECTION_PATHS.kana">kana chart</NuxtLink> adds
+      education charms: 学業守 omamori (<code>OmamoriCharm.vue</code>) and ema
+      plaques (<code>EmaPlaque.vue</code>), coloured through
+      <code>--charm-*</code> and <code>--ema-*</code>, with motion off under
       <code>prefers-reduced-motion</code>. How a season is chosen is in
       <NuxtLink to="/docs/seasons">Seasons</NuxtLink>.
     </p>
@@ -120,6 +122,7 @@
 </template>
 
 <script setup lang="ts">
+import { SECTION_PATHS } from "~~/shared/nav";
 import DocsBook from "../../components/DocsBook.vue";
 import ColorSwatchBadge from "../../components/ColorSwatchBadge.vue";
 import { countWord } from "~~/shared/count";

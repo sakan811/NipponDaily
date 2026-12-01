@@ -5,8 +5,9 @@
       the reading, meaning, pitch accent and example sentences and, where its
       sources record it, its morphemes, its layer of the vocabulary, the
       processes that shaped it and the evidence behind every claim. The front
-      page opens a word of the day; everything else is there to explore, with no
-      calendar to go through.
+      page opens a word of the day and maps the sections of the site; the header
+      marks the section you are in, and the phone menu says what each holds.
+      Everything else is there to explore, with no calendar to go through.
     </template>
 
     <h2>What a reader gets</h2>
@@ -51,7 +52,7 @@ const wordsFeature = computed(() => {
   const base =
     "The front page shows one word, the same for every reader, and a new one opens at midnight in Japan (JST), all from the JLPT " +
     JLPT_RANGE +
-    " vocabulary, first the words chosen for their origin, then the rest, easiest list first, and last the words that share a spelling with an earlier one, easiest list first again. A search box under it sends you to Explore for the words that match. Each section shows what its source holds for the word and otherwise says the data is missing: the origin needs a Wiktionary Etymology section, the pitch accent an accent list and a second dictionary that agree, the sentences a Tatoeba match.";
+    " vocabulary, first the words chosen for their origin, then the rest, easiest list first, and last the words that share a spelling with an earlier one, easiest list first again. A search box under it sends you to Explore for the words that match, and a map of the site's sections follows (the Core theme chapter describes it). Each section shows what its source holds for the word and otherwise says the data is missing: the origin needs a Wiktionary Etymology section, the pitch accent an accent list and a second dictionary that agree, the sentences a Tatoeba match.";
   const c = catalogue.value;
   return c
     ? `${base} ${c.total} words are written, ${rangeMonthsText(c)}, and ${c.open} have opened so far.`
@@ -79,7 +80,7 @@ const features = computed(() => [
       countWord(PATTERN_MIN_COMBINATION) +
       " to " +
       countWord(PATTERN_MAX_COMBINATION) +
-      ". Every bar links into Explore, and the page says what the counts can't tell you — they describe these entries, not the language. It also lists which sounds voice inside a word (ひ → び, か → が…), with the parts and words that show each change — a small, parser-derived sample, not a rule of the language. Two more sections count how the pitch accents the entries show split into patterns for each layer, and how long each level's words are in morae and kanji, and a last one lists the readings several words share and how often the pitch alone tells them apart.",
+      ". Every bar links into Explore, and the page opens with a short summary of its largest counts (the Daily words chapter describes the page's layout). The page says what the counts can't tell you — they describe these entries, not the language. It also lists which sounds voice inside a word (ひ → び, か → が…), with the parts and words that show each change — a small, parser-derived sample, not a rule of the language. Two more sections count how the pitch accents the entries show split into patterns for each layer, and how long each level's words are in morae and kanji, and a last one lists the readings several words share and how often the pitch alone tells them apart.",
   },
   {
     title: "The Parts, Across Words",
@@ -126,7 +127,7 @@ const features = computed(() => [
   {
     title: "Which Layer, Which Process",
     description:
-      "Every entry shows JMdict's part-of-speech tags, a “Common” mark when JMdict counts the word as common, JMdict's own register, field and dialect tags where every sense the meaning matches carries them (colloquial, polite, baseball, Kansai-ben…), its layer when the spelling, KANJIDIC2's readings, JMdict's loan source or the quoted text establish it — native 和語, Sino-Japanese 漢語, loanword 外来語 or hybrid 混種語 — and the processes its Wiktionary text mentions, or JMdict records (compounding, rendaku, clipping, ateji, sound change…), each defined on the page.",
+      "Every entry shows JMdict's part-of-speech tags, a “Common” mark when JMdict counts the word as common, JMdict's own register, field and dialect tags where every sense the meaning matches carries them (colloquial, polite, baseball, Kansai-ben…), its layer when the spelling, KANJIDIC2's readings, JMdict's loan source or the quoted text establish it — native 和語, Sino-Japanese 漢語, loanword 外来語 or hybrid 混種語 — and the processes its Wiktionary text mentions, or JMdict records (compounding, rendaku, clipping, ateji, sound change…), each defined on the page. The word page sets these out in an At a glance list under the word, with a sticky nav of its sections; Daily words describes the order.",
   },
   {
     title: "The Story, in Wiktionary's Words",

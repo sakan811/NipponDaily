@@ -35,10 +35,22 @@
       and <code>pitch</code> as the reading with a line over the high morae and
       a ↓ after the one the pitch falls on, named heiban, atamadaka, nakadaka or
       odaka (<code>app/utils/pitch.ts</code> only lays the number over the
-      word's own kana), with a short note under the line saying how to read it.
-      The accent is the word's own: how it changes in a compound, with a
-      particle or in a sentence is not shown, and where several accents are kept
-      all are shown, without saying which is more usual. Neither adds a claim.
+      word's own kana), in a section of its own with a “How to read the diagram”
+      disclosure under it. The accent is the word's own: how it changes in a
+      compound, with a particle or in a sentence is not shown, and where several
+      accents are kept all are shown, without saying which is more usual.
+      Neither adds a claim.
+    </p>
+    <p>
+      The page reads top to bottom: the term and its reading, then the meaning
+      under them; an <strong>At a glance</strong> list of the facts the entry
+      holds (level, part of speech, layer, processes, pitch and the rest), where
+      most values link to Explore on the words that share them and a value that
+      names no filter is plain text; a sticky section nav, with a count for each
+      section that has data or “none” (the labels, an explainer, have no count);
+      then the pitch accent, Taken apart, In a sentence, What Wiktionary says
+      and, last, What the labels mean, where JMdict's part-of-speech tags are
+      kept verbatim. No count is typed here: the page reads them from the entry.
     </p>
     <p>
       A hedge in a quoted line (“probably”, “unknown”…) is detected when the
@@ -218,6 +230,15 @@
       the accents its entry shows.
     </p>
 
+    <p>
+      The page opens with an <strong>At a glance</strong> box that names the
+      largest layer, the most common process and the most frequent process pair,
+      each linked into Explore. A sticky contents nav follows the page's
+      sections, and a long list is folded behind a “Show all” toggle: the first
+      {{ PATTERN_PREVIEW_ROWS }} rows of a list, or the first
+      {{ PATTERN_PREVIEW_GROUPS }} groups where it lists groups.
+    </p>
+
     <h3>Related words</h3>
     <p>
       Under an entry on <code>/words/&lt;date&gt;</code>: up to
@@ -331,6 +352,8 @@ import {
   PATTERN_EXAMPLE_LIMIT,
   PATTERN_MAX_COMBINATION,
   PATTERN_MIN_COMBINATION,
+  PATTERN_PREVIEW_GROUPS,
+  PATTERN_PREVIEW_ROWS,
   RELATED_LIMIT,
   RELATED_MIN_SCORE,
   RELATED_PART_WEIGHT,

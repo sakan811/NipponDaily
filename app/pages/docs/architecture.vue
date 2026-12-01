@@ -134,13 +134,17 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         read alike, with their accents), <code>WordFilters</code> (the filter
         form of Explore), <code>SearchField</code> (the search box of the front
         page and Explore), <code>ClearFiltersButton</code> (Explore's reset),
-        <code>HintList</code> (the one-line explanations under a control or a
-        section), <code>PageHero</code> (the kicker, title, rule and lede at the
-        top of a page), <code>TermHeader</code> (the kicker, the Japanese term
-        and its lines at the top of a kanji or part page),
-        <code>GroupedIndex</code> (the parts and kanji indexes, split into the
-        recurring and the once-seen), <code>PageSkeleton</code> (the placeholder
-        while a page's data loads), <code>AppHeader</code>,
+        <code>ShowAllButton</code> (the “Show all” fold of a long list on
+        Patterns), <code>ReadingChangeRow</code> (one changed reading on
+        Patterns: its part, its base and reading, and example words),
+        <code>JumpNav</code> (the sticky bar of links to a page's sections, on a
+        word and on Patterns), <code>HintList</code> (the one-line explanations
+        under a control or a section), <code>PageHero</code> (the kicker, title,
+        rule and lede at the top of a page), <code>TermHeader</code> (the
+        kicker, the Japanese term and its lines at the top of a kanji or part
+        page), <code>GroupedIndex</code> (the parts and kanji indexes, split
+        into the recurring and the once-seen), <code>PageSkeleton</code> (the
+        placeholder while a page's data loads), <code>AppHeader</code>,
         <code>AppFooter</code>, <code>AppShell</code> (the header, backdrop and
         footer every page sits in), <code>DocsBook</code> (a docs page),
         <code>DocDiagram</code>, <code>SeasonButton</code>,
@@ -483,6 +487,10 @@ const sharedModules = [
   },
   { file: "docs.ts", role: "The chapters of this book." },
   {
+    file: "nav.ts",
+    role: "`NAV_SECTIONS` (the header's links, their summaries and icons) and `SITE_MAP_SECTIONS` (the front page's map and the sitemap's paths).",
+  },
+  {
     file: "server-only.ts",
     role: "The import rule: `SERVER_ONLY_MODULES`, the modules `app/` may not import because they read every entry. A test derives the list from the imports and fails when it is wrong.",
   },
@@ -588,6 +596,12 @@ const sources = [
     file: "shared/audio.ts",
     readers:
       "The player, the Seasons chapter, the test that measures the tracks",
+  },
+  {
+    fact: "The app's sections, their summaries and icons",
+    file: "shared/nav.ts",
+    readers:
+      "`AppHeader` (desktop links, phone menu, active section), the front page's site map and the sitemap",
   },
   {
     fact: "The JLPT levels",

@@ -129,7 +129,8 @@ pnpm dev          # http://localhost:3000</code></pre>
         drives it in each. It checks that every page renders with no uncaught
         error or console error and cannot be scrolled sideways, that today's
         word opens from the home page, that a search typed on the home page
-        opens Explore with its results, that the colour mode and season picks
+        opens Explore with its results, that the header marks the section a
+        reader is in, sub-pages included, that the colour mode and season picks
         change the page and are remembered, that the Explore chips narrow the
         list and write the URL, that any/all agrees with the API and that a
         kanji page draws one frame per stroke. The music switch is driven too:
@@ -199,7 +200,8 @@ pnpm dev          # http://localhost:3000</code></pre>
       <li>
         <code>single-source</code>: a fact owned by one module (Japan's offset,
         the <code>localStorage</code> keys, the JSON envelope, the JLPT levels,
-        the page chrome) is not written out again beside it.
+        the page chrome, the section paths, the page's paper colour) is not
+        written out again beside it.
       </li>
       <li>
         <code>principles</code>: the principles no other test sees. Nothing
