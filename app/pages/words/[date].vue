@@ -5,7 +5,7 @@
       class="relative z-10 container mx-auto px-4 max-w-4xl py-12 sm:py-16 flex-1"
     >
       <NuxtLink
-        to="/explore"
+        :to="SECTION_PATHS.explore"
         class="inline-flex items-center gap-1.5 text-sm text-stone-600 dark:text-stone-400 hover:text-primary-600 dark:hover:text-primary-400 mb-8"
       >
         <UIcon name="i-heroicons-arrow-left" class="w-4 h-4" />
@@ -54,6 +54,7 @@
 </template>
 
 <script setup lang="ts">
+import { SECTION_PATHS } from "~~/shared/nav";
 import AppShell from "../../components/AppShell.vue";
 import { computed } from "vue";
 import { useRoute } from "#app";

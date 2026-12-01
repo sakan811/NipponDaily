@@ -4,6 +4,7 @@ import { afterAll, describe, it, expect } from "vitest";
 import { $fetch, fetch, setup } from "@nuxt/test-utils/e2e";
 import { DOC_CHAPTERS, docPath } from "~~/shared/docs";
 import { AUDIO_CACHE_CONTROL } from "~~/shared/endpoints";
+import { SITE_MAP_SECTIONS } from "~~/shared/nav";
 
 /**
  * The one place the whole app runs: Nuxt builds into a throwaway directory,
@@ -59,7 +60,7 @@ describe("pages", () => {
   });
 
   it("Explore, Patterns, Parts, Kanji and Kana answer 200", async () => {
-    for (const path of ["/explore", "/patterns", "/parts", "/kanji", "/kana"]) {
+    for (const path of SITE_MAP_SECTIONS.map((s) => s.to)) {
       expect(await status(path), path).toBe(200);
     }
   });

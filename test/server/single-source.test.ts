@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { NAV_SECTIONS } from "~~/shared/nav";
 import { STORAGE_KEYS } from "~~/shared/storage-keys";
 import { read, walk } from "../helpers/repo";
 
@@ -99,6 +100,26 @@ describe("one owner per fact", () => {
       ].filter(
         (f) =>
           !["shared/routes.ts", "shared/endpoints.ts"].includes(f) && inCode(f),
+      ),
+    ).toEqual([]);
+  });
+
+  it("the section paths are quoted only in shared/nav.ts", () => {
+    // Links, page metadata, the sitemap and the docs paths read SECTION_PATHS;
+    // a quoted section path anywhere else is a second copy. Comments and the
+    // chapters' prose (which name a path in backticks) may mention one.
+    const quoted = new RegExp(
+      `["']/(?:${NAV_SECTIONS.map((s) => s.to.slice(1)).join("|")})["']`,
+    );
+    const inCode = (f: string) =>
+      read(f)
+        .split("\n")
+        .some(
+          (line) => !/^\s*(?:\*|\/\/|\/\*)/.test(line) && quoted.test(line),
+        );
+    expect(
+      [...sources(["app"]), "shared/sitemap.ts", "shared/docs.ts"].filter(
+        inCode,
       ),
     ).toEqual([]);
   });
@@ -230,6 +251,16 @@ describe("one owner per fact", () => {
         sources(["app"], [".ts", ".vue"]),
         ["app/assets/css/tailwind.css"],
         /border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900\/50/,
+      ),
+    ).toEqual([]);
+  });
+
+  it("the page paper hex is written only in tailwind.css, as --canvas", () => {
+    expect(
+      typedOutside(
+        sources(["app"], [".ts", ".vue"]),
+        ["app/assets/css/tailwind.css"],
+        /#fdfbf7|#0b0e14/i,
       ),
     ).toEqual([]);
   });

@@ -6,6 +6,8 @@
  * `app/pages/docs/`.
  */
 
+import { SECTION_PATHS } from "./nav.ts";
+
 export const DOC_PARTS = [
   "The idea",
   "How it is built",
@@ -116,10 +118,11 @@ export const DOC_FRONT = {
     "How NipponDaily works, as a short book: the idea, how it is built, how the words are made and checked, and how to work on it.",
 } as const;
 
-export const docPath = (slug: string): string => `/docs/${slug}`;
+export const docPath = (slug: string): string =>
+  `${SECTION_PATHS.docs}/${slug}`;
 
 export const DOC_PATHS: readonly string[] = [
-  "/docs",
+  SECTION_PATHS.docs,
   ...DOC_CHAPTERS.map((c) => docPath(c.slug)),
 ];
 

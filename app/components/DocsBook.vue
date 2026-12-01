@@ -51,7 +51,7 @@
             <span class="kicker">Next</span>
             {{ next.title }}
           </NuxtLink>
-          <NuxtLink v-else to="/docs" class="book-next">
+          <NuxtLink v-else :to="SECTION_PATHS.docs" class="book-next">
             <span class="kicker">Back to</span>
             Contents
           </NuxtLink>
@@ -62,6 +62,7 @@
 </template>
 
 <script setup lang="ts">
+import { SECTION_PATHS } from "~~/shared/nav";
 import AppShell from "./AppShell.vue";
 import { computed } from "vue";
 import DocsContents from "./DocsContents.vue";
@@ -97,7 +98,7 @@ const next = computed(() => neighbours(props.slug).next);
 usePageSeo({
   title: chapter.value.title,
   description: chapter.value.summary,
-  path: props.slug ? docPath(props.slug) : "/docs",
+  path: props.slug ? docPath(props.slug) : SECTION_PATHS.docs,
 });
 </script>
 
@@ -225,7 +226,7 @@ h1 {
   font-size: 1.55rem;
   font-weight: 700;
   line-height: 1.3;
-  scroll-margin-top: 6rem;
+  scroll-margin-top: var(--header-height);
 }
 .book-prose :deep(h2)::before {
   content: counter(section) ". ";

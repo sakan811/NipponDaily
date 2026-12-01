@@ -1,0 +1,77 @@
+/**
+ * The app's sections, written once: the header's desktop links and phone menu,
+ * the front page's map of the site and the sitemap read this list, so a section
+ * renamed or added here reaches every place a reader looks for it. `summary`
+ * says in a few words what a reader finds there, so the labels need no guessing.
+ * Data-free and import-free, so the app may import it.
+ */
+
+/** Every section's path, by name: links and page metadata read it from here. */
+export const SECTION_PATHS = {
+  explore: "/explore",
+  patterns: "/patterns",
+  parts: "/parts",
+  kanji: "/kanji",
+  kana: "/kana",
+  docs: "/docs",
+} as const;
+
+export interface NavSection {
+  to: string;
+  label: string;
+  /** A few words on what the section holds, shown under its label. */
+  summary: string;
+  icon: string;
+}
+
+export const NAV_SECTIONS: readonly NavSection[] = [
+  {
+    to: SECTION_PATHS.explore,
+    label: "Explore",
+    summary: "Search and filter every word that has opened.",
+    icon: "i-heroicons-magnifying-glass",
+  },
+  {
+    to: SECTION_PATHS.patterns,
+    label: "Patterns",
+    summary: "What the words have in common, counted across them all.",
+    icon: "i-heroicons-chart-bar",
+  },
+  {
+    to: SECTION_PATHS.parts,
+    label: "Parts",
+    summary: "The pieces words are built from, and the words that share them.",
+    icon: "i-heroicons-squares-2x2",
+  },
+  {
+    to: SECTION_PATHS.kanji,
+    label: "Kanji",
+    summary: "The kanji the words use, and their readings.",
+    icon: "i-heroicons-book-open",
+  },
+  {
+    to: SECTION_PATHS.kana,
+    label: "Kana",
+    summary: "A guide to hiragana and katakana, side by side.",
+    icon: "i-heroicons-academic-cap",
+  },
+  {
+    to: SECTION_PATHS.docs,
+    label: "Docs",
+    summary: "How the app works and where every claim comes from.",
+    icon: "i-heroicons-document-text",
+  },
+];
+
+/** The sections the front page's map lists: all but the docs, which have their own section. */
+export const SITE_MAP_SECTIONS: readonly NavSection[] = NAV_SECTIONS.filter(
+  (s) => s.to !== SECTION_PATHS.docs,
+);
+
+/**
+ * Whether `path` is in the section at `to`: the section's own page or any page
+ * under it (`/kanji/日` is in `/kanji`). The router's active link cannot say
+ * this, because a section's index and its detail pages are sibling routes.
+ */
+export const inSection = (path: string, to: string): boolean =>
+  path === to || path.startsWith(`${to}/`);
