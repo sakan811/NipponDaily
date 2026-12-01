@@ -91,13 +91,12 @@
       <li>
         <strong>Music.</strong> <code>BgmControl.vue</code> and
         <code>useBgm.ts</code> play a looping track for each season, all encoded
-        to the same integrated loudness (−{{ Math.abs(BGM_LOUDNESS_LUFS) }}
+        to the same integrated loudness (−{{
+          Math.abs(BGM_LOUDNESS_LUFS)
+        }}
         LUFS, measured on the MP3s) so a season change never changes the level.
-        Christmas has no track of its own and plays winter's (the same file in
-        <code>BGM_TRACKS</code>), so switching between the two does not restart
-        the music. It is off on every load; only the volume (<code>{{
-          STORAGE_KEYS.bgmVolume
-        }}</code
+        Christmas has its own track, like every other season. It is off on every
+        load; only the volume (<code>{{ STORAGE_KEYS.bgmVolume }}</code
         >) is remembered. Looping is gapless through a decoded audio buffer and
         a <code>GainNode</code> (iOS ignores <code>element.volume</code>); a
         browser without Web Audio falls back to a plain looping audio element,
