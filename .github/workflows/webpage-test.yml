@@ -15,7 +15,7 @@ permissions:
 jobs:
   # Split so no job waits on the others' share: the integration test builds
   # Nuxt, the content tests read every entry, the rest are quick.
-  test-shard:
+  test:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -35,17 +35,9 @@ jobs:
       - name: Run unit tests
         run: pnpm exec vitest run ${{ matrix.paths }}
 
-  # One check under the old name, which the branch ruleset requires.
-  test:
-    runs-on: ubuntu-latest
-    needs: test-shard
-    if: always()
-    steps:
-      - run: test "${{ needs.test-shard.result }}" = success
-
   # One job per Playwright project: each has its own server, so the per-address
   # rate limit that keeps a single run to one worker does not add up.
-  e2e-shard:
+  e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -78,14 +70,6 @@ jobs:
           name: playwright-report-${{ matrix.project }}
           path: playwright-report/
           retention-days: 7
-
-  # One check under the old name, which the branch ruleset requires.
-  e2e:
-    runs-on: ubuntu-latest
-    needs: e2e-shard
-    if: always()
-    steps:
-      - run: test "${{ needs.e2e-shard.result }}" = success
 
   # `nuxt dev` reports what a production build keeps quiet: a Vue warning, a
   # hydration mismatch. Chromium only; the page compiles on first visit.
