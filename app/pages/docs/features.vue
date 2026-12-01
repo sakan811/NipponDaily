@@ -30,7 +30,7 @@ import {
   PATTERN_MAX_COMBINATION,
   PATTERN_MIN_COMBINATION,
 } from "~~/shared/limits";
-import { SEASON_IDS, seasonName } from "~~/shared/seasons";
+import { SEASON_IDS, seasonsText as seasonsTextOf } from "~~/shared/seasons";
 import { LICENCES } from "~~/shared/sources";
 import {
   DEFAULT_EXPLORE_SORT,
@@ -38,9 +38,7 @@ import {
   EXPLORE_SORTS,
 } from "~~/shared/word-labels";
 
-const seasonsText = andList(
-  SEASON_IDS.map((id) => seasonName(id).toLowerCase()),
-);
+const seasonsText = seasonsTextOf();
 const exploreSortText = andList(
   EXPLORE_SORT_IDS.map((id) => EXPLORE_SORTS[id].label.toLowerCase()),
 );
@@ -166,7 +164,7 @@ const features = computed(() => [
   {
     title: "Season Music",
     description:
-      "The header's music button plays a looping background track for the season on screen. Every track is mastered to the same loudness, and changing season while the music plays crossfades into the new track. It is off every time the page loads, and the volume you choose is remembered in this browser.",
+      "The header's music button plays a looping background track for the season on screen. Every track is mastered to the same loudness, and changing season while the music plays crossfades into the new season's track, unless both seasons share one. It is off every time the page loads, and the volume you choose is remembered in this browser.",
   },
   {
     title: "Kana Reference",

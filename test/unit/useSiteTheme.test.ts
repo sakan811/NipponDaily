@@ -60,16 +60,17 @@ describe("useSiteTheme", () => {
     });
 
     it("keeps checking every midnight after the first", () => {
-      at("2026-11-30T14:59:00Z");
+      // 14 Dec 23:59:00 JST: the last minute before Christmas begins.
+      at("2026-12-14T14:59:00Z");
       const stop = useSiteTheme().startSeasonCheck();
-      expect(season()).toBe("autumn");
+      expect(season()).toBe("winter");
 
       vi.advanceTimersByTime(62_000);
-      expect(season()).toBe("winter");
+      expect(season()).toBe("christmas");
 
-      // Another day on: still winter, and the timer is still armed.
+      // Another day on: still christmas, and the timer is still armed.
       vi.advanceTimersByTime(24 * 60 * 60 * 1000);
-      expect(season()).toBe("winter");
+      expect(season()).toBe("christmas");
       expect(vi.getTimerCount()).toBe(1);
       stop();
     });

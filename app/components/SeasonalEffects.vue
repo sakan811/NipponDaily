@@ -16,7 +16,8 @@
  * page: falling sakura petals (spring); rising bubbles by day / blinking
  * fireflies by night plus a furin/hanabi corner glyph (summer); falling
  * momiji (day) / susuki (night) plus a leaf/tsukimi-moon corner glyph
- * (autumn); falling snow (winter).
+ * (autumn); falling snow (winter); falling snow with a gold star now and
+ * then by night (Christmas).
  *
  * Renders ONE season-agnostic set of empty spans. Everything seasonal — the
  * emoji (via CSS `content`), CSS-dot styling, direction of travel — is set

@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 import FeaturesPage from "~/app/pages/docs/features.vue";
+import { CountWord } from "~~/shared/count";
+import { SEASON_IDS } from "~~/shared/seasons";
 
 const stubs = {
   UHeader: {
@@ -44,7 +46,7 @@ describe("Features chapter", () => {
       "Taken Apart",
       "Evidence for Every Claim",
       "Verified in CI",
-      "Four Seasons",
+      `${CountWord(SEASON_IDS.length)} Seasons`,
       "Pick Your Season",
       "Nothing Stored About You",
     ]) {

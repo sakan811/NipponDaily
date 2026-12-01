@@ -40,6 +40,18 @@ describe("SeasonButton", () => {
     expect(wrapper.find(".season-menu").exists()).toBe(false);
   });
 
+  it("lets a reader pick christmas outside December", async () => {
+    const wrapper = mountButton();
+    await wrapper.find("button").trigger("click");
+
+    await wrapper.find('[data-season-option="christmas"]').trigger("click");
+
+    expect(document.documentElement.getAttribute("data-season")).toBe(
+      "christmas",
+    );
+    expect(localStorage.getItem("season-choice")).toBe("christmas");
+  });
+
   it("marks the saved choice as pressed", async () => {
     localStorage.setItem("season-choice", "summer");
     const wrapper = mountButton();

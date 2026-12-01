@@ -236,9 +236,9 @@
           disagree — or nobody knows — the entry says so instead of picking a
           winner. The words are the JLPT {{ JLPT_RANGE }} vocabulary, and a
           section with no source behind it says so instead of guessing. The
-          site's colors and shapes follow the seasons — spring, summer, autumn
-          and winter — and the season button in the header lets you pick your
-          own. Nothing about you is sent or saved on a server.
+          site's colors and shapes follow the seasons — {{ seasonsText }} — and
+          the season button in the header lets you pick your own. Nothing about
+          you is sent or saved on a server.
         </p>
       </section>
 
@@ -300,9 +300,11 @@ import { explorePath, shareImagePath, wordTitle } from "../utils/seo";
 import { formatLongDate } from "../utils/date";
 import { JLPT_RANGE } from "~~/shared/jlpt";
 import { filtersFromQuery } from "~~/shared/explore-query";
+import { seasonsText as seasonsTextOf } from "~~/shared/seasons";
 import { LICENCES } from "~~/shared/sources";
 import { DOC_CHAPTERS, chapterNumber, docPath } from "~~/shared/docs";
 
+const seasonsText = seasonsTextOf();
 const { payload, loading, error, refresh } = useDailyWord();
 
 const router = useRouter();

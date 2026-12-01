@@ -56,8 +56,8 @@ describe("the share card", () => {
     expect(cardSeason("2026-10-01").id).toBe("autumn");
     expect(cardSeason("2025-04-01").id).toBe("sakura");
     expect(cardSeason("2025-07-31").id).toBe("summer");
-    // Japan's calendar, not UTC: midnight on 1 December in Tokyo is still 30 Nov UTC.
     expect(cardSeason("2025-12-01").id).toBe("winter");
+    expect(cardSeason("2025-12-15").id).toBe("christmas");
     expect(cardSeason("2025-03-01").id).toBe("sakura");
     const style = ogCard({ ...entry, date: "2026-10-01" }).props.style!;
     expect(String(style.borderLeft)).toContain("#d26b38");

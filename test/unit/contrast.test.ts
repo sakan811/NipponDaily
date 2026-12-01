@@ -158,8 +158,10 @@ const muted = SEASON_IDS.flatMap((id) =>
 
 describe("text contrast", () => {
   it("measures every season, mode and pair", () => {
-    // 4 seasons x 2 modes x (4 fills + 5 roles x 2 text pairs)
-    expect(all).toHaveLength(4 * 2 * (FILLED.length + TEXT_ROLES.length * 2));
+    // every season x 2 modes x (4 fills + 5 roles x 2 text pairs)
+    expect(all).toHaveLength(
+      SEASON_IDS.length * 2 * (FILLED.length + TEXT_ROLES.length * 2),
+    );
   });
 
   it("body text reads at AAA on the canvas", () => {
@@ -179,8 +181,8 @@ describe("text contrast", () => {
   });
 
   it("muted neutral text reaches AA on every surface it sits on", () => {
-    // 4 seasons x 2 modes x (canvas, card, tint, badge)
-    expect(muted).toHaveLength(4 * 2 * 4);
+    // every season x 2 modes x (canvas, card, tint, badge)
+    expect(muted).toHaveLength(SEASON_IDS.length * 2 * 4);
     const bad = muted
       .filter((p) => p.ratio < AA)
       .map((p) => `${p.key}: ${p.ratio.toFixed(2)}`);
@@ -286,7 +288,7 @@ const nonText = SEASON_IDS.flatMap((id) =>
 
 describe("non-text contrast", () => {
   it("measures every season, mode and pair", () => {
-    expect(nonText).toHaveLength(4 * 2 * 8);
+    expect(nonText).toHaveLength(SEASON_IDS.length * 2 * 8);
   });
 
   it("every focus indicator, field border, chip border, switch track and pressed state reaches 3:1", () => {

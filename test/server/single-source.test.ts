@@ -214,6 +214,16 @@ describe("one owner per fact", () => {
     ).toEqual([]);
   });
 
+  it("the list of season names is built only in shared/seasons.ts", () => {
+    expect(
+      typedOutside(
+        sources(["app"], [".ts", ".vue"]),
+        [],
+        /SEASON_IDS\.map\(\(id\) => seasonName\(id\)/,
+      ),
+    ).toEqual([]);
+  });
+
   it("the season box's paper is written only as .season-surface in tailwind.css", () => {
     expect(
       typedOutside(

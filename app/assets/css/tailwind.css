@@ -287,7 +287,7 @@
    combination. Only neutral (canvas backgrounds, body text, borders) stays
    constant across seasons: it's the shared reading surface, not part of a
    season's identity. sakura IS the base palette (:root / .dark above), so it
-   needs no block of its own; summer/winter define only primary/secondary
+   needs no block of its own; summer/christmas/winter define only primary/secondary
    (+ on-colors) and inherit the base success/warning/error, which stay
    distinct from their cool hues. The names + 500 values of every season are
    mirrored in shared/seasons.ts (docs page) and checked against this file by
@@ -522,6 +522,73 @@
   --on-secondary: #0b0e14;
 }
 
+[data-season="christmas"] {
+  /* Matsu (pine) green — the evergreen of the tree and the kadomatsu */
+  --primary-50: #f0faf5;
+  --primary-100: #e0f5eb;
+  --primary-200: #c6ecd9;
+  --primary-300: #9cdebd;
+  --primary-400: #40bf80;
+  --primary-500: #1f6b45;
+  --primary-600: #195738;
+  --primary-700: #13432b;
+  --primary-800: #0f3321;
+  --primary-900: #0a2417;
+  --primary-950: #06160e;
+
+  /* Akane (madder) red — ribbons and berries, a cool crimson that stays clear
+     of the vermilion error red */
+  --secondary-50: #fbeff1;
+  --secondary-100: #f7dfe4;
+  --secondary-200: #efc2cc;
+  --secondary-300: #e496a6;
+  --secondary-400: #d55d76;
+  --secondary-500: #a8233f;
+  --secondary-600: #8d1d35;
+  --secondary-700: #74182c;
+  --secondary-800: #541220;
+  --secondary-900: #370b15;
+  --secondary-950: #1b060a;
+
+  /* Inherits :root's success/warning/error. White on matsu ~6.5:1 and on
+     akane ~7.1:1. */
+  --on-primary: #ffffff;
+  --on-secondary: #ffffff;
+}
+
+[data-season="christmas"].dark {
+  /* Pine under moonlight */
+  --primary-50: #f1f9f5;
+  --primary-100: #e2f3eb;
+  --primary-200: #c9e8d9;
+  --primary-300: #a9dbc2;
+  --primary-400: #64be92;
+  --primary-500: #3da371;
+  --primary-600: #2f7e57;
+  --primary-700: #256445;
+  --primary-800: #1c4a33;
+  --primary-900: #112d1f;
+  --primary-950: #07130d;
+
+  /* Nanten (nandina) berries — the red of winter's own fruit */
+  --secondary-50: #faf0f2;
+  --secondary-100: #f5e0e4;
+  --secondary-200: #ecc5cd;
+  --secondary-300: #e1a2af;
+  --secondary-400: #d4788a;
+  --secondary-500: #d1566e;
+  --secondary-600: #c83753;
+  --secondary-700: #a82e46;
+  --secondary-800: #882538;
+  --secondary-900: #681c2b;
+  --secondary-950: #48141e;
+
+  /* Inherits .dark's success/warning/error. Midnight Slate on both 500s
+     (~6.1:1 and ~4.9:1). */
+  --on-primary: #0b0e14;
+  --on-secondary: #0b0e14;
+}
+
 [data-season="winter"] {
   /* Ai (Japanese indigo) — deep, cold, and quiet like a snowy dusk */
   --primary-50: #f2f7ff;
@@ -608,6 +675,8 @@
                        bullets, rippled backdrop
      autumn          — leaves: leaf-cut asymmetric corners, tag badges,
                        diamond bullets, maple-leaf motif
+     christmas       — baubles: frosted round-cornered panels with a ribbon
+                       edge, pill buttons and badges, round bullets, star motif
      winter          — ice: crisp, frosted, double-ruled panels, hexagonal
                        snow-crystal badges and bullets, snowflake motif
    ───────────────────────────────────────────────────────────────────────── */
@@ -615,6 +684,7 @@
   --motif-blossom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cpath transform='rotate(0)' d='M0 -9 C-13 -17 -17 -36 -7 -46 L0 -39 L7 -46 C17 -36 13 -17 0 -9Z'/%3E%3Cpath transform='rotate(72)' d='M0 -9 C-13 -17 -17 -36 -7 -46 L0 -39 L7 -46 C17 -36 13 -17 0 -9Z'/%3E%3Cpath transform='rotate(144)' d='M0 -9 C-13 -17 -17 -36 -7 -46 L0 -39 L7 -46 C17 -36 13 -17 0 -9Z'/%3E%3Cpath transform='rotate(216)' d='M0 -9 C-13 -17 -17 -36 -7 -46 L0 -39 L7 -46 C17 -36 13 -17 0 -9Z'/%3E%3Cpath transform='rotate(288)' d='M0 -9 C-13 -17 -17 -36 -7 -46 L0 -39 L7 -46 C17 -36 13 -17 0 -9Z'/%3E%3Ccircle r='7'/%3E%3C/svg%3E");
   --motif-leaf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cpolygon points='20.9,-3.3 25.5,-1.8 31.9,2.8 24.8,6.2 20.0,6.9 13.6,6.3 10.2,6.1 11.6,8.5 12.7,12.7 8.5,11.6 6.1,10.2 0.0,8.0 -6.1,10.2 -8.5,11.6 -12.7,12.7 -11.6,8.5 -10.2,6.1 -13.6,6.3 -20.0,6.9 -24.8,6.2 -31.9,2.8 -25.5,-1.8 -20.9,-3.3 -14.3,-4.5 -24.9,-12.2 -28.8,-17.3 -32.2,-27.0 -22.0,-25.4 -16.3,-22.4 -6.3,-13.6 -7.3,-29.5 -5.8,-36.3 -0.0,-46.0 5.8,-36.3 7.3,-29.5 6.3,-13.6 16.3,-22.4 22.0,-25.4 32.2,-27.0 28.8,-17.3 24.9,-12.2 14.3,-4.5'/%3E%3Cpath d='M0 0 L4 44' stroke='black' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
   --motif-snow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'%3E%3Cg transform='rotate(0)'%3E%3Cpath d='M0 0V-44M0 -28L-10 -38M0 -28L10 -38M0 -14L-8 -22M0 -14L8 -22'/%3E%3C/g%3E%3Cg transform='rotate(60)'%3E%3Cpath d='M0 0V-44M0 -28L-10 -38M0 -28L10 -38M0 -14L-8 -22M0 -14L8 -22'/%3E%3C/g%3E%3Cg transform='rotate(120)'%3E%3Cpath d='M0 0V-44M0 -28L-10 -38M0 -28L10 -38M0 -14L-8 -22M0 -14L8 -22'/%3E%3C/g%3E%3Cg transform='rotate(180)'%3E%3Cpath d='M0 0V-44M0 -28L-10 -38M0 -28L10 -38M0 -14L-8 -22M0 -14L8 -22'/%3E%3C/g%3E%3Cg transform='rotate(240)'%3E%3Cpath d='M0 0V-44M0 -28L-10 -38M0 -28L10 -38M0 -14L-8 -22M0 -14L8 -22'/%3E%3C/g%3E%3Cg transform='rotate(300)'%3E%3Cpath d='M0 0V-44M0 -28L-10 -38M0 -28L10 -38M0 -14L-8 -22M0 -14L8 -22'/%3E%3C/g%3E%3C/svg%3E");
+  --motif-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cpath d='M0 -46 C4 -14 14 -4 46 0 C14 4 4 14 0 46 C-4 14 -14 4 -46 0 C-14 -4 -4 -14 0 -46Z'/%3E%3Ccircle r='6' transform='translate(30 -30)'/%3E%3Ccircle r='4' transform='translate(-32 30)'/%3E%3C/svg%3E");
   --motif-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 8'%3E%3Cpath d='M0 4 Q6 0.5 12 4 T24 4' fill='none' stroke='black' stroke-width='1.8'/%3E%3C/svg%3E");
   --motif-ripple: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 24' fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M0 6 Q6 2 12 6 T24 6 T36 6 T48 6M-12 18 Q-6 14 0 18 T12 18 T24 18 T36 18 T48 18'/%3E%3C/svg%3E");
 
@@ -683,6 +753,19 @@
   --motif-divider: var(--motif-snow);
 }
 
+[data-season="christmas"] {
+  --shape-card: 1.25rem;
+  --shape-panel: 1rem;
+  --shape-button: 9999px;
+  --shape-badge: 9999px;
+  --shape-bullet: 9999px;
+  --shape-bullet-rotate: 0deg;
+  --motif-card: var(--motif-star);
+  --motif-card-size: 3.25rem;
+  --motif-card-rotate: 12deg;
+  --motif-divider: var(--motif-star);
+}
+
 /* ── True silhouettes (corner-shape) ──────────────────────────────────────
    Border radius alone only softens a rectangle. Where the browser supports
    CSS corner-shape, each season swaps in a real silhouette — and borders,
@@ -691,6 +774,7 @@
      spring  — petals: soft round corners with one scooped "notch" tip
      summer  — sea glass & water: squircle pebble panels, droplet buttons
      autumn  — cut leaves / tags: two diagonally cut (bevel) corners
+     christmas — baubles: round-cornered panels, ribbon-edged cards, pills
      winter  — ice crystals: bevelled octagon panels, hexagon buttons/badges
 
    Browsers without corner-shape keep the rounded --shape-* radii above, so
@@ -730,6 +814,15 @@
     /* a luggage / tanzaku tag pointing left */
     --shape-badge: 9999px 0.2em 0.2em 9999px;
     --corner-badge: bevel;
+  }
+
+  [data-season="christmas"] {
+    --shape-card: 1.5rem;
+    --corner-card: round;
+    --shape-panel: 1.1rem;
+    --corner-panel: round;
+    --corner-button: round;
+    --corner-badge: round;
   }
 
   [data-season="winter"] {
@@ -829,8 +922,9 @@
     0 14px 32px -16px color-mix(in srgb, var(--primary-500) 30%, #000);
 }
 
-/* Winter cards are frosted glass over the snowy backdrop, with an inner
-   frost line like a double-ruled yukimi shoji frame. */
+/* Winter and Christmas cards are frosted glass over the snowy backdrop, with
+   an inner frost line like a double-ruled yukimi shoji frame. */
+[data-season="christmas"] .u-card,
 [data-season="winter"] .u-card {
   --card-surface: rgb(255 255 255 / 0.78);
   --shape-card-ring:
@@ -840,8 +934,16 @@
   backdrop-filter: blur(10px) saturate(1.2);
 }
 
+[data-season="christmas"].dark .u-card,
 [data-season="winter"].dark .u-card {
   --card-surface: rgb(21 26 36 / 0.72);
+}
+
+/* Christmas adds a gift-ribbon edge along the card's top. */
+[data-season="christmas"] .u-card {
+  --shape-card-ring:
+    inset 0 3px 0 var(--secondary-500), inset 0 0 0 4px var(--card-surface),
+    inset 0 0 0 5px color-mix(in srgb, var(--primary-500) 25%, transparent);
 }
 
 /* Autumn's leaf-cut shadow leans warm, like light through maple. */
@@ -881,7 +983,7 @@
 
 /* Fallback for browsers without corner-shape: the hexagon is a clip-path,
    which cuts the side borders, so winter badges get extra side padding and
-   drop the (clipped) border. */
+   drop the (clipped) border. (Christmas badges are plain pills, no clip.) */
 @supports not (corner-shape: bevel) {
   [data-season="winter"] .u-badge {
     padding-inline: 0.85em;
@@ -893,7 +995,7 @@
 /* Fixed pattern layer behind every page's <main> (each page renders one
    .season-backdrop). Spring keeps the shoji-screen grid; summer ripples,
    autumn a hishi (diamond) lattice with a moonlit glow, winter falling-snow
-   dots. */
+   dots, Christmas the same snow with a warm gold glow in the corner. */
 .season-backdrop {
   position: fixed;
   inset: 0;
@@ -934,6 +1036,45 @@
     ),
     repeating-linear-gradient(45deg, #ffffff08 0 1px, transparent 1px 28px),
     repeating-linear-gradient(-45deg, #ffffff08 0 1px, transparent 1px 28px);
+}
+
+[data-season="christmas"] .season-backdrop {
+  background-image:
+    radial-gradient(
+      circle at 14% 8%,
+      color-mix(in srgb, var(--secondary-500) 5%, transparent) 0,
+      transparent 34%
+    ),
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--primary-500) 14%, transparent) 1.5px,
+      transparent 2px
+    ),
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--primary-500) 9%, transparent) 1px,
+      transparent 1.5px
+    );
+  background-size:
+    auto,
+    46px 46px,
+    23px 23px;
+  background-position:
+    0 0,
+    0 0,
+    11px 13px;
+  opacity: 1;
+}
+
+[data-season="christmas"].dark .season-backdrop {
+  background-image:
+    radial-gradient(
+      circle at 14% 8%,
+      color-mix(in srgb, var(--secondary-500) 9%, transparent) 0,
+      transparent 34%
+    ),
+    radial-gradient(circle, rgb(255 255 255 / 0.12) 1.5px, transparent 2px),
+    radial-gradient(circle, rgb(255 255 255 / 0.07) 1px, transparent 1.5px);
 }
 
 [data-season="winter"] .season-backdrop {
@@ -1054,7 +1195,8 @@
   animation: seasonal-blink 2.6s ease-in-out infinite;
 }
 
-/* Winter: soft, slow, barely-rotating snow. */
+/* Winter and Christmas: soft, slow, barely-rotating snow. */
+[data-season="christmas"] .seasonal-effects .seasonal-particle,
 [data-season="winter"] .seasonal-effects .seasonal-particle {
   width: 0.45em;
   height: 0.45em;
@@ -1064,9 +1206,30 @@
   animation-timing-function: linear;
 }
 
+[data-season="christmas"].dark .seasonal-effects .seasonal-particle,
 [data-season="winter"].dark .seasonal-effects .seasonal-particle {
   background: #ffffff;
   box-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+}
+
+/* Christmas by night: every fifth flake is a gold star instead. Chosen by
+   position (nth-child), so there is no randomness and nothing for JS to do. */
+[data-season="christmas"].dark
+  .seasonal-effects
+  .seasonal-particle:nth-child(5n + 2) {
+  width: auto;
+  height: auto;
+  background: none;
+  box-shadow: none;
+  color: #f0c75e;
+  line-height: 1;
+  text-shadow: 0 0 8px rgba(240, 199, 94, 0.7);
+}
+
+[data-season="christmas"].dark
+  .seasonal-effects
+  .seasonal-particle:nth-child(5n + 2)::before {
+  content: "✦";
 }
 
 /* Wobbling, multi-stop path (rather than a straight diagonal) so particles
@@ -1328,7 +1491,7 @@ body {
 
 /* Divider — a soft brush-stroke rule with the season's motif knotted into
    its centre (blossom / leaf / snowflake). Summer replaces the stroke with
-   a wave line; winter with a dotted line of falling snow. Kept the
+   a wave line; winter and Christmas with a dotted line of falling snow. Kept the
    historical class name (rule-double) so every call site picks this up. */
 .rule-double {
   position: relative;
@@ -1405,6 +1568,7 @@ body {
 
 /* Winter's dotted snow line lives on ::before (with its own fade/gap mask)
    so the snowflake on ::after isn't clipped to the 4px-tall rule. */
+[data-season="christmas"] .rule-double,
 [data-season="winter"] .rule-double {
   height: 4px;
   border-radius: 0;
@@ -1412,6 +1576,7 @@ body {
   opacity: 0.6;
 }
 
+[data-season="christmas"] .rule-double::before,
 [data-season="winter"] .rule-double::before {
   content: "";
   position: absolute;
@@ -1460,6 +1625,14 @@ body {
   content: "🎑";
 }
 
+[data-season="christmas"] .season-glyph::before {
+  content: "🎄";
+}
+
+[data-season="christmas"].dark .season-glyph::before {
+  content: "⭐";
+}
+
 [data-season="winter"] .season-glyph::before {
   content: "❄️";
 }
@@ -1480,7 +1653,7 @@ body {
    Like the shape tokens above, the charms never branch on season in Vue:
    brocade, weave, cord and roof paint are --charm-* and --ema-* tokens that each
    [data-season] block re-points — kinran gold dots for spring, seigaiha
-   waves for summer, a hishi lattice for autumn, snow for winter.
+   waves for summer, a hishi lattice for autumn, snow for Christmas and winter.
    ───────────────────────────────────────────────────────────────────────── */
 :root {
   --charm-gold: #d9b24c;
@@ -1553,10 +1726,11 @@ body {
     );
 }
 
+[data-season="christmas"],
 [data-season="winter"] {
   --charm-cord: var(--secondary-300);
   --ema-roof: var(--primary-600);
-  /* snow scattered on indigo */
+  /* snow scattered on indigo (winter) or pine green (Christmas) */
   --charm-weave:
     radial-gradient(circle, rgb(255 255 255 / 0.65) 1px, transparent 1.6px) 0
       0 / 9px 9px,

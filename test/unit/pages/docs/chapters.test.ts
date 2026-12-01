@@ -201,7 +201,7 @@ describe("the chapters' content", () => {
 
   it("colour and shape names every season's palette", async () => {
     const text = (await render("color-palette")).text();
-    for (const label of ["Spring", "Summer", "Autumn", "Winter"]) {
+    for (const label of ["Spring", "Summer", "Autumn", "Christmas", "Winter"]) {
       expect(text).toContain(label);
     }
     expect(text).toContain("Deep Rose");

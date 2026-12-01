@@ -5,14 +5,16 @@ import { STORAGE_KEYS } from "~~/shared/storage-keys";
 import { useSiteTheme } from "./useSiteTheme";
 
 /**
- * The background track each season plays. All four are mastered to the same
+ * The background track each season plays. Every file is mastered to the same
  * integrated loudness (`BGM_LOUDNESS_LUFS`, measured on the MP3s), so changing season
- * never changes how loud the music is.
+ * never changes how loud the music is. Christmas has no track of its own and
+ * plays winter's; the player skips the crossfade when the file is unchanged.
  */
 export const BGM_TRACKS: Record<SeasonId, string> = {
   sakura: "/audio/sakura-bgm.mp3",
   summer: "/audio/summer-bgm.mp3",
   autumn: "/audio/autumn-bgm.mp3",
+  christmas: "/audio/winter-bgm.mp3",
   winter: "/audio/winter-bgm.mp3",
 };
 
