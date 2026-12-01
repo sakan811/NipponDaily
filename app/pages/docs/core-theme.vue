@@ -50,6 +50,13 @@
       <em>we don't have the data for this section</em> instead of guessing or
       disappearing.
     </p>
+    <p>
+      The app is about words, not grammar, and stays that way. None of its
+      sources gives a citable, checkable list of grammar points with what each
+      one means, and a grammar note written from memory or by a model would be a
+      claim with no source behind it, which the app never makes. A grammar
+      section would need such a source first.
+    </p>
 
     <h3>What every word has, and what only some do</h3>
     <p>
@@ -123,6 +130,11 @@
       and each entry says when it was first opened. The loop is intended, not a
       stopgap: the app never reaches for words outside the lists to avoid a
       repeat.
+    </p>
+    <p>
+      The front page also maps the sections of the site, each with a one-line
+      summary, under a “Find your way around” heading. The map leaves out the
+      docs, which have their own part further down the page.
     </p>
 
     <h2>Principles</h2>

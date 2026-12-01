@@ -106,7 +106,7 @@
           trigger="Any unmatched route. Full-page layout with the shared header/footer and a single 'Return to Home' action. The server answers a real 404 and the page is noindex."
         />
         <div
-          class="border border-stone-300 dark:border-stone-800 season-box bg-[#FDFBF7] dark:bg-[#0B0E14] px-4 py-12 text-center"
+          class="border border-stone-300 dark:border-stone-800 season-box bg-(--canvas) px-4 py-12 text-center"
         >
           <h1
             class="text-6xl font-serif font-bold text-primary-600 dark:text-primary-400 mb-4"
