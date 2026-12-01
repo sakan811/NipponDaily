@@ -13,8 +13,17 @@ permissions:
   checks: write
 
 jobs:
+  # Split so no job waits on the others' share: the integration test builds
+  # Nuxt, the content tests read every entry, the rest are quick.
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        paths:
+          - test/integration
+          - test/content
+          - test/unit test/server
 
     steps:
       - name: Checkout code
@@ -24,11 +33,17 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Run unit tests
-        run: pnpm run test
+        run: pnpm exec vitest run ${{ matrix.paths }}
 
+  # One job per Playwright project: each has its own server, so the per-address
+  # rate limit that keeps a single run to one worker does not add up.
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop, firefox, webkit, mobile, mobile-safari]
     # Browsers and their system libraries come with the image: installing them
     # with `--with-deps` took twelve minutes a run. Keep the tag equal to the
     # @playwright/test version in package.json.
@@ -46,13 +61,13 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Build and run the browser tests
-        run: pnpm test:e2e
+        run: pnpm build && pnpm exec playwright test --project ${{ matrix.project }}
 
       - name: Upload the Playwright report
         uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.project }}
           path: playwright-report/
           retention-days: 7
 
