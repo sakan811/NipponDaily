@@ -52,6 +52,12 @@ describe("one owner per fact", () => {
     ).toEqual([]);
   });
 
+  it("the kanji frequency span and the first year are written only in shared/limits.ts", () => {
+    const files = sources(["app"]);
+    expect(typedOutside(files, [], /\bof 2,500\b/)).toEqual([]);
+    expect(typedOutside(files, [], /&copy; 2025\b/)).toEqual([]);
+  });
+
   it("the search length is read from shared/limits.ts, never typed as a maxlength", () => {
     expect(typedOutside(sources(["app"]), [], /\bmaxlength="\d+"/)).toEqual([]);
   });

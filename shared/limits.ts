@@ -62,3 +62,12 @@ export const KANJI_ALSO_LIMIT = 8;
  *  key is dropped, so a client asking for every key cannot grow the memory
  *  without bound. */
 export const KEYED_MEMO_MAX_KEYS = 1000;
+
+/** The newspaper-frequency ranks KANJIDIC2 gives a kanji run from 1 to this
+ *  (scripts/lib/jmdict.mjs reads them as they come), so a page says "No. n of
+ *  this". */
+export const KANJI_FREQ_RANKS = 2500;
+
+/** The year the project began, for the footer's copyright span; the first
+ *  month of words is 2025-01. */
+export const FIRST_YEAR = 2025;
