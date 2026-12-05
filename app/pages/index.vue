@@ -328,6 +328,7 @@ import { useDailyWord } from "../composables/useDailyWord";
 import { usePageSeo } from "../composables/usePageSeo";
 import { explorePath, shareImagePath, wordTitle } from "../utils/seo";
 import { formatLongDate } from "../utils/date";
+import { japaneseRuns } from "../utils/japanese";
 import { JLPT_RANGE } from "~~/shared/jlpt";
 import { filtersFromQuery } from "~~/shared/explore-query";
 import { seasonsText as seasonsTextOf } from "~~/shared/seasons";
@@ -374,16 +375,6 @@ const howItWorks = [
     text: "Search and filter every word that has opened, or browse its patterns, parts and kanji. Once all have had a day, the front page goes round again.",
   },
 ];
-
-/** Splits a string into Japanese and other runs, so the Japanese can carry lang="ja". */
-const japaneseRuns = (text: string) =>
-  text
-    .split(/([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+)/u)
-    .filter(Boolean)
-    .map((run) => ({
-      text: run,
-      ja: /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(run),
-    }));
 
 const entryParts = [
   {
