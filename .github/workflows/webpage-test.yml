@@ -12,6 +12,12 @@ permissions:
   contents: read
   checks: write
 
+# A new push to a pull request cancels the run it supersedes; runs on main
+# always finish.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # Split so no job waits on the others' share: the integration test builds
   # Nuxt, the content tests read every entry, the rest are quick.
