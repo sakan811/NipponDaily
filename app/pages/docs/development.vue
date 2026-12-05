@@ -169,7 +169,8 @@ pnpm dev          # http://localhost:3000</code></pre>
       parallel jobs, <code>pnpm test:e2e</code> as one job per browser project
       and <code>pnpm test:e2e:dev</code>, the browser jobs inside the Playwright
       Docker image (its tag is the Playwright version in the lockfile), on
-      pushes to <code>main</code> and on pull requests targeting it.
+      pushes to <code>main</code> and on pull requests targeting it. A new push
+      to a pull request cancels the run it supersedes.
     </p>
     <p>Tests that guard against drift:</p>
     <ul>
