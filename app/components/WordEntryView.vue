@@ -41,7 +41,7 @@
         v-if="!covered"
         type="button"
         data-testid="word-cover"
-        class="kicker text-sm! py-2 text-stone-600 dark:text-stone-400 underline hover:text-primary-600 dark:hover:text-primary-400"
+        class="kicker text-sm! py-2 tap-row text-stone-600 dark:text-stone-400 underline hover:text-primary-600 dark:hover:text-primary-400"
         @click="covered = true"
       >
         Cover the meaning to test yourself
@@ -286,7 +286,7 @@
           :key="c"
           :to="kanjiPath(c)"
           :aria-label="`${c}: its readings, meanings and every word written with it`"
-          class="season-chip season-card inline-block px-2.5 py-0.5 font-serif text-lg text-stone-900 dark:text-white"
+          class="season-chip season-card inline-flex items-center justify-center tap-target px-2.5 py-0.5 font-serif text-lg text-stone-900 dark:text-white"
           ><span lang="ja">{{ c }}</span></NuxtLink
         >
       </p>
@@ -302,7 +302,7 @@
         type="button"
         data-testid="word-readings-toggle"
         :aria-pressed="!showReadings"
-        class="kicker text-stone-600 dark:text-stone-400 underline hover:text-primary-600 dark:hover:text-primary-400"
+        class="kicker tap-row text-stone-600 dark:text-stone-400 underline hover:text-primary-600 dark:hover:text-primary-400"
         @click="showReadings = !showReadings"
       >
         {{

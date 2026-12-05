@@ -40,7 +40,7 @@
           />
         </span>
         <span
-          class="font-serif font-bold text-[1em] leading-none text-stone-900 dark:text-white"
+          class="font-serif font-bold text-[1em] leading-none text-stone-900 dark:text-white max-[359px]:sr-only"
           >NipponDaily</span
         >
       </NuxtLink>
@@ -74,7 +74,7 @@
     <template #body>
       <nav
         class="flex flex-col text-base font-medium text-stone-700 dark:text-stone-200"
-        aria-label="Main"
+        aria-label="Main menu"
       >
         <NuxtLink
           v-for="link in NAV_SECTIONS"
