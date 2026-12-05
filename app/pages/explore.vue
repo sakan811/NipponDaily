@@ -92,6 +92,7 @@
           <UButton
             v-if="limit < MAX_EXPLORE_LIMIT"
             data-testid="explore-more"
+            class="tap-target"
             color="neutral"
             variant="outline"
             :loading="loading"

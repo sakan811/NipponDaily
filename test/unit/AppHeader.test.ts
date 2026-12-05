@@ -49,25 +49,28 @@ describe("AppHeader", () => {
     const wrapper = mountHeader();
     const toggle = wrapper.find('button[aria-label="Open menu"]');
     expect(toggle.exists()).toBe(true);
-    expect(wrapper.find('nav[aria-label="Main"]:not(.hidden)').exists()).toBe(
-      false,
-    );
+    expect(wrapper.find('nav[aria-label="Main menu"]').exists()).toBe(false);
 
     await toggle.trigger("click");
 
     const links = wrapper
-      .findAll('nav[aria-label="Main"]:not(.hidden) a')
+      .findAll('nav[aria-label="Main menu"] a')
       .map((a) => a.attributes("href"));
     expect(links).toEqual(LINKS);
+  });
+
+  it("keeps the wordmark for readers but hides it below 360px so the header fits 320px", () => {
+    const wordmark = mountHeader()
+      .findAll("span")
+      .find((s) => s.text() === "NipponDaily");
+    expect(wordmark?.classes()).toContain("max-[359px]:sr-only");
   });
 
   it("closes the menu after a link is chosen", async () => {
     const wrapper = mountHeader();
     await wrapper.find('button[aria-label="Open menu"]').trigger("click");
 
-    await wrapper
-      .find('nav[aria-label="Main"]:not(.hidden) a')
-      .trigger("click");
+    await wrapper.find('nav[aria-label="Main menu"] a').trigger("click");
 
     expect(wrapper.find('button[aria-label="Open menu"]').exists()).toBe(true);
   });
@@ -87,7 +90,7 @@ describe("AppHeader", () => {
         .filter((a) => a.classes().includes("text-primary-600"))
         .map((a) => a.attributes("href"));
     expect(marked("nav.hidden")).toEqual([SECTION_PATHS.kanji]);
-    expect(marked('nav[aria-label="Main"]:not(.hidden)')).toEqual([
+    expect(marked('nav[aria-label="Main menu"]')).toEqual([
       SECTION_PATHS.kanji,
     ]);
   });
@@ -96,7 +99,7 @@ describe("AppHeader", () => {
     const wrapper = mountHeader();
     await wrapper.find('button[aria-label="Open menu"]').trigger("click");
 
-    const menu = wrapper.find('nav[aria-label="Main"]:not(.hidden)').text();
+    const menu = wrapper.find('nav[aria-label="Main menu"]').text();
     for (const section of NAV_SECTIONS) expect(menu).toContain(section.summary);
   });
 
