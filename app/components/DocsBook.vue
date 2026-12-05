@@ -383,6 +383,11 @@ h1 {
 .book-next {
   text-align: right;
 }
+@media (pointer: coarse) {
+  .book-next {
+    min-height: 2.75rem;
+  }
+}
 .book-next .kicker {
   justify-content: flex-end;
 }

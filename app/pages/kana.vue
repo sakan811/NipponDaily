@@ -95,7 +95,7 @@
                   <NuxtLink
                     :to="explorePath({ q: entry.hiragana })"
                     lang="ja"
-                    class="font-serif text-3xl leading-none text-stone-900 dark:text-white shrink-0 no-underline hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+                    class="tap-target touch:flex touch:items-center touch:justify-center font-serif text-3xl leading-none text-stone-900 dark:text-white shrink-0 no-underline hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
                     >{{ entry.hiragana }}</NuxtLink
                   >
                   <p
@@ -113,7 +113,7 @@
                   <NuxtLink
                     :to="explorePath({ q: entry.katakana })"
                     lang="ja"
-                    class="font-serif text-3xl leading-none text-stone-900 dark:text-white shrink-0 no-underline hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+                    class="tap-target touch:flex touch:items-center touch:justify-center font-serif text-3xl leading-none text-stone-900 dark:text-white shrink-0 no-underline hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
                     >{{ entry.katakana }}</NuxtLink
                   >
                   <p

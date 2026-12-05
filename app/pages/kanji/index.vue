@@ -43,7 +43,7 @@
           <NuxtLink
             :to="kanjiPath(k.char)"
             data-testid="kanji-link"
-            class="season-chip season-card inline-block px-3 py-1 font-serif text-xl"
+            class="season-chip season-card inline-flex items-center justify-center px-3 py-1 font-serif text-xl tap-target"
             >{{ k.char }}</NuxtLink
           >
         </template>
