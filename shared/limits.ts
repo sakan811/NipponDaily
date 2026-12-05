@@ -65,9 +65,11 @@ export const KEYED_MEMO_MAX_KEYS = 1000;
 
 /** The newspaper-frequency ranks KANJIDIC2 gives a kanji run from 1 to this
  *  (scripts/lib/jmdict.mjs reads them as they come), so a page says "No. n of
- *  this". */
+ *  this". 2500 is KANJIDIC2's documented range; data/reference/kanji.json
+ *  holds only the kanji the words use, so its highest rank (2497) is below it
+ *  (test/server/docs-claims.test.ts checks none exceeds it). */
 export const KANJI_FREQ_RANKS = 2500;
 
-/** The year the project began, for the footer's copyright span; the first
- *  month of words is 2025-01. */
+/** The year the project began, for the footer's copyright span (the first
+ *  commit is 2025-10; data/words/ starts earlier, so it is not derived from it). */
 export const FIRST_YEAR = 2025;
