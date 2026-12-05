@@ -22,13 +22,20 @@
           class="relative flex items-center justify-center w-[1.35em] h-[1.35em] rounded-full bg-primary-500/10 ring-1 ring-primary-500/30 shrink-0"
         >
           <img
-            src="/favicon-light.ico"
-            alt="NipponDaily"
+            src="/light/favicon-32x32.png"
+            alt=""
+            width="32"
+            height="32"
+            decoding="async"
             class="w-[0.8em] h-[0.8em] dark:hidden rounded-full"
           />
           <img
-            src="/favicon-dark.ico"
-            alt="NipponDaily"
+            src="/dark/favicon-32x32.png"
+            alt=""
+            width="32"
+            height="32"
+            loading="lazy"
+            decoding="async"
             class="w-[0.8em] h-[0.8em] hidden dark:block rounded-full"
           />
         </span>
@@ -42,6 +49,7 @@
     <template #right>
       <div class="flex items-center gap-2 md:gap-4">
         <nav
+          aria-label="Main"
           class="hidden md:flex items-center gap-4 text-sm font-medium text-stone-600 dark:text-stone-300"
         >
           <NuxtLink
@@ -49,7 +57,7 @@
             :key="link.to"
             :to="link.to"
             :class="inSection(route.path, link.to) && ACTIVE_CLASS"
-            class="py-1 border-b-2 border-transparent hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+            class="tap-row py-1 border-b-2 border-transparent hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
             >{{ link.label }}</NuxtLink
           >
         </nav>

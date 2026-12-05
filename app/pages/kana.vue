@@ -1,9 +1,6 @@
 <template>
   <AppShell>
-    <main
-      id="main"
-      class="relative z-10 container mx-auto px-4 max-w-5xl py-16 flex-1"
-    >
+    <div class="relative z-10 container mx-auto px-4 max-w-5xl py-16 flex-1">
       <!-- Intro -->
       <PageHero kicker="The Kana Guide" title="Hiragana &amp; Katakana">
         Two scripts, one sound system. Every kana below is grouped with its
@@ -20,14 +17,15 @@
               <UBadge color="primary" variant="soft" size="sm">Hiragana</UBadge>
               <span
                 class="font-serif text-xl text-stone-800 dark:text-stone-100"
-                >ひらがな — rounded, native</span
+                ><span lang="ja">ひらがな</span> — rounded, native</span
               >
             </div>
             <p
               class="text-sm leading-relaxed text-stone-600 dark:text-stone-400"
             >
-              Used for native Japanese words, grammar particles (は, を, が),
-              and verb/adjective endings. It's the first script Japanese
+              Used for native Japanese words, grammar particles (<span lang="ja"
+                >は, を, が</span
+              >), and verb/adjective endings. It's the first script Japanese
               children learn, and every kanji can be spelled out in it if you
               don't know the character.
             </p>
@@ -41,14 +39,15 @@
               >
               <span
                 class="font-serif text-xl text-stone-800 dark:text-stone-100"
-                >カタカナ — angular, foreign</span
+                ><span lang="ja">カタカナ</span> — angular, foreign</span
               >
             </div>
             <p
               class="text-sm leading-relaxed text-stone-600 dark:text-stone-400"
             >
-              Used for loanwords borrowed from other languages (コンピューター,
-              computer), foreign names, onomatopoeia, and for emphasis — the
+              Used for loanwords borrowed from other languages (<span lang="ja"
+                >コンピューター</span
+              >, computer), foreign names, onomatopoeia, and for emphasis — the
               rough equivalent of italics in English.
             </p>
           </div>
@@ -63,7 +62,7 @@
           <h2
             class="text-3xl font-serif font-bold text-stone-900 dark:text-white"
           >
-            The 46 Base Sounds
+            The {{ baseSounds }} Base Sounds
           </h2>
           <div class="rule-double max-w-[120px] mx-auto" />
           <p class="text-sm text-stone-600 dark:text-stone-400 font-sans">
@@ -183,8 +182,8 @@
           class="text-sm sm:text-base leading-relaxed text-stone-600 dark:text-stone-400 font-body-serif"
         >
           Every word on NipponDaily is written out with its kana reading, so the
-          46 sounds above are the key to reading each entry's “Taken apart”
-          breakdown.
+          {{ baseSounds }} sounds above are the key to reading each entry's
+          “Taken apart” breakdown.
         </p>
         <div class="flex flex-wrap gap-3 justify-center pt-2">
           <UButton
@@ -205,7 +204,7 @@
           />
         </div>
       </section>
-    </main>
+    </div>
   </AppShell>
 </template>
 
@@ -220,6 +219,7 @@ import OmamoriCharm from "../components/OmamoriCharm.vue";
 import { KANA_ROWS, DAKUTEN_GROUPS, DIGRAPH_GROUPS } from "../data/kana-guide";
 
 const kanaRows = KANA_ROWS;
+const baseSounds = KANA_ROWS.reduce((n, r) => n + r.entries.length, 0);
 // Two sections of the same shape: a heading, a line, and a grid of plaques.
 const kanaSections = [
   {
@@ -240,8 +240,7 @@ const kanaSections = [
 
 usePageSeo({
   title: "Hiragana & Katakana",
-  description:
-    "The 46 hiragana and katakana, side by side, each with a shape mnemonic.",
+  description: `The ${baseSounds} hiragana and katakana, side by side, each with a shape mnemonic.`,
   path: SECTION_PATHS.kana,
 });
 </script>

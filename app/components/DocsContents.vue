@@ -87,4 +87,16 @@ a.is-current::before {
   background: var(--primary-500);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
 }
+/* A finger needs 44px rows; a pointer keeps the dense list. */
+@media (pointer: coarse) {
+  a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  a.is-current::before {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+}
 </style>

@@ -6,7 +6,7 @@ import AppShell from "~/app/components/AppShell.vue";
 
 const mountShell = () =>
   mount(AppShell, {
-    slots: { default: '<main id="main">page</main>' },
+    slots: { default: "page" },
     global: { stubs: { AppHeader: true, AppFooter: true } },
   });
 
@@ -34,22 +34,15 @@ describe("AppShell", () => {
     expect(wrapper.find("main#main").exists()).toBe(true);
   });
 
-  it("gives every page's main element the id the skip link targets", () => {
+  it("renders the one main element, so no page needs its own", () => {
     const root = process.cwd();
     const mains = [
       ...vueFiles(join(root, "app/pages")),
       ...vueFiles(join(root, "app/components")),
-    ].flatMap((file) => {
-      const source = readFileSync(file, "utf8");
-      return [...source.matchAll(/<main\b[^>]*>/g)].map((m) => ({
-        file: relative(root, file),
-        tag: m[0],
-      }));
-    });
+    ].filter((file) => /<main\b/.test(readFileSync(file, "utf8")));
 
-    expect(mains.length).toBeGreaterThan(0);
-    for (const { file, tag } of mains) {
-      expect(tag, file).toContain('id="main"');
-    }
+    expect(mains.map((f) => relative(root, f))).toEqual([
+      "app/components/AppShell.vue",
+    ]);
   });
 });

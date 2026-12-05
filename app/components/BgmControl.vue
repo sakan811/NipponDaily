@@ -1,9 +1,9 @@
 <template>
-  <div v-if="available" ref="container" class="relative">
+  <div v-if="available" ref="container" class="relative" @focusout="onFocusout">
     <UButton
       :color="enabled ? 'primary' : 'gray'"
       variant="ghost"
-      class="bgm-button-trigger max-[359px]:px-2"
+      class="bgm-button-trigger tap-target max-[359px]:px-2"
       :aria-label="`${seasonLabel} music`"
       aria-haspopup="true"
       :aria-expanded="isOpen"
@@ -21,10 +21,9 @@
 
     <div
       v-if="isOpen"
-      class="bgm-menu fixed inset-x-4 mt-2 z-50 sm:absolute sm:inset-x-auto sm:right-0 sm:w-64 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 season-box shadow-xl p-3"
+      class="bgm-menu header-sheet mt-2 z-50 sm:w-64 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 season-box shadow-xl p-3"
       role="group"
       :aria-label="`${seasonLabel} music`"
-      @keydown.esc="isOpen = false"
     >
       <button
         type="button"
@@ -91,7 +90,7 @@ import { useDropdown } from "../composables/useDropdown";
 const { enabled, volume, available, activeSeason, toggle, setVolume } =
   useBgm();
 
-const { isOpen, container } = useDropdown();
+const { isOpen, container, onFocusout } = useDropdown();
 
 // "Autumn (koyo)" -> "Autumn": the romanised name is too long for the panel.
 const seasonLabel = computed(() =>

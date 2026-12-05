@@ -2,6 +2,27 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* A touch screen: where a finger, not a pointer, hits the target. */
+@custom-variant touch (@media (pointer: coarse));
+
+/* The 44px touch target (WCAG 2.5.5): a row link or a control grows to it on a
+   touch screen only, so the dense desktop layout stays as it is. `tap-row` is
+   for a link in a run of text or a list, `tap-target` also sets the width for
+   an icon button. */
+@utility tap-row {
+  @media (pointer: coarse) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}
+@utility tap-target {
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+}
+
 @theme {
   --color-primary-50: var(--primary-50);
   --color-primary-100: var(--primary-100);
@@ -1133,6 +1154,7 @@
   overflow: hidden;
   pointer-events: none;
   z-index: 40;
+  contain: paint;
 }
 
 .seasonal-effects .seasonal-particle {
@@ -1393,7 +1415,8 @@
    solid color. Cheap (no image asset) and works in both themes. */
 body {
   /* Swinging charms and the ambient particles may briefly poke past the
-     viewport edge; that must never make the page scroll sideways. */
+     viewport edge; that must never make the page scroll sideways. <main> clips
+     them too (AppShell.vue), since this one reaches the viewport instead. */
   overflow-x: clip;
   font-family: var(--font-sans);
   background-color: var(--canvas);
@@ -1468,6 +1491,29 @@ body {
    any jump target, sits this far down so the header never covers it. */
 :root {
   --header-height: calc(6rem + 3px);
+}
+
+/* The header dropdowns (BgmControl, SeasonButton) open as a sheet under the
+   header on a phone, clear of the notch and the home bar. */
+.header-sheet {
+  position: fixed;
+  top: calc(var(--header-height) + 0.5rem);
+  left: max(1rem, env(safe-area-inset-left));
+  right: max(1rem, env(safe-area-inset-right));
+  max-height: calc(
+    100dvh - var(--header-height) - 1.5rem - env(safe-area-inset-bottom)
+  );
+  overflow-y: auto;
+}
+@media (min-width: 40rem) {
+  .header-sheet {
+    position: absolute;
+    top: auto;
+    left: auto;
+    right: 0;
+    max-height: none;
+    overflow-y: visible;
+  }
 }
 
 /* A jump target: lands below the header and the word page's sticky nav. */
@@ -2072,5 +2118,25 @@ body {
   :focus-visible {
     outline: 2px solid var(--primary-500);
     outline-offset: 2px;
+  }
+}
+
+/* Reduced motion: the pulse, the hover lift and scale, and the slow fades
+   (animate-pulse, hover:-translate-y-px, hover:scale, transition-all). */
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse,
+  .u-skeleton {
+    animation: none;
+  }
+  .u-button,
+  .u-page-card {
+    transition: none;
+  }
+  .u-button,
+  .u-button:hover,
+  .u-button:active {
+    translate: none;
+    scale: none;
+    transform: none;
   }
 }

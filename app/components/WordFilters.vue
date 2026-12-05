@@ -5,7 +5,7 @@
       data-testid="filter-toggle"
       :aria-expanded="open"
       aria-controls="word-filters"
-      class="season-chip season-card inline-flex items-center gap-2 px-3 py-1.5 text-sm"
+      class="season-chip season-card inline-flex items-center gap-2 px-3 py-1.5 text-sm tap-target"
       @click="open = !open"
     >
       <UIcon
@@ -446,8 +446,11 @@ defineExpose({ clear });
 
 <style scoped>
 .chip-count {
-  font-size: 0.7rem;
-  opacity: 0.65;
+  font-size: 0.75rem;
+  color: var(--color-stone-600);
   font-variant-numeric: tabular-nums;
+}
+:global(.dark) .chip-count {
+  color: var(--color-stone-400);
 }
 </style>

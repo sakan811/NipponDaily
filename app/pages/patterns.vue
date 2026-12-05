@@ -1,9 +1,6 @@
 <template>
   <AppShell>
-    <main
-      id="main"
-      class="relative z-10 container mx-auto px-4 max-w-5xl py-16 flex-1"
-    >
+    <div class="relative z-10 container mx-auto px-4 max-w-5xl py-16 flex-1">
       <PageHero kicker="Patterns" title="What the vocabulary is made of">
         The same entries, counted across words instead of read one at a time:
         which layer of the vocabulary they come from, how the JLPT levels
@@ -326,9 +323,10 @@
           >
             In {{ patterns.rendaku.words }} of the {{ patterns.total }} words,
             the “Taken apart” row records a part whose reading differs from its
-            own — 日 is ひ alone but び in 日曜日. This is what these entries
-            show, not a rule of the language: it is a small sample, and the
-            parts come from parsing Wiktionary's text.
+            own — <span lang="ja">日</span> is <span lang="ja">ひ</span> alone
+            but <span lang="ja">び</span> in <span lang="ja">日曜日</span>. This
+            is what these entries show, not a rule of the language: it is a
+            small sample, and the parts come from parsing Wiktionary's text.
             <NuxtLink
               :to="explorePath({ process: ['rendaku'] })"
               class="text-primary-600 dark:text-primary-400 hover:underline"
@@ -523,7 +521,7 @@
                   <th scope="row" class="px-4 py-3 text-left font-semibold">
                     <NuxtLink
                       :to="explorePath({ level: [row.value] })"
-                      class="underline hover:text-primary-600 dark:hover:text-primary-400"
+                      class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
                       >{{ row.value }}</NuxtLink
                     >
                   </th>
@@ -626,7 +624,7 @@
       </template>
 
       <PageSkeleton v-else />
-    </main>
+    </div>
   </AppShell>
 </template>
 

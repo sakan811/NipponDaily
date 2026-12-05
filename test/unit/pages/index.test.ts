@@ -195,7 +195,7 @@ describe("Index Page (Landing)", () => {
 
     const h1 = wrapper.find("h1").element;
     const today = wrapper.find('[aria-labelledby="today-heading"]').element;
-    const explain = wrapper.find("main > div.mt-14 p").element;
+    const explain = wrapper.find("main > div > div.mt-14 p").element;
     const steps = wrapper.find('[data-testid="how-it-works"]').element;
     const follows = (a: Element, b: Element) =>
       (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
