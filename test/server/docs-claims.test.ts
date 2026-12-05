@@ -6,6 +6,7 @@ import { BGM_LOUDNESS_LUFS } from "~~/shared/audio";
 import { OG_HEIGHT, OG_WIDTH } from "~~/shared/og-card";
 import { API_ENDPOINTS } from "~~/shared/endpoints";
 import { countWord } from "~~/shared/count";
+import { KANJI_FREQ_RANKS } from "~~/shared/limits";
 import { restoredMonth, type StoredEntry } from "~~/shared/stored-words";
 import { nodeRangeText, stackOf } from "~~/shared/stack";
 import { ROOT, read } from "../helpers/repo";
@@ -260,5 +261,13 @@ describe("figures typed in a chapter that code could not generate", () => {
     expect(prose(page)).toMatch(
       new RegExp(`checked against these ${countWord(items)}\\.`),
     );
+  });
+
+  it("no kanji in the reference ranks beyond the range the kanji page states", () => {
+    const { kanji } = JSON.parse(read("data/reference/kanji.json")) as {
+      kanji: Record<string, { freq?: number }>;
+    };
+    const ranks = Object.values(kanji).flatMap((k) => k.freq ?? []);
+    expect(Math.max(...ranks)).toBeLessThanOrEqual(KANJI_FREQ_RANKS);
   });
 });
