@@ -4,8 +4,8 @@
   >
     <template #left>
       <p class="text-xs text-stone-600 dark:text-stone-400 font-sans">
-        &copy; 2025 - {{ new Date().getFullYear() }} NipponDaily. Released under
-        the Apache-2.0 License.
+        &copy; {{ FIRST_YEAR }} - {{ new Date().getFullYear() }} NipponDaily.
+        Released under the Apache-2.0 License.
       </p>
     </template>
     <template #right>
@@ -39,5 +39,6 @@
 </template>
 
 <script setup lang="ts">
+import { FIRST_YEAR } from "~~/shared/limits";
 import { SOURCES } from "~~/shared/sources";
 </script>

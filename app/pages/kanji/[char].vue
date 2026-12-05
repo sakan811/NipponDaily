@@ -1,7 +1,6 @@
 <template>
   <AppShell>
-    <main
-      id="main"
+    <div
       class="relative z-10 container mx-auto px-4 max-w-4xl py-12 sm:py-16 flex-1"
     >
       <NuxtLink
@@ -53,7 +52,8 @@
               v-if="kanji.freq"
               class="season-chip border border-stone-300 dark:border-stone-700 px-3 py-1"
             >
-              No. {{ kanji.freq }} of 2,500 in newspapers
+              No. {{ kanji.freq }} of
+              {{ KANJI_FREQ_RANKS.toLocaleString("en-US") }} in newspapers
             </li>
           </ul>
         </TermHeader>
@@ -240,12 +240,13 @@
         <USkeleton class="h-24 w-48" />
         <USkeleton class="h-64 w-full" />
       </div>
-    </main>
+    </div>
   </AppShell>
 </template>
 
 <script setup lang="ts">
 import { SECTION_PATHS } from "~~/shared/nav";
+import { KANJI_FREQ_RANKS } from "~~/shared/limits";
 import AppShell from "../../components/AppShell.vue";
 import { computed } from "vue";
 import { useRoute } from "#app";
