@@ -39,17 +39,41 @@ const REFERENCE_ORDER: Record<
     a.date.localeCompare(b.date) ||
     textOrder(a, b),
   reading: (a, b) =>
-    hiraKana(a.kana).localeCompare(hiraKana(b.kana), "ja") ||
+    JA.compare(hiraKana(a.kana), hiraKana(b.kana)) ||
     a.date.localeCompare(b.date) ||
     textOrder(a, b),
 };
+// One collator, built once: `localeCompare(x, "ja")` makes one on every call,
+// and the reference sorts thousands of times. Same order, a fraction of the time.
+const JA = new Intl.Collator("ja");
+const DEFAULT = new Intl.Collator();
 function textOrder(a: WordEntry, b: WordEntry): number {
   return (
-    a.term.localeCompare(b.term, "ja") ||
-    a.kana.localeCompare(b.kana, "ja") ||
-    a.meaning.localeCompare(b.meaning)
+    JA.compare(a.term, b.term) ||
+    JA.compare(a.kana, b.kana) ||
+    DEFAULT.compare(a.meaning, b.meaning)
   );
 }
+/** Cache a pure per-entry function: the reference asks again for every entry
+ *  in every pool (seven passes a call), which is where its time went. */
+function memo<T>(fn: (e: WordEntry) => T): (e: WordEntry) => T {
+  const seen = new WeakMap<WordEntry, T>();
+  return (e) => {
+    if (!seen.has(e)) seen.set(e, fn(e));
+    return seen.get(e) as T;
+  };
+}
+// Folding is pure; the reference calls it for every entry in every pool.
+const folded = new Map<string, string>();
+const fold = (s: string) => {
+  let f = folded.get(s);
+  if (f === undefined) folded.set(s, (f = foldForSearch(s)));
+  return f;
+};
+const posOf = memo((e: WordEntry) => posGroupsOf(e.pos));
+const pitchKeysOf = memo((e: WordEntry) =>
+  e.pitch?.length ? [...new Set(pitchTypesOf(e.kana, e.pitch))] : ["unstated"],
+);
 const hiraKana = (s: string) =>
   s.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
 
@@ -64,10 +88,6 @@ function referenceExplore(
   type Facet = "level" | "stratum" | "process" | "pos" | "frequency" | "pitch";
   const strataOf = (e: WordEntry) => [e.stratum ?? "unstated"];
   const frequencyGroupOf = (e: WordEntry) => [frequencyOf(e.priority)];
-  const pitchKeysOf = (e: WordEntry) =>
-    e.pitch?.length
-      ? [...new Set(pitchTypesOf(e.kana, e.pitch))]
-      : ["unstated"];
   const satisfies = (
     chosen: readonly string[] | undefined,
     have: readonly string[],
@@ -87,7 +107,7 @@ function referenceExplore(
       return false;
     if (skip !== "process" && !satisfies(filters.process, e.processes, match))
       return false;
-    if (skip !== "pos" && !satisfies(filters.pos, posGroupsOf(e.pos), match))
+    if (skip !== "pos" && !satisfies(filters.pos, posOf(e), match))
       return false;
     if (
       skip !== "frequency" &&
@@ -99,10 +119,10 @@ function referenceExplore(
     if (filters.part && !e.morphemes.some((m) => m.text === filters.part))
       return false;
     if (q.text) {
-      const haystack = [e.term, e.kana, e.meaning].map(foldForSearch);
+      const haystack = [e.term, e.kana, e.meaning].map(fold);
       const found =
         haystack.some((h) => h.includes(q.text)) ||
-        (q.reading !== undefined && foldForSearch(e.kana).includes(q.reading));
+        (q.reading !== undefined && fold(e.kana).includes(q.reading));
       if (!found) return false;
     }
     return true;
@@ -144,7 +164,7 @@ function referenceExplore(
       level: facet(JLPT_LEVELS, "level", (e) => [e.level]),
       stratum: facet(STRATUM_KEYS, "stratum", strataOf),
       process: facet(PROCESS_IDS, "process", (e) => e.processes),
-      pos: facet(POS_GROUP_IDS, "pos", (e) => posGroupsOf(e.pos)),
+      pos: facet(POS_GROUP_IDS, "pos", posOf),
       frequency: facet(FREQUENCY_IDS, "frequency", frequencyGroupOf),
       pitch: facet(PITCH_KEY_IDS as PitchKey[], "pitch", pitchKeysOf),
     },
