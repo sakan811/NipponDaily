@@ -68,14 +68,20 @@
                 :data-testid="item.testid"
                 :data-kind="item.kind"
                 class="tap-row underline decoration-dotted underline-offset-4 text-stone-800 dark:text-stone-200 hover:text-primary-600 dark:hover:text-primary-400"
-                >{{ item.text }}</NuxtLink
+                ><template v-for="(run, i) in japaneseRuns(item.text)" :key="i"
+                  ><span v-if="run.ja" lang="ja">{{ run.text }}</span
+                  ><template v-else>{{ run.text }}</template></template
+                ></NuxtLink
               >
               <span
                 v-else
                 :data-testid="item.testid"
                 :data-kind="item.kind"
                 class="text-stone-800 dark:text-stone-200"
-                >{{ item.text }}</span
+                ><template v-for="(run, i) in japaneseRuns(item.text)" :key="i"
+                  ><span v-if="run.ja" lang="ja">{{ run.text }}</span
+                  ><template v-else>{{ run.text }}</template></template
+                ></span
               >
             </template>
           </dd>
@@ -559,6 +565,7 @@ import { computed, ref, watch } from "vue";
 import HintList from "./HintList.vue";
 import JumpNav from "./JumpNav.vue";
 import { formatLongDate } from "../utils/date";
+import { japaneseRuns } from "../utils/japanese";
 import { PITCH_TYPES, moraeOf, pitchContour, pitchType } from "../utils/pitch";
 import { explorePath, kanjiPath, partPath } from "../utils/seo";
 import { sentencePieces } from "../utils/sentence";
