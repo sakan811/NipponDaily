@@ -1,9 +1,9 @@
 <template>
-  <div ref="container" class="relative">
+  <div ref="container" class="relative" @focusout="onFocusout">
     <UButton
       color="gray"
       variant="ghost"
-      class="season-button-trigger"
+      class="season-button-trigger tap-target"
       aria-label="Change season"
       aria-haspopup="true"
       :aria-expanded="isOpen"
@@ -14,10 +14,9 @@
 
     <div
       v-if="isOpen"
-      class="season-menu fixed inset-x-4 mt-2 z-50 sm:absolute sm:inset-x-auto sm:right-0 sm:w-56 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 season-box shadow-xl p-1.5"
+      class="season-menu header-sheet mt-2 z-50 sm:w-56 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 season-box shadow-xl p-1.5"
       role="group"
       aria-label="Season"
-      @keydown.esc="isOpen = false"
     >
       <button
         v-for="id in SEASON_IDS"
@@ -54,7 +53,7 @@ import { useSiteTheme } from "../composables/useSiteTheme";
 
 const { choice, syncFromStorage, chooseSeason } = useSiteTheme();
 
-const { isOpen, container } = useDropdown();
+const { isOpen, container, onFocusout } = useDropdown();
 
 const itemClasses = (selected: boolean) =>
   [

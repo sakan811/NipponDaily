@@ -67,7 +67,7 @@
                 :to="item.to"
                 :data-testid="item.testid"
                 :data-kind="item.kind"
-                class="underline decoration-dotted underline-offset-4 text-stone-800 dark:text-stone-200 hover:text-primary-600 dark:hover:text-primary-400"
+                class="tap-row underline decoration-dotted underline-offset-4 text-stone-800 dark:text-stone-200 hover:text-primary-600 dark:hover:text-primary-400"
                 >{{ item.text }}</NuxtLink
               >
               <span
@@ -175,14 +175,17 @@
       </p>
       <details v-if="pitches.length" class="max-w-3xl">
         <summary
-          class="cursor-pointer text-sm text-stone-600 dark:text-stone-400 hover:text-primary-600 dark:hover:text-primary-400"
+          class="cursor-pointer touch:py-3 text-sm text-stone-600 dark:text-stone-400 hover:text-primary-600 dark:hover:text-primary-400"
         >
           How to read the diagram
         </summary>
         <p data-testid="word-pitch-help" class="hint mt-2">
           A line over a kana means the voice is high there, and ↓ marks where it
           drops. A kana with no line is low. With no ↓ the pitch stays high to
-          the end and does not drop even on a following particle (が, は).
+          the end and does not drop even on a following particle (<span
+            lang="ja"
+            >が, は</span
+          >).
         </p>
       </details>
     </section>

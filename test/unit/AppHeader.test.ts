@@ -49,12 +49,14 @@ describe("AppHeader", () => {
     const wrapper = mountHeader();
     const toggle = wrapper.find('button[aria-label="Open menu"]');
     expect(toggle.exists()).toBe(true);
-    expect(wrapper.find('nav[aria-label="Main"]').exists()).toBe(false);
+    expect(wrapper.find('nav[aria-label="Main"]:not(.hidden)').exists()).toBe(
+      false,
+    );
 
     await toggle.trigger("click");
 
     const links = wrapper
-      .findAll('nav[aria-label="Main"] a')
+      .findAll('nav[aria-label="Main"]:not(.hidden) a')
       .map((a) => a.attributes("href"));
     expect(links).toEqual(LINKS);
   });
@@ -63,7 +65,9 @@ describe("AppHeader", () => {
     const wrapper = mountHeader();
     await wrapper.find('button[aria-label="Open menu"]').trigger("click");
 
-    await wrapper.find('nav[aria-label="Main"] a').trigger("click");
+    await wrapper
+      .find('nav[aria-label="Main"]:not(.hidden) a')
+      .trigger("click");
 
     expect(wrapper.find('button[aria-label="Open menu"]').exists()).toBe(true);
   });
@@ -83,14 +87,16 @@ describe("AppHeader", () => {
         .filter((a) => a.classes().includes("text-primary-600"))
         .map((a) => a.attributes("href"));
     expect(marked("nav.hidden")).toEqual([SECTION_PATHS.kanji]);
-    expect(marked('nav[aria-label="Main"]')).toEqual([SECTION_PATHS.kanji]);
+    expect(marked('nav[aria-label="Main"]:not(.hidden)')).toEqual([
+      SECTION_PATHS.kanji,
+    ]);
   });
 
   it("says what each section holds in the phone menu", async () => {
     const wrapper = mountHeader();
     await wrapper.find('button[aria-label="Open menu"]').trigger("click");
 
-    const menu = wrapper.find('nav[aria-label="Main"]').text();
+    const menu = wrapper.find('nav[aria-label="Main"]:not(.hidden)').text();
     for (const section of NAV_SECTIONS) expect(menu).toContain(section.summary);
   });
 

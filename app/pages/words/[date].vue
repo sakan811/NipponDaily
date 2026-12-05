@@ -1,7 +1,6 @@
 <template>
   <AppShell>
-    <main
-      id="main"
+    <div
       class="relative z-10 container mx-auto px-4 max-w-4xl py-12 sm:py-16 flex-1"
     >
       <NuxtLink
@@ -49,7 +48,7 @@
         <USkeleton class="h-20 w-72" />
         <USkeleton class="h-64 w-full" />
       </div>
-    </main>
+    </div>
   </AppShell>
 </template>
 

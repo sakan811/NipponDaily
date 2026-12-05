@@ -1,7 +1,6 @@
 <template>
   <AppShell>
-    <main
-      id="main"
+    <div
       class="relative z-10 container mx-auto px-4 max-w-6xl py-8 sm:py-12 flex-1 lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-12"
     >
       <details class="docs-menu lg:hidden">
@@ -57,7 +56,7 @@
           </NuxtLink>
         </footer>
       </article>
-    </main>
+    </div>
   </AppShell>
 </template>
 
@@ -115,6 +114,11 @@ usePageSeo({
   cursor: pointer;
   font-family: var(--font-serif);
   font-weight: 700;
+}
+@media (pointer: coarse) {
+  .docs-menu summary {
+    padding-block: 0.65rem;
+  }
 }
 .docs-menu[open] summary {
   margin-bottom: 0.5rem;

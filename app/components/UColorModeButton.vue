@@ -3,7 +3,7 @@
     :icon="isDark ? 'i-heroicons-sun' : 'i-heroicons-moon'"
     color="gray"
     variant="ghost"
-    class="u-color-mode-button"
+    class="u-color-mode-button tap-target"
     aria-label="Toggle color mode"
     @click="toggleColorMode"
   />

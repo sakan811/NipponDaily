@@ -13,7 +13,9 @@
 
     <AppHeader />
 
-    <slot />
+    <main id="main" class="relative z-10 flex-1 flex flex-col overflow-x-clip">
+      <slot />
+    </main>
 
     <AppFooter />
   </div>

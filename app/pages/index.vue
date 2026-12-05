@@ -1,7 +1,6 @@
 <template>
   <AppShell>
-    <main
-      id="main"
+    <div
       class="relative z-10 container mx-auto px-4 max-w-6xl py-16 sm:py-24 flex-1"
     >
       <!-- Hero -->
@@ -44,7 +43,7 @@
             data-testid="today-lap"
             class="kicker text-primary-600 dark:text-primary-400"
           >
-            Lap {{ payload.lap }} (周) · first opened
+            Lap {{ payload.lap }} (<span lang="ja">周</span>) · first opened
             {{ formatLongDate(payload.entry.date) }}
           </p>
           <p v-else class="kicker text-primary-600 dark:text-primary-400">
@@ -234,7 +233,12 @@
               <p
                 class="text-xs leading-relaxed text-stone-600 dark:text-stone-400 font-sans"
               >
-                {{ part.description }}
+                <template
+                  v-for="(run, i) in japaneseRuns(part.description)"
+                  :key="i"
+                  ><span v-if="run.ja" lang="ja">{{ run.text }}</span
+                  ><template v-else>{{ run.text }}</template></template
+                >
               </p>
             </div>
           </div>
@@ -293,7 +297,7 @@
           <li v-for="chapter in DOC_CHAPTERS" :key="chapter.slug">
             <NuxtLink
               :to="docPath(chapter.slug)"
-              class="flex items-baseline gap-3 py-1 no-underline hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+              class="flex items-baseline gap-3 py-1 touch:py-3 no-underline hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
             >
               <span class="kicker text-stone-600 dark:text-stone-400">{{
                 chapterNumber(chapter.slug).toString().padStart(2, "0")
@@ -305,12 +309,12 @@
         <p class="text-center">
           <NuxtLink
             :to="SECTION_PATHS.docs"
-            class="kicker text-sm! py-2 text-stone-600 dark:text-stone-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+            class="kicker tap-row text-sm! py-2 text-stone-600 dark:text-stone-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
             >Open the book</NuxtLink
           >
         </p>
       </section>
-    </main>
+    </div>
   </AppShell>
 </template>
 
@@ -370,6 +374,16 @@ const howItWorks = [
     text: "Search and filter every word that has opened, or browse its patterns, parts and kanji. Once all have had a day, the front page goes round again.",
   },
 ];
+
+/** Splits a string into Japanese and other runs, so the Japanese can carry lang="ja". */
+const japaneseRuns = (text: string) =>
+  text
+    .split(/([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+)/u)
+    .filter(Boolean)
+    .map((run) => ({
+      text: run,
+      ja: /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(run),
+    }));
 
 const entryParts = [
   {

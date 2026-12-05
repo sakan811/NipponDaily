@@ -1,7 +1,6 @@
 <template>
   <AppShell>
-    <main
-      id="main"
+    <div
       class="relative z-10 container mx-auto px-4 py-16 text-center max-w-lg flex-1"
     >
       <h1
@@ -20,7 +19,7 @@
         color="primary"
         icon="i-heroicons-home"
       />
-    </main>
+    </div>
   </AppShell>
 </template>
 

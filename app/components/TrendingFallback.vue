@@ -14,17 +14,19 @@
           <UIcon
             name="i-heroicons-cloud-arrow-down"
             class="w-7 h-7 animate-pulse"
+            aria-hidden="true"
           />
         </div>
 
         <!-- Header & Explanation -->
         <div class="space-y-1.5">
-          <h3
+          <h2
             class="text-xl font-serif font-bold text-stone-900 dark:text-white"
           >
             {{ title }}
-          </h3>
+          </h2>
           <p
+            role="alert"
             class="text-xs text-error-600 dark:text-error-400 font-medium bg-error-500/10 dark:bg-error-500/20 px-3 py-1.5 season-chip inline-block break-words max-w-full"
           >
             {{ error || "Service temporarily unavailable. Please try again." }}
