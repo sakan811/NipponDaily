@@ -49,7 +49,7 @@
           <NuxtLink
             :to="partPath(part.text)"
             data-testid="part-link"
-            class="season-chip season-card inline-block px-3 py-1 font-serif text-lg"
+            class="season-chip season-card inline-flex items-center justify-center px-3 py-1 font-serif text-lg tap-target"
             >{{ part.text }}</NuxtLink
           >
         </template>

@@ -66,7 +66,7 @@
             <li v-for="f in findings" :key="f.to">
               <NuxtLink
                 :to="f.to"
-                class="font-semibold text-primary-600 dark:text-primary-400 hover:underline"
+                class="tap-row font-semibold text-primary-600 dark:text-primary-400 hover:underline"
                 >{{ f.lead }}</NuxtLink
               >
               {{ f.rest }}
@@ -89,7 +89,7 @@
             <li v-for="s in patterns.strata" :key="s.value">
               <NuxtLink
                 :to="explorePath({ stratum: [s.value] })"
-                class="group block"
+                class="group block touch:flex touch:min-h-11 touch:flex-col touch:justify-center"
               >
                 <span class="flex items-baseline justify-between gap-3 text-sm">
                   <span
@@ -127,7 +127,7 @@
             <li v-for="row in patterns.levels" :key="row.value">
               <NuxtLink
                 :to="explorePath({ level: [row.value] })"
-                class="group block"
+                class="group block touch:flex touch:min-h-11 touch:flex-col touch:justify-center"
               >
                 <span class="flex items-baseline justify-between gap-3 text-sm">
                   <span
@@ -174,7 +174,7 @@
             <li v-for="row in patterns.processes" :key="row.value">
               <NuxtLink
                 :to="explorePath({ process: [row.value] })"
-                class="group block"
+                class="group block touch:flex touch:min-h-11 touch:flex-col touch:justify-center"
               >
                 <span class="flex items-baseline justify-between gap-3 text-sm">
                   <span
@@ -285,7 +285,7 @@
               <p class="flex items-baseline justify-between gap-3">
                 <NuxtLink
                   :to="combinationPath(combo)"
-                  class="font-semibold hover:text-primary-600 dark:hover:text-primary-400"
+                  class="tap-row font-semibold hover:text-primary-600 dark:hover:text-primary-400"
                   >{{ combinationLabel(combo) }}</NuxtLink
                 >
                 <span
@@ -384,9 +384,17 @@
             :data-testid="`rendaku-${group.id}`"
             class="season-box season-surface px-4 py-3"
           >
-            <p class="font-semibold">{{ group.title }}</p>
+            <p class="font-semibold">
+              <template v-for="(run, i) in japaneseRuns(group.title)" :key="i"
+                ><span v-if="run.ja" lang="ja">{{ run.text }}</span
+                ><template v-else>{{ run.text }}</template></template
+              >
+            </p>
             <p class="text-sm text-stone-600 dark:text-stone-400">
-              {{ group.note }}
+              <template v-for="(run, i) in japaneseRuns(group.note)" :key="i"
+                ><span v-if="run.ja" lang="ja">{{ run.text }}</span
+                ><template v-else>{{ run.text }}</template></template
+              >
             </p>
             <ul class="mt-2 space-y-1 text-sm">
               <li
@@ -630,6 +638,7 @@
 
 <script setup lang="ts">
 import { SECTION_PATHS } from "~~/shared/nav";
+import { japaneseRuns } from "../utils/japanese";
 import AppShell from "../components/AppShell.vue";
 import { computed, ref } from "vue";
 import JumpNav from "../components/JumpNav.vue";

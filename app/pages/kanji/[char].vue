@@ -5,7 +5,7 @@
     >
       <NuxtLink
         :to="SECTION_PATHS.kanji"
-        class="inline-flex items-center gap-1.5 text-sm text-stone-600 dark:text-stone-400 hover:text-primary-600 dark:hover:text-primary-400 mb-8"
+        class="tap-row gap-1.5 text-sm text-stone-600 dark:text-stone-400 hover:text-primary-600 dark:hover:text-primary-400 mb-8"
       >
         <UIcon name="i-heroicons-arrow-left" class="w-4 h-4" />
         All kanji
@@ -140,7 +140,7 @@
                 v-if="c.isKanji"
                 :to="kanjiPath(c.text)"
                 lang="ja"
-                class="font-serif text-2xl font-bold text-stone-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400"
+                class="tap-target touch:inline-flex touch:items-center touch:justify-center font-serif text-2xl font-bold text-stone-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400"
                 >{{ c.text }}</NuxtLink
               >
               <span

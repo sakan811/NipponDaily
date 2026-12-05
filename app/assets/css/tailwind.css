@@ -1019,7 +1019,7 @@
 }
 
 /* ── Page backdrop ────────────────────────────────────────────────────── */
-/* Fixed pattern layer behind every page's <main> (each page renders one
+/* Fixed pattern layer behind the page (AppShell renders the one
    .season-backdrop). Spring keeps the shoji-screen grid; summer ripples,
    autumn a hishi (diamond) lattice with a moonlit glow, winter falling-snow
    dots, Christmas the same snow with a warm gold glow in the corner. */
