@@ -5,6 +5,7 @@
     variant="ghost"
     class="u-color-mode-button tap-target"
     aria-label="Toggle color mode"
+    :aria-pressed="isDark"
     @click="toggleColorMode"
   />
 </template>

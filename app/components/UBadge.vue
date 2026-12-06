@@ -36,7 +36,7 @@ const BASE =
   "u-badge inline-flex items-center font-semibold uppercase tracking-wide rounded-(--shape-badge) select-none";
 
 const SIZES: Record<NonNullable<typeof props.size>, string> = {
-  xs: "px-1.5 py-0.5 text-[9px] sm:text-[10px]",
+  xs: "px-1.5 py-0.5 text-[0.6875rem]",
   sm: "px-2 py-0.5 text-xs",
   md: "px-2.5 py-0.5 text-xs sm:text-sm",
   lg: "px-3 py-1 text-sm",
