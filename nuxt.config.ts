@@ -52,6 +52,12 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: "en" },
+      meta: [
+        {
+          name: "viewport",
+          content: "width=device-width, initial-scale=1, viewport-fit=cover",
+        },
+      ],
       // Every page sets its own title (usePageSeo); this wraps it.
       titleTemplate: "%s · NipponDaily",
       script: [

@@ -1,9 +1,14 @@
 <template>
   <header class="u-header sticky top-0 z-40 w-full bg-(--canvas)">
-    <div v-if="$slots.top" class="mx-auto px-4 max-w-6xl">
+    <div
+      v-if="$slots.top"
+      class="mx-auto pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] max-w-6xl"
+    >
       <slot name="top" />
     </div>
-    <div class="mx-auto px-4 max-w-6xl h-16 flex items-center justify-between">
+    <div
+      class="mx-auto pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] max-w-6xl h-16 flex items-center justify-between"
+    >
       <!-- Left side (Logo & Brand) -->
       <div class="flex items-center">
         <slot name="left" />
