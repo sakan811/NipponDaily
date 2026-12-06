@@ -135,7 +135,7 @@ const minWidth = computed(() => laid.value.width);
   height: auto;
   margin-inline: auto;
   font-family: var(--font-sans);
-  --dg-paper: var(--paper, #fffdf8);
+  --dg-paper: var(--paper, var(--canvas));
   --dg-ink: currentColor;
   --dg-line: color-mix(in srgb, currentColor 55%, transparent);
   --dg-never: var(--error-500);
