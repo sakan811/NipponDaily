@@ -57,7 +57,7 @@ const { isOpen, container, onFocusout } = useDropdown();
 
 const itemClasses = (selected: boolean) =>
   [
-    "w-full flex items-center gap-2 px-3 py-2 text-sm text-left rounded-md cursor-pointer transition-colors",
+    "tap-target w-full flex items-center gap-2 px-3 py-2 text-sm text-left rounded-md cursor-pointer transition-colors",
     selected
       ? "bg-primary-500/10 text-primary-600 dark:text-primary-400 font-medium"
       : "text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800",

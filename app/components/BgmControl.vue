@@ -30,7 +30,7 @@
         role="switch"
         :aria-checked="enabled"
         data-bgm-toggle
-        class="w-full flex items-center justify-between gap-3 px-2 py-2 text-sm text-left rounded-md cursor-pointer transition-colors text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+        class="tap-target w-full flex items-center justify-between gap-3 px-2 py-2 text-sm text-left rounded-md cursor-pointer transition-colors text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
         @click="toggle"
       >
         <span class="font-medium">{{ seasonLabel }} music</span>
