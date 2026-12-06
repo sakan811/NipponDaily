@@ -9,7 +9,7 @@
  * To add a month, follow "Adding and fixing words"
  * (app/pages/docs/authoring.vue), then add its import below.
  */
-import { DAY_MS, toJst } from "./jst";
+import { DAY_MS, jstDate } from "./jst";
 import { restoredMonth, type StoredEntry } from "./stored-words";
 import posReference from "~~/data/reference/pos.json";
 import type { DailyWordPayload, PartWordRef, WordEntry } from "~~/types/index";
@@ -569,7 +569,7 @@ export function isValidIsoDate(value: string): boolean {
 /** Today's date in Japan (JST) — a new word opens at midnight there,
  *  the same calendar the seasonal theme follows. */
 export function todayJst(now: Date = new Date()): string {
-  return toJst(now).toISOString().slice(0, 10);
+  return jstDate(now);
 }
 
 /** The entries open on `today` (dated on or before it), in catalogue order. A

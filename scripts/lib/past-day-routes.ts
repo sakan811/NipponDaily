@@ -12,12 +12,10 @@
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { toJst } from "../../shared/jst";
+import { jstDate } from "../../shared/jst";
 
 /** Today's date in Japan, as `YYYY-MM-DD` (the calendar a word opens by). */
-export function jstToday(now: Date = new Date()): string {
-  return toJst(now).toISOString().slice(0, 10);
-}
+export const jstToday = jstDate;
 
 /** `/words/<date>` for every entry dated before `today`, oldest first. */
 export function pastDayRoutes(

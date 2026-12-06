@@ -17,3 +17,7 @@ export const msUntilJstMidnight = (now: number = Date.now()): number =>
 /** `date` shifted so its UTC fields read as the wall clock in Japan. */
 export const toJst = (date: Date): Date =>
   new Date(date.getTime() + JST_OFFSET_MS);
+
+/** The calendar date in Japan at `now`, as `YYYY-MM-DD`. */
+export const jstDate = (now: Date = new Date()): string =>
+  toJst(now).toISOString().slice(0, 10);
