@@ -70,6 +70,14 @@ Three more pairs run when the scope touches the UI, the server or dependencies:
 | Viewport | `check-viewport` | `fix-viewport` | `playwright.config.ts` projects, Core theme   |
 | Perf     | `check-perf`     | `fix-perf`     | Architecture chapter, `shared/server-only.ts` |
 
+Two more pairs run on request, or when the scope touches the docs chapters, the
+README or the demo GIFs:
+
+| Check        | Checker              | Fixer              | Reads                                              |
+| ------------ | -------------------- | ------------------ | -------------------------------------------------- |
+| Docs quality | `check-docs-quality` | `fix-docs-quality` | Development chapter, `shared/docs.ts`              |
+| GIFs         | `check-gifs`         | `fix-gifs`         | `scripts/record-showcase.mjs`, Development chapter |
+
 Two operators do chores rather than review: `ops-merge` (Haiku) merges a green
 PR and clears superseded branches, `ops-deps` (Sonnet) batches Dependabot bumps
 and repairs the pins they break.
