@@ -383,6 +383,10 @@ const commands = [
     does: "Fill, or verify, the README's generated regions.",
   },
   {
+    cmd: "pnpm visual",
+    does: "See and play the built app in Playwright's Chromium: screenshots of every page at phone, narrow and desktop widths in light and dark, scripted playtests of the main flows, and measured checks (overflow, stacked or overlapping controls, contrast, touch size, focus, layout shift, console errors, requests that leave the app). Writes `report.md`, contact sheets and shots to `--out` and exits 1 on an error. `--quick` for the key pages, `--full` for a tablet and every season, `--compare DIR` to diff against an earlier run, `--only TEXT` to narrow. Rebuilds a stale build first. Run it before calling a visual change done; the `check-visual` agent reads its sheets.",
+  },
+  {
     cmd: "pnpm assets:showcase",
     does: "Record the README's GIFs, the tour `.github/showcase.gif` and one clip per feature in `.github/gifs/` (name clips to record only those), from the built app in Playwright's Chromium (run `pnpm build` first; needs `ffmpeg`). Re-record it when a change alters how the pages look.",
   },
