@@ -26,6 +26,16 @@ const SIZE = { width: 1280, height: 800 };
 const GIF_WIDTH = 560;
 const GIF_FPS = 6;
 
+/**
+ * The entry that the pitch accent and origin clips record, by its route date: a
+ * word chosen from the generated data for having a Wiktionary etymology, morphemes,
+ * a pitch accent, example sentences and another word read alike (一人, whose
+ * "Also read" set has 独り). It is opened by route, so the clips do not change
+ * with the day's word. A page that lacks the data fails the clip rather than
+ * recording an empty state.
+ */
+const SHOWN_WORD = "2009-10-27";
+
 const server = spawn("node", [".output/server/index.mjs"], {
   cwd: ROOT,
   env: { ...process.env, HOST: "127.0.0.1", PORT: String(PORT) },
@@ -60,7 +70,7 @@ const clips = {
     await exploreSearch({ page, open, pause });
     await open(`/kanji/${encodeURIComponent("水")}`);
     await pause(2000);
-    await seasons({ page, open, pause });
+    await seasons({ page, open, pause }, ["sakura"]);
   },
   "word-of-the-day": async ({ page, open, pause, scroll }) => {
     await open("/");
@@ -97,9 +107,23 @@ const clips = {
     await open(`/kanji/${encodeURIComponent("水")}`);
     await pause(2500);
   },
-  "pitch-accent": wordSection("word-pitch"),
-  "word-origins": wordSection("word-morphemes", "word-sources"),
-  examples: wordSection("word-examples"),
+  "pitch-accent": wordSection(["word-pitch"], {
+    date: SHOWN_WORD,
+    after: async ({ page, pause, scroll }) => {
+      await page.getByText("How to read the diagram").click();
+      await pause(1500);
+      await scrollTo(page, scroll, "#sound-alikes-heading");
+      await pause(2000);
+    },
+  }),
+  "word-origins": wordSection(["word-morphemes", "word-sources"], {
+    date: SHOWN_WORD,
+    after: async ({ page, pause, scroll }) => {
+      await scrollTo(page, scroll, "#sources-heading");
+      await pause(2500);
+    },
+  }),
+  examples: wordSection(["word-examples"]),
   seasons: async (c) => {
     await c.open("/");
     await c.pause(800);
@@ -130,7 +154,10 @@ async function exploreSearch({ page, open, pause }) {
 }
 
 /** Dark mode, then the seasons restyle the page. */
-async function seasons({ page, open, pause }) {
+async function seasons(
+  { page, open, pause },
+  picks = ["sakura", "summer", "autumn"],
+) {
   await open("/");
   await pause(800);
   await page.getByRole("button", { name: "Toggle color mode" }).click();
@@ -138,7 +165,7 @@ async function seasons({ page, open, pause }) {
   // A pick for the tour, not the season list (shared/seasons.ts owns that;
   // Node cannot load it, as it imports without extensions). A season that no
   // longer exists fails here, as its menu button is gone.
-  for (const season of ["sakura", "summer", "autumn"]) {
+  for (const season of picks) {
     await page.getByRole("button", { name: "Change season" }).click();
     await pause(500);
     await page.locator(`[data-season-option="${season}"]`).click();
@@ -146,22 +173,40 @@ async function seasons({ page, open, pause }) {
   }
 }
 
-/** The word of the day's entry, scrolled to one of its sections (the first that it has). */
-function wordSection(testId, ...fallbacks) {
-  return async ({ page, open, pause, scroll }) => {
-    await open("/");
-    await page.getByTestId("today-word").click();
+/** Scrolls so that the element matching `selector` sits just below the header. */
+async function scrollTo(page, scroll, selector) {
+  const target = page.locator(selector).first();
+  await target.waitFor();
+  const top = await target.evaluate((el) => el.getBoundingClientRect().top);
+  await scroll(Math.max(0, top - 220), 14);
+}
+
+/**
+ * An entry scrolled to its section: one of the `testIds` (a section with no data
+ * shows an empty state with none of them, which fails the clip). With a `date`
+ * the entry is opened by route, else it is the word of the day's. `after` plays
+ * the clip's own ending; without it the clip stays on the section.
+ */
+function wordSection(testIds, { date, after } = {}) {
+  return async (c) => {
+    const { page, open, pause, scroll } = c;
+    if (date) {
+      await open(`/words/${date}`);
+    } else {
+      await open("/");
+      await page.getByTestId("today-word").click();
+    }
     await page.getByTestId("word-term").waitFor();
     await pause(800);
-    let section = page.getByTestId(testId);
-    for (const id of fallbacks) section = section.or(page.getByTestId(id));
+    let section = page.getByTestId(testIds[0]);
+    for (const id of testIds.slice(1))
+      section = section.or(page.getByTestId(id));
     section = section.first();
-    await section.waitFor();
+    await section.waitFor({ timeout: 5000 });
     const top = await section.evaluate((el) => el.getBoundingClientRect().top);
-    await scroll(Math.max(0, top - 120), 14);
+    await scroll(Math.max(0, top - 220), 14);
     await pause(2500);
-    await scroll(300);
-    await pause(1200);
+    if (after) await after(c);
   };
 }
 
