@@ -34,7 +34,7 @@ describe("Index Page (Landing)", () => {
   it("renders main wrapper and season backdrop", () => {
     const wrapper = mount(IndexPage);
 
-    expect(wrapper.find(".min-h-screen").exists()).toBe(true);
+    expect(wrapper.find(".min-h-dvh").exists()).toBe(true);
     expect(wrapper.find(".season-backdrop").exists()).toBe(true);
   });
 
