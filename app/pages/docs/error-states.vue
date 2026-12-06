@@ -152,7 +152,7 @@
               search or part, and /api/part a missing or over-long text.
             </p>
             <pre
-              class="text-[11px] leading-relaxed overflow-x-auto bg-white dark:bg-stone-950 rounded p-2 m-0"
+              class="text-[0.6875rem] leading-relaxed overflow-x-auto bg-white dark:bg-stone-950 rounded p-2 m-0"
               >{{ badRequestSample }}</pre>
           </div>
           <div
@@ -170,7 +170,7 @@
               only before the first word.
             </p>
             <pre
-              class="text-[11px] leading-relaxed overflow-x-auto bg-white dark:bg-stone-950 rounded p-2 m-0"
+              class="text-[0.6875rem] leading-relaxed overflow-x-auto bg-white dark:bg-stone-950 rounded p-2 m-0"
               >{{ notFoundSample }}</pre>
           </div>
         </div>
