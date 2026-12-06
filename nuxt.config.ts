@@ -11,7 +11,7 @@ import { STORAGE_KEYS } from "./shared/storage-keys";
 // Weights match what the markup uses; no request goes to a third party.
 const FONT_CSS = [
   ...[400, 500, 600, 700].map((w) => `@fontsource/outfit/${w}.css`),
-  ...[400, 500, 600, 700].map((w) => `@fontsource/zen-old-mincho/${w}.css`),
+  ...[400, 700].map((w) => `@fontsource/zen-old-mincho/${w}.css`),
   ...[400, 700].map((w) => `@fontsource/noto-serif-jp/${w}.css`),
 ];
 
