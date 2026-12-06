@@ -1,5 +1,5 @@
 <template>
-  <div class="u-page flex flex-col min-h-screen bg-(--canvas) relative">
+  <div class="u-page flex flex-col min-h-dvh bg-(--canvas) relative">
     <slot />
   </div>
 </template>

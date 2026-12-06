@@ -1,6 +1,6 @@
 <template>
   <div
-    class="min-h-screen bg-(--canvas) text-stone-900 dark:text-stone-100 selection:bg-primary-500/20 flex flex-col"
+    class="min-h-dvh bg-(--canvas) text-stone-900 dark:text-stone-100 selection:bg-primary-500/20 flex flex-col"
   >
     <a
       href="#main"
