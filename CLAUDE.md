@@ -13,6 +13,8 @@ word or refreshing sources.
 
 ## Rules
 
+- **Branch first.** Always make changes on a new branch, never on `main`. If
+  on `main`, create a branch before the first edit.
 - **pnpm only.** Prefer the `package.json` scripts (`pnpm check-qa` runs lint,
   format, type-check, build and tests). `pnpm test:run` includes the integration
   test, which builds the app and requests every route, so it does prove the app
