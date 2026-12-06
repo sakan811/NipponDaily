@@ -16,7 +16,7 @@
 
 ## Features
 
-A word of the day, new at midnight in Japan (JST) · **Explore** and **Patterns** across the words · a **Parts** index of every morpheme · a **Kanji** index from KANJIDIC2 with KanjiVG stroke order · pitch accent, with the words read alike set side by side · JMdict's register, field and dialect tags · Tatoeba example sentences with furigana · origin claims quoted from a pinned Wiktionary dump and checked in CI · seasons that restyle the whole UI · a kana guide. The words are chosen from the JLPT <!-- docs:begin levels -->N5–N1<!-- docs:end levels --> vocabulary; a section with no source behind it says so, and only each headline is hand-written.
+A word of the day, new at midnight in Japan (JST) · **Explore** and **Patterns** across the words · a **Parts** index of every morpheme · a **Kanji** index from KANJIDIC2 with KanjiVG stroke order · pitch accent, with the words read alike set side by side · JMdict's register, field and dialect tags · Tatoeba example sentences with furigana · origin claims quoted from a pinned Wiktionary dump and checked in CI · seasons that restyle the whole UI · a kana guide. The words are chosen from the JLPT <!-- docs:begin levels -->N5–N1<!-- docs:end levels --> vocabulary; a section with no source behind it says so, and only each headline is hand-written. Each is described in [Core features](app/pages/docs/features.vue).
 
 ### A closer look
 
@@ -30,11 +30,11 @@ A word of the day, new at midnight in Japan (JST) · **Explore** and **Patterns*
     <td width="50%" valign="top"><b>Parts</b><br />An index of every morpheme, and the words each one builds.<br /><img src="./.github/gifs/parts.gif" alt="The Parts index and one part's page" /></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><b>Kanji</b><br />KANJIDIC2 facts for each kanji, with KanjiVG stroke order drawn out.<br /><img src="./.github/gifs/kanji.gif" alt="The Kanji index and a kanji's stroke order being drawn" /></td>
-    <td width="50%" valign="top"><b>Pitch accent</b><br />The accent of a word with how to read it, and the words read alike set side by side.<br /><img src="./.github/gifs/pitch-accent.gif" alt="A word's pitch accent and the legend that explains it" /></td>
+    <td width="50%" valign="top"><b>Kanji</b><br />KANJIDIC2 facts for each kanji, with KanjiVG stroke order drawn out.<br /><img src="./.github/gifs/kanji.gif" alt="The Kanji index and one kanji's page with its stroke order" /></td>
+    <td width="50%" valign="top"><b>Pitch accent</b><br />The accent of a word with how to read it, and the words read alike set side by side.<br /><img src="./.github/gifs/pitch-accent.gif" alt="A word's pitch accent, the legend that explains it opened, then the other words read alike" /></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><b>Origins</b><br />The Wiktionary lines behind a word's origin, quoted as they are, with the hedges marked.<br /><img src="./.github/gifs/word-origins.gif" alt="A word's origin section, quoting Wiktionary" /></td>
+    <td width="50%" valign="top"><b>Origins</b><br />The Wiktionary lines behind a word's origin, quoted as they are, with the hedges marked.<br /><img src="./.github/gifs/word-origins.gif" alt="A word's morphemes, then the Wiktionary lines quoted as its origin" /></td>
     <td width="50%" valign="top"><b>Example sentences</b><br />Tatoeba sentences with furigana, each linked to its source.<br /><img src="./.github/gifs/examples.gif" alt="A word's example sentences with furigana" /></td>
   </tr>
   <tr>
@@ -42,6 +42,8 @@ A word of the day, new at midnight in Japan (JST) · **Explore** and **Patterns*
     <td width="50%" valign="top"><b>Kana guide</b><br />The kana, with their sounds, to look up while reading.<br /><img src="./.github/gifs/kana.gif" alt="Scrolling the kana guide" /></td>
   </tr>
 </table>
+
+To re-record these GIFs, run `pnpm assets:showcase`; the [Development chapter](app/pages/docs/development.vue) says what it needs.
 
 ## Quick start
 
@@ -58,7 +60,7 @@ pnpm check-qa          # lint, format, type-check, build and test
 
 ## Documentation
 
-The documentation is a short book inside the app, at [`/docs`](app/pages/docs/index.vue) once it is running. Its chapters are the pages under [`app/pages/docs/`](app/pages/docs/), listed in [`shared/docs.ts`](shared/docs.ts): <!-- docs:begin chapters -->Core theme, Core features, Architecture, Daily words, API, Seasons, Colour and shape, Error and fallback states, Data integrity, Adding and fixing words, Development and Roadmap<!-- docs:end chapters -->. Setup, environment variables, every command and the test layout are in the Development chapter.
+The documentation is a short book inside the app, at [`/docs`](app/pages/docs/index.vue) once it is running. Its chapters are the pages under [`app/pages/docs/`](app/pages/docs/), listed in [`shared/docs.ts`](shared/docs.ts): <!-- docs:begin chapters -->Core theme, Core features, Architecture, Daily words, API, Seasons, Colour and shape, Error and fallback states, Data integrity, Adding and fixing words, Development and Roadmap<!-- docs:end chapters -->. Setup, environment variables, every command and the test layout are in the [Development chapter](app/pages/docs/development.vue).
 
 ## Data & Attribution
 
