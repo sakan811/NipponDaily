@@ -27,3 +27,4 @@ Write `FINDINGS: none` when the verdict is PASS.
 4. Interaction: touch targets are comfortably tappable, hover-only affordances have a tap or keyboard equivalent, and keyboard order matches reading order.
 5. Copy: plain, calm and consistent with "What the app is" in the theme chapter; Japanese text carries `lang="ja"`; no number or list of names typed into prose (facts live in code).
 6. Run `pnpm vitest run test/server/principles.test.ts` and report failures.
+7. Look at it. Reading markup is not enough: when the scope changes how a page looks or behaves, run `pnpm visual --quick --out <scratchpad>/visual`, open the contact sheets and the screenshots of the pages in scope, and report broken layout, stacked or overflowing elements and failed playtests as findings.

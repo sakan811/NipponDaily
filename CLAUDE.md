@@ -19,6 +19,14 @@ word or refreshing sources.
   format, type-check, build and tests). `pnpm test:run` includes the integration
   test, which builds the app and requests every route, so it does prove the app
   builds; run `pnpm build` on its own only to see its output.
+- **See it, play it.** Test visual and feature changes in a real browser, not
+  by reading code or unit tests alone. Run `pnpm visual` (`--quick` while
+  working, the default run before reporting done, `--full` for seasons): it
+  screenshots every page at phone, narrow and desktop widths in both colour
+  modes, plays the main flows and measures overflow, stacking, contrast, touch
+  size and console errors. Then open the contact sheets it lists and look; fix
+  what looks wrong before reporting done. Output goes to the scratchpad via
+  `--out`, never the repo.
 - **Never hand-edit generated data**: `data/words/`, `data/reference/`. Fix the
   source or the parser and regenerate (see the Adding and fixing words chapter).
 - **Nothing under `app/` imports the modules listed in `shared/server-only.ts`
@@ -64,13 +72,14 @@ edits only those, then reports `FIXED`, `NEEDS HUMAN` and `VERIFY`.
 | Theme   | `check-theme`   | `fix-theme`   | Core theme, Color palette, Seasons            |
 | Data    | `check-data`    | `fix-data`    | Data integrity, Adding and fixing words       |
 
-Three more pairs run when the scope touches the UI, the server or dependencies:
+Four more pairs run when the scope touches the UI, the server or dependencies:
 
-| Check    | Checker          | Fixer          | Reads                                         |
-| -------- | ---------------- | -------------- | --------------------------------------------- |
-| UX/UI    | `check-ux`       | `fix-ux`       | Core theme, Color palette, Error states       |
-| Viewport | `check-viewport` | `fix-viewport` | `playwright.config.ts` projects, Core theme   |
-| Perf     | `check-perf`     | `fix-perf`     | Architecture chapter, `shared/server-only.ts` |
+| Check    | Checker          | Fixer          | Reads                                             |
+| -------- | ---------------- | -------------- | ------------------------------------------------- |
+| UX/UI    | `check-ux`       | `fix-ux`       | Core theme, Color palette, Error states           |
+| Viewport | `check-viewport` | `fix-viewport` | `playwright.config.ts` projects, Core theme       |
+| Perf     | `check-perf`     | `fix-perf`     | Architecture chapter, `shared/server-only.ts`     |
+| Visual   | `check-visual`   | `fix-visual`   | Core theme, Color palette, Seasons; `pnpm visual` |
 
 Two more pairs run on request, or when the scope touches the docs chapters, the
 README or the demo GIFs:
@@ -84,10 +93,11 @@ Two operators do chores rather than review: `ops-merge` (Haiku) merges a green
 PR and clears superseded branches, `ops-deps` (Sonnet) batches Dependabot bumps
 and repairs the pins they break.
 
-Run it with `/pipeline [scope]` (scope defaults to `git diff main` plus
+`/visual [flags]` runs the visual pair alone (see it, play it, fix, look again).
+Run the pipeline with `/pipeline [scope]` (scope defaults to `git diff main` plus
 untracked files):
 
-1. Run the six core checkers in parallel, plus the UX, viewport and perf checkers when the scope touches the UI, server or dependencies.
+1. Run the six core checkers in parallel, plus the UX, viewport, visual and perf checkers when the scope touches the UI, server or dependencies.
 2. Run the fixer of every FAIL, one at a time (they edit the same tree), with
    the checker's findings verbatim.
 3. Re-run the failed checkers. At most two fix rounds; the rest goes to the
@@ -112,7 +122,7 @@ dependency fallout).
   checks, `check-docs`, `check-theme` and `fix-docs`, which compare text to
   text; Sonnet for `check-code`, `check-dry`, `check-feature`, `check-data` and
   the fixers that edit code or data (`fix-code`, `fix-dry`, `fix-feature`,
-  `fix-data`, `fix-theme`, the UX, viewport and perf pairs, `ops-deps`), which
+  `fix-data`, `fix-theme`, the UX, viewport, visual and perf pairs, `ops-deps`), which
   need judgment about types, reuse, behaviour and the AI-never-supplies-data
   rule.
 - **Commit** (`/commit`): one-line conventional messages, grouped by topic, no
