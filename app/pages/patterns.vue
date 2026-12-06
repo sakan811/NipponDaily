@@ -624,10 +624,10 @@
         <p class="mt-12 text-xs text-stone-600 dark:text-stone-400 max-w-2xl">
           These count the tags on the entries so far — what KANJIDIC2 and the
           quoted Wiktionary text establish for each word — not the Japanese
-          language as a whole. The words are drawn from the JLPT N5–N1 lists,
-          and a layer or process is counted only where a source establishes it,
-          so the mix reflects what the sources hold. A layer is left unstated
-          where neither source settles it.
+          language as a whole. The words are drawn from the JLPT
+          {{ JLPT_RANGE }} lists, and a layer or process is counted only where a
+          source establishes it, so the mix reflects what the sources hold. A
+          layer is left unstated where neither source settles it.
         </p>
       </template>
 
@@ -637,6 +637,7 @@
 </template>
 
 <script setup lang="ts">
+import { JLPT_RANGE } from "~~/shared/jlpt";
 import { SECTION_PATHS } from "~~/shared/nav";
 import { japaneseRuns } from "../utils/japanese";
 import AppShell from "../components/AppShell.vue";
