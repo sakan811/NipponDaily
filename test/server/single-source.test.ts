@@ -29,6 +29,16 @@ describe("one owner per fact", () => {
     ).toEqual([]);
   });
 
+  it("the calendar date in Japan is derived only in shared/jst.ts", () => {
+    expect(
+      typedOutside(
+        code,
+        ["shared/jst.ts"],
+        /\.toISOString\(\)\.slice\(0, 10\)/,
+      ),
+    ).toEqual([]);
+  });
+
   it.each(Object.entries(STORAGE_KEYS))(
     "the localStorage key %s is quoted only in shared/storage-keys.ts",
     (_name, key) => {
