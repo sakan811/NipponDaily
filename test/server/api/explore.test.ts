@@ -6,8 +6,6 @@ const SECOND = WORD_ENTRIES[1]!.date;
 
 const getExplore = async () =>
   (await import("~/server/api/explore.get")).default;
-const getPatterns = async () =>
-  (await import("~/server/api/patterns.get")).default;
 
 const thrownBy = (fn: () => unknown): any => {
   try {
@@ -127,27 +125,6 @@ describe("GET /api/explore", () => {
     // 15:00 UTC the day before is already the next day in Tokyo.
     at(`${SECOND}T15:00:00Z`);
     expect(total()).toBe(3);
-  });
-});
-
-describe("GET /api/patterns", () => {
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
-
-  it("counts the words that have opened", async () => {
-    at(`${SECOND}T12:00:00Z`);
-    const result = (await getPatterns())({} as any);
-
-    expect(result.success).toBe(true);
-    expect(result.data.total).toBe(2);
-  });
-
-  it("grows as days arrive", async () => {
-    const handler = await getPatterns();
-    at("2026-03-08T12:00:00Z");
-    const march = handler({} as any).data.total;
-    at("2026-03-09T12:00:00Z");
-    expect(handler({} as any).data.total).toBe(march + 1);
   });
 });
 

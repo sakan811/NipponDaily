@@ -28,6 +28,12 @@ test.describe("every page", () => {
         return window.scrollX;
       });
       expect(scrolled).toBe(0);
+      const overflow = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
     });
   }
 });
@@ -74,4 +80,13 @@ test("the header marks the section a reader is in, on its sub-pages too", async 
   await page.locator(`main a[href^="${SECTION_PATHS.kanji}/"]`).first().click();
   await expect(page).toHaveURL(new RegExp(`${SECTION_PATHS.kanji}/.+`));
   await expect(desktopLink(SECTION_PATHS.kanji)).toHaveClass(ACTIVE);
+});
+
+test("a kanji and a part open their own detail pages", async ({ page }) => {
+  for (const base of [SECTION_PATHS.kanji, "/parts"]) {
+    await page.goto(`${base}/日`);
+    await expect(page.locator("main#main")).toHaveCount(1);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("日");
+  }
 });
