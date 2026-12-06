@@ -123,8 +123,9 @@ function labelPos(e: LaidEdge, line: number) {
         "text-anchor": "start",
       };
 }
-// Wide diagrams scroll sideways on a phone instead of shrinking past reading.
-const minWidth = computed(() => Math.min(laid.value.width, 560));
+// Wide diagrams scroll sideways on a phone at natural size (scale 1, so the
+// label sizes below are the rendered sizes) instead of shrinking past reading.
+const minWidth = computed(() => laid.value.width);
 </script>
 
 <style scoped>
@@ -172,7 +173,7 @@ const minWidth = computed(() => Math.min(laid.value.width, 560));
 }
 .dg-sub {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10.5px;
+  font-size: 11px;
   fill: var(--dg-ink);
   opacity: 0.7;
 }
@@ -196,7 +197,7 @@ const minWidth = computed(() => Math.min(laid.value.width, 560));
   fill: var(--dg-never);
 }
 .dg-edge-label {
-  font-size: 10.5px;
+  font-size: 11px;
   fill: var(--dg-ink);
   opacity: 0.85;
   paint-order: stroke;
@@ -216,7 +217,7 @@ const minWidth = computed(() => Math.min(laid.value.width, 560));
   stroke-dasharray: 3 4;
 }
 .dg-group-label {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;

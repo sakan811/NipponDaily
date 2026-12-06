@@ -127,12 +127,12 @@ usePageSeo({
 /* The page: paper, a shadow in the gutter, a few page edges, and a printed
    frame in the season's colour. */
 .book-page {
-  --paper: #fffdf8;
-  --paper-edge: #e6dfd0;
+  --paper: var(--canvas);
+  --paper-edge: var(--color-stone-200);
   position: relative;
   min-width: 0;
   padding: 2.25rem clamp(1.25rem, 5vw, 4.25rem) 1.75rem;
-  color: #2b2622;
+  color: var(--color-stone-800);
   background-color: var(--paper);
   background-image:
     linear-gradient(90deg, rgb(0 0 0 / 0.07), transparent 2.75rem),
@@ -405,9 +405,9 @@ h1 {
 <style>
 /* Dark mode: the class is on <html>, outside this component's scope. */
 .dark .book-page {
-  --paper: #151a24;
-  --paper-edge: #262d3b;
-  color: #e7e2d9;
+  --paper: var(--canvas);
+  --paper-edge: var(--color-stone-800);
+  color: var(--color-stone-200);
   background-image:
     linear-gradient(90deg, rgb(0 0 0 / 0.35), transparent 2.75rem),
     radial-gradient(circle at 80% 10%, rgb(255 255 255 / 0.02), transparent 45%);
