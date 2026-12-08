@@ -35,11 +35,13 @@
       and <code>pitch</code> as the reading with a line over the high morae and
       a ↓ after the one the pitch falls on, named heiban, atamadaka, nakadaka or
       odaka (<code>app/utils/pitch.ts</code> only lays the number over the
-      word's own kana), in a section of its own with a “How to read the diagram”
-      disclosure under it. The accent is the word's own: how it changes in a
-      compound, with a particle or in a sentence is not shown, and where several
-      accents are kept all are shown, without saying which is more usual.
-      Neither adds a claim.
+      word's own kana), in a section of its own: a one-line key above it, the
+      fall named by its kana and beat (“falls after が (beat 2)”), the same
+      contour in words for a screen reader, and a “How to read the diagram”
+      disclosure under it that also says what a mora is. The accent is the
+      word's own: how it changes in a compound, with a particle or in a sentence
+      is not shown, and where several accents are kept all are shown, without
+      saying which is more usual. Neither adds a claim.
     </p>
     <p>
       The page reads top to bottom: the term and its reading, then the meaning
@@ -133,8 +135,11 @@
       on'yomi and kun'yomi, meanings, school grade, stroke count and newspaper
       frequency rank) and the order its strokes are drawn in, beside the open
       words that contain it, grouped by their JLPT level (easiest first, oldest
-      first within a level). It is built from the spellings of the entries
-      alone, so it adds no claim about a word: the record describes the
+      first within a level), each tagged <code>on</code> or
+      <code>kun</code> where one of its own parts is the kanji and that part's
+      reading (before rendaku) equals a KANJIDIC2 reading of one kind, and
+      untagged otherwise. It is built from the spellings and parts of the
+      entries alone, so it adds no claim about a word: the record describes the
       character, and a word does not use every reading or meaning listed. A
       kanji used only by an upcoming word is a <code>404</code>, like a part.
       The records are <code>data/reference/kanji.json</code>, made offline by

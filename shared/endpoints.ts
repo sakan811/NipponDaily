@@ -98,7 +98,7 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     path: ROUTES.kanjiDetail,
     query: "?char=日",
     returns:
-      "KANJIDIC2's record of one kanji with the open words written with it: `{ char, strokeCount, grade?, freq?, on, kun, meanings, count, words, isPart, strokes?, components? }`, where each of `words` carries its JLPT `level` and `strokes` is KanjiVG's stroke paths in drawing order on a " +
+      "KANJIDIC2's record of one kanji with the open words written with it: `{ char, strokeCount, grade?, freq?, on, kun, meanings, count, words, isPart, strokes?, components? }`, where each of `words` carries its JLPT `level` and, where one of its parts is the kanji read with a KANJIDIC2 reading of one kind, `readingKind` (`on` or `kun`), and `strokes` is KanjiVG's stroke paths in drawing order on a " +
       STROKE_SQUARE +
       " by " +
       STROKE_SQUARE +

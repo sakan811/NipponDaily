@@ -99,11 +99,11 @@ const features = computed<Feature[]>(() => [
       exploreSortText +
       "; " +
       defaultSortText +
-      " unless another is picked), with “Show more” for the rest, and the filters and the order live in the URL so a search can be shared. The order is not a filter. When nothing matches, “Clear filters” resets the search and every filter, and keeps the order. Upcoming words are never searched.",
+      " unless another is picked), with “Show more” for the rest, and the filters and the order live in the URL so a search can be shared. The order is not a filter. When nothing matches, “Clear filters” resets the search and every filter, and keeps the order. With no search or filter yet, a row of a few starting points, each named from the same labels as the filters, applies one in a tap. Upcoming words are never searched.",
     group: EXPLORING,
     see: {
-      to: "/docs/core-theme",
-      label: "Core theme for what layers and processes are",
+      to: "/docs/reading#layers",
+      label: "Reading a word page for what layers and processes are",
     },
   },
   {
@@ -122,14 +122,14 @@ const features = computed<Feature[]>(() => [
       "`/parts` gathers every part a “Taken apart” row has shown. Open one — 日, say — to see each word it turns up in, grouped by the reading it takes there (び, ひ, か, にち), with rendaku shown. Words that merely contain the character, with no breakdown naming it, are listed apart and claim nothing.",
     group: EXPLORING,
     see: {
-      to: "/docs/core-theme",
-      label: "Core theme for what the processes are",
+      to: "/docs/reading#processes",
+      label: "Reading a word page for what the processes are",
     },
   },
   {
     title: "The Kanji",
     description:
-      "`/kanji` lists every kanji a word that has opened is written with. Open one — 日, say — for KANJIDIC2's record of it (on'yomi, kun'yomi, meanings, school grade, stroke count, newspaper rank), the order its strokes are drawn in (KanjiVG's, shown only where KanjiVG and KANJIDIC2 count the same number of strokes), the shapes EDRDG's KRADFILE lists it as containing (a lookup aid, not an etymology), with a few other kanji that contain the same shape, and every word so far that is written with it, grouped by JLPT level, easiest first. Each entry links its own kanji, and the page says a word doesn't use every reading or meaning of its kanji.",
+      "`/kanji` lists every kanji a word that has opened is written with. Open one — 日, say — for KANJIDIC2's record of it (on'yomi, kun'yomi, meanings, school grade, stroke count, newspaper rank), the order its strokes are drawn in (KanjiVG's, shown only where KanjiVG and KANJIDIC2 count the same number of strokes), the shapes EDRDG's KRADFILE lists it as containing (a lookup aid, not an etymology), with a few other kanji that contain the same shape, and every word so far that is written with it, grouped by JLPT level, easiest first. A word is tagged on'yomi or kun'yomi where one of its own parts is the kanji and that part's reading matches one of KANJIDIC2's readings of one kind exactly; otherwise it has no tag. A “Hide the readings” switch hides the readings and tags to practise, kept nowhere. The index can also be grouped by school grade (`?by=grade`), in teaching order. Each entry links its own kanji, and the page says a word doesn't use every reading or meaning of its kanji.",
     group: EXPLORING,
   },
   {
@@ -180,8 +180,8 @@ const features = computed<Feature[]>(() => [
       "Every entry shows JMdict's part-of-speech tags, a “Common” mark when JMdict counts the word as common, JMdict's own register, field and dialect tags where every sense the meaning matches carries them (colloquial, polite, baseball, Kansai-ben…), its layer when the spelling, KANJIDIC2's readings, JMdict's loan source or the quoted text establish it — native 和語, Sino-Japanese 漢語, loanword 外来語 or hybrid 混種語 — and the processes its Wiktionary text mentions, or JMdict records (compounding, rendaku, clipping, ateji, sound change…), each defined on the page. The word page sets these out in an At a glance list under the word, with a sticky nav of its sections; Daily words describes the order.",
     group: READING,
     see: {
-      to: "/docs/core-theme",
-      label: "Core theme for what the processes are",
+      to: "/docs/reading#processes",
+      label: "Reading a word page for what the processes are",
     },
   },
   {
@@ -204,7 +204,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Practise Without Keeping Anything",
     description:
-      "An entry can cover its meaning until you tap it, and a sentence can hide the readings over its kanji, so you can test yourself on the word. Both live in the page alone: nothing is saved, and the next word starts uncovered.",
+      "A “Test yourself” row on an entry covers its meaning or its reading until you tap them, and, where it has sentences, blanks the word in them, covers their translations (each can be shown on its own) or hides the readings over their kanji. Every switch stays where it is when pressed, so keyboard focus stays on it. All of it lives in the page alone: nothing is saved, and the next word starts with everything showing.",
     group: READING,
   },
   {
