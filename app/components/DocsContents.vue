@@ -49,7 +49,7 @@ defineProps<{ current?: string }>();
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  opacity: 0.55;
+  opacity: 0.8;
 }
 ol {
   margin: 0;
@@ -70,7 +70,7 @@ a:hover {
 .docs-contents-no {
   margin-right: 0.35rem;
   font-variant-numeric: tabular-nums;
-  opacity: 0.5;
+  opacity: 0.75;
 }
 /* The bookmark ribbon on the chapter being read. */
 a.is-current {

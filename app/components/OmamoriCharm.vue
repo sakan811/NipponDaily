@@ -29,9 +29,13 @@
       </svg>
       <div class="omamori__pouch">
         <div class="omamori__face">
-          <span v-if="mark" class="omamori__mark" aria-hidden="true">{{
-            mark
-          }}</span>
+          <span
+            v-if="mark"
+            class="omamori__mark"
+            lang="ja"
+            aria-hidden="true"
+            >{{ mark }}</span
+          >
           <slot />
         </div>
       </div>

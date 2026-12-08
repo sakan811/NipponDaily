@@ -28,7 +28,7 @@
             v-else
             :to="`/words/${w.date}`"
             lang="ja"
-            class="text-2xl font-serif font-bold text-stone-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400"
+            class="tap-row text-2xl font-serif font-bold text-stone-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400"
             >{{ w.term }}</NuxtLink
           >
           <span v-if="w.self" class="kicker text-stone-600 dark:text-stone-400"

@@ -1,10 +1,11 @@
 <template>
   <NuxtLink
     :to="partPath(reading.part)"
+    lang="ja"
     class="font-serif font-bold text-primary-600 dark:text-primary-400 hover:underline"
     >{{ reading.part }}</NuxtLink
   >
-  {{ reading.base }} → {{ reading.reading }}
+  <span lang="ja">{{ reading.base }} → {{ reading.reading }}</span>
   <span
     v-if="showPosition && reading.position === 'first'"
     class="text-stone-600 dark:text-stone-400"
@@ -12,10 +13,12 @@
   >
   ·
   <template v-for="(ex, i) in reading.examples" :key="ex.date"
-    ><NuxtLink :to="`/words/${ex.date}`" class="font-serif hover:underline">{{
-      ex.term
-    }}</NuxtLink
-    ><span v-if="i < reading.examples.length - 1">、</span></template
+    ><NuxtLink
+      :to="`/words/${ex.date}`"
+      lang="ja"
+      class="font-serif hover:underline"
+      >{{ ex.term }}</NuxtLink
+    ><span v-if="i < reading.examples.length - 1" lang="ja">、</span></template
   ><span v-if="more > 0" class="text-stone-600 dark:text-stone-400">
     and {{ more }} more</span
   >

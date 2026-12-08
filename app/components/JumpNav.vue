@@ -8,7 +8,7 @@
       v-for="j in items"
       :key="j.href"
       :href="j.href"
-      class="tap-row py-1 underline hover:text-primary-600 dark:hover:text-primary-400"
+      class="tap-row tap-target justify-center py-1 underline hover:text-primary-600 dark:hover:text-primary-400"
       ><span>{{ j.label }}</span
       ><span
         v-if="j.count !== undefined"

@@ -53,7 +53,7 @@ const VARIANTS: Record<Variant, Record<Tone, string>> = {
     primary:
       "bg-primary-500/10 text-primary-600 dark:text-primary-400 border border-primary-500/20",
     secondary:
-      "bg-secondary-500/10 text-secondary-600 dark:text-secondary-400 border border-secondary-500/20",
+      "bg-secondary-500/10 text-secondary-700 dark:text-secondary-400 border border-secondary-500/20",
     success:
       "bg-success-500/10 text-success-600 dark:text-success-400 border border-success-500/20",
     warning:

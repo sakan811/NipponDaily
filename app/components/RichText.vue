@@ -9,13 +9,13 @@
         class="underline hover:text-primary-600 dark:hover:text-primary-400"
         >{{ part.text }}</a
       ><code v-else-if="part.code">{{ part.text }}</code
-      ><template v-else>{{ part.text }}</template></template
-    ></span
-  >
+      ><JaText v-else :text="part.text" /></template
+  ></span>
 </template>
 
 <script setup lang="ts">
 import { computed } from "vue";
+import JaText from "./JaText.vue";
 
 /**
  * Renders the "markdown-light" strings kept in `shared/sources.ts` and

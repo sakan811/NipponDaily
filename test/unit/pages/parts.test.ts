@@ -62,7 +62,9 @@ describe("Parts Page (/parts)", () => {
     const wrapper = mount(PartsPage);
     await flushPromises();
 
-    expect(wrapper.text()).toContain("No part has turned up twice yet");
+    expect(wrapper.text()).toContain(
+      "No part has turned up in more than one word yet",
+    );
   });
 
   it("shows the fallback when the fetch fails", async () => {
