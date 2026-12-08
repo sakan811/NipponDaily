@@ -19,13 +19,13 @@ export const WORD_STRATA: Record<
     label: "Native Japanese",
     native: "和語",
     description:
-      "Words that were already Japanese before Chinese vocabulary arrived — usually written with kun'yomi and often short.",
+      "Words that were already Japanese before Chinese vocabulary arrived — usually written with kun'yomi (the native Japanese readings given to kanji) and often short.",
   },
   kango: {
     label: "Sino-Japanese",
     native: "漢語",
     description:
-      "Words built from Chinese-derived morphemes — borrowed from Chinese or coined in Japan out of Chinese parts — read with on'yomi.",
+      "Words built from Chinese-derived morphemes (meaningful pieces) — borrowed from Chinese or coined in Japan out of Chinese parts — read with on'yomi (the readings of kanji that came from Chinese).",
   },
   gairaigo: {
     label: "Loanword",
@@ -107,7 +107,7 @@ export const STRATUM_UNSTATED = {
   label: "Not stated",
   native: "",
   description:
-    "Neither KANJIDIC2's readings nor the cited text establish a layer for these words (irregular spellings, for example), so none is claimed.",
+    "Our sources don't say which layer these words belong to (irregular spellings, for example), so we don't guess: neither the kanji dictionary's readings nor the quoted text settles it.",
 };
 
 /** JMdict's part-of-speech tags are long and fine-grained (a dozen Godan
@@ -250,6 +250,17 @@ export const EXPLORE_SORT_IDS = Object.keys(EXPLORE_SORTS) as ExploreSort[];
 /** The order Explore uses when the URL names none. It is never written into a URL. */
 export const DEFAULT_EXPLORE_SORT: ExploreSort = "newest";
 
+/** The kanji index's group for a kanji KANJIDIC2 gives no school grade. */
+export const KANJI_UNGRADED_LABEL = "No school grade in KANJIDIC2";
+
+/** The group key of a kanji with no school grade; it sorts after every grade. */
+export const KANJI_UNGRADED_GROUP = 99;
+
+/** The kanji index's grade groups, in teaching order: the six primary grades,
+ *  secondary school, then the name kanji (KANJIDIC2's grades 9 and 10 as one). */
+export const kanjiGradeGroup = (grade: number | undefined): number =>
+  grade === 10 ? 9 : (grade ?? KANJI_UNGRADED_GROUP);
+
 /** What KANJIDIC2's school grade means. */
 export function kanjiGradeLabel(grade: number): string {
   if (grade >= 1 && grade <= 6)
@@ -258,3 +269,22 @@ export function kanjiGradeLabel(grade: number): string {
   if (grade === 9 || grade === 10) return "Jinmeiyō kanji, used in names";
   return `Grade ${grade}`;
 }
+
+/** The kanji-reading terms a word page and a kanji page use, said once. */
+export const KANJI_TERMS = {
+  onyomi: {
+    label: "On'yomi",
+    description:
+      "A reading of a kanji that came into Japanese with Chinese words, usually written in katakana in a dictionary. Sino-Japanese words mostly use these.",
+  },
+  kunyomi: {
+    label: "Kun'yomi",
+    description:
+      "A native Japanese word given to a kanji with the same meaning, usually written in hiragana in a dictionary. Native words mostly use these.",
+  },
+  okurigana: {
+    label: "Okurigana",
+    description:
+      "The kana written after a kanji to spell the rest of the word; a dot in a kun'yomi marks where they begin.",
+  },
+} as const;

@@ -21,3 +21,7 @@ export const isJlptLevel = (
 ): value is (typeof JLPT_LEVELS)[number] =>
   typeof value === "string" &&
   (JLPT_LEVELS as readonly string[]).includes(value);
+
+/** What a JLPT level is, for a reader who has not met the test: the levels
+ *  named from this list, so a new level cannot drift from the sentence. */
+export const JLPT_NOTE = `The Japanese-Language Proficiency Test (JLPT) has five levels, from ${JLPT_LEVELS[0]}, the easiest, to ${JLPT_LEVELS[JLPT_LEVELS.length - 1]}, the hardest. The test publishes no official word lists, so a word's level here is the one the community JLPT lists give it.`;

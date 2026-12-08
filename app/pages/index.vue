@@ -70,7 +70,7 @@
             v-if="payload.entry.headline"
             class="mt-4 text-lg sm:text-xl font-serif italic leading-snug text-stone-800 dark:text-stone-200"
           >
-            {{ payload.entry.headline }}
+            <JaText :text="payload.entry.headline" />
           </p>
           <p
             class="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary-600 dark:text-primary-400"
@@ -79,6 +79,19 @@
             <UIcon name="i-heroicons-arrow-right" class="w-4 h-4" />
           </p>
         </NuxtLink>
+        <p
+          v-if="payload && payload.lap > 1"
+          data-testid="today-lap-help"
+          class="hint mt-2"
+        >
+          Every word has had its day, so the front page has started again from
+          the first.
+          <NuxtLink
+            to="/docs/reading#lap"
+            class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
+            >What a lap is</NuxtLink
+          >
+        </p>
 
         <div v-else class="space-y-3" aria-busy="true">
           <USkeleton class="h-4 w-40" />
@@ -259,12 +272,7 @@
               <p
                 class="text-xs leading-relaxed text-stone-600 dark:text-stone-400 font-sans"
               >
-                <template
-                  v-for="(run, i) in japaneseRuns(part.description)"
-                  :key="i"
-                  ><span v-if="run.ja" lang="ja">{{ run.text }}</span
-                  ><template v-else>{{ run.text }}</template></template
-                >
+                <JaText :text="part.description" />
               </p>
             </div>
           </div>
@@ -353,7 +361,7 @@ import { useRoute, useRouter } from "#app";
 import { useDailyWord } from "../composables/useDailyWord";
 import { usePageSeo } from "../composables/usePageSeo";
 import { explorePath, shareImagePath, wordTitle } from "../utils/seo";
-import { japaneseRuns } from "../utils/japanese";
+import JaText from "../components/JaText.vue";
 import { isJlptLevel, JLPT_LEVELS, JLPT_RANGE } from "~~/shared/jlpt";
 import { filtersFromQuery } from "~~/shared/explore-query";
 import { seasonsText as seasonsTextOf } from "~~/shared/seasons";

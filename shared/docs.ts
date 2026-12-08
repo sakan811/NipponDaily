@@ -41,6 +41,13 @@ export const DOC_CHAPTERS: readonly DocChapter[] = [
       "What a reader gets: a word of the day, the linguistic data of every word to explore, patterns across the words, the evidence behind every claim, and no tracking.",
   },
   {
+    slug: "reading",
+    part: "The idea",
+    title: "Reading a word page",
+    summary:
+      "A learner's guide to the terms a word page uses: JLPT levels, laps, layers, processes, kanji readings, pitch accent and the no-data notice.",
+  },
+  {
     slug: "architecture",
     part: "How it is built",
     title: "Architecture",
