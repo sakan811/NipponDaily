@@ -286,6 +286,10 @@ export interface KanjiDetail {
 /** An open word written with a kanji, with its JLPT level. */
 export interface KanjiWordRef extends PartWordRef {
   level: JlptLevel;
+  /** Whether the word reads the kanji with an on'yomi or a kun'yomi: set only
+   *  where one of the word's own parts is the kanji and its reading matches a
+   *  KANJIDIC2 reading of one kind exactly; left out otherwise. */
+  readingKind?: "on" | "kun";
 }
 
 /** One shape a kanji contains, and the other kanji of open words that contain it. */

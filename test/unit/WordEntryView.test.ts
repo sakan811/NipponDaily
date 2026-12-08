@@ -55,6 +55,19 @@ describe("WordEntryView", () => {
     expect(wrapper.find('[data-testid="word-meaning"]').text()).toBe("letter");
   });
 
+  it("keeps the cover switch mounted, so focus stays on it", async () => {
+    const wrapper = render();
+    const toggle = () => wrapper.find('[data-testid="word-cover"]');
+    expect(toggle().attributes("aria-pressed")).toBe("false");
+
+    await toggle().trigger("click");
+    expect(toggle().exists()).toBe(true);
+    expect(toggle().attributes("aria-pressed")).toBe("true");
+
+    await toggle().trigger("click");
+    expect(wrapper.find('[data-testid="word-meaning"]').text()).toBe("letter");
+  });
+
   it("starts the next word with its meaning showing", async () => {
     const wrapper = render();
     await wrapper.find('[data-testid="word-cover"]').trigger("click");
@@ -82,6 +95,50 @@ describe("WordEntryView", () => {
     expect(wrapper.findAll("ruby")).toHaveLength(0);
     expect(wrapper.find('[data-testid="word-example"]').text()).toContain(
       "手紙を書く。",
+    );
+  });
+
+  it("can cover the reading, blank the word and cover the translations", async () => {
+    const wrapper = render({
+      examples: [
+        {
+          id: 1,
+          ja: "手紙を書く。",
+          en: "I write a letter.",
+          enId: 2,
+          form: "手紙",
+          furigana: [["手紙", "てがみ"], ["を"], ["書", "か"], ["く。"]],
+        },
+      ],
+    });
+    const find = (id: string) => wrapper.find(`[data-testid="${id}"]`);
+
+    await find("word-cover-kana").trigger("click");
+    expect(find("word-kana").exists()).toBe(false);
+    await find("word-kana-reveal").trigger("click");
+    expect(find("word-kana").text()).toBe("てがみ");
+
+    await find("word-blank-toggle").trigger("click");
+    const sentence = find("word-example").text();
+    expect(sentence).not.toContain("手紙");
+    expect(sentence).not.toContain("てがみ");
+    expect(find("word-blank").text()).toBe("＿＿blank");
+
+    await find("word-cover-english").trigger("click");
+    expect(find("word-example-en").exists()).toBe(false);
+    await find("word-example-en-reveal").trigger("click");
+    expect(find("word-example-en").text()).toBe("I write a letter.");
+
+    // The next word starts with everything showing again.
+    await wrapper.setProps({ entry: entry({ date: "2026-10-04" }) });
+    expect(find("word-kana").exists()).toBe(true);
+  });
+
+  it("offers the sentence switches only where there are sentences", () => {
+    const wrapper = render();
+    expect(wrapper.find('[data-testid="word-cover-kana"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="word-blank-toggle"]').exists()).toBe(
+      false,
     );
   });
 
@@ -232,7 +289,9 @@ describe("WordEntryView", () => {
     });
 
     const text = wrapper.find('[data-testid="word-no-breakdown"]').text();
-    expect(text).toContain("the only split Wiktionary offers is hedged");
+    expect(text).toContain(
+      "the only split Wiktionary offers is marked as uncertain",
+    );
     expect(text).not.toContain("doesn't give a split");
   });
 
@@ -476,7 +535,13 @@ describe("WordEntryView", () => {
     expect(lines[0]!.text()).toContain("flat (heiban)");
     expect(lines[0]!.text().replace(/\s/g, "")).toContain("てがみ");
     expect(lines[1]!.text()).toContain("middle-high (nakadaka)");
-    expect(lines[1]!.text()).toContain("falls after mora 2");
+    expect(lines[1]!.text()).toContain("falls after が (beat 2)");
+    // The drawn diagram is one image to a screen reader, labelled in words.
+    expect(
+      lines[1]!
+        .find('[data-testid="word-pitch-diagram"]')
+        .attributes("aria-label"),
+    ).toBe("て low, が high, み low; falls after が (beat 2)");
     expect(lines[1]!.text()).toContain("↓");
     expect(render().find('[data-testid="word-pitch"]').exists()).toBe(false);
     expect(
@@ -484,6 +549,11 @@ describe("WordEntryView", () => {
         .find('[data-testid="word-pitch-help"]')
         .text(),
     ).toContain("A line over a kana");
+    expect(
+      render({ pitch: [0] })
+        .find('[data-testid="word-mora-help"]')
+        .text(),
+    ).toContain("ん, っ and the long-vowel mark ー");
     expect(render().find('[data-testid="word-pitch-help"]').exists()).toBe(
       false,
     );
@@ -545,9 +615,9 @@ describe("WordEntryView", () => {
 
   it("says only the underlined values open Explore, not every value", () => {
     const wrapper = render();
-    const hint = wrapper.find(".hint").text();
+    const hint = wrapper.find('[data-testid="word-badges"] + .hint').text();
 
-    expect(hint).toBe(
+    expect(hint).toContain(
       "Underlined values open Explore on every word that shares them.",
     );
     expect(hint).not.toContain("Each value");
@@ -569,15 +639,16 @@ describe("WordEntryView", () => {
     }
   });
 
-  it("leaves out the labels link when the entry has no label section", () => {
+  it("always explains the JLPT level, so the labels section always shows", () => {
     const wrapper = render({ pos: [], stratum: undefined, processes: [] });
 
-    expect(wrapper.find("#labels-heading").exists()).toBe(false);
+    expect(wrapper.find("#labels-heading").exists()).toBe(true);
+    expect(wrapper.find('[data-testid="word-jlpt-note"]').text()).toContain(
+      "N5, the easiest",
+    );
     expect(
-      wrapper
-        .find('[data-testid="word-jump"] a[href="#labels-heading"]')
-        .exists(),
-    ).toBe(false);
+      wrapper.find('[data-testid="word-labels-link"]').attributes("href"),
+    ).toBe("#labels-heading");
   });
 
   it("shows the common-word and note explanations as text, not in a title", () => {

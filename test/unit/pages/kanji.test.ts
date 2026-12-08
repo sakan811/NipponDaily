@@ -4,6 +4,12 @@ import { useRoute } from "#app";
 import KanjiPage from "~/app/pages/kanji/index.vue";
 import KanjiDetailPage from "~/app/pages/kanji/[char].vue";
 import { kanjiDetail, kanjiIndex } from "~~/shared/kanji";
+import {
+  KANJI_UNGRADED_GROUP,
+  KANJI_UNGRADED_LABEL,
+  kanjiGradeGroup,
+  kanjiGradeLabel,
+} from "~~/shared/word-labels";
 
 const TODAY = "2022-12-13";
 
@@ -51,6 +57,31 @@ describe("Kanji Page (/kanji)", () => {
     expect(
       wrapper.find('[data-testid="kanji-once"]').findAll("li"),
     ).toHaveLength(once.length);
+  });
+
+  it("groups by school grade with ?by=grade, the ungraded last", async () => {
+    vi.mocked(useRoute).mockReturnValue({
+      path: "/kanji",
+      query: { by: "grade" },
+      params: {},
+    } as any);
+    const wrapper = mount(KanjiPage);
+    await flushPromises();
+
+    const keys = [
+      ...new Set(kanjiIndex(TODAY).map((k) => kanjiGradeGroup(k.grade))),
+    ].sort((x, y) => x - y);
+    const labels = wrapper
+      .findAll('[data-testid="kanji-grade"]')
+      .map((g) => g.attributes("aria-label"));
+    expect(labels).toEqual(
+      keys.map((k) =>
+        k === KANJI_UNGRADED_GROUP ? KANJI_UNGRADED_LABEL : kanjiGradeLabel(k),
+      ),
+    );
+    expect(wrapper.find('[data-testid="kanji-recurring"]').exists()).toBe(
+      false,
+    );
   });
 
   it("shows the error state when the fetch fails", async () => {
@@ -183,6 +214,32 @@ describe("Kanji Detail Page (/kanji/[char])", () => {
     expect(wrapper.find('[data-testid="kanji-part-link"]').exists()).toBe(
       kanjiDetail("日", TODAY)!.isPart,
     );
+  });
+
+  it("hides the readings, and the on/kun tags with them, when the switch is pressed", async () => {
+    const d = kanjiDetail("日", TODAY)!;
+    const wrapper = mount(KanjiDetailPage);
+    await flushPromises();
+
+    expect(wrapper.find('[data-testid="kanji-on-hidden"]').exists()).toBe(
+      false,
+    );
+    if (d.words.some((w) => w.readingKind)) {
+      expect(
+        wrapper.findAll('[data-testid="kanji-word-kind"]').length,
+      ).toBeGreaterThan(0);
+    }
+
+    await wrapper.find('[data-testid="kanji-hide-readings"]').trigger("click");
+
+    expect(wrapper.find('[data-testid="kanji-on-hidden"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="kanji-kun-hidden"]').exists()).toBe(
+      true,
+    );
+    expect(wrapper.find('[data-testid="kanji-word-kind"]').exists()).toBe(
+      false,
+    );
+    for (const w of d.words) expect(wrapper.text()).not.toContain(w.kana);
   });
 
   it("shows the error state for a kanji no open word uses", async () => {

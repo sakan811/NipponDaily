@@ -56,6 +56,22 @@
               {{ KANJI_FREQ_RANKS.toLocaleString("en-US") }} in newspapers
             </li>
           </ul>
+          <div
+            role="group"
+            aria-label="Test yourself"
+            data-testid="kanji-practice"
+            class="flex flex-wrap items-center gap-2"
+          >
+            <span class="kicker mr-1 text-stone-600 dark:text-stone-400"
+              >Test yourself</span
+            >
+            <PracticeToggle
+              testid="kanji-hide-readings"
+              label="Hide the readings"
+              :pressed="hideReadings"
+              @toggle="hideReadings = !hideReadings"
+            />
+          </div>
         </TermHeader>
 
         <section
@@ -63,10 +79,27 @@
           aria-labelledby="read-heading"
         >
           <div class="space-y-2">
-            <h2 id="read-heading" class="section-title">On'yomi</h2>
+            <h2 id="read-heading" class="section-title">
+              {{ KANJI_TERMS.onyomi.label }}
+            </h2>
             <p
-              v-if="kanji.on.length"
+              data-testid="kanji-on-help"
+              class="text-xs text-stone-600 dark:text-stone-400"
+            >
+              <JaText :text="KANJI_TERMS.onyomi.description" />
+            </p>
+            <p
+              v-if="kanji.on.length && hideReadings"
+              data-testid="kanji-on-hidden"
+              class="text-xl font-serif text-stone-600 dark:text-stone-400"
+            >
+              <span aria-hidden="true">＿＿</span
+              ><span class="sr-only">Hidden</span>
+            </p>
+            <p
+              v-else-if="kanji.on.length"
               data-testid="kanji-on"
+              lang="ja"
               class="text-xl font-serif text-primary-600 dark:text-primary-400"
             >
               {{ kanji.on.join("、") }}
@@ -76,10 +109,25 @@
             </p>
           </div>
           <div class="space-y-2">
-            <h2 class="section-title">Kun'yomi</h2>
+            <h2 class="section-title">{{ KANJI_TERMS.kunyomi.label }}</h2>
             <p
-              v-if="kanji.kun.length"
+              data-testid="kanji-kun-help"
+              class="text-xs text-stone-600 dark:text-stone-400"
+            >
+              <JaText :text="KANJI_TERMS.kunyomi.description" />
+            </p>
+            <p
+              v-if="kanji.kun.length && hideReadings"
+              data-testid="kanji-kun-hidden"
+              class="text-xl font-serif text-stone-600 dark:text-stone-400"
+            >
+              <span aria-hidden="true">＿＿</span
+              ><span class="sr-only">Hidden</span>
+            </p>
+            <p
+              v-else-if="kanji.kun.length"
               data-testid="kanji-kun"
+              lang="ja"
               class="text-xl font-serif text-primary-600 dark:text-primary-400"
             >
               {{ kanji.kun.join("、") }}
@@ -91,7 +139,8 @@
               v-if="kanji.kun.some((r) => r.includes('.'))"
               class="text-xs text-stone-600 dark:text-stone-400"
             >
-              A dot marks where the okurigana begin.
+              A dot marks where the okurigana begin: the kana written after the
+              kanji to spell the rest of the word.
             </p>
           </div>
         </section>
@@ -125,9 +174,10 @@
           </h2>
           <p class="text-sm text-stone-600 dark:text-stone-400 max-w-3xl">
             The shapes {{ SOURCES.edrdg.holderShort }}'s KRADFILE lists
-            {{ kanji.char }} as containing. It is a lookup aid for finding a
-            kanji by its parts: it says what the character contains, not where
-            it comes from, and a shape need not be a kanji.
+            <span lang="ja">{{ kanji.char }}</span> as containing. It is a
+            lookup aid for finding a kanji by its parts: it says what the
+            character contains, not where it comes from, and a shape need not be
+            a kanji.
           </p>
           <ul data-testid="kanji-components" class="space-y-2">
             <li
@@ -157,6 +207,7 @@
                 <template v-for="(other, i) in c.also" :key="other"
                   ><NuxtLink
                     :to="kanjiPath(other)"
+                    lang="ja"
                     class="font-serif text-base text-primary-600 dark:text-primary-400 hover:underline"
                     >{{ other }}</NuxtLink
                   ><template v-if="i < c.also.length - 1"
@@ -172,7 +223,7 @@
 
         <section class="space-y-3" aria-labelledby="words-heading">
           <h2 id="words-heading" class="section-title">
-            Written with {{ kanji.char }}
+            Written with <span lang="ja">{{ kanji.char }}</span>
             <span
               class="text-sm font-sans font-normal text-stone-600 dark:text-stone-400"
               >{{ kanji.count }} {{ wordNoun(kanji.count) }}</span
@@ -180,7 +231,9 @@
           </h2>
           <p class="text-sm text-stone-600 dark:text-stone-400">
             Grouped by JLPT level, easiest first, and oldest first within a
-            level.
+            level. A word is tagged On'yomi or Kun'yomi where one of its own
+            parts is this kanji and that part's reading is one of the readings
+            above; where it is not, no tag is shown.
           </p>
           <section
             v-for="group in byLevel"
@@ -201,12 +254,24 @@
                   data-testid="kanji-word"
                   class="season-box season-card flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-4 py-3"
                 >
-                  <span class="text-2xl font-serif font-bold">{{
+                  <span lang="ja" class="text-2xl font-serif font-bold">{{
                     w.term
                   }}</span>
-                  <span class="text-primary-600 dark:text-primary-400">{{
-                    w.kana
-                  }}</span>
+                  <span
+                    v-if="!hideReadings"
+                    lang="ja"
+                    class="text-primary-600 dark:text-primary-400"
+                    >{{ w.kana }}</span
+                  >
+                  <span
+                    v-if="w.readingKind && !hideReadings"
+                    data-testid="kanji-word-kind"
+                    class="kicker border border-stone-300 dark:border-stone-700 px-1.5 text-stone-600 dark:text-stone-400"
+                    >{{
+                      KANJI_TERMS[w.readingKind === "on" ? "onyomi" : "kunyomi"]
+                        .label
+                    }}</span
+                  >
                   <span class="text-sm text-stone-600 dark:text-stone-400">{{
                     w.meaning
                   }}</span>
@@ -224,7 +289,8 @@
             <NuxtLink
               :to="partPath(kanji.char)"
               class="underline hover:text-primary-600 dark:hover:text-primary-400"
-              >the words taken apart with {{ kanji.char }}</NuxtLink
+              >the words taken apart with
+              <span lang="ja">{{ kanji.char }}</span></NuxtLink
             >.
           </p>
         </section>
@@ -248,7 +314,7 @@
 import { SECTION_PATHS } from "~~/shared/nav";
 import { KANJI_FREQ_RANKS } from "~~/shared/limits";
 import AppShell from "../../components/AppShell.vue";
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRoute } from "#app";
 import KanjiStrokes from "../../components/KanjiStrokes.vue";
 import RichText from "../../components/RichText.vue";
@@ -260,12 +326,20 @@ import { kanjiPath, partPath } from "../../utils/seo";
 import { wordNoun } from "~~/shared/count";
 import { JLPT_LEVELS } from "~~/shared/jlpt";
 import { SOURCES } from "~~/shared/sources";
-import { kanjiGradeLabel } from "~~/shared/word-labels";
+import { KANJI_TERMS, kanjiGradeLabel } from "~~/shared/word-labels";
+import JaText from "../../components/JaText.vue";
+import PracticeToggle from "../../components/PracticeToggle.vue";
 
 const route = useRoute();
 // Linked kanji stay on this same page component, so follow the route param.
 const char = computed(() => String(route.params.char ?? ""));
 const { kanji, loading, error, refresh } = useKanji(char);
+
+// Practice only: lives on this page and resets with the next kanji.
+const hideReadings = ref(false);
+watch(char, () => {
+  hideReadings.value = false;
+});
 
 /** The words written with it, by JLPT level, easiest first; empty levels left out. */
 const byLevel = computed(() =>

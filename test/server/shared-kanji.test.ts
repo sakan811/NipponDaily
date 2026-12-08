@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { kanjiDetail, kanjiIndex } from "~~/shared/kanji";
+import { kanjiDetail, kanjiIndex, readingKindOf } from "~~/shared/kanji";
+import KANJI_REFERENCE from "~~/data/reference/kanji.json";
 import { KANJI_ALSO_LIMIT } from "~~/shared/limits";
 import { partDetail } from "~~/shared/parts";
 import { WORD_ENTRIES } from "~~/shared/words";
@@ -137,5 +138,54 @@ describe("kanjiDetail memo", () => {
     expect(Object.isFrozen(detail.on)).toBe(true);
     expect(Object.isFrozen(detail.meanings)).toBe(true);
     expect(detail.on).not.toBe(kanjiDetail.uncached("日", TODAY)!.on);
+  });
+});
+
+describe("readingKindOf", () => {
+  const kanji = KANJI_REFERENCE.kanji as Record<
+    string,
+    { on: string[]; kun: string[] }
+  >;
+  const record = kanji["日"]!;
+  const eat = kanji["食"]!;
+  const hira = (s: string) =>
+    s.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+  const on = hira(record.on[0]!);
+  const kun = record.kun.find((k) => !k.includes("-") && !k.includes("."))!;
+  const rendaku = record.kun.find((k) => k.startsWith("-"))!.slice(1);
+  const part = (text: string, reading: string, extra = {}) => ({
+    text,
+    reading,
+    meaning: "day",
+    ...extra,
+  });
+
+  it("names an on'yomi or a kun'yomi only on an exact match of one kind", () => {
+    expect(readingKindOf("日", record, [part("日", on)])).toBe("on");
+    expect(readingKindOf("日", record, [part("日", kun)])).toBe("kun");
+    // Rendaku: the reading before the change is the one compared.
+    expect(
+      readingKindOf("日", record, [part("日", rendaku, { base: kun })]),
+    ).toBe("kun");
+  });
+
+  it("says nothing without a matching part, for an irregular one, or for both kinds", () => {
+    expect(readingKindOf("日", record, [])).toBeUndefined();
+    expect(readingKindOf("日", record, [part("日", "たち")])).toBeUndefined();
+    expect(
+      readingKindOf("日", record, [part("日", on, { irregular: true })]),
+    ).toBeUndefined();
+    expect(
+      readingKindOf("日", record, [part("日", on), part("日", kun)]),
+    ).toBeUndefined();
+  });
+
+  it("matches a kun'yomi written with its okurigana", () => {
+    const [stem, okuri] = eat.kun.find((k) => k.includes("."))!.split(".");
+    const reading = hira(stem!) + okuri!.replace(/る$/, "");
+    expect(
+      readingKindOf("食", eat, [part("食" + okuri!.slice(0, 1), reading)]),
+    ).toBe("kun");
+    expect(readingKindOf("食", eat, [part("食べ", "たく")])).toBeUndefined();
   });
 });

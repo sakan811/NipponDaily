@@ -11,3 +11,12 @@ export const chipClass = (pressed: boolean, empty: boolean): string =>
       : "border-stone-500 bg-white dark:bg-stone-900/50 hover:border-primary-500",
     empty && !pressed ? "opacity-40 cursor-not-allowed" : "cursor-pointer",
   ].join(" ");
+
+/** The shape of a toggle or link chip (the practice toggle, Explore's starts, the kanji grouping). */
+export const CHIP = "season-chip tap-row border px-3 py-1";
+/** A chip that is on or is the current page. */
+export const CHIP_ON =
+  "border-primary-500 bg-primary-500/10 text-primary-700 dark:text-primary-300";
+/** A chip that is off. */
+export const CHIP_OFF =
+  "border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300 hover:border-primary-500 hover:text-primary-700 dark:hover:text-primary-300";
