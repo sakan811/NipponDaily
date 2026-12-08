@@ -21,12 +21,12 @@ export function useDailyWord(
     }),
     label: "daily word",
     failed: "Failed to load the word. Please try again.",
-    errors: {
+    errors: () => ({
       400: "That day hasn't arrived yet.",
       404: toValue(level)
         ? `There is no ${toValue(level)} word yet.`
         : "There is no word for this day.",
-    },
+    }),
   });
   return { payload: data, ...rest };
 }

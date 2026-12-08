@@ -49,6 +49,8 @@ export async function fetchPage<T>(
   }
 }
 
+type ErrorMessages = { 400?: string; 404?: string };
+
 export interface ApiDataOptions {
   /** The `useAsyncData` key; a getter makes the data follow whatever it reads. */
   key: string | (() => string);
@@ -61,7 +63,7 @@ export interface ApiDataOptions {
   /** The message for a failure the page has no specific words for. */
   failed?: string;
   /** Specific messages for a `404` and a `400`. */
-  errors?: { 400?: string; 404?: string };
+  errors?: ErrorMessages | (() => ErrorMessages);
   /** A supplementary read: a failure resolves to null, with no log and no
    *  `404` during server rendering, so it never turns the page into an error. */
   quiet?: boolean;
@@ -94,7 +96,9 @@ export function useApiData<T>(options: ApiDataOptions) {
       error.value
         ? describeError(
             error.value,
-            options.errors ?? {},
+            (typeof options.errors === "function"
+              ? options.errors()
+              : options.errors) ?? {},
             options.failed ?? "Failed to load this. Please try again.",
           )
         : null,
