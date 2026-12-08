@@ -60,7 +60,7 @@ pnpm check-qa          # lint, format, type-check, build and test
 
 ## Documentation
 
-The documentation is a short book inside the app, at [`/docs`](app/pages/docs/index.vue) once it is running. Its chapters are the pages under [`app/pages/docs/`](app/pages/docs/), listed in [`shared/docs.ts`](shared/docs.ts): <!-- docs:begin chapters -->Core theme, Core features, Architecture, Daily words, API, Seasons, Colour and shape, Error and fallback states, Data integrity, Adding and fixing words, Development and Roadmap<!-- docs:end chapters -->. Setup, environment variables, every command and the test layout are in the [Development chapter](app/pages/docs/development.vue).
+The documentation is a short book inside the app, at [`/docs`](app/pages/docs/index.vue) once it is running. Its chapters are the pages under [`app/pages/docs/`](app/pages/docs/), listed in [`shared/docs.ts`](shared/docs.ts): <!-- docs:begin chapters -->Core theme, Core features, Reading a word page, Architecture, Daily words, API, Seasons, Colour and shape, Error and fallback states, Data integrity, Adding and fixing words, Development and Roadmap<!-- docs:end chapters -->. Setup, environment variables, every command and the test layout are in the [Development chapter](app/pages/docs/development.vue).
 
 ## Data & Attribution
 

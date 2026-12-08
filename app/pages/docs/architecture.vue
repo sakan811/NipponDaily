@@ -139,12 +139,15 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         Patterns: its part, its base and reading, and example words),
         <code>JumpNav</code> (the sticky bar of links to a page's sections, on a
         word and on Patterns), <code>HintList</code> (the one-line explanations
-        under a control or a section), <code>PageHero</code> (the kicker, title,
-        rule and lede at the top of a page), <code>TermHeader</code> (the
-        kicker, the Japanese term and its lines at the top of a kanji or part
-        page), <code>GroupedIndex</code> (the parts and kanji indexes, split
-        into the recurring and the once-seen), <code>PageSkeleton</code> (the
-        placeholder while a page's data loads), <code>AppHeader</code>,
+        under a control or a section), <code>JaText</code> (text that mixes
+        English and Japanese, each Japanese run tagged <code>lang="ja"</code>),
+        <code>PracticeToggle</code> (a practice switch on a word or kanji page
+        that keeps nothing), <code>PageHero</code> (the kicker, title, rule and
+        lede at the top of a page), <code>TermHeader</code> (the kicker, the
+        Japanese term and its lines at the top of a kanji or part page),
+        <code>GroupedIndex</code> (the parts and kanji indexes, split into the
+        recurring and the once-seen), <code>PageSkeleton</code> (the placeholder
+        while a page's data loads), <code>AppHeader</code>,
         <code>AppFooter</code>, <code>AppShell</code> (the header, backdrop and
         footer every page sits in), <code>DocsBook</code> (a docs page),
         <code>DocDiagram</code>, <code>SeasonButton</code>,
