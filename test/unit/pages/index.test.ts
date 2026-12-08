@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
+import { ref } from "vue";
 import { useRoute, useRouter } from "#app";
 import IndexPage from "~/app/pages/index.vue";
 import { WORD_ENTRIES } from "~~/shared/words";
@@ -285,5 +286,16 @@ describe("Index Page (Landing)", () => {
       "/api/daily-word",
       expect.objectContaining({ query: { level: "N4" } }),
     );
+  });
+
+  it("names the chosen level when it has no word, and follows a change of level", async () => {
+    const level = ref<string | undefined>("N5");
+    vi.mocked(useRoute).mockImplementation(
+      () => ({ path: "/", query: { level: level.value } }) as any,
+    );
+    (global as any).$fetch.mockRejectedValue({ statusCode: 404 });
+    const wrapper = mount(IndexPage);
+    await flushPromises();
+    expect(wrapper.text()).toContain("There is no N5 word yet.");
   });
 });

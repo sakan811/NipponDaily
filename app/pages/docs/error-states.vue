@@ -147,11 +147,11 @@
             <p class="text-xs text-stone-600 dark:text-stone-400 mb-2">
               ?date= is not a real calendar date, or is a day that hasn't
               arrived yet in Japan (an upcoming word is never served early), or
-              /api/daily-word gets an unknown ?level=, or ?level= together with
-              ?date=. /api/explore rejects an unknown level, layer, process,
-              part of speech, frequency, accent pattern or sort order, or an
-              over-long search or part, and /api/part a missing or over-long
-              text.
+              <code>/api/daily-word</code> gets an unknown <code>?level=</code>,
+              or <code>?level=</code> together with <code>?date=</code>.
+              /api/explore rejects an unknown level, layer, process, part of
+              speech, frequency, accent pattern or sort order, or an over-long
+              search or part, and /api/part a missing or over-long text.
             </p>
             <pre
               class="text-[0.6875rem] leading-relaxed overflow-x-auto bg-white dark:bg-stone-950 rounded p-2 m-0"
@@ -166,10 +166,11 @@
               404 Not Found
             </p>
             <p class="text-xs text-stone-600 dark:text-stone-400 mb-2">
-              A valid past date the catalogue doesn't cover, a ?level= with no
-              open word yet, or a part or kanji no open word shows. With no
-              ?date=, /api/daily-word serves today's word (starting a new lap
-              once the words run out), and is a 404 only before the first word.
+              A valid past date the catalogue doesn't cover, a
+              <code>?level=</code> with no open word yet, or a part or kanji no
+              open word shows. With no ?date=, /api/daily-word serves today's
+              word (starting a new lap once the words run out), and is a 404
+              only before the first word.
             </p>
             <pre
               class="text-[0.6875rem] leading-relaxed overflow-x-auto bg-white dark:bg-stone-950 rounded p-2 m-0"

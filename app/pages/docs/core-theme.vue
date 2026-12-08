@@ -114,12 +114,13 @@
 
     <h3>The front page: a word of the day</h3>
     <p>
-      The front page shows one word, and which word depends only on the date, so
-      any reader gets the same complete page. It is a way in, not the whole app:
-      a reader may open it daily, or never, and go straight to Explore, or to a
-      search box under the word that only asks Explore for its answer. A word's
-      own page is at <code>/words/&lt;date&gt;</code>, the day it first opened;
-      that address is its permanent link, and nothing in the app lists or steps
+      The front page shows one word, and which word depends only on the date
+      (and on the level in the address, if a reader picks one), so any reader
+      gets the same complete page. It is a way in, not the whole app: a reader
+      may open it daily, or never, and go straight to Explore, or to a search
+      box under the word that only asks Explore for its answer. A word's own
+      page is at <code>/words/&lt;date&gt;</code>, the day it first opened; that
+      address is its permanent link, and nothing in the app lists or steps
       through dates.
     </p>
     <p>
@@ -153,7 +154,8 @@
       <li>
         <strong>Fits whenever a reader comes.</strong> Daily is ideal but never
         required. Every page stands alone, nothing assumes yesterday was read,
-        and the front page always shows a word.
+        and the front page always shows a word (a level a reader picks is the
+        one exception: it shows a word only once that level has an open word).
       </li>
       <li>
         <strong>The page is never empty.</strong> The word list is finite, so
