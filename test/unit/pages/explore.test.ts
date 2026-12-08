@@ -552,4 +552,60 @@ describe("Explore Page (/explore)", () => {
       query: { level: expect.any(String), sort: "oldest" },
     });
   });
+  it("marks the old list as stale while a new filter loads, but not while Show more does", async () => {
+    const wrapper = mount(ExplorePage);
+    await flushPromises();
+    const answer = () => wrapper.find('[data-testid="explore-answer"]');
+    expect(answer().attributes("aria-busy")).toBeUndefined();
+
+    // Show more: the same filters, a longer list. The list stays as it is.
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    (global as any).$fetch.mockImplementation(
+      async (_url: string, opts?: { query?: Record<string, string> }) => {
+        await gate;
+        return respond(
+          exploreWords(
+            filtersFromQuery(opts?.query ?? {}),
+            TODAY,
+            Number(opts?.query?.limit ?? EXPLORE_PAGE_SIZE),
+          ),
+        );
+      },
+    );
+    await wrapper.find('[data-testid="explore-more"]').trigger("click");
+    await flushPromises();
+    expect(answer().attributes("aria-busy")).toBeUndefined();
+    expect(
+      wrapper.find('[data-testid="explore-more"]').attributes("disabled"),
+    ).toBeDefined();
+    release();
+    await flushPromises();
+
+    // A new filter: the old list stays, dimmed and busy, and says so.
+    let releaseFilter!: () => void;
+    const filterGate = new Promise<void>((r) => (releaseFilter = r));
+    (global as any).$fetch.mockImplementation(
+      async (_url: string, opts?: { query?: Record<string, string> }) => {
+        await filterGate;
+        return respond(
+          exploreWords(filtersFromQuery(opts?.query ?? {}), TODAY),
+        );
+      },
+    );
+    await wrapper.findAll('[data-testid="explore-start"]')[0]!.trigger("click");
+    await flushPromises();
+    expect(answer().attributes("aria-busy")).toBe("true");
+    expect(wrapper.find('[data-testid="explore-count"]').text()).toContain(
+      "Finding the words",
+    );
+
+    releaseFilter();
+    await flushPromises();
+    expect(answer().attributes("aria-busy")).toBeUndefined();
+    const n5 = exploreWords({ level: ["N5"] }, TODAY);
+    expect(wrapper.find('[data-testid="explore-count"]').text()).toContain(
+      `${n5.count} of ${n5.total}`,
+    );
+  });
 });

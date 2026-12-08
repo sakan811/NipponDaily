@@ -48,14 +48,23 @@
         @retry="refresh()"
       />
 
-      <section v-else-if="shown" class="mt-10 space-y-4">
+      <section
+        v-else-if="shown"
+        class="mt-10 space-y-4 transition-opacity"
+        :class="stale ? 'opacity-50' : ''"
+        :aria-busy="stale ? 'true' : undefined"
+        data-testid="explore-answer"
+      >
         <p
           data-testid="explore-count"
           aria-live="polite"
           class="text-sm text-stone-600 dark:text-stone-400"
         >
-          {{ shown.count }} of {{ shown.total }}
-          {{ wordNoun(shown.total) }}
+          <template v-if="stale">Finding the words…</template>
+          <template v-else>
+            {{ shown.count }} of {{ shown.total }}
+            {{ wordNoun(shown.total) }}
+          </template>
         </p>
 
         <ul
@@ -201,13 +210,31 @@ const { result, loading, error, refresh } = useExplore(
   limit,
 );
 
-/** The last list that arrived, kept while a longer one loads so the button
- *  and the page below it do not jump. */
-const last = shallowRef<typeof result.value>(null);
-watch(result, (next) => {
-  if (next) last.value = next;
-});
-const shown = computed(() => result.value ?? last.value);
+/** The filters as one comparable value, to tell which search a list answers. */
+const filtersKey = computed(() => JSON.stringify(filters.value));
+
+/** The last list that arrived and the filters it answers, kept while the next
+ *  one loads so the button and the page below it do not jump. */
+const last = shallowRef<{ key: string; list: typeof result.value } | null>(
+  null,
+);
+// Immediate, so the list the server rendered counts too: the first filter
+// change after a page load is marked stale like any other.
+watch(
+  [result, loading],
+  ([next, busy]) => {
+    if (next && !busy) last.value = { key: filtersKey.value, list: next };
+  },
+  { immediate: true },
+);
+const shown = computed(() => result.value ?? last.value?.list ?? null);
+
+/** The list on screen answers other filters than the ones now picked: it stays
+ *  (dimmed and marked busy) until the new answer arrives, rather than passing
+ *  for it. A longer list for the same filters ("Show more") is not stale. */
+const stale = computed(
+  () => loading.value && !!last.value && last.value.key !== filtersKey.value,
+);
 
 usePageSeo({
   title: "Explore the words",
