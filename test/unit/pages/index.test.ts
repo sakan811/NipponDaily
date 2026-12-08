@@ -26,6 +26,7 @@ describe("Index Page (Landing)", () => {
     (global as any).$fetch.mockResolvedValue(payload);
     push.mockReset();
     vi.mocked(useRouter).mockReturnValue({ push, replace: vi.fn() } as any);
+    vi.mocked(useRoute).mockReturnValue({ path: "/", query: {} } as any);
   });
 
   afterEach(() => {
@@ -258,6 +259,19 @@ describe("Index Page (Landing)", () => {
     expect(
       picker.find('[data-testid="level-All"]').attributes("aria-current"),
     ).toBe("true");
+  });
+
+  it("ignores a level that is not a JLPT level", async () => {
+    vi.mocked(useRoute).mockReturnValue({
+      path: "/",
+      query: { level: "N9" },
+    } as any);
+    mount(IndexPage);
+    await flushPromises();
+    expect((global as any).$fetch).toHaveBeenCalledWith(
+      "/api/daily-word",
+      expect.objectContaining({ query: {} }),
+    );
   });
 
   it("asks for the word at the level in the address", async () => {

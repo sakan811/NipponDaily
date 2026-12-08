@@ -104,7 +104,7 @@
             :class="[
               'tap-row inline-flex items-center justify-center min-h-11 min-w-11 px-3 border text-sm font-medium transition-colors',
               choice.current
-                ? 'border-primary-600 bg-primary-600 text-white'
+                ? 'border-primary-500 bg-primary-500 text-on-primary'
                 : 'border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300 hover:border-primary-500',
             ]"
             >{{ choice.label }}</NuxtLink

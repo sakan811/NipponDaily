@@ -462,7 +462,7 @@ const flow: Required<Pick<DiagramSpec, "nodes" | "edges">> = {
     {
       id: "req",
       label: "Request",
-      sub: "?date=…",
+      sub: "?date=… or ?level=…",
       col: 0,
       row: 1.5,
       kind: "actor",
@@ -470,7 +470,7 @@ const flow: Required<Pick<DiagramSpec, "nodes" | "edges">> = {
     {
       id: "bad",
       label: "400",
-      sub: "future or malformed",
+      sub: "future, malformed, or level + date",
       col: 1,
       row: 0,
       kind: "ghost",
@@ -478,14 +478,14 @@ const flow: Required<Pick<DiagramSpec, "nodes" | "edges">> = {
     {
       id: "entry",
       label: "The day's entry",
-      sub: "no date: today, by lap",
+      sub: "no date: today, by lap; a level: from its own words",
       col: 1,
       row: 1.5,
     },
     {
       id: "none",
       label: "404",
-      sub: "past day, no entry",
+      sub: "past day, no entry, or no word at the level",
       col: 1,
       row: 3,
       kind: "ghost",

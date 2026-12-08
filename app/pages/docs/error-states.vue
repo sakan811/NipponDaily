@@ -27,7 +27,7 @@
           index="01"
           title="Word fetch failure"
           component="components/TrendingFallback.vue"
-          trigger="A page's data fetch throws (network error or a 5xx): <code>GET /api/daily-word</code>, <code>/api/parts</code>, <code>/api/part</code>, <code>/api/kanji</code>, <code>/api/kanji-detail</code>, <code>/api/explore</code> or <code>/api/patterns</code>. The home page, <code>/words/[date]</code>, <code>/parts</code>, <code>/parts/[text]</code>, <code>/kanji</code>, <code>/kanji/[char]</code>, <code>/explore</code> and <code>/patterns</code> each pass their own title; a 400/404 swaps the message for a specific one, such as “That day hasn't arrived yet.” or “There is no word for this day.” The “More like this” row has no error state: if <code>GET /api/related</code> fails the row is simply left out."
+          trigger="A page's data fetch throws (network error or a 5xx): <code>GET /api/daily-word</code>, <code>/api/parts</code>, <code>/api/part</code>, <code>/api/kanji</code>, <code>/api/kanji-detail</code>, <code>/api/explore</code> or <code>/api/patterns</code>. The home page, <code>/words/[date]</code>, <code>/parts</code>, <code>/parts/[text]</code>, <code>/kanji</code>, <code>/kanji/[char]</code>, <code>/explore</code> and <code>/patterns</code> each pass their own title; a 400/404 swaps the message for a specific one, such as “That day hasn't arrived yet.” or “There is no word for this day.” (or “There is no N5 word yet.” for a level) The “More like this” row has no error state: if <code>GET /api/related</code> fails the row is simply left out."
         />
         <TrendingFallback
           :error="'Failed to load the word. Please try again.'"
@@ -146,10 +146,12 @@
             </p>
             <p class="text-xs text-stone-600 dark:text-stone-400 mb-2">
               ?date= is not a real calendar date, or is a day that hasn't
-              arrived yet in Japan (an upcoming word is never served early).
-              /api/explore rejects an unknown level, layer, process, part of
-              speech, frequency, accent pattern or sort order, or an over-long
-              search or part, and /api/part a missing or over-long text.
+              arrived yet in Japan (an upcoming word is never served early), or
+              /api/daily-word gets an unknown ?level=, or ?level= together with
+              ?date=. /api/explore rejects an unknown level, layer, process,
+              part of speech, frequency, accent pattern or sort order, or an
+              over-long search or part, and /api/part a missing or over-long
+              text.
             </p>
             <pre
               class="text-[0.6875rem] leading-relaxed overflow-x-auto bg-white dark:bg-stone-950 rounded p-2 m-0"
@@ -164,10 +166,10 @@
               404 Not Found
             </p>
             <p class="text-xs text-stone-600 dark:text-stone-400 mb-2">
-              A valid past date the catalogue doesn't cover, or a part or kanji
-              no open word shows. With no ?date=, /api/daily-word serves today's
-              word (starting a new lap once the words run out), and is a 404
-              only before the first word.
+              A valid past date the catalogue doesn't cover, a ?level= with no
+              open word yet, or a part or kanji no open word shows. With no
+              ?date=, /api/daily-word serves today's word (starting a new lap
+              once the words run out), and is a 404 only before the first word.
             </p>
             <pre
               class="text-[0.6875rem] leading-relaxed overflow-x-auto bg-white dark:bg-stone-950 rounded p-2 m-0"

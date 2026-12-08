@@ -627,7 +627,7 @@ export function lapEntryForDate(
  *  chosen by the date alone (whole days since the first word, modulo the size of
  *  that pool), so every reader at the level sees the same word and nothing about
  *  a reader is stored. A level with no open word has none. A day past the last
- *  entry draws from every word, like the front page's laps. */
+ *  entry keeps drawing from that level's words only, as a fixed cycle. */
 export function levelEntryForDate(
   level: JlptLevel,
   date: string,

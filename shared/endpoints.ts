@@ -72,7 +72,7 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     path: ROUTES.dailyWord,
     query: "?date=YYYY-MM-DD or ?level=N5",
     returns:
-      "One entry and the `lap` it is shown on. With no date: today in Japan; once the catalogue runs out the words start again from the first, and `lap` says which pass it is (1 until then, always 1 for an explicit date). A future or invalid date is a `400`; a past date with no entry (or no word yet) is a `404`. With `level` (N5 to N1) instead of a date, today's word is drawn from that level's open words by the date alone, the same for every reader; `level` with `date`, or an unknown level, is a `400`.",
+      "One entry and the `lap` it is shown on. With no date: today in Japan; once the catalogue runs out the words start again from the first, and `lap` says which pass it is (1 until then, always 1 for an explicit date). A future or invalid date is a `400`; a past date with no entry (or no word yet) is a `404`. With `level` (one of the JLPT levels) instead of a date, today's word is drawn from that level's open words by the date alone, the same for every reader; `level` with `date`, or an unknown level, is a `400`, and a level with no open word is a `404`.",
   },
   {
     method: "GET",
