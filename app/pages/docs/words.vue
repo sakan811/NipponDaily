@@ -74,6 +74,17 @@
       lap 1. The page is never empty, and before the first day it is a
       <code>404</code>.
     </p>
+    <p>
+      A reader who studies one level can ask for
+      <code>GET /api/daily-word?level=N5</code> (the home page's “At my level”
+      links, <code>/?level=N5</code>). <code>levelEntryForDate()</code> draws
+      from that level's words that have opened, in catalogue order, by the
+      number of days since the first word modulo the size of that pool. The date
+      alone decides it, so every reader at the level sees the same word and
+      nothing about a reader is stored: the level lives in the address. The pool
+      grows by the level's words until the catalogue's last day, so the step
+      from one day to the next is not a fixed cycle until then.
+    </p>
 
     <DocDiagram
       label="How GET /api/daily-word decides what to answer"

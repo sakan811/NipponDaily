@@ -1,9 +1,10 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
-import { useRouter } from "#app";
+import { useRoute, useRouter } from "#app";
 import IndexPage from "~/app/pages/index.vue";
 import { WORD_ENTRIES } from "~~/shared/words";
 import { DOC_CHAPTERS, docPath } from "~~/shared/docs";
+import { JLPT_LEVELS } from "~~/shared/jlpt";
 import { MAX_QUERY_LENGTH } from "~~/shared/limits";
 import { SITE_MAP_SECTIONS } from "~~/shared/nav";
 
@@ -244,6 +245,31 @@ describe("Index Page (Landing)", () => {
     await wrapper.find('[data-testid="front-search"]').trigger("submit");
     expect(push).toHaveBeenLastCalledWith(
       `/explore?q=${"a".repeat(MAX_QUERY_LENGTH)}`,
+    );
+  });
+
+  it("links each JLPT level, and marks All as current by default", () => {
+    const wrapper = mount(IndexPage);
+    const picker = wrapper.find('[data-testid="level-picker"]');
+    expect(picker.exists()).toBe(true);
+    for (const level of JLPT_LEVELS) {
+      expect(picker.find(`[data-testid="level-${level}"]`).exists()).toBe(true);
+    }
+    expect(
+      picker.find('[data-testid="level-All"]').attributes("aria-current"),
+    ).toBe("true");
+  });
+
+  it("asks for the word at the level in the address", async () => {
+    vi.mocked(useRoute).mockReturnValue({
+      path: "/",
+      query: { level: "N4" },
+    } as any);
+    mount(IndexPage);
+    await flushPromises();
+    expect((global as any).$fetch).toHaveBeenCalledWith(
+      "/api/daily-word",
+      expect.objectContaining({ query: { level: "N4" } }),
     );
   });
 });

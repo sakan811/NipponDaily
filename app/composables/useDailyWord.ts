@@ -5,13 +5,20 @@ import { ROUTES } from "~~/shared/routes";
 
 /**
  * GET /api/daily-word — the home page's word of the day (no date) and the
- * per-date page. `date` may be a getter so the page follows its route param.
+ * per-date page. `level` picks today's word from one JLPT level. `date` may be a getter so the page follows its route param.
  */
-export function useDailyWord(date?: MaybeRefOrGetter<string | undefined>) {
+export function useDailyWord(
+  date?: MaybeRefOrGetter<string | undefined>,
+  level?: MaybeRefOrGetter<string | undefined>,
+) {
   const { data, ...rest } = useApiData<DailyWordPayload>({
-    key: () => `daily-word:${toValue(date) || "today"}`,
+    key: () =>
+      `daily-word:${toValue(date) || "today"}:${toValue(level) || "all"}`,
     path: ROUTES.dailyWord,
-    query: () => (toValue(date) ? { date: toValue(date) } : {}),
+    query: () => ({
+      ...(toValue(date) ? { date: toValue(date) } : {}),
+      ...(toValue(level) ? { level: toValue(level) } : {}),
+    }),
     label: "daily word",
     failed: "Failed to load the word. Please try again.",
     errors: {

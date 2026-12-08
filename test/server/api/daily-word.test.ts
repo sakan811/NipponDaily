@@ -157,4 +157,33 @@ describe("GET /api/daily-word", () => {
       statusCode: 404,
     });
   });
+
+  describe("?level=", () => {
+    it("serves today's word from that level, the same for every call", async () => {
+      at("2010-02-12T12:00:00Z");
+      (global as any).getQuery.mockReturnValue({ level: "N5" });
+      const handler = await getHandler();
+      const first = handler({} as any).data.entry;
+      expect(first.level).toBe("N5");
+      expect(first.date <= "2010-02-12").toBe(true);
+      expect(handler({} as any).data.entry.date).toBe(first.date);
+    });
+
+    it("rejects an unknown level", async () => {
+      at("2010-02-12T12:00:00Z");
+      (global as any).getQuery.mockReturnValue({ level: "N6" });
+      const handler = await getHandler();
+      expect((thrownBy(() => handler({} as any)) as any).statusCode).toBe(400);
+    });
+
+    it("rejects a level combined with a date", async () => {
+      at("2010-02-12T12:00:00Z");
+      (global as any).getQuery.mockReturnValue({
+        level: "N5",
+        date: "2009-05-11",
+      });
+      const handler = await getHandler();
+      expect((thrownBy(() => handler({} as any)) as any).statusCode).toBe(400);
+    });
+  });
 });
