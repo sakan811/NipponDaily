@@ -8,6 +8,28 @@
         it would leave.
       </PageHero>
 
+      <div
+        v-if="!anyActive"
+        role="group"
+        aria-label="Places to start"
+        data-testid="explore-starts"
+        class="mt-6 flex flex-wrap items-center gap-2 text-sm"
+      >
+        <span class="kicker mr-1 text-stone-600 dark:text-stone-400"
+          >Start with</span
+        >
+        <button
+          v-for="start in STARTS"
+          :key="start.label"
+          type="button"
+          data-testid="explore-start"
+          :class="[CHIP, CHIP_OFF]"
+          @click="startWith(start.filters)"
+        >
+          <JaText :text="start.label" />
+        </button>
+      </div>
+
       <WordFilters
         ref="filtersPanel"
         v-model="filters"
@@ -135,6 +157,7 @@
 
 <script setup lang="ts">
 import { SECTION_PATHS } from "~~/shared/nav";
+import { CHIP, CHIP_OFF } from "../utils/chip";
 import AppShell from "../components/AppShell.vue";
 import { computed, ref, shallowRef, watch } from "vue";
 import { useRoute, useRouter } from "#app";
@@ -152,7 +175,14 @@ import {
 } from "~~/shared/explore-query";
 import { wordNoun } from "~~/shared/count";
 import { EXPLORE_PAGE_SIZE, MAX_EXPLORE_LIMIT } from "~~/shared/limits";
-import { WORD_STRATA } from "~~/shared/word-labels";
+import { JLPT_LEVELS } from "~~/shared/jlpt";
+import {
+  FREQUENCY_GROUPS,
+  POS_GROUPS,
+  WORD_PROCESSES,
+  WORD_STRATA,
+} from "~~/shared/word-labels";
+import JaText from "../components/JaText.vue";
 import type { ExploreFilters } from "~~/types/index";
 
 const route = useRoute();
@@ -185,6 +215,35 @@ usePageSeo({
     "Search every word NipponDaily has opened and filter by JLPT level, layer of the vocabulary, the process that shaped it and part of speech.",
   path: SECTION_PATHS.explore,
 });
+
+/** A few ready-made searches for a reader who arrives with no question yet,
+ *  named from the same label tables the filters use. */
+const easiest = JLPT_LEVELS[0];
+const STARTS: { label: string; filters: ExploreFilters }[] = [
+  { label: `JLPT ${easiest}`, filters: { level: [easiest] } },
+  {
+    label: `${easiest} · ${POS_GROUPS.verb.label}`,
+    filters: { level: [easiest], pos: ["verb"] },
+  },
+  {
+    label: `${FREQUENCY_GROUPS.common.label} · ${easiest}`,
+    filters: { level: [easiest], frequency: ["common"] },
+  },
+  {
+    label: `${WORD_STRATA.gairaigo.native} ${WORD_STRATA.gairaigo.label}`,
+    filters: { stratum: ["gairaigo"] },
+  },
+  {
+    label: WORD_PROCESSES.rendaku.label,
+    filters: { process: ["rendaku"] },
+  },
+  { label: WORD_PROCESSES.wasei.label, filters: { process: ["wasei"] } },
+];
+
+const startWith = (next: ExploreFilters): Promise<void> => {
+  filters.value = next;
+  return apply(next);
+};
 
 /** Keeps the filters in the URL, so a search can be shared. */
 const apply = async (next: ExploreFilters): Promise<void> => {

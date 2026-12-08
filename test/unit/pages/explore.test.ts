@@ -60,6 +60,24 @@ describe("Explore Page (/explore)", () => {
     expect(first.attributes("href")).toBe("/words/2012-10-09");
   });
 
+  it("offers places to start, applies one on click, and hides them once a filter is active", async () => {
+    const wrapper = mount(ExplorePage);
+    await flushPromises();
+
+    const starts = wrapper.findAll('[data-testid="explore-start"]');
+    expect(starts.length).toBeGreaterThan(0);
+
+    await starts[0]!.trigger("click");
+    await flushPromises();
+
+    expect(replace).toHaveBeenLastCalledWith({ query: { level: "N5" } });
+    expect((global as any).$fetch).toHaveBeenLastCalledWith("/api/explore", {
+      query: { level: "N5" },
+    });
+    expect(wrapper.find('[data-testid="explore-start"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="explore-starts"]').exists()).toBe(false);
+  });
+
   it("asks for another page on Show more, and starts again when a filter changes", async () => {
     const wrapper = mount(ExplorePage);
     await flushPromises();
