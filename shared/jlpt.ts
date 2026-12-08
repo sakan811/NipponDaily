@@ -14,3 +14,10 @@ export const REFERENCE_FILES = referenceFile(`{${JLPT_LEVELS.join(",")}}`);
 
 /** "N5–N1": the levels as docs and pages name them. */
 export const JLPT_RANGE = `${JLPT_LEVELS[0]}–${JLPT_LEVELS[JLPT_LEVELS.length - 1]}`;
+
+/** Whether a query value names one of the levels (any other text is not one). */
+export const isJlptLevel = (
+  value: unknown,
+): value is (typeof JLPT_LEVELS)[number] =>
+  typeof value === "string" &&
+  (JLPT_LEVELS as readonly string[]).includes(value);

@@ -1,8 +1,10 @@
 import { describe, it, expect } from "vitest";
+import { JLPT_LEVELS } from "~~/shared/jlpt";
 import {
   WORD_ENTRIES,
   lapEntryForDate,
   latestEntryOnOrBefore,
+  levelEntryForDate,
   payloadFor,
 } from "~~/shared/words";
 
@@ -60,5 +62,27 @@ describe("payloadFor", () => {
   it("carries the lap, defaulting to 1", () => {
     expect(payloadFor(FIRST).lap).toBe(1);
     expect(payloadFor(FIRST, 2).lap).toBe(2);
+  });
+});
+
+describe("levelEntryForDate", () => {
+  it("draws from the level's open words and depends only on the date", () => {
+    const day = "2015-06-01";
+    for (const level of JLPT_LEVELS) {
+      const entry = levelEntryForDate(level, day)!;
+      expect(entry.level).toBe(level);
+      expect(entry.date <= day).toBe(true);
+      expect(levelEntryForDate(level, day)).toBe(entry);
+    }
+  });
+
+  it("steps through the level's words from one day to the next", () => {
+    const a = levelEntryForDate("N3", "2015-06-01")!;
+    const b = levelEntryForDate("N3", "2015-06-02")!;
+    expect(b.term).not.toBe(a.term);
+  });
+
+  it("has no word before the first day", () => {
+    expect(levelEntryForDate("N5", "2000-01-01")).toBeUndefined();
   });
 });

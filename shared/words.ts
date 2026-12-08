@@ -12,7 +12,12 @@
 import { DAY_MS, jstDate } from "./jst";
 import { restoredMonth, type StoredEntry } from "./stored-words";
 import posReference from "~~/data/reference/pos.json";
-import type { DailyWordPayload, PartWordRef, WordEntry } from "~~/types/index";
+import type {
+  DailyWordPayload,
+  JlptLevel,
+  PartWordRef,
+  WordEntry,
+} from "~~/types/index";
 import may2005 from "~~/data/words/2005-05.json";
 import june2005 from "~~/data/words/2005-06.json";
 import july2005 from "~~/data/words/2005-07.json";
@@ -614,6 +619,24 @@ export function lapEntryForDate(
     entry: WORD_ENTRIES[since % WORD_ENTRIES.length]!,
     lap: 2 + Math.floor(since / WORD_ENTRIES.length),
   };
+}
+
+/** The word of the day for a reader who studies one JLPT level.
+ *
+ *  Drawn from the words of `level` that have opened, in catalogue order, and
+ *  chosen by the date alone (whole days since the first word, modulo the size of
+ *  that pool), so every reader at the level sees the same word and nothing about
+ *  a reader is stored. A level with no open word has none. A day past the last
+ *  entry draws from every word, like the front page's laps. */
+export function levelEntryForDate(
+  level: JlptLevel,
+  date: string,
+): WordEntry | undefined {
+  const first = WORD_ENTRIES[0];
+  if (!first || date < first.date) return undefined;
+  const pool = WORD_ENTRIES.filter((e) => e.level === level && e.date <= date);
+  if (!pool.length) return undefined;
+  return pool[daysBetween(first.date, date) % pool.length];
 }
 
 /** An open word as the pages list it: enough to name it and link to its day. */

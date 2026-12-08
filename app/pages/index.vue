@@ -47,6 +47,7 @@
             {{ formatLongDate(payload.entry.date) }}
           </p>
           <p v-else class="kicker text-primary-600 dark:text-primary-400">
+            {{ payload.entry.level }} ·
             {{ formatLongDate(payload.entry.date) }}
           </p>
           <div class="mt-3 flex flex-wrap items-end gap-x-5 gap-y-1">
@@ -84,6 +85,31 @@
           <USkeleton class="h-16 w-64" />
           <USkeleton class="h-6 w-full" />
         </div>
+
+        <!-- The level is in the address, so nothing about the reader is stored. -->
+        <nav
+          data-testid="level-picker"
+          aria-label="Word of the day by JLPT level"
+          class="mt-6 flex flex-wrap items-center justify-center gap-2 font-sans"
+        >
+          <span class="kicker text-stone-600 dark:text-stone-400"
+            >At my level</span
+          >
+          <NuxtLink
+            v-for="choice in levelChoices"
+            :key="choice.label"
+            :to="choice.to"
+            :data-testid="`level-${choice.label}`"
+            :aria-current="choice.current ? 'true' : undefined"
+            :class="[
+              'tap-row inline-flex items-center justify-center min-h-11 min-w-11 px-3 border text-sm font-medium transition-colors',
+              choice.current
+                ? 'border-primary-600 bg-primary-600 text-white'
+                : 'border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300 hover:border-primary-500',
+            ]"
+            >{{ choice.label }}</NuxtLink
+          >
+        </nav>
 
         <div class="flex flex-wrap gap-4 justify-center pt-8">
           <UButton
@@ -319,17 +345,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import AppShell from "../components/AppShell.vue";
 import SearchField from "../components/SearchField.vue";
 import TrendingFallback from "../components/TrendingFallback.vue";
-import { useRouter } from "#app";
+import { useRoute, useRouter } from "#app";
 import { useDailyWord } from "../composables/useDailyWord";
 import { usePageSeo } from "../composables/usePageSeo";
 import { explorePath, shareImagePath, wordTitle } from "../utils/seo";
 import { formatLongDate } from "../utils/date";
 import { japaneseRuns } from "../utils/japanese";
-import { JLPT_RANGE } from "~~/shared/jlpt";
+import { isJlptLevel, JLPT_LEVELS, JLPT_RANGE } from "~~/shared/jlpt";
 import { filtersFromQuery } from "~~/shared/explore-query";
 import { seasonsText as seasonsTextOf } from "~~/shared/seasons";
 import { LICENCES } from "~~/shared/sources";
@@ -337,7 +363,22 @@ import { DOC_CHAPTERS, chapterNumber, docPath } from "~~/shared/docs";
 import { SECTION_PATHS, SITE_MAP_SECTIONS } from "~~/shared/nav";
 
 const seasonsText = seasonsTextOf();
-const { payload, loading, error, refresh } = useDailyWord();
+const route = useRoute();
+/** `/?level=N5` shows today's word from that level; any other value is ignored. */
+const level = computed(() => {
+  const value = route?.query?.level;
+  return isJlptLevel(value) ? value : undefined;
+});
+const { payload, loading, error, refresh } = useDailyWord(undefined, level);
+
+const levelChoices = computed(() => [
+  { label: "All", to: "/", current: !level.value },
+  ...JLPT_LEVELS.map((l) => ({
+    label: l,
+    to: { path: "/", query: { level: l } },
+    current: level.value === l,
+  })),
+]);
 
 const router = useRouter();
 const query = ref("");
