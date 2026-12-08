@@ -13,13 +13,20 @@
  * function takes `today` and looks only at open days, so a kanji used only by
  * an upcoming word is not listed and has no page.
  */
-import type { KanjiComponent, KanjiDetail, KanjiSummary } from "~~/types/index";
+import type {
+  KanjiComponent,
+  KanjiDetail,
+  KanjiSummary,
+  KanjiWordRef,
+  Morpheme,
+} from "~~/types/index";
 import kanjiReference from "~~/data/reference/kanji.json";
 import strokeReference from "~~/data/reference/strokes.json";
 import componentReference from "~~/data/reference/components.json";
-import { distinctKanji as kanjiOf } from "./japanese";
+import { distinctKanji as kanjiOf, katakanaToHiragana } from "./japanese";
 import { KANJI_ALSO_LIMIT } from "./limits";
 import { partDetail } from "./parts";
+import { KANJI_UNGRADED_GROUP } from "./word-labels";
 import { memoByDay, memoByDayAndKey } from "./day-memo";
 import { openWords, refOf, todayJst } from "./words";
 
@@ -46,7 +53,7 @@ function computeKanjiIndex(today: string): KanjiSummary[] {
   for (const e of openWords(today)) {
     for (const c of kanjiOf(e.term)) counts.set(c, (counts.get(c) ?? 0) + 1);
   }
-  const gradeOf = (c: string) => RECORDS[c]?.grade ?? 99;
+  const gradeOf = (c: string) => RECORDS[c]?.grade ?? KANJI_UNGRADED_GROUP;
   return [...counts.entries()]
     .map(([char, count]) => ({
       char,
@@ -81,6 +88,45 @@ function componentsOf(char: string, index: KanjiSummary[]): KanjiComponent[] {
   });
 }
 
+/**
+ * Whether a word reads `char` with an on'yomi or a kun'yomi, read off its own
+ * parts: a part that is the kanji (with any okurigana written after it) and
+ * not marked irregular, whose reading before rendaku or sokuon equals one of
+ * KANJIDIC2's readings. Only an answer of one kind counts; anything else
+ * (no such part, no match, or both kinds) is undefined, never a guess.
+ */
+export function readingKindOf(
+  char: string,
+  record: Pick<KanjiRecord, "on" | "kun">,
+  morphemes: readonly Morpheme[],
+): "on" | "kun" | undefined {
+  const kinds = new Set<"on" | "kun">();
+  for (const m of morphemes) {
+    if (m.irregular || !m.text.startsWith(char)) continue;
+    const rest = m.text.slice(char.length);
+    if (kanjiOf(rest).length) continue;
+    const reading = katakanaToHiragana(m.base ?? m.reading);
+    const okurigana = katakanaToHiragana(rest);
+    if (
+      !okurigana &&
+      record.on.some(
+        (on) => katakanaToHiragana(on.replace(/-/g, "")) === reading,
+      )
+    )
+      kinds.add("on");
+    if (
+      record.kun.some((kun) => {
+        const [stem = "", tail = ""] = kun.replace(/-/g, "").split(".");
+        return okurigana
+          ? tail.startsWith(okurigana) && reading === stem + okurigana
+          : reading === stem;
+      })
+    )
+      kinds.add("kun");
+  }
+  return kinds.size === 1 ? [...kinds][0] : undefined;
+}
+
 /** One kanji with the open words written with it, or undefined when no open
  *  word uses it. Memoized by kanji and day. */
 export const kanjiDetail = memoByDayAndKey(computeKanjiDetail, todayJst);
@@ -93,7 +139,14 @@ function computeKanjiDetail(
   if (!record) return undefined;
   const words = openWords(today)
     .filter((e) => kanjiOf(e.term).includes(char))
-    .map((e) => ({ ...refOf(e), level: e.level }));
+    .map((e): KanjiWordRef => {
+      const readingKind = readingKindOf(char, record, e.morphemes);
+      return {
+        ...refOf(e),
+        level: e.level,
+        ...(readingKind && { readingKind }),
+      };
+    });
   if (!words.length) return undefined;
   return {
     char,

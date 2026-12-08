@@ -3,6 +3,8 @@
     <slot name="lede" />
   </PageHero>
 
+  <slot name="controls" />
+
   <TrendingFallback
     v-if="error"
     class="mt-10"
@@ -11,6 +13,11 @@
     :title="errorTitle"
     @retry="$emit('retry')"
   />
+
+  <template v-else-if="items && $slots.groups">
+    <slot name="groups" />
+    <slot name="note" />
+  </template>
 
   <template v-else-if="items">
     <section class="mt-10 space-y-4" aria-labelledby="recurring-heading">
@@ -60,7 +67,8 @@ import TrendingFallback from "./TrendingFallback.vue";
 /**
  * An index of items that each occur in some number of words: the ones seen
  * more than once come first in a grid, the rest after them as chips. The page
- * supplies the copy and the item markup through its slots.
+ * supplies the copy and the item markup through its slots; a page that groups
+ * its items another way fills the `groups` slot, which replaces that split.
  */
 const props = defineProps<{
   kicker: string;

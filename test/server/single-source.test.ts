@@ -271,6 +271,26 @@ describe("one owner per fact", () => {
     ).toEqual([]);
   });
 
+  it("the kanji index's ungraded group key is written only in shared/word-labels.ts", () => {
+    expect(
+      typedOutside(
+        [...sources(["app", "server", "shared"]), "nuxt.config.ts"],
+        ["shared/word-labels.ts"],
+        /(\?\? 99\b|=== 99\b)/,
+      ),
+    ).toEqual([]);
+  });
+
+  it("the chip's classes are written only in app/utils/chip.ts", () => {
+    expect(
+      typedOutside(
+        sources(["app"], [".ts", ".vue"]),
+        ["app/utils/chip.ts"],
+        /season-chip tap-row|border-primary-500 bg-primary-500\/10 text-primary-700/,
+      ),
+    ).toEqual([]);
+  });
+
   it("the page paper hex is written only in tailwind.css, as --canvas", () => {
     expect(
       typedOutside(

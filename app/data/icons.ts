@@ -17,6 +17,12 @@ export const ICON_PATHS: Record<string, string> = {
   // Speaker, muted (volume off)
   "speaker-x-mark": `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>`,
 
+  // Eye (shown: a practice switch that hides something is off)
+  eye: `<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>`,
+
+  // Eye, struck through (hidden: a practice switch is on)
+  "eye-slash": `<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><line x1="3" y1="3" x2="21" y2="21"/>`,
+
   // Arrow Left
   "arrow-left": `<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>`,
 
