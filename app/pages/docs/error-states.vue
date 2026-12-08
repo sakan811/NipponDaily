@@ -59,7 +59,7 @@
           index="03"
           title="Loading skeletons"
           component="pages/index.vue · pages/words/[date].vue · pages/parts/index.vue · pages/parts/[text].vue · pages/kanji/index.vue · pages/kanji/[char].vue · pages/explore.vue · pages/patterns.vue"
-          trigger="Shown while the page's data is still being fetched in the browser: when a reader moves to another day, part, kanji or filter, or retries after a failure. A first visit is rendered on the server with its data already in the HTML, so it normally shows no skeleton. The page never renders an empty frame."
+          trigger="Shown while the page's data is still being fetched in the browser: when a reader moves to another day, part or kanji, picks a level on the front page, or retries after a failure. It replaces what was on screen, so a word never sits under the wrong day or level. Explore is the exception: after a filter change its last list stays, dimmed and marked busy, with “Finding the words…” in place of the count, so the filters do not jump while the reader types; “Show more” keeps the list as it is and spins and disables its button. A first visit is rendered on the server with its data already in the HTML, so it normally shows no skeleton. The page never renders an empty frame."
         />
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <div class="space-y-3" aria-busy="true">
