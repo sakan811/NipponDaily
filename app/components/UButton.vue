@@ -8,11 +8,22 @@
   <button
     v-else
     :type="type"
-    :disabled="disabled"
+    :disabled="inert"
+    :aria-busy="loading ? 'true' : undefined"
     :class="computedClasses"
     @click="handleClick"
   >
-    <UIcon v-if="icon && !trailing" :name="icon" class="w-4 h-4 shrink-0" />
+    <UIcon
+      v-if="loading"
+      name="i-heroicons-arrow-path"
+      class="w-4 h-4 shrink-0 motion-safe:animate-spin"
+      aria-hidden="true"
+    />
+    <UIcon
+      v-else-if="icon && !trailing"
+      :name="icon"
+      class="w-4 h-4 shrink-0"
+    />
     <span v-if="label">{{ label }}</span>
     <slot />
     <UIcon v-if="icon && trailing" :name="icon" class="w-4 h-4 shrink-0" />
@@ -32,6 +43,9 @@ const props = withDefaults(
     trailing?: boolean;
     variant?: "solid" | "outline" | "ghost" | "soft";
     disabled?: boolean;
+    /** A request it started is under way: it shows a spinner and cannot be
+     *  pressed again until the request settles. */
+    loading?: boolean;
     block?: boolean;
     type?: "button" | "submit" | "reset";
   }>(),
@@ -44,6 +58,7 @@ const props = withDefaults(
     variant: "solid",
     trailing: false,
     disabled: false,
+    loading: false,
     block: false,
     type: "button",
   },
@@ -53,8 +68,11 @@ const emit = defineEmits<{
   (e: "click", event: MouseEvent): void;
 }>();
 
+/** Not pressable: disabled, or waiting on what it started. */
+const inert = computed(() => props.disabled || props.loading);
+
 const handleClick = (event: MouseEvent) => {
-  if (!props.disabled) {
+  if (!inert.value) {
     emit("click", event);
   }
 };
@@ -122,7 +140,11 @@ const computedClasses = computed(() => {
   const tone = (props.color in VARIANTS.solid ? props.color : "gray") as Tone;
   return [
     BASE,
-    props.disabled ? "opacity-50 cursor-not-allowed pointer-events-none" : "",
+    props.disabled
+      ? "opacity-50 cursor-not-allowed pointer-events-none"
+      : props.loading
+        ? "cursor-progress pointer-events-none"
+        : "",
     props.block ? "w-full" : "",
     SIZES[props.size] ?? SIZES.sm,
     VARIANTS[props.variant]?.[tone] ?? "",

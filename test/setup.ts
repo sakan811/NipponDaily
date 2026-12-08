@@ -174,9 +174,10 @@ config.global.stubs = {
     props: ["to"],
   },
   NuxtLayout: { template: "<div><slot /></div>" },
+  // Mirrors the real UButton's states: `loading` disables it and marks it busy.
   UButton: {
     template:
-      "<button :disabled=\"disabled\" :class=\"['u-button', block ? 'block' : '', color === 'primary' && variant === 'solid' ? 'bg-[var(--color-primary)]' : '', variant === 'outline' ? 'border' : '']\" @click=\"$emit('click', $event)\">{{ label }}<slot /></button>",
+      "<button :disabled=\"disabled || loading\" :aria-busy=\"loading ? 'true' : undefined\" :class=\"['u-button', block ? 'block' : '', color === 'primary' && variant === 'solid' ? 'bg-[var(--color-primary)]' : '', variant === 'outline' ? 'border' : '']\" @click=\"$emit('click', $event)\">{{ label }}<slot /></button>",
     props: [
       "disabled",
       "loading",
