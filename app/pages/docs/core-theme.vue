@@ -119,16 +119,15 @@
       gets the same complete page. It is a way in, not the whole app: a reader
       may open it daily, or never, and go straight to Explore, or to a search
       box under the word that only asks Explore for its answer. A word's own
-      page is at <code>/words/&lt;date&gt;</code>, the day it first opened; that
-      address is its permanent link, and nothing in the app lists or steps
-      through dates.
+      page is at <code>/words/&lt;date&gt;</code>, its permanent link; nothing
+      in the app lists, steps through or shows dates.
     </p>
     <p>
       The words are finite, so when they run out the front page goes round
       again: a <em>lap</em> (周) starts from the first word, the day after the
       last one, and says which lap it is on. Only the front page repeats words;
       every other page stays on the first lap, where each word has its own day,
-      and each entry says when it was first opened. The loop is intended, not a
+      and no page says when a word was first shown. The loop is intended, not a
       stopgap: the app never reaches for words outside the lists to avoid a
       repeat.
     </p>

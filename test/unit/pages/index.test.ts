@@ -91,8 +91,8 @@ describe("Index Page (Landing)", () => {
     await flushPromises();
     const lap = second.find('[data-testid="today-lap"]');
     expect(lap.text()).toContain("Lap 2");
-    expect(lap.text()).toContain("first opened");
-    expect(lap.text()).toContain("2010");
+    expect(lap.text()).not.toContain("first opened");
+    expect(lap.text()).not.toContain("2010");
   });
 
   it("shows a skeleton, not an error, while the word loads", () => {
