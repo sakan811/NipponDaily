@@ -43,12 +43,12 @@
             data-testid="today-lap"
             class="kicker text-primary-600 dark:text-primary-400"
           >
-            Lap {{ payload.lap }} (<span lang="ja">周</span>) · first opened
-            {{ formatLongDate(payload.entry.date) }}
+            {{ payload.entry.level }} · Lap {{ payload.lap }} (<span lang="ja"
+              >周</span
+            >)
           </p>
           <p v-else class="kicker text-primary-600 dark:text-primary-400">
-            {{ payload.entry.level }} ·
-            {{ formatLongDate(payload.entry.date) }}
+            {{ payload.entry.level }}
           </p>
           <div class="mt-3 flex flex-wrap items-end gap-x-5 gap-y-1">
             <span
@@ -353,7 +353,6 @@ import { useRoute, useRouter } from "#app";
 import { useDailyWord } from "../composables/useDailyWord";
 import { usePageSeo } from "../composables/usePageSeo";
 import { explorePath, shareImagePath, wordTitle } from "../utils/seo";
-import { formatLongDate } from "../utils/date";
 import { japaneseRuns } from "../utils/japanese";
 import { isJlptLevel, JLPT_LEVELS, JLPT_RANGE } from "~~/shared/jlpt";
 import { filtersFromQuery } from "~~/shared/explore-query";

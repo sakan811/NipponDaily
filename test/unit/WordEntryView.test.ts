@@ -151,8 +151,8 @@ describe("WordEntryView", () => {
     ]);
   });
 
-  it("formats the date in a fixed calendar, not the reader's timezone", () => {
-    expect(render().text()).toContain("Saturday, October 3, 2026");
+  it("does not say when the word was first opened", () => {
+    expect(render().text()).not.toMatch(/first opened|October 3, 2026/i);
   });
 
   it("lays out the morphemes left to right with plus signs between", () => {

@@ -78,10 +78,6 @@
                 class="mt-1 block text-sm text-stone-600 dark:text-stone-400 font-body-serif"
                 >{{ w.meaning }}</span
               >
-              <span
-                class="mt-1 block text-xs text-stone-600 dark:text-stone-400"
-                >{{ formatLongDate(w.date) }}</span
-              >
             </NuxtLink>
           </li>
         </ul>
@@ -148,7 +144,6 @@ import WordFilters from "../components/WordFilters.vue";
 import PageHero from "../components/PageHero.vue";
 import { useExplore } from "../composables/useExplore";
 import { usePageSeo } from "../composables/usePageSeo";
-import { formatLongDate } from "../utils/date";
 import { STRATUM_DOT } from "../utils/stratum";
 import {
   activeFilterKeys,

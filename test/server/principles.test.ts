@@ -139,3 +139,21 @@ describe("No reader data", () => {
     expect(readers).toEqual(["server/middleware/rate-limit.ts"]);
   });
 });
+
+describe("No calendar of words", () => {
+  // The app has no calendar and no page of dates (Core theme): a word's date is
+  // its address, not something a page tells the reader.
+  const pages = APP.filter((f) => !f.startsWith("app/pages/docs/"));
+
+  it("never says when a word was first opened, shown or seen", () => {
+    expect(
+      offenders(pages, /first\s+(?:opened|shown|showed|appeared|seen)/i),
+    ).toEqual([]);
+  });
+
+  it("never prints an entry's date or formats one for display", () => {
+    expect(
+      offenders(pages, /\{\{[^}]*\.date\b[^}]*\}\}|formatLongDate/),
+    ).toEqual([]);
+  });
+});

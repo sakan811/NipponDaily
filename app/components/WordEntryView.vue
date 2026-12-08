@@ -2,9 +2,6 @@
   <article data-testid="word-entry" class="space-y-10">
     <!-- The word: what it is and what it means, then its data at a glance -->
     <header class="space-y-4">
-      <p class="kicker text-primary-600 dark:text-primary-400">
-        First opened {{ formatLongDate(entry.date) }}
-      </p>
       <div class="flex flex-wrap items-end gap-x-6 gap-y-2">
         <h1
           data-testid="word-term"
@@ -564,7 +561,6 @@
 import { computed, ref, watch } from "vue";
 import HintList from "./HintList.vue";
 import JumpNav from "./JumpNav.vue";
-import { formatLongDate } from "../utils/date";
 import { japaneseRuns } from "../utils/japanese";
 import { PITCH_TYPES, moraeOf, pitchContour, pitchType } from "../utils/pitch";
 import { explorePath, kanjiPath, partPath } from "../utils/seo";
