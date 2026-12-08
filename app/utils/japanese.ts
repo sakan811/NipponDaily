@@ -1,8 +1,8 @@
-/** Han, Hiragana and Katakana by Unicode script: wider than `KANJI_CHARS` in
- *  shared/japanese.ts on purpose (CJK extensions and 々 also read as Japanese
- *  text in a run, so they carry lang="ja"). */
-const JAPANESE_CLASS =
-  "[\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}]";
+/** Han, Hiragana and Katakana by Unicode script extension: wider than
+ *  `KANJI_CHARS` in shared/japanese.ts on purpose (CJK extensions, 々, the
+ *  long-vowel mark ー, the dakuten marks and 、。 also read as Japanese text in
+ *  a run, so they carry lang="ja"). */
+const JAPANESE_CLASS = "[\\p{scx=Han}\\p{scx=Hiragana}\\p{scx=Katakana}]";
 const RUN = new RegExp(`(${JAPANESE_CLASS}+)`, "u");
 const STARTS_JAPANESE = new RegExp(`^${JAPANESE_CLASS}`, "u");
 

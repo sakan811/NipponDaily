@@ -5,7 +5,7 @@
     >
       <NuxtLink
         :to="SECTION_PATHS.parts"
-        class="inline-flex items-center gap-1.5 text-sm text-stone-600 dark:text-stone-400 hover:text-primary-600 dark:hover:text-primary-400 mb-8"
+        class="tap-row gap-1.5 text-sm text-stone-600 dark:text-stone-400 hover:text-primary-600 dark:hover:text-primary-400 mb-8"
       >
         <UIcon name="i-heroicons-arrow-left" class="w-4 h-4" />
         All parts
@@ -61,14 +61,16 @@
               >
                 <NuxtLink
                   :to="`/words/${use.word.date}`"
-                  class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+                  class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 touch:min-h-11 touch:items-center hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
                 >
-                  <span class="text-2xl font-serif font-bold">{{
+                  <span lang="ja" class="text-2xl font-serif font-bold">{{
                     use.word.term
                   }}</span>
-                  <span class="text-primary-600 dark:text-primary-400">{{
-                    use.word.kana
-                  }}</span>
+                  <span
+                    lang="ja"
+                    class="text-primary-600 dark:text-primary-400"
+                    >{{ use.word.kana }}</span
+                  >
                   <span class="text-sm text-stone-600 dark:text-stone-400">{{
                     use.word.meaning
                   }}</span>
@@ -78,20 +80,22 @@
                 >
                   <template v-for="(p, i) in use.parts" :key="i">
                     <span v-if="i > 0" aria-hidden="true">+</span>
-                    <span v-if="p === part.text" class="font-bold">{{
+                    <span v-if="p === part.text" lang="ja" class="font-bold">{{
                       p
                     }}</span>
                     <NuxtLink
                       v-else
                       :to="partPath(p)"
-                      class="hover:text-primary-600 dark:hover:text-primary-400 underline decoration-dotted"
+                      lang="ja"
+                      class="tap-target touch:inline-flex touch:items-center touch:justify-center hover:text-primary-600 dark:hover:text-primary-400 underline decoration-dotted"
                       >{{ p }}</NuxtLink
                     >
                   </template>
                   <span>
                     · here “{{ use.meaning }}”
                     <template v-if="use.base && use.base !== use.reading">
-                      (from {{ use.base }})</template
+                      (from <span lang="ja">{{ use.base }}</span
+                      >)</template
                     >
                     <template v-if="use.irregular">
                       — not one of its usual readings</template
@@ -109,7 +113,7 @@
           aria-labelledby="also-heading"
         >
           <h2 id="also-heading" class="section-title">
-            Also written with {{ part.text }}
+            Also written with <span lang="ja">{{ part.text }}</span>
           </h2>
           <p class="text-sm text-stone-600 dark:text-stone-400 max-w-2xl">
             These words contain the character in their spelling but show no
@@ -120,12 +124,14 @@
             <li v-for="w in part.alsoIn" :key="w.date">
               <NuxtLink
                 :to="`/words/${w.date}`"
-                class="season-chip season-card inline-block px-3 py-1"
+                class="season-chip season-card tap-target inline-block px-3 py-1"
               >
-                <span class="font-serif text-lg">{{ w.term }}</span>
-                <span class="ml-2 text-xs text-stone-600 dark:text-stone-400">{{
-                  w.kana
-                }}</span>
+                <span lang="ja" class="font-serif text-lg">{{ w.term }}</span>
+                <span
+                  lang="ja"
+                  class="ml-2 text-xs text-stone-600 dark:text-stone-400"
+                  >{{ w.kana }}</span
+                >
               </NuxtLink>
             </li>
           </ul>

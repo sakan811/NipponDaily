@@ -22,7 +22,7 @@
         </header>
 
         <p v-if="number" class="book-chapter">
-          <span class="book-chapter-kanji" aria-hidden="true"
+          <span class="book-chapter-kanji" lang="ja" aria-hidden="true"
             >第{{ kanjiNumeral(number) }}章</span
           >
           <span class="kicker">Chapter {{ number }}</span>
@@ -378,7 +378,7 @@ h1 {
 }
 .book-foot .kicker {
   display: flex;
-  opacity: 0.55;
+  opacity: 0.8;
 }
 .book-next {
   text-align: right;
@@ -394,7 +394,7 @@ h1 {
 .book-folio {
   font-family: var(--font-serif);
   font-size: 0.9rem;
-  opacity: 0.6;
+  opacity: 0.8;
 }
 .book-folio::before,
 .book-folio::after {

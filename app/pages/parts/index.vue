@@ -11,7 +11,7 @@
         :error="error"
         columns="grid-cols-2 sm:grid-cols-3 md:grid-cols-4"
         recurring-title="Seen in more than one word"
-        recurring-empty="No part has turned up twice yet — check back as more words open."
+        recurring-empty="No part has turned up in more than one word yet."
         recurring-testid="parts-recurring"
         once-title="Seen once so far"
         once-testid="parts-once"
@@ -31,6 +31,7 @@
           >
             <span class="flex items-baseline justify-between gap-2">
               <span
+                lang="ja"
                 class="text-3xl font-serif font-bold text-stone-900 dark:text-white"
                 >{{ part.text }}</span
               >
@@ -39,6 +40,7 @@
               >
             </span>
             <span
+              lang="ja"
               class="mt-1 block text-sm text-primary-600 dark:text-primary-400"
               >{{ part.readings.join(" · ") }}</span
             >
@@ -49,6 +51,7 @@
           <NuxtLink
             :to="partPath(part.text)"
             data-testid="part-link"
+            lang="ja"
             class="season-chip season-card inline-flex items-center justify-center px-3 py-1 font-serif text-lg tap-target"
             >{{ part.text }}</NuxtLink
           >

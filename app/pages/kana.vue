@@ -101,7 +101,7 @@
                   <p
                     class="text-xs leading-relaxed text-stone-600 dark:text-stone-400"
                   >
-                    {{ entry.hiraganaMnemonic }}
+                    <JaText :text="entry.hiraganaMnemonic" />
                   </p>
                 </div>
 
@@ -119,7 +119,7 @@
                   <p
                     class="text-xs leading-relaxed text-stone-600 dark:text-stone-400"
                   >
-                    {{ entry.katakanaMnemonic }}
+                    <JaText :text="entry.katakanaMnemonic" />
                   </p>
                 </div>
               </div>
@@ -152,15 +152,15 @@
             >
               <div class="space-y-2">
                 <h3 class="font-serif font-bold text-stone-900 dark:text-white">
-                  {{ group.title }}
+                  <JaText :text="group.title" />
                 </h3>
                 <p
                   class="text-sm leading-relaxed text-stone-600 dark:text-stone-400"
                 >
-                  {{ group.description }}
+                  <JaText :text="group.description" />
                 </p>
                 <p class="text-xs text-stone-600 dark:text-stone-400 italic">
-                  {{ group.example }}
+                  <JaText :text="group.example" />
                 </p>
               </div>
             </EmaPlaque>
@@ -197,6 +197,7 @@
           />
           <UButton
             label="Explore the Words"
+            class="touch:min-h-11"
             :to="SECTION_PATHS.explore"
             color="gray"
             variant="ghost"
@@ -216,6 +217,7 @@ import { usePageSeo } from "../composables/usePageSeo";
 import { explorePath } from "../utils/seo";
 import EmaPlaque from "../components/EmaPlaque.vue";
 import OmamoriCharm from "../components/OmamoriCharm.vue";
+import JaText from "../components/JaText.vue";
 import { KANA_ROWS, DAKUTEN_GROUPS, DIGRAPH_GROUPS } from "../data/kana-guide";
 
 const kanaRows = KANA_ROWS;
