@@ -33,6 +33,12 @@
           class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
           >how we check it</NuxtLink
         >
+        ·
+        <NuxtLink
+          to="/docs/reading"
+          class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
+          >reading a word page</NuxtLink
+        >
       </p>
     </template>
   </UFooter>

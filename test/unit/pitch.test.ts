@@ -14,6 +14,15 @@ describe("moraeOf", () => {
   });
 });
 
+describe("moraeOf against MORA_NOTE", () => {
+  it("counts きゃ as one beat and ん, っ, ー as one each", () => {
+    expect(moraeOf("きゃ")).toHaveLength(1);
+    expect(moraeOf("ん")).toHaveLength(1);
+    expect(moraeOf("っ")).toHaveLength(1);
+    expect(moraeOf("ー")).toHaveLength(1);
+  });
+});
+
 describe("pitchContour", () => {
   it("is low then high for a flat word", () => {
     expect(pitchContour(3, 0)).toEqual([false, true, true]);

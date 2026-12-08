@@ -4,7 +4,13 @@
       <PageHero kicker="Patterns" title="What the vocabulary is made of">
         The same entries, counted across words instead of read one at a time:
         which layer of the vocabulary they come from, how the JLPT levels
-        differ, and which processes keep turning up together.
+        differ, and which processes keep turning up together. New to the terms?
+        See
+        <NuxtLink
+          to="/docs/reading#layers"
+          class="underline hover:text-primary-600 dark:hover:text-primary-400"
+          >Reading a word page</NuxtLink
+        >.
       </PageHero>
 
       <TrendingFallback
@@ -45,7 +51,7 @@
             <span
               :class="['inline-block h-2.5 w-2.5 rounded-sm', STRATUM_DOT[key]]"
             />
-            {{ layerName(key) }}
+            <JaText :text="layerName(key)" />
           </li>
         </ul>
 
@@ -67,9 +73,9 @@
               <NuxtLink
                 :to="f.to"
                 class="tap-row font-semibold text-primary-600 dark:text-primary-400 hover:underline"
-                >{{ f.lead }}</NuxtLink
-              >
-              {{ f.rest }}
+                ><JaText :text="f.lead"
+              /></NuxtLink>
+              <JaText :text="f.rest" />
             </li>
           </ul>
         </section>
@@ -94,8 +100,8 @@
                 <span class="flex items-baseline justify-between gap-3 text-sm">
                   <span
                     class="group-hover:text-primary-600 dark:group-hover:text-primary-400"
-                    >{{ layerName(s.value) }}</span
-                  >
+                    ><JaText :text="layerName(s.value)"
+                  /></span>
                   <span class="tabular-nums text-stone-600 dark:text-stone-400"
                     >{{ s.count }} ·
                     {{ percentText(s.count, patterns.total) || "0%" }}</span
@@ -107,6 +113,11 @@
                     :style="{ width: width(s.count, maxStratum) }"
                   />
                 </span>
+                <span
+                  data-testid="pattern-stratum-description"
+                  class="mt-0.5 block text-xs text-stone-600 dark:text-stone-400"
+                  >{{ layerDescription(s.value) }}</span
+                >
               </NuxtLink>
             </li>
           </ul>
@@ -150,9 +161,9 @@
                     :style="{ width: seg.width }"
                   />
                 </span>
-                <span class="hint mt-1 block">{{
-                  shares(row.byStratum, row.count)
-                }}</span>
+                <span class="hint mt-1 block"
+                  ><JaText :text="shares(row.byStratum, row.count)"
+                /></span>
               </NuxtLink>
             </li>
           </ul>
@@ -166,7 +177,7 @@
           <p
             class="text-stone-600 dark:text-stone-400 font-body-serif max-w-2xl"
           >
-            How many words carry each process tag. A word can carry several, so
+            How many words carry each process. A word can carry several, so
             these add up to more than the number of words. The colours show
             which layers the process turns up in.
           </p>
@@ -205,9 +216,9 @@
                   class="mt-0.5 block text-xs text-stone-600 dark:text-stone-400"
                   >{{ WORD_PROCESSES[row.value].description }}</span
                 >
-                <span class="hint mt-0.5 block">{{
-                  shares(row.byStratum, row.count)
-                }}</span>
+                <span class="hint mt-0.5 block"
+                  ><JaText :text="shares(row.byStratum, row.count)"
+                /></span>
               </NuxtLink>
             </li>
           </ul>
@@ -241,7 +252,7 @@
                   >{{ pair.count }} words</span
                 >
               </p>
-              <p class="mt-1 text-sm font-serif">
+              <p lang="ja" class="mt-1 text-sm font-serif">
                 <NuxtLink
                   v-for="(ex, i) in pair.examples"
                   :key="ex.date"
@@ -286,14 +297,14 @@
                 <NuxtLink
                   :to="combinationPath(combo)"
                   class="tap-row font-semibold hover:text-primary-600 dark:hover:text-primary-400"
-                  >{{ combinationLabel(combo) }}</NuxtLink
-                >
+                  ><JaText :text="combinationLabel(combo)"
+                /></NuxtLink>
                 <span
                   class="tabular-nums text-sm text-stone-600 dark:text-stone-400"
                   >{{ combo.count }} words</span
                 >
               </p>
-              <p class="mt-1 text-sm font-serif">
+              <p lang="ja" class="mt-1 text-sm font-serif">
                 <NuxtLink
                   v-for="(ex, i) in combo.examples"
                   :key="ex.date"
@@ -337,7 +348,7 @@
           <ul data-testid="rendaku-voiced" class="space-y-5">
             <li v-for="sound in patterns.rendaku.voiced" :key="sound.from">
               <p class="flex items-baseline justify-between gap-3">
-                <span class="font-serif text-xl font-bold"
+                <span lang="ja" class="font-serif text-xl font-bold"
                   >{{ sound.from }} → {{ sound.to }}</span
                 >
                 <span
@@ -385,16 +396,10 @@
             class="season-box season-surface px-4 py-3"
           >
             <p class="font-semibold">
-              <template v-for="(run, i) in japaneseRuns(group.title)" :key="i"
-                ><span v-if="run.ja" lang="ja">{{ run.text }}</span
-                ><template v-else>{{ run.text }}</template></template
-              >
+              <JaText :text="group.title" />
             </p>
             <p class="text-sm text-stone-600 dark:text-stone-400">
-              <template v-for="(run, i) in japaneseRuns(group.note)" :key="i"
-                ><span v-if="run.ja" lang="ja">{{ run.text }}</span
-                ><template v-else>{{ run.text }}</template></template
-              >
+              <JaText :text="group.note" />
             </p>
             <ul class="mt-2 space-y-1 text-sm">
               <li
@@ -449,7 +454,7 @@
               />
               <NuxtLink
                 :to="explorePath({ pitch: [p] })"
-                class="underline hover:text-primary-600 dark:hover:text-primary-400"
+                class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
                 >{{ PITCH_TYPES[p].label }}</NuxtLink
               >
             </li>
@@ -457,7 +462,7 @@
           <ul data-testid="pattern-pitch" class="space-y-3">
             <li v-for="row in patterns.pitch" :key="row.value">
               <span class="flex items-baseline justify-between gap-3 text-sm">
-                <span>{{ layerName(row.value) }}</span>
+                <span><JaText :text="layerName(row.value)" /></span>
                 <span class="tabular-nums text-stone-600 dark:text-stone-400"
                   >{{ row.words }} words</span
                 >
@@ -476,7 +481,9 @@
                   :style="{ width: pitchWidth(row, p) }"
                 />
               </span>
-              <span class="hint mt-1 block">{{ pitchBreakdown(row) }}</span>
+              <span class="hint mt-1 block"
+                ><JaText :text="pitchBreakdown(row)"
+              /></span>
             </li>
           </ul>
         </section>
@@ -583,6 +590,7 @@
             >
               <p class="flex flex-wrap items-baseline justify-between gap-2">
                 <span
+                  lang="ja"
                   class="text-xl font-serif font-bold text-primary-600 dark:text-primary-400"
                   >{{ g.reading }}</span
                 >
@@ -600,10 +608,11 @@
                 >
                   <NuxtLink
                     :to="`/words/${w.date}`"
+                    lang="ja"
                     class="font-serif text-lg text-stone-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400"
                     >{{ w.term }}</NuxtLink
                   >
-                  <span class="text-stone-600 dark:text-stone-400">{{
+                  <span lang="ja" class="text-stone-600 dark:text-stone-400">{{
                     w.pitch
                       ? w.pitch.map((a) => markFall(g.reading, a)).join(", ")
                       : "no accent shown"
@@ -639,7 +648,7 @@
 <script setup lang="ts">
 import { JLPT_RANGE } from "~~/shared/jlpt";
 import { SECTION_PATHS } from "~~/shared/nav";
-import { japaneseRuns } from "../utils/japanese";
+import JaText from "../components/JaText.vue";
 import AppShell from "../components/AppShell.vue";
 import { computed, ref } from "vue";
 import JumpNav from "../components/JumpNav.vue";
@@ -655,7 +664,11 @@ import { STRATUM_DOT } from "../utils/stratum";
 import { wordNoun } from "~~/shared/count";
 import { percentText } from "~~/shared/catalogue";
 import { PATTERN_PREVIEW_GROUPS, PATTERN_PREVIEW_ROWS } from "~~/shared/limits";
-import { WORD_PROCESSES, WORD_STRATA } from "~~/shared/word-labels";
+import {
+  STRATUM_UNSTATED,
+  WORD_PROCESSES,
+  WORD_STRATA,
+} from "~~/shared/word-labels";
 import { PITCH_TYPES, markFall } from "../utils/pitch";
 import type { PitchType } from "../utils/pitch";
 import type {
@@ -684,8 +697,14 @@ const STRATUM_KEYS: StratumKey[] = [
 
 const layerName = (key: StratumKey): string =>
   key === "unstated"
-    ? "Not stated"
+    ? STRATUM_UNSTATED.label
     : `${WORD_STRATA[key].native} ${WORD_STRATA[key].label}`;
+
+/** What a layer is, from the same table the word page explains it with. */
+const layerDescription = (key: StratumKey): string =>
+  key === "unstated"
+    ? STRATUM_UNSTATED.description
+    : WORD_STRATA[key].description;
 
 /** "Compound + Rendaku + 和語 Native Japanese" */
 const combinationLabel = (c: TagCombination): string =>

@@ -77,6 +77,30 @@ export const PITCH_TYPES: Record<PitchType, { label: string; hint: string }> = {
   },
 };
 
+/** What a mora is, in the terms `moraeOf` counts by. */
+export const MORA_NOTE =
+  "A mora is one beat of the word, the unit pitch is counted in. Most kana are one beat each; a small ゃ, ゅ, ょ or ぁ joins the kana before it (きゃ is one beat), while ん, っ and the long-vowel mark ー each count as a beat of their own.";
+
+/** Where the pitch falls, named by the mora itself: "falls after と (beat 2)". */
+export function fallText(morae: readonly string[], accent: number): string {
+  return `falls after ${morae[accent - 1] ?? ""} (beat ${accent})`;
+}
+
+/** The diagram as words, for a screen reader: each mora high or low, then
+ *  where it falls. Read off the same contour the diagram draws. */
+export function spokenPitch(
+  morae: readonly string[],
+  contour: readonly boolean[],
+  accent: number,
+): string {
+  const beats = morae
+    .map((m, i) => `${m} ${contour[i] ? "high" : "low"}`)
+    .join(", ");
+  return accent === 0
+    ? `${beats}; it does not fall`
+    : `${beats}; ${fallText(morae, accent)}`;
+}
+
 /** A reading with ↓ after the mora where the pitch falls (は↓し; no ↓ when it
  *  never falls), the way the entry page marks it, in plain text. */
 export function markFall(kana: string, accent: number): string {
