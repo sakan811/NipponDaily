@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
-import { ref } from "vue";
+import { reactive, ref } from "vue";
 import { useRoute, useRouter } from "#app";
 import IndexPage from "~/app/pages/index.vue";
 import { WORD_ENTRIES } from "~~/shared/words";
@@ -297,5 +297,43 @@ describe("Index Page (Landing)", () => {
     const wrapper = mount(IndexPage);
     await flushPromises();
     expect(wrapper.text()).toContain("There is no N5 word yet.");
+  });
+  it("drops the skeleton once the word has loaded, on any lap", async () => {
+    const wrapper = mount(IndexPage);
+    await flushPromises();
+    expect(wrapper.find('[data-testid="today-term"]').exists()).toBe(true);
+    expect(wrapper.find('[aria-busy="true"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="today-lap-help"]').exists()).toBe(false);
+
+    (global as any).$fetch.mockResolvedValue({
+      ...payload,
+      data: { ...payload.data, lap: 2 },
+    });
+    const second = mount(IndexPage);
+    await flushPromises();
+    expect(second.find('[data-testid="today-lap-help"]').exists()).toBe(true);
+    expect(second.find('[aria-busy="true"]').exists()).toBe(false);
+  });
+
+  it("shows the skeleton, not the last level's word, while a new level loads", async () => {
+    const route = reactive({ path: "/", query: {} as Record<string, string> });
+    vi.mocked(useRoute).mockReturnValue(route as any);
+    const wrapper = mount(IndexPage);
+    await flushPromises();
+    expect(wrapper.find('[data-testid="today-term"]').text()).toBe(entry.term);
+
+    let answer!: (value: unknown) => void;
+    (global as any).$fetch.mockReturnValue(
+      new Promise((resolve) => (answer = resolve)),
+    );
+    route.query = { level: "N3" };
+    await flushPromises();
+    expect(wrapper.find('[data-testid="today-term"]').exists()).toBe(false);
+    expect(wrapper.find('[aria-busy="true"]').exists()).toBe(true);
+
+    answer(payload);
+    await flushPromises();
+    expect(wrapper.find('[data-testid="today-term"]').exists()).toBe(true);
+    expect(wrapper.find('[aria-busy="true"]').exists()).toBe(false);
   });
 });

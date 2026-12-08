@@ -32,66 +32,69 @@
           @retry="refresh()"
         />
 
-        <NuxtLink
-          v-else-if="payload"
-          :to="`/words/${payload.entry.date}`"
-          data-testid="today-word"
-          class="group season-box block border border-stone-300 dark:border-stone-700 bg-white/80 dark:bg-stone-900/60 p-6 sm:p-8 hover:border-primary-500 transition-colors"
-        >
+        <!-- A level change keeps the old word until the new one arrives, so the
+             card waits for `loading` too: a stale word never sits under the new level. -->
+        <template v-else-if="payload && !loading">
+          <NuxtLink
+            :to="`/words/${payload.entry.date}`"
+            data-testid="today-word"
+            class="group season-box block border border-stone-300 dark:border-stone-700 bg-white/80 dark:bg-stone-900/60 p-6 sm:p-8 hover:border-primary-500 transition-colors"
+          >
+            <p
+              v-if="payload.lap > 1"
+              data-testid="today-lap"
+              class="kicker text-primary-600 dark:text-primary-400"
+            >
+              {{ payload.entry.level }} · Lap {{ payload.lap }} (<span lang="ja"
+                >周</span
+              >)
+            </p>
+            <p v-else class="kicker text-primary-600 dark:text-primary-400">
+              {{ payload.entry.level }}
+            </p>
+            <div class="mt-3 flex flex-wrap items-end gap-x-5 gap-y-1">
+              <span
+                data-testid="today-term"
+                lang="ja"
+                class="text-5xl sm:text-6xl font-serif font-bold text-stone-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors leading-none"
+                >{{ payload.entry.term }}</span
+              >
+              <span
+                lang="ja"
+                class="text-xl sm:text-2xl font-serif text-primary-600 dark:text-primary-400 pb-0.5"
+                >{{ payload.entry.kana }}</span
+              >
+            </div>
+            <p class="mt-2 text-stone-600 dark:text-stone-400 font-body-serif">
+              {{ payload.entry.meaning }}
+            </p>
+            <p
+              v-if="payload.entry.headline"
+              class="mt-4 text-lg sm:text-xl font-serif italic leading-snug text-stone-800 dark:text-stone-200"
+            >
+              <JaText :text="payload.entry.headline" />
+            </p>
+            <p
+              class="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary-600 dark:text-primary-400"
+            >
+              Read how it's built
+              <UIcon name="i-heroicons-arrow-right" class="w-4 h-4" />
+            </p>
+          </NuxtLink>
           <p
             v-if="payload.lap > 1"
-            data-testid="today-lap"
-            class="kicker text-primary-600 dark:text-primary-400"
+            data-testid="today-lap-help"
+            class="hint mt-2"
           >
-            {{ payload.entry.level }} · Lap {{ payload.lap }} (<span lang="ja"
-              >周</span
-            >)
-          </p>
-          <p v-else class="kicker text-primary-600 dark:text-primary-400">
-            {{ payload.entry.level }}
-          </p>
-          <div class="mt-3 flex flex-wrap items-end gap-x-5 gap-y-1">
-            <span
-              data-testid="today-term"
-              lang="ja"
-              class="text-5xl sm:text-6xl font-serif font-bold text-stone-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors leading-none"
-              >{{ payload.entry.term }}</span
+            Every word has had its day, so the front page has started again from
+            the first.
+            <NuxtLink
+              to="/docs/reading#lap"
+              class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
+              >What a lap is</NuxtLink
             >
-            <span
-              lang="ja"
-              class="text-xl sm:text-2xl font-serif text-primary-600 dark:text-primary-400 pb-0.5"
-              >{{ payload.entry.kana }}</span
-            >
-          </div>
-          <p class="mt-2 text-stone-600 dark:text-stone-400 font-body-serif">
-            {{ payload.entry.meaning }}
           </p>
-          <p
-            v-if="payload.entry.headline"
-            class="mt-4 text-lg sm:text-xl font-serif italic leading-snug text-stone-800 dark:text-stone-200"
-          >
-            <JaText :text="payload.entry.headline" />
-          </p>
-          <p
-            class="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary-600 dark:text-primary-400"
-          >
-            Read how it's built
-            <UIcon name="i-heroicons-arrow-right" class="w-4 h-4" />
-          </p>
-        </NuxtLink>
-        <p
-          v-if="payload && payload.lap > 1"
-          data-testid="today-lap-help"
-          class="hint mt-2"
-        >
-          Every word has had its day, so the front page has started again from
-          the first.
-          <NuxtLink
-            to="/docs/reading#lap"
-            class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
-            >What a lap is</NuxtLink
-          >
-        </p>
+        </template>
 
         <div v-else class="space-y-3" aria-busy="true">
           <USkeleton class="h-4 w-40" />
