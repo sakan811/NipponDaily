@@ -1,6 +1,8 @@
 <template>
   <AppShell>
-    <div class="relative z-10 container mx-auto px-4 max-w-5xl py-16 flex-1">
+    <div
+      class="relative z-10 container mx-auto page-gutter max-w-5xl py-16 flex-1"
+    >
       <PageHero kicker="Explore" title="Find words by how they're built">
         Search every word that has opened, then narrow by JLPT level, layer of
         the vocabulary, the process that shaped it or part of speech. Pick as

@@ -1,7 +1,7 @@
 <template>
   <AppShell>
     <div
-      class="relative z-10 container mx-auto px-4 max-w-6xl py-8 sm:py-12 flex-1 lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-12"
+      class="relative z-10 container mx-auto page-gutter max-w-6xl py-8 sm:py-12 flex-1 lg:grid lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-12"
     >
       <details class="docs-menu lg:hidden">
         <summary>Contents</summary>

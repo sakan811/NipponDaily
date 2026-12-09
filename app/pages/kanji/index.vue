@@ -1,6 +1,8 @@
 <template>
   <AppShell>
-    <div class="relative z-10 container mx-auto px-4 max-w-5xl py-16 flex-1">
+    <div
+      class="relative z-10 container mx-auto page-gutter max-w-5xl py-16 flex-1"
+    >
       <GroupedIndex
         kicker="The Kanji"
         title="The characters the words are written with"

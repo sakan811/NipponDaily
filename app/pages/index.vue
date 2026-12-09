@@ -1,7 +1,7 @@
 <template>
   <AppShell>
     <div
-      class="relative z-10 container mx-auto px-4 max-w-6xl py-16 sm:py-24 flex-1"
+      class="relative z-10 container mx-auto page-gutter max-w-6xl py-16 sm:py-24 flex-1"
     >
       <!-- Hero -->
       <div class="text-center max-w-3xl mx-auto space-y-6">
