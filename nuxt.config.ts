@@ -12,7 +12,7 @@ import { STORAGE_KEYS } from "./shared/storage-keys";
 // The site's faces, served from the app itself; no request goes to a third
 // party. Outfit comes from @fontsource (two Latin slices a weight). The two
 // Japanese faces are our own subsets, cut to the characters the app can show
-// and split into a few chunks (scripts/build-web-fonts.mjs, `pnpm
+// and split into chunks (scripts/build-web-fonts.mjs, `pnpm
 // assets:web-fonts`), because @fontsource's slices for them are some 480 rules
 // the browser must parse before it paints. Weights match what the markup uses.
 const FONT_CSS = [

@@ -175,7 +175,7 @@
           index="07"
           title="Learn with no cards"
           component="pages/learn.vue"
-          trigger="The level picked on the Learn page (or the Explore filters a link brought) has no word that has opened yet. The page says so and offers every word instead; it never fills the deck with an upcoming word."
+          trigger="The level picked on the Learn page (or the Explore filters a link brought) has no word that has opened yet. The page says so and offers every word instead; it never fills the deck with an upcoming word. When Reading faces up and every word in the deck is spelled in kana alone, it says so instead and suggests another side or level."
         />
         <div
           class="border border-stone-300 dark:border-stone-800 season-box bg-white dark:bg-stone-900 p-5 space-y-3 font-body-serif text-stone-600 dark:text-stone-400"

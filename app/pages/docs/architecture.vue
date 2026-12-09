@@ -28,7 +28,7 @@
       <li>
         <strong>Nothing about a reader is stored by the app.</strong>
         No accounts, and no request to a third party: the fonts are served from
-        the app, cut at build time to the characters it can show. The server
+        the app, the Japanese ones cut to the characters it can show. The server
         sees a request only to answer it. The rate limiter counts addresses in
         process memory only and writes them nowhere (<NuxtLink to="/docs/api"
           >API</NuxtLink
@@ -251,7 +251,7 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       plugin turns a long public <code>cache-control</code> that
       <code>nuxt.config.ts</code> gives <code>/audio</code>,
       <code>/light</code> and <code>/dark</code> into <code>no-store</code> on
-      anything that is not a success, so a proxy never keeps a missing file.
+      an error, so a proxy never keeps a missing file.
     </p>
     <p>
       A day that has already passed is the one exception: its page, and its

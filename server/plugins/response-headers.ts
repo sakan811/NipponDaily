@@ -4,7 +4,7 @@ import { SECURITY_HEADERS } from "~~/shared/endpoints";
  * Headers for every response, whatever route or file made it, including
  * errors, the in-process response cache's hits and the build's files: the
  * security headers, no `x-powered-by`, and no long public `cache-control` on
- * anything that is not a success. `nuxt.config.ts` gives `/audio`, `/light`
+ * an error. `nuxt.config.ts` gives `/audio`, `/light`
  * and `/dark` a long one before the file is looked up, so a missing file
  * would otherwise be kept by a proxy for as long as a real one.
  */

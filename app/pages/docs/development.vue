@@ -55,7 +55,10 @@ pnpm dev          # http://localhost:3000</code></pre>
       Fight Mode. A self-hosted build runs behind a Cloudflare Tunnel, with
       <code>PRERENDER_PAST_DAYS</code> set (see
       <NuxtLink to="/docs/development#environment">Environment</NuxtLink>), then
-      <code>pnpm build</code> and <code>pnpm start</code>.
+      <code>pnpm build</code> and <code>pnpm start</code>. If the tunnel reaches
+      the app directly, set <code>NUXT_TRUST_CF_CONNECTING_IP</code> too; a
+      proxy in between that puts the visitor's address in
+      <code>X-Forwarded-For</code> needs no setting.
     </p>
 
     <h2>Commands</h2>
@@ -213,8 +216,8 @@ pnpm dev          # http://localhost:3000</code></pre>
         <code>principles</code>: the principles no other test sees. Nothing
         leaves the app (no other origin, script, frame, download, beacon or
         server write) and no reader data (no cookie, no storage but the named
-        <code>localStorage</code> keys, no address read but by the rate
-        limiter).
+        <code>localStorage</code> keys, no address read but by the rate limiter,
+        and no other request header but by the response cache).
       </li>
       <li>
         <code>server-only-modules</code>: the import rule's list in
@@ -297,7 +300,13 @@ pnpm dev          # http://localhost:3000</code></pre>
         word page uses; <NuxtLink to="/docs/learning">Learning</NuxtLink> what a
         learner can do with the app;
         <NuxtLink to="/docs/authoring">Adding and fixing words</NuxtLink> the
-        procedures; this chapter setup, commands and tests.
+        procedures; <NuxtLink to="/docs/seasons">Seasons</NuxtLink> the dates
+        and controls of each season;
+        <NuxtLink to="/docs/color-palette">Colour and shape</NuxtLink> the
+        palettes; <NuxtLink to="/docs/error-states">Error states</NuxtLink>
+        every empty or failed state;
+        <NuxtLink to="/docs/features">Core features</NuxtLink> what a reader
+        gets; this chapter setup, commands and tests.
       </li>
       <li>
         <strong>Facts live in code.</strong> Attribution is

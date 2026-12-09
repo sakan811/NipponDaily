@@ -66,9 +66,10 @@
       Dates are JST (<code>shared/jst.ts</code>). <code>todayJst()</code> shifts
       UTC to the date in Japan, so a new word opens at midnight there. With no
       <code>date</code>, <code>GET /api/daily-word</code> serves today's word:
-      it always has one and never serves a word that has not opened. An explicit
-      <code>date</code> serves that day's word; when each request fails is in
-      <NuxtLink to="/docs/api">API</NuxtLink>.
+      it always has one and never serves a word that has not opened. After the
+      catalogue's last day the words repeat from the first, in order, the same
+      for every reader. An explicit <code>date</code> serves that day's word;
+      when each request fails is in <NuxtLink to="/docs/api">API</NuxtLink>.
     </p>
     <p>
       A reader who studies one level can ask for
