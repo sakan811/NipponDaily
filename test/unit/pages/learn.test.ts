@@ -78,11 +78,12 @@ describe("Learn Page (/learn)", () => {
     const word = exploreWords({}, TODAY, MAX_EXPLORE_LIMIT).words[0]!;
 
     const reveal = find("learn-reveal");
-    expect(reveal.attributes("aria-expanded")).toBe("false");
+    expect(reveal.text()).toBe("Show the answer");
     await reveal.trigger("click");
 
-    expect(find("learn-reveal").attributes("aria-expanded")).toBe("true");
-    expect(find("learn-term").text()).toBe(word.term);
+    expect(find("learn-reveal").text()).toBe("Hide the answer");
+    // The side face up is not repeated on the back.
+    expect(find("learn-term").exists()).toBe(false);
     expect(find("learn-kana").text()).toBe(word.kana);
     expect(find("learn-meaning").text()).toBe(word.meaning);
     expect(find("learn-word-level").text()).toBe(`JLPT ${word.level}`);
@@ -121,6 +122,22 @@ describe("Learn Page (/learn)", () => {
 
     await find("learn-mode-reading").trigger("click");
     expect(find("learn-prompt").text()).toBe(word.kana);
+    await find("learn-reveal").trigger("click");
+    expect(find("learn-kana").exists()).toBe(false);
+    expect(find("learn-term").text()).toBe(word.term);
+  });
+
+  it("keeps the place when the deck does not change, and goes back in order", async () => {
+    const { find } = await open();
+    await find("learn-next").trigger("click");
+    await find("learn-mode-meaning").trigger("click");
+    expect(find("learn-position").text()).toContain("Card 2 of");
+
+    await find("learn-shuffle").trigger("click");
+    expect(find("learn-shuffled").exists()).toBe(true);
+    await find("learn-in-order").trigger("click");
+    expect(find("learn-shuffled").exists()).toBe(false);
+    expect(find("learn-position").text()).toContain("Card 1 of");
   });
 
   it("leaves the arrow keys alone while a modifier is held", async () => {

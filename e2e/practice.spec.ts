@@ -21,7 +21,7 @@ test("a word page links to flashcards at its level, which turn, step and keep no
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("learn-answer")).toBeVisible();
   await expect(reveal).toBeFocused();
-  await expect(reveal).toHaveAttribute("aria-expanded", "true");
+  await expect(reveal).toContainText("Hide the answer");
 
   // The next card starts face down; the arrow keys step too.
   const position = page.getByTestId("learn-position");

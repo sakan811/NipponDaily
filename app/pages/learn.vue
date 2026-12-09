@@ -1,69 +1,74 @@
 <template>
   <AppShell>
-    <div class="relative z-10 container mx-auto px-4 max-w-3xl py-16 flex-1">
+    <div
+      class="relative z-10 container mx-auto page-gutter max-w-3xl py-6 flex-1"
+    >
       <PageHero kicker="Learn" title="Flashcards of the open words">
-        Pick a level and a side to face up, say the answer to yourself, then
-        turn the card to check. The cards are the words that have opened, with
-        the reading and meaning their sources give.
+        Say the answer to yourself, then turn the card to check.
       </PageHero>
 
       <!-- The level is in the address, so nothing about the reader is stored. -->
-      <nav
-        data-testid="learn-levels"
-        aria-label="Cards by JLPT level"
-        class="mt-8 flex flex-wrap items-center gap-2 text-sm"
-      >
-        <span class="kicker mr-1 text-stone-600 dark:text-stone-400"
-          >Level</span
+      <div class="mt-4 space-y-2 text-sm">
+        <nav
+          data-testid="learn-levels"
+          aria-label="Cards by JLPT level"
+          class="space-y-1.5"
         >
-        <NuxtLink
-          v-for="choice in levelChoices"
-          :key="choice.label"
-          :to="choice.to"
-          :data-testid="`learn-level-${choice.label}`"
-          :aria-current="choice.current ? 'page' : undefined"
-          :class="[
-            CHIP,
-            'touch:min-w-11 justify-center',
-            choice.current ? CHIP_ON : CHIP_OFF,
-          ]"
-          >{{ choice.label }}</NuxtLink
-        >
-      </nav>
+          <span class="kicker block text-stone-600 dark:text-stone-400"
+            >Level</span
+          >
+          <!-- Six equal cells on a phone keep every chip at touch size inside
+               the narrowest screen; wider screens let them sit at their own width. -->
+          <div class="grid grid-cols-6 gap-1 sm:flex sm:gap-2">
+            <NuxtLink
+              v-for="choice in levelChoices"
+              :key="choice.label"
+              :to="choice.to"
+              :data-testid="`learn-level-${choice.label}`"
+              :aria-current="choice.current ? 'page' : undefined"
+              :class="[
+                CHIP,
+                'min-w-0 sm:flex-1 justify-center text-center sm:max-w-16 px-1',
+                choice.current ? CHIP_ON : CHIP_OFF,
+              ]"
+              >{{ choice.label }}</NuxtLink
+            >
+          </div>
+        </nav>
 
-      <div
-        role="group"
-        aria-label="Which side faces up"
-        data-testid="learn-modes"
-        class="mt-4 flex flex-wrap items-center gap-2 text-sm"
-      >
-        <span class="kicker mr-1 text-stone-600 dark:text-stone-400"
-          >Face up</span
+        <div
+          role="group"
+          aria-label="Which side faces up"
+          data-testid="learn-modes"
+          class="space-y-1.5"
         >
-        <button
-          v-for="m in LEARN_MODES"
-          :key="m.id"
-          type="button"
-          :data-testid="`learn-mode-${m.id}`"
-          :aria-pressed="mode === m.id"
-          :class="[CHIP, mode === m.id ? CHIP_ON : CHIP_OFF]"
-          @click="setMode(m.id)"
-        >
-          {{ m.label }}
-        </button>
+          <span class="kicker block text-stone-600 dark:text-stone-400"
+            >Face up</span
+          >
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              v-for="m in LEARN_MODES"
+              :key="m.id"
+              type="button"
+              :data-testid="`learn-mode-${m.id}`"
+              :aria-pressed="mode === m.id"
+              :class="[
+                CHIP,
+                'flex items-center justify-center text-center leading-tight',
+                mode === m.id ? CHIP_ON : CHIP_OFF,
+              ]"
+              @click="setMode(m.id)"
+            >
+              {{ m.label }}
+            </button>
+          </div>
+        </div>
       </div>
 
       <p
-        data-testid="learn-help"
-        class="text-sm text-stone-600 dark:text-stone-400 mt-4"
-      >
-        Nothing is saved: no score and no progress. Leave the page and the deck
-        starts again.
-      </p>
-      <p
         v-if="fromExplore"
         data-testid="learn-filters"
-        class="text-sm text-stone-600 dark:text-stone-400 mt-1"
+        class="text-sm text-stone-600 dark:text-stone-400 mt-3"
       >
         This deck keeps the other filters you picked in Explore.
         <NuxtLink
@@ -91,7 +96,11 @@
         data-testid="learn-empty"
         class="mt-10 space-y-3 font-body-serif text-stone-600 dark:text-stone-400"
       >
-        <p>
+        <p v-if="words.length">
+          Every word here is spelled in kana alone, so it has no reading to ask
+          for. Pick another side to face up, or another level.
+        </p>
+        <p v-else>
           No word that has opened is in this deck yet. Try another level, or
           every level.
         </p>
@@ -107,33 +116,34 @@
         v-else-if="card"
         data-testid="learn-deck"
         aria-label="Flashcards"
-        class="mt-10 space-y-4"
+        class="mt-4 space-y-3"
         @keydown.left.exact.prevent="step(-1)"
         @keydown.right.exact.prevent="step(1)"
       >
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <p
-            data-testid="learn-position"
-            aria-live="polite"
-            class="text-sm text-stone-600 dark:text-stone-400"
+        <p
+          class="text-sm text-stone-600 dark:text-stone-400"
+          data-testid="learn-caption"
+        >
+          <span data-testid="learn-position"
+            >Card {{ position + 1 }} of {{ deck.length }}</span
+          ><span v-if="shuffled" data-testid="learn-shuffled">, shuffled</span
+          ><span v-if="result.count > words.length" data-testid="learn-first"
+            >. The first {{ words.length }} of
+            {{ result.count }} words.<template v-if="!filters.level?.length">
+              Pick a level for a smaller deck.</template
+            ></span
           >
-            Card {{ position + 1 }} of {{ deck.length }}
-          </p>
-          <p
-            v-if="result.count > words.length"
-            data-testid="learn-first"
-            class="text-sm text-stone-600 dark:text-stone-400"
-          >
-            The first {{ words.length }} of {{ result.count }} words.
-            <template v-if="!filters.level?.length"
-              >Pick a level for a smaller deck.</template
-            >
-          </p>
-        </div>
+        </p>
+        <p role="status" class="sr-only" data-testid="learn-status">
+          Card {{ position + 1 }} of {{ deck.length }}. {{ promptLabel }}
+          <span :lang="mode === 'meaning' ? undefined : 'ja'">{{
+            promptText
+          }}</span>
+        </p>
 
         <div
           data-testid="learn-card"
-          class="season-box season-surface px-5 py-8 sm:px-10 sm:py-12 min-h-64 flex flex-col items-center justify-center gap-4 text-center"
+          class="season-box season-surface px-5 py-4 sm:px-10 sm:py-5 min-h-44 flex flex-col items-center justify-center gap-3 text-center"
         >
           <p class="kicker text-stone-600 dark:text-stone-400">
             {{ promptLabel }}
@@ -141,7 +151,7 @@
           <p
             v-if="mode === 'meaning'"
             data-testid="learn-prompt"
-            class="text-2xl sm:text-3xl font-body-serif text-stone-900 dark:text-white break-words max-w-full"
+            class="text-2xl sm:text-3xl font-body-serif text-stone-900 dark:text-white break-words [overflow-wrap:anywhere] max-w-full"
           >
             <JaText :text="card.meaning" />
           </p>
@@ -154,125 +164,148 @@
             {{ mode === "reading" ? card.kana : card.term }}
           </p>
 
-          <div
-            id="learn-answer"
-            aria-live="polite"
-            class="w-full flex flex-col items-center gap-2"
-          >
-            <dl
-              v-if="revealed"
-              data-testid="learn-answer"
-              class="card-reveal w-full border-t border-stone-200 dark:border-stone-800 pt-4 grid grid-cols-1 sm:grid-cols-[max-content_1fr] gap-x-6 gap-y-1 text-left max-w-md"
-            >
-              <dt class="kicker text-stone-600 dark:text-stone-400 sm:pt-1.5">
-                Word
-              </dt>
-              <dd
-                data-testid="learn-term"
-                lang="ja"
-                class="text-2xl font-serif text-stone-900 dark:text-white break-all mb-2 sm:mb-0"
-              >
-                {{ card.term }}
-              </dd>
-              <dt class="kicker text-stone-600 dark:text-stone-400 sm:pt-1">
-                Reading
-              </dt>
-              <dd
-                data-testid="learn-kana"
-                lang="ja"
-                class="text-xl font-serif text-primary-600 dark:text-primary-400 break-all mb-2 sm:mb-0"
-              >
-                {{ card.kana }}
-              </dd>
-              <dt class="kicker text-stone-600 dark:text-stone-400 sm:pt-1">
-                Meaning
-              </dt>
-              <dd
-                data-testid="learn-meaning"
-                class="text-lg font-body-serif text-stone-800 dark:text-stone-200 break-words mb-2 sm:mb-0"
-              >
-                <JaText :text="card.meaning" />
-              </dd>
-              <dt class="kicker text-stone-600 dark:text-stone-400 sm:pt-0.5">
-                Level
-              </dt>
-              <dd
-                data-testid="learn-word-level"
-                class="text-sm text-stone-800 dark:text-stone-200"
-              >
-                JLPT {{ card.level }}
-              </dd>
-            </dl>
-            <NuxtLink
-              v-if="revealed"
-              :to="`/words/${card.date}`"
-              data-testid="learn-word-link"
-              class="hint tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
-              >Open the word's page</NuxtLink
-            >
-          </div>
-
-          <!-- One button that stays mounted, so focus stays on it. -->
+          <!-- One button that stays mounted and in place, so focus stays on it. -->
           <UButton
+            ref="revealButton"
             data-testid="learn-reveal"
             class="tap-target"
             :variant="revealed ? 'outline' : 'solid'"
             :color="revealed ? 'neutral' : 'primary'"
             size="md"
             aria-controls="learn-answer"
-            :aria-expanded="revealed ? 'true' : 'false'"
             @click="revealed = !revealed"
           >
             {{ revealed ? "Hide the answer" : "Show the answer" }}
           </UButton>
+
+          <div id="learn-answer" aria-live="polite" class="w-full">
+            <dl
+              v-if="revealed"
+              data-testid="learn-answer"
+              class="card-reveal w-full border-t border-stone-200 dark:border-stone-800 pt-3 flex flex-col sm:flex-row sm:flex-wrap items-center sm:items-start justify-center gap-2 sm:gap-x-10 text-center"
+            >
+              <div v-if="mode !== 'term'" class="min-w-0 max-w-full">
+                <dt class="kicker text-stone-600 dark:text-stone-400">Word</dt>
+                <dd
+                  data-testid="learn-term"
+                  lang="ja"
+                  class="text-4xl font-serif text-stone-900 dark:text-white break-all"
+                >
+                  {{ card.term }}
+                </dd>
+              </div>
+              <div v-if="mode !== 'reading'" class="min-w-0 max-w-full">
+                <dt class="kicker text-stone-600 dark:text-stone-400">
+                  Reading
+                </dt>
+                <dd
+                  data-testid="learn-kana"
+                  lang="ja"
+                  class="text-xl font-serif text-primary-600 dark:text-primary-400 break-all"
+                >
+                  {{ card.kana }}
+                </dd>
+              </div>
+              <div v-if="mode !== 'meaning'" class="min-w-0 max-w-full">
+                <dt class="kicker text-stone-600 dark:text-stone-400">
+                  Meaning
+                </dt>
+                <dd
+                  data-testid="learn-meaning"
+                  :class="[
+                    'font-body-serif text-stone-900 dark:text-white break-words [overflow-wrap:anywhere]',
+                    mode === 'term' ? 'text-2xl' : 'text-lg',
+                  ]"
+                >
+                  <JaText :text="card.meaning" />
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          <div
+            v-if="revealed"
+            class="flex flex-wrap items-center justify-center gap-x-4"
+          >
+            <span
+              data-testid="learn-word-level"
+              class="season-chip border border-stone-300 dark:border-stone-700 px-2 py-0.5 text-xs text-stone-700 dark:text-stone-300"
+              >JLPT {{ card.level }}</span
+            >
+            <NuxtLink
+              :to="`/words/${card.date}`"
+              data-testid="learn-word-link"
+              class="hint tap-row text-sm underline hover:text-primary-600 dark:hover:text-primary-400"
+              >Open the word's page</NuxtLink
+            >
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <UButton
-              data-testid="learn-prev"
-              class="tap-target"
-              color="neutral"
-              variant="outline"
-              icon="i-heroicons-arrow-left"
-              @click="step(-1)"
-            >
-              Previous
-            </UButton>
-            <UButton
-              data-testid="learn-next"
-              class="tap-target"
-              color="neutral"
-              variant="outline"
-              icon="i-heroicons-arrow-right"
-              trailing
-              @click="step(1)"
-            >
-              Next
-            </UButton>
-          </div>
+        <div class="grid grid-cols-2 gap-3">
+          <UButton
+            data-testid="learn-prev"
+            class="tap-target justify-center"
+            color="neutral"
+            variant="outline"
+            icon="i-heroicons-arrow-left"
+            @click="step(-1)"
+          >
+            Previous
+          </UButton>
+          <UButton
+            data-testid="learn-next"
+            class="tap-target justify-center"
+            color="primary"
+            variant="solid"
+            icon="i-heroicons-arrow-right"
+            trailing
+            @click="step(1)"
+          >
+            Next
+          </UButton>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2">
           <UButton
             data-testid="learn-shuffle"
             class="tap-target"
             color="neutral"
-            variant="ghost"
+            variant="outline"
+            size="sm"
             icon="i-heroicons-arrows-right-left"
             @click="shuffle()"
           >
             Shuffle
           </UButton>
+          <UButton
+            v-if="shuffled"
+            data-testid="learn-in-order"
+            class="tap-target"
+            color="neutral"
+            variant="outline"
+            size="sm"
+            @click="inOrder()"
+          >
+            In order
+          </UButton>
         </div>
-        <p class="text-sm text-stone-600 dark:text-stone-400">
-          The arrow keys move between cards while focus is in the deck. After
-          the last card comes the first again.
-        </p>
       </section>
+
+      <p
+        data-testid="learn-help"
+        class="text-sm text-stone-600 dark:text-stone-400 mt-4"
+      >
+        Nothing is saved: no score and no progress. Leave the page and the deck
+        starts again.
+        <span v-if="card" class="touch:hidden"
+          >Arrow keys: previous and next. Enter or Space: show the answer.</span
+        >
+      </p>
     </div>
   </AppShell>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { useRoute } from "#app";
 import AppShell from "../components/AppShell.vue";
 import JaText from "../components/JaText.vue";
@@ -359,18 +392,39 @@ const promptLabel = computed(
   () => LEARN_MODES.find((m) => m.id === mode.value)!.prompt,
 );
 
-// A new deck (another level) starts at its first card, face down.
-watch(words, () => {
-  shuffled.value = null;
+/** Start the deck over in an order (null: the API's), at its first card,
+ *  face down. */
+const restart = (order: number[] | null) => {
+  shuffled.value = order;
   position.value = 0;
   revealed.value = false;
-});
+};
+
+// A new deck (another level) starts at its first card, face down.
+watch(words, () => restart(null));
+
+/** Focus goes to the turn button after a move (not after a mode change,
+ *  which leaves it on the mode buttons), so Enter or Space turns the
+ *  card and the arrow keys still reach the deck. */
+const revealButton = ref<{ $el?: HTMLElement } | null>(null);
+const focusReveal = () =>
+  nextTick(() => revealButton.value?.$el?.focus({ preventScroll: true }));
+
+const promptText = computed(() =>
+  !card.value
+    ? ""
+    : mode.value === "meaning"
+      ? card.value.meaning
+      : mode.value === "reading"
+        ? card.value.kana
+        : card.value.term,
+);
 
 const setMode = (next: LearnMode) => {
+  // The deck differs only to or from Reading → word (kana-only words leave
+  // it); then its order and place start over, otherwise they are kept.
+  if ((next === "reading") !== (mode.value === "reading")) restart(null);
   mode.value = next;
-  // The deck may differ in this mode, so its order and place start over.
-  shuffled.value = null;
-  position.value = 0;
   revealed.value = false;
 };
 
@@ -380,6 +434,7 @@ const step = (by: 1 | -1) => {
   if (!n) return;
   position.value = (position.value + by + n) % n;
   revealed.value = false;
+  focusReveal();
 };
 
 /** A new order (Fisher–Yates), from the first card, face down. */
@@ -389,9 +444,14 @@ const shuffle = () => {
     const j = Math.floor(Math.random() * (i + 1));
     [next[i], next[j]] = [next[j]!, next[i]!];
   }
-  shuffled.value = next;
-  position.value = 0;
-  revealed.value = false;
+  restart(next);
+  focusReveal();
+};
+
+/** Back to the API's order, from the first card, face down. */
+const inOrder = () => {
+  restart(null);
+  focusReveal();
 };
 
 usePageSeo({

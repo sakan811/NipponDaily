@@ -44,16 +44,19 @@
     <ul>
       <li>
         Choose which side faces up: {{ modesText }}. Say the answer to yourself,
-        then tap “Show the answer” for the word, its reading, its meaning and
-        its level, with a link to the word's own page. A word spelled in kana
-        alone is left out of “Reading → word”, since its reading would give the
-        answer away. The cards show only what the word's entry already says.
+        then tap “Show the answer” for the rest of the card (the side that faced
+        up is not repeated), its level, and a link to the word's own page. A
+        word spelled in kana alone is left out of “Reading → word”, since its
+        reading would give the answer away. The cards show only what the word's
+        entry already says.
       </li>
       <li>
-        “Next” and “Previous” (or the arrow keys while a card's button has
-        focus) move through the deck and start each card face down; after the
-        last card comes the first. “Shuffle” deals the same cards in a new
-        order.
+        “Next” and “Previous” (or the arrow keys while focus is in the deck)
+        move through the deck and start each card face down, with focus on the
+        turn button; after the last card comes the first. “Shuffle” deals the
+        same cards in a new order and “In order” takes them back. Changing the
+        side that faces up keeps the place, except to or from “Reading → word”,
+        whose deck differs.
       </li>
       <li>
         The turn button stays where it is when pressed, so keyboard focus stays

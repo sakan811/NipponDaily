@@ -222,7 +222,7 @@ export const flows = {
     await reveal.click();
     await visible(page.getByTestId("learn-answer"), "the answer");
     check(
-      (await reveal.getAttribute("aria-expanded")) === "true",
+      /Hide the answer/.test((await reveal.textContent()) ?? ""),
       "the turn button does not say the card is turned",
     );
     await shot("answer");
