@@ -65,7 +65,7 @@ describe("Learn Page (/learn)", () => {
       query: { level, limit: String(MAX_EXPLORE_LIMIT) },
     });
     expect(find(`learn-level-${level}`).attributes("aria-current")).toBe(
-      "true",
+      "page",
     );
     expect(find("learn-level-All").attributes("href")).toBe("/learn");
     expect(find(`learn-level-${JLPT_LEVELS[1]}`).attributes("href")).toBe(

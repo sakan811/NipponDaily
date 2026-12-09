@@ -21,7 +21,7 @@
           :key="choice.label"
           :to="choice.to"
           :data-testid="`learn-level-${choice.label}`"
-          :aria-current="choice.current ? 'true' : undefined"
+          :aria-current="choice.current ? 'page' : undefined"
           :class="[
             CHIP,
             'touch:min-w-11 justify-center',
@@ -53,11 +53,18 @@
         </button>
       </div>
 
-      <p data-testid="learn-help" class="hint mt-4">
+      <p
+        data-testid="learn-help"
+        class="text-sm text-stone-600 dark:text-stone-400 mt-4"
+      >
         Nothing is saved: no score and no progress. Leave the page and the deck
         starts again.
       </p>
-      <p v-if="fromExplore" data-testid="learn-filters" class="hint mt-1">
+      <p
+        v-if="fromExplore"
+        data-testid="learn-filters"
+        class="text-sm text-stone-600 dark:text-stone-400 mt-1"
+      >
         This deck keeps the other filters you picked in Explore.
         <NuxtLink
           :to="explorePath(filters)"
@@ -115,7 +122,7 @@
           <p
             v-if="result.count > words.length"
             data-testid="learn-first"
-            class="hint"
+            class="text-sm text-stone-600 dark:text-stone-400"
           >
             The first {{ words.length }} of {{ result.count }} words.
             <template v-if="!filters.level?.length"
@@ -255,8 +262,8 @@
             Shuffle
           </UButton>
         </div>
-        <p class="hint">
-          The arrow keys move between cards while a button here has focus. After
+        <p class="text-sm text-stone-600 dark:text-stone-400">
+          The arrow keys move between cards while focus is in the deck. After
           the last card comes the first again.
         </p>
       </section>
