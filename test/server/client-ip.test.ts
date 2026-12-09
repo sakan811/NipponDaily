@@ -38,6 +38,25 @@ describe("clientAddress", () => {
     expect(clientAddress({ peer: "::1" })).toBe("::1");
   });
 
+  it("reads an IPv4 address written with a port or as hex-mapped IPv6", () => {
+    expect(
+      clientAddress({ peer: "10.0.0.2", xff: "203.0.113.5:4711, 10.0.0.1:80" }),
+    ).toBe("203.0.113.5");
+    expect(clientAddress({ peer: "::ffff:c0a8:1", xff: "6.6.6.6" })).toBe(
+      "6.6.6.6",
+    );
+  });
+
+  it("ignores a trusted CF-Connecting-IP that is not an address", () => {
+    expect(
+      clientAddress({
+        peer: "203.0.113.5",
+        cf: "x".repeat(9000),
+        trustCf: true,
+      }),
+    ).toBe("203.0.113.5");
+  });
+
   it("has no address when there is no peer", () => {
     expect(clientAddress({ peer: undefined, xff: "8.8.8.8" })).toBeUndefined();
   });
