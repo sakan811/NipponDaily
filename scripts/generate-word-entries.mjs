@@ -58,10 +58,12 @@ export function generateAll(root = ROOT) {
   const planDir = join(root, "data/word-plan");
   const months = {};
   const failures = [];
+  const failedMonths = [];
   for (const file of readdirSync(planDir)
     .filter((f) => f.endsWith(".json"))
     .sort()) {
     const out = [];
+    const before = failures.length;
     for (const plan of JSON.parse(readFileSync(join(planDir, file), "utf8"))) {
       try {
         out.push(buildEntry(plan, ctx));
@@ -70,12 +72,13 @@ export function generateAll(root = ROOT) {
       }
     }
     months[file] = out;
+    if (failures.length > before) failedMonths.push(file);
   }
-  return { months, failures };
+  return { months, failures, failedMonths };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { months, failures } = generateAll();
+  const { months, failures, failedMonths } = generateAll();
   for (const f of failures) console.error(`FAIL ${f}`);
   if (failures.length && !args.includes("--keep-going")) {
     console.error(
@@ -85,6 +88,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   let changed = 0;
   for (const [file, entries] of Object.entries(months)) {
+    // A month with a failed day would lose that day: leave its file as it is.
+    if (failedMonths.includes(file)) continue;
     const out = join(ROOT, "data/words", file);
     const next = monthText(entries);
     const prev = existsSync(out) ? readFileSync(out, "utf8") : "";
@@ -97,8 +102,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       writeFileSync(out, next);
     }
   }
-  if (args.includes("--check") && changed) process.exit(1);
-  console.log(
-    `${args.includes("--check") ? "Checked" : "Wrote"} ${Object.keys(months).length} months, ${Object.values(months).flat().length} entries`,
+  const built = Object.entries(months).filter(
+    ([file]) => !failedMonths.includes(file),
   );
+  console.log(
+    `${args.includes("--check") ? "Checked" : "Wrote"} ${built.length} months, ${built.flatMap(([, e]) => e).length} entries`,
+  );
+  if (failedMonths.length) {
+    console.error(`Not written (a day failed): ${failedMonths.join(", ")}`);
+    process.exit(1);
+  }
+  if (args.includes("--check") && changed) process.exit(1);
 }
