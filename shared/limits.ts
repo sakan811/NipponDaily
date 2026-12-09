@@ -63,6 +63,19 @@ export const KANJI_ALSO_LIMIT = 8;
  *  without bound. */
 export const KEYED_MEMO_MAX_KEYS = 1000;
 
+/** The in-process response cache (`server/utils/response-cache.ts`) keeps at
+ *  most this many pages and answers, and at most this many bytes of them (each
+ *  stored plain and, past the minimum, compressed twice). Past either the least
+ *  recently used goes first, so a client asking for endless query strings
+ *  cannot grow the memory without bound. */
+export const RESPONSE_CACHE_MAX_ENTRIES = 1000;
+export const RESPONSE_CACHE_MAX_BYTES = 64 * 1024 * 1024;
+
+/** A response larger than this is not cached at all, and one smaller than the
+ *  minimum is stored but not compressed (the headers would cost as much). */
+export const RESPONSE_CACHE_MAX_ENTRY_BYTES = 4 * 1024 * 1024;
+export const RESPONSE_CACHE_MIN_COMPRESS_BYTES = 1024;
+
 /** The newspaper-frequency ranks KANJIDIC2 gives a kanji run from 1 to this
  *  (scripts/lib/jmdict.mjs reads them as they come), so a page says "No. n of
  *  this". 2500 is KANJIDIC2's documented range; data/reference/kanji.json

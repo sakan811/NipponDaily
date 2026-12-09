@@ -2,7 +2,10 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import { pastDayRoutes } from "./scripts/lib/past-day-routes";
-import { AUDIO_CACHE_CONTROL } from "./shared/endpoints";
+import {
+  AUDIO_CACHE_CONTROL,
+  PUBLIC_FILE_CACHE_CONTROL,
+} from "./shared/endpoints";
 import { seasonBootScript } from "./shared/seasons";
 import { STORAGE_KEYS } from "./shared/storage-keys";
 
@@ -131,6 +134,10 @@ export default defineNuxtConfig({
   sourcemap: { server: false },
   nitro: {
     sourceMap: false,
+    // Every static file is written next to a .br and a .gz copy at build time
+    // and the server hands out the one the reader accepts, so nothing is
+    // compressed while a request waits.
+    compressPublicAssets: { gzip: true, brotli: true },
     externals: { traceInclude: [HARFBUZZ_WASM] },
     prerender: {
       // The archive's links are not followed: the list below is the whole set.
@@ -155,6 +162,21 @@ export default defineNuxtConfig({
     "/vocab/**": { redirect: { to: "/", statusCode: 302 } },
     // The background music: a browser keeps a track for a week. Not immutable,
     // since the file names are not hashed.
+    // The icons and manifests in public/ are not hashed either: a day, after
+    // which the browser revalidates with the file's ETag.
+    "/light/**": { headers: { "cache-control": PUBLIC_FILE_CACHE_CONTROL } },
+    "/dark/**": { headers: { "cache-control": PUBLIC_FILE_CACHE_CONTROL } },
+    ...Object.fromEntries(
+      ["/favicon.ico", "/favicon-light.ico", "/favicon-dark.ico"].map(
+        (path) => [
+          path,
+          { headers: { "cache-control": PUBLIC_FILE_CACHE_CONTROL } },
+        ],
+      ),
+    ),
+    "/apple-touch-icon.png": {
+      headers: { "cache-control": PUBLIC_FILE_CACHE_CONTROL },
+    },
     "/audio/**": { headers: { "cache-control": AUDIO_CACHE_CONTROL } },
   },
   runtimeConfig: {

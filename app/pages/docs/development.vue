@@ -363,7 +363,7 @@ const env = [
   },
   {
     name: "PRERENDER_PAST_DAYS",
-    use: "Build time only. `1` writes the page of every past day as a static file; `0` turns that off. Unset, it is on when `VERCEL` is set (a Vercel deploy) and off otherwise.",
+    use: "Build time only. `1` writes the page of every past day as a static file; `0` turns that off. Unset, it is off (a local build skips the minutes of rendering). Set `PRERENDER_PAST_DAYS=1` for a production build you serve yourself, so a crawler walking the archive is answered from files; a Vercel build (`VERCEL` set) turns it on by itself.",
   },
 ];
 

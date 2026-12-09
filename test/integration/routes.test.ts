@@ -3,7 +3,10 @@ import { fileURLToPath } from "node:url";
 import { afterAll, describe, it, expect } from "vitest";
 import { $fetch, fetch, setup } from "@nuxt/test-utils/e2e";
 import { DOC_CHAPTERS, docPath } from "~~/shared/docs";
-import { AUDIO_CACHE_CONTROL } from "~~/shared/endpoints";
+import {
+  AUDIO_CACHE_CONTROL,
+  PUBLIC_FILE_CACHE_CONTROL,
+} from "~~/shared/endpoints";
 import { SECTION_PATHS, SITE_MAP_SECTIONS } from "~~/shared/nav";
 
 /**
@@ -138,6 +141,46 @@ describe("server routes", () => {
     expect(ok.headers.get("cache-control")).toMatch(/s-maxage=\d+/);
     const bad = await fetch("/api/daily-word?date=2999-01-01");
     expect(bad.headers.get("cache-control") ?? "").not.toMatch(/s-maxage/);
+  });
+
+  it("a page is rendered once, then served compressed from memory", async () => {
+    const asked = { headers: { "accept-encoding": "br" } };
+    const first = await fetch("/explore", asked);
+    await first.arrayBuffer();
+    expect(first.headers.get("vary")).toMatch(/accept-encoding/i);
+    // The copy is stored once its compression has finished.
+    let hit = first;
+    for (let i = 0; i < 50 && hit.headers.get("x-cache") !== "hit"; i++) {
+      await new Promise((r) => setTimeout(r, 100));
+      hit = await fetch("/explore", asked);
+      await hit.arrayBuffer();
+    }
+    expect(hit.headers.get("x-cache")).toBe("hit");
+    expect(hit.headers.get("content-encoding")).toBe("br");
+    expect(hit.headers.get("cache-control")).toMatch(/s-maxage=\d+/);
+    // An error is never kept.
+    for (let i = 0; i < 2; i++) {
+      const bad = await fetch("/api/daily-word?date=2999-01-01");
+      expect(bad.status).toBeGreaterThanOrEqual(400);
+      expect(bad.headers.get("x-cache")).toBe("miss");
+    }
+  });
+
+  it("the build's files are served by the Node server with their own caching", async () => {
+    const page = await html("/");
+    const hashed = /\/_nuxt\/[\w.-]+\.js/.exec(page)?.[0];
+    expect(hashed).toBeDefined();
+    const asset = await fetch(hashed!, {
+      headers: { "accept-encoding": "br" },
+    });
+    expect(asset.headers.get("cache-control")).toBe(
+      "public, max-age=31536000, immutable",
+    );
+    expect(asset.headers.get("content-encoding")).toBe("br");
+    await asset.body?.cancel();
+    const icon = await fetch("/favicon.ico");
+    expect(icon.headers.get("cache-control")).toBe(PUBLIC_FILE_CACHE_CONTROL);
+    await icon.body?.cancel();
   });
 
   it("a background track is served with the audio cache rule", async () => {

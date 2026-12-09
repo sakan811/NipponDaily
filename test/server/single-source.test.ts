@@ -88,6 +88,31 @@ describe("one owner per fact", () => {
     ).toEqual([]);
   });
 
+  it("the response cache's bounds are set only in shared/limits.ts, and its lifetime is the header's", () => {
+    expect(
+      typedOutside(code, ["shared/limits.ts"], /RESPONSE_CACHE_MAX_\w+\s*=/),
+    ).toEqual([]);
+    expect(
+      typedOutside(
+        code,
+        ["shared/endpoints.ts"],
+        /PUBLIC_FILE_CACHE_CONTROL\s*=/,
+      ),
+    ).toEqual([]);
+    // The cache asks day-cache.ts how long a copy lives; it never works out a
+    // midnight of its own.
+    expect(
+      typedOutside(
+        [
+          "server/utils/response-cache.ts",
+          "server/middleware/response-cache.ts",
+        ],
+        [],
+        /msUntilJstMidnight|JST_OFFSET_MS|DAY_MS/,
+      ),
+    ).toEqual([]);
+  });
+
   it("the music's crossfade and loudness are written only in shared/audio.ts", () => {
     expect(
       typedOutside(
