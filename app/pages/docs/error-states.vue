@@ -145,8 +145,8 @@
               400 Bad Request
             </p>
             <p class="text-xs text-stone-600 dark:text-stone-400 mb-2">
-              ?date= is not a real calendar date, or is a day that hasn't
-              arrived yet in Japan (an upcoming word is never served early), or
+              ?date= is not a real date, or is a day that hasn't arrived yet in
+              Japan (an upcoming word is never served early), or
               <code>/api/daily-word</code> gets an unknown <code>?level=</code>,
               or <code>?level=</code> together with <code>?date=</code>.
               /api/explore rejects an unknown level, layer, process, part of
@@ -169,8 +169,7 @@
               A valid past date the catalogue doesn't cover, a
               <code>?level=</code> with no open word yet, or a part or kanji no
               open word shows. With no ?date=, /api/daily-word serves today's
-              word (starting a new lap once the words run out), and is a 404
-              only before the first word.
+              word, and is a 404 only before the first word.
             </p>
             <pre
               class="text-[0.6875rem] leading-relaxed overflow-x-auto bg-white dark:bg-stone-950 rounded p-2 m-0"

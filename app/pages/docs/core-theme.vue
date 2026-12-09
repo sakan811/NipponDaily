@@ -89,13 +89,12 @@
 
     <h2>How it is browsed and how it looks</h2>
     <p>
-      The theme is the data: the words and what is known about them. There is no
-      calendar and no page of dates to page through. A reader who wants more
-      than today's word explores the data itself, by searching and filtering the
-      words, by the patterns across them, by their parts and by their kanji
-      (<NuxtLink to="/docs/features">Core features</NuxtLink>). Two things still
-      follow the date in Japan: which word the front page shows, and the season
-      the site is dressed in.
+      The theme is the data: the words and what is known about them. A reader
+      who wants more than today's word explores the data itself, by searching
+      and filtering the words, by the patterns across them, by their parts and
+      by their kanji (<NuxtLink to="/docs/features">Core features</NuxtLink>).
+      Two things still follow the date in Japan: which word the front page
+      shows, and the season the site is dressed in.
     </p>
 
     <DocDiagram
@@ -107,7 +106,7 @@
 
     <h3>The look: the {{ countWord(SEASON_IDS.length) }} seasons</h3>
     <p>
-      The look of the site follows the Japanese calendar: {{ seasonsText }}. It
+      The look of the site follows the date in Japan: {{ seasonsText }}. It
       repeats every year, so it never runs out. See
       <NuxtLink to="/docs/seasons">Seasons</NuxtLink>.
     </p>
@@ -121,15 +120,6 @@
       box under the word that only asks Explore for its answer. A word's own
       page is at <code>/words/&lt;date&gt;</code>, its permanent link; nothing
       in the app lists, steps through or shows dates.
-    </p>
-    <p>
-      The words are finite, so when they run out the front page goes round
-      again: a <em>lap</em> (周) starts from the first word, the day after the
-      last one, and says which lap it is on. Only the front page repeats words;
-      every other page stays on the first lap, where each word has its own day,
-      and no page says when a word was first shown. The loop is intended, not a
-      stopgap: the app never reaches for words outside the lists to avoid a
-      repeat.
     </p>
     <p>
       The front page also maps the sections of the site, each with a one-line
@@ -157,8 +147,10 @@
         one exception: it shows a word only once that level has an open word).
       </li>
       <li>
-        <strong>The page is never empty.</strong> The word list is finite, so
-        the app starts another lap from the first word rather than run out.
+        <strong>The page is never empty.</strong> The front page always has a
+        word to show (see
+        <NuxtLink to="/docs/words#when-a-day-opens">When a day opens</NuxtLink
+        >).
       </li>
       <li>
         <strong>Derive, don't claim.</strong> Data pages and labels read what
@@ -278,25 +270,16 @@ const clocks: Required<DiagramSpec> = {
       row: 1.9,
       kind: "check",
     },
-    {
-      id: "newest",
-      label: "Next lap (周)",
-      sub: "lapEntryForDate()",
-      col: 1,
-      row: 2.9,
-      kind: "ghost",
-    },
   ],
   edges: [
     { from: "date", to: "season", out: "t", into: "l" },
     { from: "season", to: "look" },
     { from: "date", to: "word", out: "b", into: "l" },
     { from: "word", to: "page" },
-    { from: "newest", to: "page", kind: "dashed", out: "r", into: "b" },
   ],
   groups: [
     { label: "The look", ids: ["season", "look"] },
-    { label: "Front page", ids: ["word", "page", "newest"] },
+    { label: "Front page", ids: ["word", "page"] },
   ],
 };
 </script>

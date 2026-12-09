@@ -6,7 +6,7 @@
   <img src="./public/dark/android-chrome-512x512.png" width="256" height="256" alt="logo dark" />
 </p>
 
-**A web app of linguistic data on JLPT words, with the sources behind every claim.** It is made to browse a little each day: the front page opens a word of the day, and every word comes from the JLPT <!-- docs:begin levels -->N5–N1<!-- docs:end levels --> lists, shown with what its sources say: the reading, meaning, pitch accent, example sentences and kanji. Where a dictionary records how the word was built, the entry shows that too: its morphemes, its layer of the vocabulary (<!-- docs:begin strata -->和語 Native Japanese, 漢語 Sino-Japanese, 外来語 Loanword, 混種語 Hybrid<!-- docs:end strata -->), the processes that shaped it, and the Wiktionary lines behind every claim. The rest is there to explore, by searching and filtering the words, with no calendar to page through. No accounts, no tracking.
+**A web app of linguistic data on JLPT words, with the sources behind every claim.** It is made to browse a little each day: the front page opens a word of the day, and every word comes from the JLPT <!-- docs:begin levels -->N5–N1<!-- docs:end levels --> lists, shown with what its sources say: the reading, meaning, pitch accent, example sentences and kanji. Where a dictionary records how the word was built, the entry shows that too: its morphemes, its layer of the vocabulary (<!-- docs:begin strata -->和語 Native Japanese, 漢語 Sino-Japanese, 外来語 Loanword, 混種語 Hybrid<!-- docs:end strata -->), the processes that shaped it, and the Wiktionary lines behind every claim. The rest is there to explore, by searching and filtering the words. No accounts, no tracking.
 
 <p align="center">
   <img src="./.github/showcase.gif" alt="A tour of NipponDaily: the word of the day and its entry, a search and a level filter in Explore, a kanji's stroke order, then dark mode and a change of season" />
@@ -60,7 +60,7 @@ pnpm check-qa          # lint, format, type-check, build and test
 
 ## Documentation
 
-The documentation is a short book inside the app, at [`/docs`](app/pages/docs/index.vue) once it is running. Its chapters are the pages under [`app/pages/docs/`](app/pages/docs/), listed in [`shared/docs.ts`](shared/docs.ts): <!-- docs:begin chapters -->Core theme, Core features, Reading a word page, Architecture, Daily words, API, Seasons, Colour and shape, Error and fallback states, Data integrity, Adding and fixing words, Development and Roadmap<!-- docs:end chapters -->. Setup, environment variables, every command and the test layout are in the [Development chapter](app/pages/docs/development.vue).
+The documentation is a short book inside the app, at [`/docs`](app/pages/docs/index.vue) once it is running. Its chapters are the pages under [`app/pages/docs/`](app/pages/docs/), listed in [`shared/docs.ts`](shared/docs.ts): <!-- docs:begin chapters -->Core theme, Core features, Learning, Reading a word page, Architecture, Daily words, API, Seasons, Colour and shape, Error and fallback states, Data integrity, Adding and fixing words, Development and Roadmap<!-- docs:end chapters -->. Setup, environment variables, every command and the test layout are in the [Development chapter](app/pages/docs/development.vue).
 
 ## Data & Attribution
 

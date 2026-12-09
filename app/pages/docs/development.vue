@@ -295,7 +295,8 @@ pnpm dev          # http://localhost:3000</code></pre>
         <NuxtLink to="/docs/data-integrity">Data integrity</NuxtLink> the
         evidence and checks;
         <NuxtLink to="/docs/reading">Reading a word page</NuxtLink> the terms a
-        word page uses;
+        word page uses; <NuxtLink to="/docs/learning">Learning</NuxtLink> what a
+        learner can do with the app;
         <NuxtLink to="/docs/authoring">Adding and fixing words</NuxtLink> the
         procedures; this chapter setup, commands and tests.
       </li>

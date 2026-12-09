@@ -3,20 +3,13 @@
     <template #lede>
       A guide for learners to the terms a word page uses, from the JLPT level at
       the top to the “no data” notice at the bottom. Each explanation is the
-      same text the page itself shows.
+      same text the page itself shows. How to learn with the app, including the
+      “Test yourself” row, is in
+      <NuxtLink to="/docs/learning">Learning</NuxtLink>.
     </template>
 
     <h2 id="level">The JLPT level</h2>
     <p>{{ JLPT_NOTE }}</p>
-
-    <h2 id="lap">The word of the day, and laps</h2>
-    <p>
-      The front page shows one word a day, the same for everyone. When every
-      word has had its day, the front page starts again from the first word: a
-      new <em>lap</em> (<span lang="ja">周</span>). The kicker over the word
-      says which lap it is on and when the word first opened. A word's own page
-      always stays at the day it first opened.
-    </p>
 
     <h2 id="layers">Layers of the vocabulary</h2>
     <p>
@@ -61,10 +54,10 @@
     </p>
 
     <h2 id="pitch">Pitch accent</h2>
-    <p><JaText :text="MORA_NOTE" /></p>
     <p>
-      In the diagram, a line over a kana means the voice is high there and ↓
-      marks where it drops. The pattern has a name by where the drop falls:
+      The pattern has a name by where the drop falls. How to read the diagram,
+      and what a mora is, is in
+      <NuxtLink to="/docs/learning#pitch">Learning</NuxtLink>.
     </p>
     <dl class="term-list">
       <template v-for="(p, key) in PITCH_TYPES" :key="key">
@@ -82,13 +75,6 @@
       <NuxtLink to="/docs/data-integrity">Data integrity</NuxtLink> for how the
       sources are checked.
     </p>
-
-    <h2 id="practice">Practising on a page</h2>
-    <p>
-      The “Test yourself” row on a word page is described under Practise Without
-      Keeping Anything in <NuxtLink to="/docs/features">Features</NuxtLink>, and
-      nothing is saved.
-    </p>
   </DocsBook>
 </template>
 
@@ -102,7 +88,7 @@ import {
   WORD_PROCESSES,
   WORD_STRATA,
 } from "~~/shared/word-labels";
-import { MORA_NOTE, PITCH_TYPES } from "../../utils/pitch";
+import { PITCH_TYPES } from "../../utils/pitch";
 </script>
 
 <style scoped>

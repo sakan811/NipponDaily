@@ -54,7 +54,7 @@
     />
     <ul>
       <li>
-        <strong>The calendar.</strong> <code>seasonForDate()</code> in
+        <strong>The date.</strong> <code>seasonForDate()</code> in
         <code>shared/seasons.ts</code> maps the month in Japan (UTC+9, no
         daylight saving) to a season: a preset's day window first, then the
         month. It is a pure function of the date, which is why no server, cron
@@ -84,7 +84,7 @@
       </li>
       <li>
         <strong>Season button.</strong> <code>SeasonButton.vue</code> lets a
-        reader pick any season or “Follow the calendar”. The pick lives only in
+        reader pick any season or “Follow the season”. The pick lives only in
         <code>localStorage</code> (<code>{{ STORAGE_KEYS.seasonChoice }}</code
         >).
       </li>
