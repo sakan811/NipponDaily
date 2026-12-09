@@ -9,7 +9,7 @@
  *
  *   app/assets/fonts/<face>-<n>.woff2   the chunks (generated)
  *   app/assets/css/web-fonts.css        their @font-face rules (generated)
- *   app/assets/fonts/coverage.json      every character the chunks were cut for
+ *   app/assets/fonts/chunks.json        which characters each chunk holds (append-only)
  *   app/assets/fonts/OFL-*.txt          the licences (copied from @fontsource)
  *
  * Characters: every non-ASCII character in the app, the shared modules, the
@@ -18,10 +18,18 @@
  * `--check`) until this is run again. Text typed by a visitor that falls
  * outside the set uses the next face in the stack, as any unlisted glyph does.
  *
+ * The layout is append-only: `chunks.json` is the committed list of which
+ * characters each chunk holds, and a run keeps every existing chunk as it is
+ * (same index, same file name, same bytes, so a returning visitor's cached
+ * chunk stays valid and git sees no change). Characters that are new form new
+ * chunks at the end; existing files are never recut. `--reseed` discards the
+ * layout and cuts everything again in use order (an occasional tidy-up that
+ * invalidates every cached chunk).
+ *
  * The upstream fonts are pinned by checksum (`scripts/lib/pinned-file.mjs`) and
  * cached under `.cache/fonts/` (git-ignored); only the chunks are committed.
  *
- *   node scripts/build-web-fonts.mjs [--check]
+ *   node scripts/build-web-fonts.mjs [--check | --reseed]
  *   node scripts/build-web-fonts.mjs [--zen-400 <path>] [--zen-700 <path>] [--noto <path>]
  */
 import {
@@ -43,7 +51,7 @@ import { pinnedFile } from "./lib/pinned-file.mjs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const FONT_DIR = "app/assets/fonts";
 const CSS_OUT = "app/assets/css/web-fonts.css";
-const COVERAGE = `${FONT_DIR}/coverage.json`;
+const MANIFEST = `${FONT_DIR}/chunks.json`;
 
 /** Characters per chunk after the first, which holds everything but kanji. */
 const CHUNK = 64;
@@ -134,13 +142,8 @@ const group = (cp) =>
 
 const printable = (cp) => cp >= 0x20 && !(cp >= 0x7f && cp <= 0x9f);
 
-/**
- * The characters the fonts are cut for, as chunks: first Latin and punctuation,
- * kana and CJK marks, and the other non-kanji characters; then the
- * kanji, most used first (the app's own text counts more than the data), so a
- * page needs the first chunk and, for a rare kanji, one more.
- */
-export function corpusChunks(root = ROOT) {
+/** How often each printable character occurs in the corpus (the app's own text counts more). */
+export function corpusUses(root = ROOT) {
   const uses = new Map();
   const count = (dirs, weight) => {
     for (const dir of dirs)
@@ -154,18 +157,56 @@ export function corpusChunks(root = ROOT) {
   count(CODE_DIRS, CODE_WEIGHT);
   count(DATA_DIRS, 1);
   for (let cp = 0x20; cp < 0x7f; cp++) uses.set(cp, uses.get(cp) ?? 1);
+  return uses;
+}
+
+const byCode = (a, b) => a - b;
+
+/**
+ * The first layout, a seed: Latin and punctuation, kana and CJK marks, and the
+ * other non-kanji characters; then the kanji, most used first (the app's own
+ * text counts more than the data), so a page needs the first chunk and, for a
+ * rare kanji, one more. Chunks are arrays of code points.
+ */
+export function seedChunks(uses) {
   const groups = [[], [], []];
   const kanji = [];
   for (const cp of uses.keys())
     if (isKanji(cp)) kanji.push(cp);
     else groups[group(cp)].push(cp);
   kanji.sort((a, b) => uses.get(b) - uses.get(a) || a - b);
-  const chunks = groups
-    .filter((g) => g.length)
-    .map((g) => g.sort((a, b) => a - b));
+  const chunks = groups.filter((g) => g.length).map((g) => g.sort(byCode));
   for (let i = 0; i < kanji.length; i += CHUNK)
-    chunks.push(kanji.slice(i, i + CHUNK).sort((a, b) => a - b));
+    chunks.push(kanji.slice(i, i + CHUNK).sort(byCode));
   return chunks;
+}
+
+/**
+ * The layout after a change to the corpus, append-only: every chunk in
+ * `existing` stays as it is (same index, same characters, so the same file
+ * name and the same bytes, and a returning visitor's cached chunk stays
+ * valid); characters not in any of them form new chunks at the end. With no
+ * `existing` it is the seed.
+ */
+export function planChunks(uses, existing) {
+  if (!existing.length) return seedChunks(uses);
+  const known = new Set(existing.flat());
+  const added = [...uses.keys()].filter((cp) => !known.has(cp));
+  added.sort((a, b) => uses.get(b) - uses.get(a) || a - b);
+  const chunks = existing.map((c) => [...c]);
+  for (let i = 0; i < added.length; i += CHUNK)
+    chunks.push(added.slice(i, i + CHUNK).sort(byCode));
+  return chunks;
+}
+
+/** The committed layout (`chunks.json`), as arrays of code points. */
+export function committedChunks(root = ROOT) {
+  const path = join(root, MANIFEST);
+  return existsSync(path)
+    ? JSON.parse(readFileSync(path, "utf8")).chunks.map((s) =>
+        [...s].map((c) => c.codePointAt(0)),
+      )
+    : [];
 }
 
 const text = (cps) => String.fromCodePoint(...cps);
@@ -184,22 +225,27 @@ const ranges = (cps) => {
     .join(",");
 };
 
+/** A chunk's file name: its face and its index, which never changes. */
 export const chunkFile = (face, i) => `${face}-${i}.woff2`;
 
-/** Every character a chunk covers, from the committed list. */
-export function coveredCharacters(root = ROOT) {
-  const path = join(root, COVERAGE);
-  return existsSync(path)
-    ? new Set(JSON.parse(readFileSync(path, "utf8")).chars)
-    : new Set();
+/** The @font-face rules for a layout, face by face, chunk by chunk. */
+export function fontFaceCss(chunks) {
+  const css = [
+    "/* Generated by scripts/build-web-fonts.mjs (pnpm assets:web-fonts): do not edit. */",
+  ];
+  for (const [face, s] of Object.entries(SOURCES))
+    for (const [i, cps] of chunks.entries())
+      css.push(
+        `@font-face {\n  font-family: "${s.family}";\n  font-style: normal;\n  font-weight: ${s.weight};\n  font-display: swap;\n  src: url("../fonts/${chunkFile(face, i)}") format("woff2");\n  unicode-range: ${ranges(cps)};\n}`,
+      );
+  return css.join("\n\n") + "\n";
 }
 
-/** The characters the corpus has that the committed chunks were not cut for. */
+/** The characters the corpus has that no committed chunk was cut for. */
 export function missingCharacters(root = ROOT) {
-  const covered = coveredCharacters(root);
-  return corpusChunks(root)
-    .flat()
-    .filter((cp) => !covered.has(String.fromCodePoint(cp)))
+  const known = new Set(committedChunks(root).flat());
+  return [...corpusUses(root).keys()]
+    .filter((cp) => !known.has(cp))
     .map((cp) => String.fromCodePoint(cp));
 }
 
@@ -221,33 +267,33 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(0);
   }
 
-  const chunks = corpusChunks();
+  const reseed = process.argv.includes("--reseed");
+  const chunks = planChunks(corpusUses(), reseed ? [] : committedChunks());
   const fontDir = join(ROOT, FONT_DIR);
   mkdirSync(fontDir, { recursive: true });
-  for (const f of readdirSync(fontDir))
-    if (f.endsWith(".woff2")) rmSync(join(fontDir, f));
+  if (reseed)
+    for (const f of readdirSync(fontDir))
+      if (f.endsWith(".woff2")) rmSync(join(fontDir, f));
 
   const sources = new Map();
-  const css = [
-    "/* Generated by scripts/build-web-fonts.mjs (pnpm assets:web-fonts): do not edit. */",
-  ];
-  let total = 0;
+  let written = 0;
   for (const [face, s] of Object.entries(SOURCES)) {
-    if (!sources.has(s.file))
-      sources.set(
-        s.file,
-        await pinnedFile({
-          path: flag(s.flag),
-          cacheFile: join(ROOT, ".cache/fonts", s.file),
-          url: s.url,
-          label: s.file,
-          what: s.file,
-          pin: s.pin,
-        }),
-      );
-    const source = sources.get(s.file);
     for (const [i, cps] of chunks.entries()) {
-      const out = await subsetFont(source, text(cps), {
+      const file = join(fontDir, chunkFile(face, i));
+      if (existsSync(file)) continue; // a chunk never changes once cut
+      if (!sources.has(s.file))
+        sources.set(
+          s.file,
+          await pinnedFile({
+            path: flag(s.flag),
+            cacheFile: join(ROOT, ".cache/fonts", s.file),
+            url: s.url,
+            label: s.file,
+            what: s.file,
+            pin: s.pin,
+          }),
+        );
+      const out = await subsetFont(sources.get(s.file), text(cps), {
         targetFormat: "woff2",
         // Without it the subset also keeps every alternate glyph a layout
         // feature could reach (vertical forms, variants): 3x the size for a
@@ -257,23 +303,20 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
           ? { variationAxes: { wght: s.weight } }
           : {}),
       });
-      writeFileSync(join(fontDir, chunkFile(face, i)), out);
-      total += out.length;
-      css.push(
-        `@font-face {\n  font-family: "${s.family}";\n  font-style: normal;\n  font-weight: ${s.weight};\n  font-display: swap;\n  src: url("../fonts/${chunkFile(face, i)}") format("woff2");\n  unicode-range: ${ranges(cps)};\n}`,
-      );
+      writeFileSync(file, out);
+      written++;
     }
     copyFileSync(
       join(ROOT, "node_modules", s.licence, "LICENSE"),
       join(fontDir, `OFL-${s.licence.split("/")[1]}.txt`),
     );
   }
-  writeFileSync(join(ROOT, CSS_OUT), css.join("\n\n") + "\n");
+  writeFileSync(join(ROOT, CSS_OUT), fontFaceCss(chunks));
   writeFileSync(
-    join(ROOT, COVERAGE),
-    JSON.stringify({ chars: text(chunks.flat().sort((a, b) => a - b)) }) + "\n",
+    join(ROOT, MANIFEST),
+    `{\n  "chunks": [\n${chunks.map((c) => "    " + JSON.stringify(text(c))).join(",\n")}\n  ]\n}\n`,
   );
   console.log(
-    `Wrote ${Object.keys(SOURCES).length * chunks.length} chunks (${chunks.length} per face), ${(total / 1024).toFixed(0)} KB, ${CSS_OUT}`,
+    `${chunks.length} chunks per face; cut ${written} new file(s); ${CSS_OUT}`,
   );
 }

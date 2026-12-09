@@ -197,7 +197,9 @@ pnpm dev          # http://localhost:3000</code></pre>
       </li>
       <li>
         <code>web-fonts</code>: the committed font chunks cover every character
-        of the app and the data, and the generated stylesheet lists each chunk.
+        of the app and the data, regenerating with one extra character adds
+        exactly one chunk and leaves every existing chunk and rule untouched,
+        and the generated stylesheet lists each chunk.
       </li>
       <li>
         <code>contrast</code>: text on colour in every season and mode against
