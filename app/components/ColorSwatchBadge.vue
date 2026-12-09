@@ -12,7 +12,7 @@
       aria-hidden="true"
     />
     <span>{{ swatch.name }}</span>
-    <span class="font-mono font-normal opacity-70">{{ hex }}</span>
+    <span class="font-mono font-normal">{{ hex }}</span>
   </UBadge>
 </template>
 

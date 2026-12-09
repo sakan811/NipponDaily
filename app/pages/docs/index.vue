@@ -30,7 +30,10 @@ import { DOC_PARTS, chapterNumber, chaptersOf, docPath } from "~~/shared/docs";
   font-size: 0.6875rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--primary-500);
+  color: var(--primary-600);
+}
+.dark .part {
+  color: var(--primary-400);
 }
 ol.toc {
   margin: 0;

@@ -152,7 +152,7 @@ const seasons = SEASON_IDS.map((id) => SEASONS[id]);
   font-family: var(--font-sans);
   font-size: 0.75rem;
   font-weight: 400;
-  opacity: 0.7;
+  opacity: 0.85;
 }
 .palette-row {
   display: flex;
@@ -165,7 +165,7 @@ const seasons = SEASON_IDS.map((id) => SEASONS[id]);
   font-family: var(--font-sans);
   font-size: 0.75rem;
   text-transform: capitalize;
-  opacity: 0.6;
+  opacity: 0.85;
 }
 .palette dl {
   display: flex;
@@ -179,7 +179,7 @@ const seasons = SEASON_IDS.map((id) => SEASONS[id]);
   font-size: 0.625rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  opacity: 0.55;
+  opacity: 0.85;
 }
 .palette dd {
   margin: 0;
