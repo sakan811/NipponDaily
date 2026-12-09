@@ -47,10 +47,10 @@
     </template>
 
     <template #right>
-      <div class="flex items-center gap-2 md:gap-4">
+      <div class="flex items-center gap-2 md:gap-3 lg:gap-4">
         <nav
           aria-label="Main"
-          class="hidden md:flex items-center gap-4 text-sm font-medium text-stone-600 dark:text-stone-300"
+          class="hidden md:flex items-center gap-3 lg:gap-4 text-sm font-medium text-stone-600 dark:text-stone-300"
         >
           <NuxtLink
             v-for="link in NAV_SECTIONS"
