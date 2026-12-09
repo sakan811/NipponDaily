@@ -173,6 +173,7 @@
             :color="revealed ? 'neutral' : 'primary'"
             size="md"
             aria-controls="learn-answer"
+            :aria-expanded="revealed"
             @click="revealed = !revealed"
           >
             {{ revealed ? "Hide the answer" : "Show the answer" }}
@@ -241,7 +242,12 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <!-- On a phone the answer can push these below the fold, so they stick
+             to the bottom of the screen, clear of the home bar. -->
+        <div
+          data-testid="learn-steps"
+          class="grid grid-cols-2 gap-3 max-sm:sticky max-sm:bottom-0 max-sm:z-20 max-sm:bg-(--canvas) max-sm:pt-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+        >
           <UButton
             data-testid="learn-prev"
             class="tap-target justify-center"
