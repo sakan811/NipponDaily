@@ -16,6 +16,7 @@
         <slot name="right" />
         <button
           v-if="$slots.body"
+          ref="toggle"
           type="button"
           :aria-label="open ? 'Close menu' : 'Open menu'"
           :aria-expanded="open"
@@ -43,7 +44,7 @@
     >
       <div
         v-if="open && $slots.body"
-        class="md:hidden border-b border-stone-200 dark:border-stone-800 bg-(--canvas) page-gutter py-4 space-y-3 shadow-lg max-h-[calc(100dvh-var(--header-height))] overflow-y-auto"
+        class="md:hidden border-b border-stone-200 dark:border-stone-800 bg-(--canvas) page-gutter pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3 shadow-lg max-h-[calc(100dvh-var(--header-height))] overflow-y-auto"
       >
         <slot name="body" />
       </div>
@@ -52,6 +53,8 @@
 </template>
 
 <script setup lang="ts">
+import { onMounted, onUnmounted, ref } from "vue";
+
 const props = withDefaults(
   defineProps<{
     open?: boolean;
@@ -68,4 +71,15 @@ const emit = defineEmits<{
 const toggleMenu = () => {
   emit("update:open", !props.open);
 };
+
+/** Esc closes the menu, as it does the season and music panels (useDropdown),
+ *  and puts focus back on the button that opened it. */
+const toggle = ref<HTMLButtonElement | null>(null);
+const closeOnEscape = (event: KeyboardEvent) => {
+  if (event.key !== "Escape" || !props.open) return;
+  emit("update:open", false);
+  toggle.value?.focus();
+};
+onMounted(() => document.addEventListener("keydown", closeOnEscape));
+onUnmounted(() => document.removeEventListener("keydown", closeOnEscape));
 </script>

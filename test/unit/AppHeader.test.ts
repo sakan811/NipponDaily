@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { useRoute } from "#app";
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import AppHeader from "~/app/components/AppHeader.vue";
 import UHeader from "~/app/components/UHeader.vue";
 import UButton from "~/app/components/UButton.vue";
@@ -57,6 +57,18 @@ describe("AppHeader", () => {
       .findAll('nav[aria-label="Main menu"] a')
       .map((a) => a.attributes("href"));
     expect(links).toEqual(LINKS);
+  });
+
+  it("closes the menu on Esc", async () => {
+    const wrapper = mountHeader();
+    await wrapper.find('button[aria-label="Open menu"]').trigger("click");
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    await flushPromises();
+    expect(
+      wrapper
+        .find('button[aria-label="Open menu"]')
+        .attributes("aria-expanded"),
+    ).toBe("false");
   });
 
   it("keeps the wordmark for readers but hides it below 360px so the header fits 320px", () => {
