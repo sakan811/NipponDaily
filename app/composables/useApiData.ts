@@ -24,7 +24,7 @@ export function describeError(
 
 /** Runs a fetch for `useAsyncData`; when a page fetch fails during server
  *  rendering, the HTTP response becomes a 404 so a missing or not-yet-open day
- *  is never indexed as a normal page. */
+ *  is never indexed as a normal page. Any other failure is logged. */
 export async function fetchPage<T>(
   nuxtApp: Parameters<typeof useRequestEvent>[0],
   load: () => Promise<ApiResponse<T>>,
@@ -37,13 +37,16 @@ export async function fetchPage<T>(
   } catch (err: unknown) {
     // A supplementary read: a failure is an empty answer, not a page error.
     if (quiet) return null;
-    console.error(`Error fetching ${label}:`, (err as Error)?.message ?? err);
-    if (import.meta.server) {
-      const status = (err as { statusCode?: number } | null)?.statusCode;
-      const event = useRequestEvent(nuxtApp);
-      if (event && (status === 400 || status === 404)) {
-        setResponseStatus(event, 404);
+    const status = (err as { statusCode?: number } | null)?.statusCode;
+    if (status === 400 || status === 404) {
+      // Asking for what is not there (a crawler's `/parts/null`, a day not yet
+      // open) is the visitor's mistake, not the server's, so it is not logged.
+      if (import.meta.server) {
+        const event = useRequestEvent(nuxtApp);
+        if (event) setResponseStatus(event, 404);
       }
+    } else {
+      console.error(`Error fetching ${label}:`, (err as Error)?.message ?? err);
     }
     throw err;
   }

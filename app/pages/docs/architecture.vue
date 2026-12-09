@@ -173,8 +173,9 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       <li>
         <strong>SSR errors:</strong> a server fetch that fails with
         <code>400</code>/<code>404</code> makes the HTTP response a
-        <code>404</code>. A skeleton shows only while a client-side fetch is
-        pending; <code>TrendingFallback</code> shows on failure (<NuxtLink
+        <code>404</code> and is not logged; any other failure is. A skeleton
+        shows only while a client-side fetch is pending;
+        <code>TrendingFallback</code> shows on failure (<NuxtLink
           to="/docs/error-states"
           >all the states</NuxtLink
         >).
