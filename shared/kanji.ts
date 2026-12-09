@@ -26,7 +26,7 @@ import componentReference from "~~/data/reference/components.json";
 import { distinctKanji as kanjiOf, katakanaToHiragana } from "./japanese";
 import { KANJI_ALSO_LIMIT } from "./limits";
 import { partDetail } from "./parts";
-import { KANJI_UNGRADED_GROUP } from "./word-labels";
+import { kanjiGradeGroup } from "./word-labels";
 import { memoByDay, memoByDayAndKey } from "./day-memo";
 import { openWords, refOf, todayJst } from "./words";
 
@@ -53,7 +53,7 @@ function computeKanjiIndex(today: string): KanjiSummary[] {
   for (const e of openWords(today)) {
     for (const c of kanjiOf(e.term)) counts.set(c, (counts.get(c) ?? 0) + 1);
   }
-  const gradeOf = (c: string) => RECORDS[c]?.grade ?? KANJI_UNGRADED_GROUP;
+  const gradeOf = (c: string) => kanjiGradeGroup(RECORDS[c]?.grade);
   return [...counts.entries()]
     .map(([char, count]) => ({
       char,
