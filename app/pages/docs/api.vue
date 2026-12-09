@@ -38,22 +38,21 @@
       A successful answer is cached until midnight in Japan, or longer for a day
       that has passed (<NuxtLink to="/docs/architecture#caching"
         >Caching</NuxtLink
-      >). The server keeps each such answer in memory too, compressed once
-      (brotli or gzip, with <code>Vary: Accept-Encoding</code> and an
-      <code>ETag</code>), and marks a copy it serves <code>X-Cache: hit</code>.
-      An address that asks an <code>/api/</code> endpoint or the share image
-      more than {{ RATE_LIMIT.limit }} times in
-      {{ RATE_LIMIT.windowMs / 1000 }} seconds gets a <code>429</code> with
-      <code>Retry-After</code>. The count is kept in memory, never stored, so
-      each server instance counts alone, and at most
-      {{ RATE_LIMIT.maxKeys }} addresses are held (the oldest go first). The
-      address is the socket peer's, and an IPv6 address counts as its /64
-      prefix, since one client holds the whole range. Only when the peer is on
-      this host or network (a proxy) is <code>X-Forwarded-For</code> read, from
-      the right, taking the first public address; entries further left are the
-      client's and ignored. <code>CF-Connecting-IP</code> is ignored unless
-      <code>NUXT_TRUST_CF_CONNECTING_IP</code> is set, so a site behind
-      Cloudflare without it counts visitors by Cloudflare's edge address. A
+      >, which also covers the in-process copy and its headers). An address that
+      asks an <code>/api/</code> endpoint or the share image more than
+      {{ RATE_LIMIT.limit }} times in {{ RATE_LIMIT.windowMs / 1000 }} seconds
+      gets a <code>429</code> with <code>Retry-After</code>. The count is kept
+      in memory, never stored, so each server instance counts alone; an address
+      is dropped at the first sweep after its window ends (a sweep runs inside a
+      request), and at most {{ RATE_LIMIT.maxKeys }} addresses are held (the
+      oldest go first). The address is the socket peer's, and an IPv6 address
+      counts as its /64 prefix, since one client holds the whole range. Only
+      when the peer is on this host or network (a proxy) is
+      <code>X-Forwarded-For</code> read, from the right, taking the first public
+      address; entries further left are the client's and ignored.
+      <code>CF-Connecting-IP</code> is ignored unless
+      <code>NUXT_TRUST_CF_CONNECTING_IP</code> is set (see
+      <NuxtLink to="/docs/development#environment">Development</NuxtLink>). A
       day's words are served only once it is open (<NuxtLink to="/docs/words"
         >Daily words</NuxtLink
       >); what each failure looks like on a page is in

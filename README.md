@@ -51,7 +51,7 @@ Node <!-- docs:begin node -->22.22.3, 24.15 or 26 and newer<!-- docs:end node --
 
 ```bash
 pnpm install
-cp .env.example .env   # optional: only sets the site's public URL
+cp .env.example .env   # optional: the public URL, past-day pages and the proxy switch (see the file)
 pnpm dev               # http://localhost:3000
 pnpm check-qa          # lint, format, type-check, build and test
 ```

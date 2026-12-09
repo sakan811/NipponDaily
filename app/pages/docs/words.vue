@@ -32,15 +32,16 @@
     <p>
       The page shows <code>register</code>, <code>field</code> and
       <code>dialect</code> as outlined badges beside the part-of-speech tags,
-      and <code>pitch</code> as the reading with a line over the high morae and
-      a ↓ after the one the pitch falls on, named heiban, atamadaka, nakadaka or
-      odaka (<code>app/utils/pitch.ts</code> only lays the number over the
-      word's own kana), in a section of its own, with a key and a “How to read
-      the diagram” note (the learner's side is in
-      <NuxtLink to="/docs/learning#pitch">Learning</NuxtLink>). The accent is
-      the word's own: how it changes in a compound, with a particle or in a
-      sentence is not shown, and where several accents are kept all are shown,
-      without saying which is more usual. Neither adds a claim.
+      and <code>pitch</code> in a section of its own (<code
+        >app/utils/pitch.ts</code
+      >
+      only lays the number over the word's own kana). The terms are in
+      <NuxtLink to="/docs/reading#pitch">Reading a word page</NuxtLink> and how
+      to read the diagram in
+      <NuxtLink to="/docs/learning#pitch">Learning</NuxtLink>. The accent is the
+      word's own: how it changes in a compound, with a particle or in a sentence
+      is not shown, and where several accents are kept all are shown, without
+      saying which is more usual. Neither adds a claim.
     </p>
     <p>
       The page reads top to bottom: the term and its reading, then the meaning
@@ -66,8 +67,8 @@
       UTC to the date in Japan, so a new word opens at midnight there. With no
       <code>date</code>, <code>GET /api/daily-word</code> serves today's word:
       it always has one and never serves a word that has not opened. An explicit
-      <code>date</code> serves that day's word, and before the first day it is a
-      <code>404</code>.
+      <code>date</code> serves that day's word; when each request fails is in
+      <NuxtLink to="/docs/api">API</NuxtLink>.
     </p>
     <p>
       A reader who studies one level can ask for
@@ -109,7 +110,7 @@
       parameter), and adds no new claim.
     </p>
 
-    <h3>Parts</h3>
+    <h3 id="parts">Parts</h3>
     <p>
       <code>/parts</code> and <code>/parts/&lt;text&gt;</code>: the morpheme
       index. A part page groups its words by the reading the part has in each
@@ -123,7 +124,7 @@
       parts seen in more than one open word.
     </p>
 
-    <h3>Kanji</h3>
+    <h3 id="kanji">Kanji</h3>
     <p>
       <code>/kanji</code> and <code>/kanji/&lt;character&gt;</code>: every kanji
       an open word is written with, from KANJIDIC2's own record of it (its
@@ -155,7 +156,7 @@
       kanji, and the sitemap lists kanji seen in more than one open word.
     </p>
 
-    <h3>Explore</h3>
+    <h3 id="explore">Explore</h3>
     <p>
       <code>/explore</code> filters by <code>q</code> (term, kana, meaning;
       katakana folded to hiragana, and romaji read as kana and matched against
@@ -210,7 +211,7 @@
       dropped, while the API answers <code>400</code>.
     </p>
 
-    <h3>Patterns</h3>
+    <h3 id="patterns">Patterns</h3>
     <p>
       <code>/patterns</code>: counts by layer, level and process; level × layer;
       process × layer; process pairs and, beyond them, sets of
@@ -250,7 +251,7 @@
       {{ PATTERN_PREVIEW_GROUPS }} groups where it lists groups.
     </p>
 
-    <h3>Related words</h3>
+    <h3 id="related-words">Related words</h3>
     <p>
       Under an entry on <code>/words/&lt;date&gt;</code>: up to
       {{ RELATED_LIMIT }} other open words, scored {{ RELATED_PART_WEIGHT }} per
@@ -262,7 +263,7 @@
       clears the minimum.
     </p>
 
-    <h3>Words read alike</h3>
+    <h3 id="words-read-alike">Words read alike</h3>
     <p>
       Under an entry, the other open words whose reading is the same once
       katakana is folded to hiragana (<code>readingKey</code> in
@@ -302,7 +303,7 @@
       often that happens.
     </p>
 
-    <h2>The word pool</h2>
+    <h2 id="word-pool">The word pool</h2>
     <p>
       The pool is the community JLPT lists (one CSV per level,
       {{ JLPT_RANGE }}), cross-referenced against JMdict and KANJIDIC2. It

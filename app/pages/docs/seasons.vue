@@ -82,30 +82,38 @@
         up the moment it returns. The check does nothing while the reader has
         picked a season.
       </li>
-      <li>
-        <strong>Season button.</strong> <code>SeasonButton.vue</code> lets a
-        reader pick any season or “Follow the season”. The pick lives only in
-        <code>localStorage</code> (<code>{{ STORAGE_KEYS.seasonChoice }}</code
-        >).
-      </li>
-      <li>
-        <strong>Music.</strong> <code>BgmControl.vue</code> and
-        <code>useBgm.ts</code> play a looping track for each season, all encoded
-        to the same integrated loudness (−{{
-          Math.abs(BGM_LOUDNESS_LUFS)
-        }}
-        LUFS, measured on the MP3s) so a season change never changes the level.
-        Christmas has its own track, like every other season. It is off on every
-        load; only the volume (<code>{{ STORAGE_KEYS.bgmVolume }}</code
-        >) is remembered. Looping is gapless through a decoded audio buffer and
-        a <code>GainNode</code> (iOS ignores <code>element.volume</code>); a
-        browser without Web Audio falls back to a plain looping audio element,
-        with no crossfade. When the season changes mid-song the old track keeps
-        playing until the new one has loaded, then the two crossfade over
-        {{ BGM_CROSSFADE_MS / 1000 }} seconds. The music pauses while the tab is
-        hidden.
-      </li>
     </ul>
+
+    <p>
+      <strong>Season effects.</strong> <code>SeasonalEffects.vue</code> draws
+      each season's falling or rising particles, its glyph and its corner
+      graphic over the backdrop. They are decoration, not content, and are
+      hidden entirely when the reader's system asks for reduced motion
+      (<code>prefers-reduced-motion</code>).
+    </p>
+
+    <h2 id="controls">The reader's controls</h2>
+    <p>
+      <strong>Season button.</strong> <code>SeasonButton.vue</code> lets a
+      reader pick any season or “Follow the season”. The pick lives only in
+      <code>localStorage</code> (<code>{{ STORAGE_KEYS.seasonChoice }}</code
+      >).
+    </p>
+    <p>
+      <strong>Music.</strong> <code>BgmControl.vue</code> and
+      <code>useBgm.ts</code> play a looping track for each season, all encoded
+      to the same integrated loudness (−{{ Math.abs(BGM_LOUDNESS_LUFS) }} LUFS,
+      measured on the MP3s) so a season change never changes the level.
+      Christmas has its own track, like every other season. It is off on every
+      load; only the volume (<code>{{ STORAGE_KEYS.bgmVolume }}</code
+      >) is remembered. Looping is gapless through a decoded audio buffer and a
+      <code>GainNode</code> (iOS ignores <code>element.volume</code>); a browser
+      without Web Audio falls back to a plain looping audio element, with no
+      crossfade. When the season changes mid-song the old track keeps playing
+      until the new one has loaded, then the two crossfade over
+      {{ BGM_CROSSFADE_MS / 1000 }} seconds. The music pauses while the tab is
+      hidden.
+    </p>
 
     <p>
       The palettes and shapes themselves are in

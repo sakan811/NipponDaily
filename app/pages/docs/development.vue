@@ -1,8 +1,9 @@
 <template>
   <DocsBook slug="development">
     <template #lede>
-      Everything for working on the code: setup, environment, commands, tests,
-      and the rules that keep these docs true. Use <strong>pnpm</strong> only.
+      Everything for working on the code: setup, environment, hosting behind
+      Cloudflare, commands, tests, releases and the rules that keep these docs
+      true. Use <strong>pnpm</strong> only.
     </template>
 
     <h2>Setup</h2>
@@ -18,7 +19,7 @@ pnpm dev          # http://localhost:3000</code></pre>
       credentials.
     </p>
 
-    <h2>Environment</h2>
+    <h2 id="environment">Environment</h2>
     <p>
       See <code>.env.example</code>. All variables are optional; the site URL is
       read from <code>runtimeConfig.public</code>, and the build reads the
@@ -52,7 +53,9 @@ pnpm dev          # http://localhost:3000</code></pre>
       (<code>CDN-Cache-Control</code>, <code>s-maxage</code>), a Rate Limiting
       rule on <code>/api/*</code> and <code>/og.png</code>, and turn on Bot
       Fight Mode. A self-hosted build runs behind a Cloudflare Tunnel, with
-      <code>PRERENDER_PAST_DAYS=1 pnpm build</code> and <code>pnpm start</code>.
+      <code>PRERENDER_PAST_DAYS</code> set (see
+      <NuxtLink to="/docs/development#environment">Environment</NuxtLink>), then
+      <code>pnpm build</code> and <code>pnpm start</code>.
     </p>
 
     <h2>Commands</h2>
@@ -90,7 +93,8 @@ pnpm dev          # http://localhost:3000</code></pre>
     <ul>
       <li>
         <strong><code>test/unit</code></strong> (happy-dom): components and
-        pages. <code>test/setup.ts</code> mocks
+        pages (a kanji page draws one frame per stroke).
+        <code>test/setup.ts</code> mocks
         <code>#app</code> (<code>useRoute</code>, <code>useRouter</code>, a
         working <code>useAsyncData</code>, no-op <code>useSeoMeta</code> and
         <code>useHead</code>); add to it and to <code>test/mocks/app.ts</code>
@@ -127,26 +131,11 @@ pnpm dev          # http://localhost:3000</code></pre>
         <strong><code>e2e</code></strong> (Playwright; the desktop browsers and
         phones <code>playwright.config.ts</code> lists):
         <code>pnpm test:e2e</code> builds the app, starts it on its own port and
-        drives it in each. It checks that every page renders with no uncaught
-        error or console error and cannot be scrolled sideways, that today's
-        word opens from the home page, that a search typed on the home page
-        opens Explore with its results, that the header marks the section a
-        reader is in, sub-pages included, that the colour mode and season picks
-        change the page and are remembered, that the Explore chips narrow the
-        list and write the URL, that any/all agrees with the API, that the
-        Explore starting points apply their filters, that a kanji page draws one
-        frame per stroke, that its hide-readings switch and on/kun tags work,
-        that the kanji index's <code>?by=grade</code> grouping shows and that
-        the Learn flashcards (<code>e2e/practice.spec.ts</code>), opened from a
-        word page, turn, step and keep focus and store nothing. The music switch
-        is driven too: it never starts by itself, asks for the season's track
-        (and the next one when the season changes), and keeps the volume in the
-        browser; the tracks are served as a short tone so no browser's codecs
-        matter. Each season's falling or rising particles, glyphs and corner
-        graphic are read back as the browser computes them, in light and dark,
-        and are gone under reduced motion. Playwright needs its browsers (<code
+        drives every page and the main flows in each browser, checking for
+        uncaught and console errors and sideways scrolling. The specs are in
+        <code>e2e/</code>. Playwright needs its browsers (<code
           >pnpm exec playwright install chromium firefox webkit</code
-        >) and the system libraries behind them; it is not part of
+        >) and the system libraries behind them. It is not part of
         <code>pnpm check-qa</code>. The API is rate limited per address and
         every test comes from one, so keep the tests few.
       </li>
@@ -170,12 +159,15 @@ pnpm dev          # http://localhost:3000</code></pre>
       (<code>.github/workflows/webpage-test.yml</code>; every job sets up
       through <code>.github/actions/setup</code>, which names the pnpm version
       once and takes Node's from <code>engines</code> in
-      <code>package.json</code>) runs <code>pnpm run test</code> in three
-      parallel jobs, <code>pnpm test:e2e</code> as one job per browser project
-      and <code>pnpm test:e2e:dev</code>, the browser jobs inside the Playwright
-      Docker image (its tag is the Playwright version in the lockfile), on
-      pushes to <code>main</code> and on pull requests targeting it. A new push
-      to a pull request cancels the run it supersedes.
+      <code>package.json</code>) runs <code>pnpm exec vitest run</code> over
+      each of its folders in parallel jobs, the browser tests as one job per
+      Playwright project (<code
+        >pnpm build && pnpm exec playwright test --project</code
+      >
+      with that project's name) and <code>pnpm test:e2e:dev</code>, the browser
+      jobs inside the Playwright Docker image (its tag is the Playwright version
+      in the lockfile), on pushes to <code>main</code> and on pull requests
+      targeting it. A new push to a pull request cancels the run it supersedes.
     </p>
     <p>Tests that guard against drift:</p>
     <ul>
@@ -389,7 +381,7 @@ const commands = [
   },
   {
     cmd: "pnpm test:e2e",
-    does: "Build, then run the Playwright browser tests in `e2e/` in Chromium, Firefox and WebKit.",
+    does: "Build, then run the Playwright browser tests in `e2e/` in every project `playwright.config.ts` lists (desktop browsers and phones).",
   },
   {
     cmd: "pnpm test:e2e:dev",

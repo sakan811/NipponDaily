@@ -23,17 +23,16 @@
       <li>
         <strong>The server stores nothing.</strong> The words are in-repo data
         and the season is worked out from the date in the browser, so the app
-        needs no datastore and no configuration.
+        needs no datastore and no required configuration.
       </li>
       <li>
         <strong>Nothing about a reader is stored by the app.</strong>
         No accounts, and no request to a third party: the fonts are served from
         the app, cut at build time to the characters it can show. The server
         sees a request only to answer it. The rate limiter counts addresses in
-        process memory only, one window of
-        {{ RATE_LIMIT.windowMs / 1000 }} seconds at a time, drops each at the
-        first sweep after its window ends (a sweep runs inside a request), and
-        writes them nowhere.
+        process memory only and writes them nowhere (<NuxtLink to="/docs/api"
+          >API</NuxtLink
+        >).
       </li>
     </ul>
 
@@ -165,10 +164,11 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         (the project does not depend on it).
       </li>
       <li>
-        <strong>SEO:</strong> every page calls <code>usePageSeo</code> (title,
+        <strong>SEO:</strong> the pages call <code>usePageSeo</code> (title,
         description, canonical, Open Graph, <code>noindex</code> for error
-        states). URLs are absolute: <code>NUXT_PUBLIC_SITE_URL</code>, else the
-        request origin.
+        states); the not-found page sets its own <code>noindex</code> head with
+        <code>useSeoMeta</code>. URLs are absolute:
+        <code>NUXT_PUBLIC_SITE_URL</code>, else the request origin.
       </li>
       <li>
         <strong>SSR errors:</strong> a server fetch that fails with
@@ -266,16 +266,18 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       A production deploy goes further and writes those pages to disk. The build
       prerenders <code>/words/&lt;date&gt;</code> for every day before today
       (<code>scripts/lib/past-day-routes.ts</code>, read by
-      <code>nuxt.config.ts</code>) when <code>PRERENDER_PAST_DAYS=1</code> asks
-      for it (a Vercel build, where <code>VERCEL</code> is set, asks by itself;
-      a self-hosted production build must set it), and the server serves those
-      files without running the app. Today and every later day stay dynamic, so
-      an upcoming word is still a <code>404</code>. The related lists on a
-      prerendered page are as of the build, so a deploy at least weekly keeps
-      them current. The same responses carry <code>CDN-Cache-Control</code>, the
-      header a CDN such as Cloudflare reads, and <code>robots.txt</code> turns
-      bulk AI scrapers away and the sitemap lists only the newest days, so a
-      crawler does not walk every date route.
+      <code>nuxt.config.ts</code>) when <code>PRERENDER_PAST_DAYS</code> asks
+      for it (<NuxtLink to="/docs/development#environment"
+        >Development</NuxtLink
+      >
+      says when to set it), and the server serves those files without running
+      the app. Today and every later day stay dynamic, so an upcoming word is
+      still a <code>404</code>. The related lists on a prerendered page are as
+      of the build, so a deploy at least weekly keeps them current. The same
+      responses carry <code>CDN-Cache-Control</code>, the header a CDN such as
+      Cloudflare reads, and <code>robots.txt</code> turns bulk AI scrapers away
+      and the sitemap lists only the newest days, so a crawler does not walk
+      every date route.
     </p>
     <p>
       This saves invocations, not computation: with every entry in memory a
@@ -307,8 +309,9 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         handlers read them through <code>shared/</code>.
       </li>
       <li>
-        <strong>Configuration</strong> is one optional setting, the public site
-        URL, read from <code>runtimeConfig.public</code> by
+        <strong>Configuration</strong> is optional environment variables, listed
+        in <NuxtLink to="/docs/development#environment">Development</NuxtLink>.
+        The site URL is read from <code>runtimeConfig.public</code> by
         <code>siteOrigin()</code> in <code>server/utils/site-url.ts</code>. The
         data scripts run under plain <code>node</code> and need no credentials.
       </li>
@@ -324,14 +327,14 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       <li>
         <strong>One implementation.</strong> Before writing a second copy of a
         handler, composable, page shell or script step, use or extend the helper
-        that already does it: <code>ok</code>, <code>notFound</code> and
-        <code>parseQuery</code> for API answers (<code>server/utils/</code>),
-        <code>useApiData</code> for fetching, <code>AppShell</code> for a page's
-        header, backdrop and footer, and <code>scripts/lib/</code> for the data
-        scripts. A number or name the rules turn on goes in the
-        <code>shared/</code> module that owns it (see below).
-        <code>test/server/single-source.test.ts</code> fails when one of those
-        facts is typed again beside its owner.
+        that already does it: <code>ok</code>, <code>notFound</code>,
+        <code>badRequest</code> and <code>parseQuery</code> for API answers
+        (<code>server/utils/</code>), <code>useApiData</code> for fetching,
+        <code>AppShell</code> for a page's header, backdrop and footer, and
+        <code>scripts/lib/</code> for the data scripts. A number or name the
+        rules turn on goes in the <code>shared/</code> module that owns it (see
+        below). <code>test/server/single-source.test.ts</code> fails when one of
+        those facts is typed again beside its owner.
       </li>
       <li><strong>Package manager</strong> is pnpm only.</li>
     </ul>
@@ -360,17 +363,9 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         derives (<NuxtLink to="/docs/data-integrity">Data integrity</NuxtLink>).
       </li>
       <li>
-        <strong>Facts the pages state.</strong> Sources, routes, seasons, the
-        word range, the Node range and framework versions, the limits and the
-        music's loudness are read from code or data when the page renders, or
-        when <code>pnpm docs:sync</code> fills the README, as the table below
-        shows. A figure whose owner cannot be imported, such as a download size
-        pinned in a script, is typed once and checked against that owner by a
-        test.
-      </li>
-      <li>
-        <strong>Docs.</strong> One chapter owns each topic and the others link
-        to it (<NuxtLink to="/docs/development#docs">Development</NuxtLink>).
+        <strong>Facts the pages state</strong> are read from code or data, as
+        the table below shows; the rule for the docs is in
+        <NuxtLink to="/docs/development#docs">Development</NuxtLink>.
       </li>
     </ul>
     <div class="table-wrap">
@@ -414,11 +409,7 @@ import CatalogueRange from "../../components/CatalogueRange.vue";
 import RichText from "../../components/RichText.vue";
 import type { DiagramSpec } from "../../utils/diagram";
 import pkg from "~~/package.json";
-import {
-  AUDIO_CACHE_DAYS,
-  PAST_DAY_CACHE_DAYS,
-  RATE_LIMIT,
-} from "~~/shared/endpoints";
+import { AUDIO_CACHE_DAYS, PAST_DAY_CACHE_DAYS } from "~~/shared/endpoints";
 import {
   KEYED_MEMO_MAX_KEYS,
   RESPONSE_CACHE_MAX_BYTES,

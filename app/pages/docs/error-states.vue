@@ -14,7 +14,7 @@
         v-for="item in sections"
         :key="item.id"
         :href="`#${item.id}`"
-        class="text-xs font-mono px-2.5 py-1 season-chip bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:text-primary-600 dark:hover:text-primary-400 no-underline"
+        class="tap-row text-xs font-mono px-2.5 py-1 season-chip bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:text-primary-600 dark:hover:text-primary-400 no-underline"
       >
         {{ item.label }}
       </a>
@@ -27,7 +27,7 @@
           index="01"
           title="Word fetch failure"
           component="components/TrendingFallback.vue"
-          trigger="A page's data fetch throws (network error or a 5xx): <code>GET /api/daily-word</code>, <code>/api/parts</code>, <code>/api/part</code>, <code>/api/kanji</code>, <code>/api/kanji-detail</code>, <code>/api/explore</code> or <code>/api/patterns</code>. The home page, <code>/words/[date]</code>, <code>/parts</code>, <code>/parts/[text]</code>, <code>/kanji</code>, <code>/kanji/[char]</code>, <code>/explore</code>, <code>/patterns</code> and <code>/learn</code> each pass their own title; a 400/404 swaps the message for a specific one, such as “That day hasn't arrived yet.” or “There is no word for this day.” (or “There is no N5 word yet.” for a level) The “More like this” row has no error state: if <code>GET /api/related</code> fails the row is simply left out."
+          trigger="A page's data fetch throws (network error or a 5xx): <code>GET /api/daily-word</code>, <code>/api/parts</code>, <code>/api/part</code>, <code>/api/kanji</code>, <code>/api/kanji-detail</code>, <code>/api/explore</code> or <code>/api/patterns</code>. The home page, <code>/words/[date]</code>, <code>/parts</code>, <code>/parts/[text]</code>, <code>/kanji</code>, <code>/kanji/[char]</code>, <code>/explore</code>, <code>/patterns</code> and <code>/learn</code> each pass their own title; a 400/404 swaps the message for a specific one, such as “That day hasn't arrived yet.” or “There is no word for this day.” (or “There is no N5 word yet.” for a level). The “More like this” row has no error state: if <code>GET /api/related</code> fails the row is simply left out."
         />
         <TrendingFallback
           :error="'Failed to load the word. Please try again.'"
@@ -76,31 +76,10 @@
         </div>
       </section>
 
-      <!-- 4. Layer badges -->
-      <section id="strata" class="scroll-mt-24 space-y-3">
-        <ErrorStateHeading
-          index="04"
-          title="Vocabulary-layer badges"
-          component="components/WordEntryView.vue (entry.stratum)"
-          trigger="Every entry names the layer of the vocabulary it belongs to; Explore colors its dot to match."
-        />
-        <div
-          class="border border-stone-300 dark:border-stone-800 season-box p-5 bg-white dark:bg-stone-900 flex flex-wrap gap-2"
-        >
-          <UBadge
-            v-for="(stratum, id) in WORD_STRATA"
-            :key="id"
-            :color="STRATUM_BADGE[id]"
-            variant="soft"
-            >{{ stratum.native }} · {{ stratum.label }}</UBadge
-          >
-        </div>
-      </section>
-
-      <!-- 5. 404 -->
+      <!-- 4. 404 -->
       <section id="not-found" class="scroll-mt-24 space-y-3">
         <ErrorStateHeading
-          index="05"
+          index="04"
           title="404 — page not found"
           component="pages/[...slug].vue"
           trigger="Any unmatched route. Full-page layout with the shared header/footer and a single 'Return to Home' action. The server answers a real 404 and the page is noindex."
@@ -108,13 +87,13 @@
         <div
           class="border border-stone-300 dark:border-stone-800 season-box bg-(--canvas) px-4 py-12 text-center"
         >
-          <h1
+          <p
             class="text-6xl font-serif font-bold text-primary-600 dark:text-primary-400 mb-4"
           >
             404
-          </h1>
-          <h2 class="text-2xl font-bold mb-3">Page Not Found</h2>
-          <p class="text-stone-600 dark:text-stone-400 mb-6 max-w-md mx-auto">
+          </p>
+          <p class="text-2xl font-bold mb-3">Page Not Found</p>
+          <p class="text-stone-600 dark:text-stone-400 !mb-6 max-w-md !mx-auto">
             The page or resource you are looking for does not exist or has been
             moved.
           </p>
@@ -127,10 +106,10 @@
         </div>
       </section>
 
-      <!-- 6. API error responses -->
+      <!-- 5. API error responses -->
       <section id="api-errors" class="scroll-mt-24 space-y-3">
         <ErrorStateHeading
-          index="06"
+          index="05"
           title="API error responses"
           component="server/api/daily-word.get.ts · part · kanji-detail · explore · related"
           trigger="Not a rendered UI — the JSON the data endpoints return on failure. The pages map these onto the fetch-failure state above."
@@ -145,13 +124,8 @@
               400 Bad Request
             </p>
             <p class="text-xs text-stone-600 dark:text-stone-400 mb-2">
-              ?date= is not a real date, or is a day that hasn't arrived yet in
-              Japan (an upcoming word is never served early), or
-              <code>/api/daily-word</code> gets an unknown <code>?level=</code>,
-              or <code>?level=</code> together with <code>?date=</code>.
-              /api/explore rejects an unknown level, layer, process, part of
-              speech, frequency, accent pattern or sort order, or an over-long
-              search or part, and /api/part a missing or over-long text.
+              A malformed or rejected query. See
+              <NuxtLink to="/docs/api">API</NuxtLink> for when each is returned.
             </p>
             <pre
               class="text-[0.6875rem] leading-relaxed overflow-x-auto bg-white dark:bg-stone-950 rounded p-2 m-0"
@@ -166,10 +140,8 @@
               404 Not Found
             </p>
             <p class="text-xs text-stone-600 dark:text-stone-400 mb-2">
-              A valid past date the catalogue doesn't cover, a
-              <code>?level=</code> with no open word yet, or a part or kanji no
-              open word shows. With no ?date=, /api/daily-word serves today's
-              word, and is a 404 only before the first word.
+              A word, part or kanji that is not there to serve. See
+              <NuxtLink to="/docs/api">API</NuxtLink> for when each is returned.
             </p>
             <pre
               class="text-[0.6875rem] leading-relaxed overflow-x-auto bg-white dark:bg-stone-950 rounded p-2 m-0"
@@ -178,10 +150,10 @@
         </div>
       </section>
 
-      <!-- 7. Explore with no match -->
+      <!-- 6. Explore with no match -->
       <section id="explore-empty" class="scroll-mt-24 space-y-3">
         <ErrorStateHeading
-          index="07"
+          index="06"
           title="Explore with no match"
           component="pages/explore.vue"
           trigger="No opened word matches the filters or the search. The page says so and offers “Clear filters”, which resets the search and every filter, and keeps the order."
@@ -197,10 +169,10 @@
         </div>
       </section>
 
-      <!-- 8. Learn with no cards -->
+      <!-- 7. Learn with no cards -->
       <section id="learn-empty" class="scroll-mt-24 space-y-3">
         <ErrorStateHeading
-          index="08"
+          index="07"
           title="Learn with no cards"
           component="pages/learn.vue"
           trigger="The level picked on the Learn page (or the Explore filters a link brought) has no word that has opened yet. The page says so and offers every word instead; it never fills the deck with an upcoming word."
@@ -225,8 +197,6 @@ import ClearFiltersButton from "../../components/ClearFiltersButton.vue";
 import ErrorStateHeading from "../../components/ErrorStateHeading.vue";
 import TrendingFallback from "../../components/TrendingFallback.vue";
 import WordEntryView from "../../components/WordEntryView.vue";
-import { WORD_STRATA } from "~~/shared/word-labels";
-import { STRATUM_BADGE } from "../../utils/stratum";
 import type { WordEntry } from "~~/types/index";
 
 const noop = () => {};
@@ -258,11 +228,10 @@ const sections = [
   { id: "trending-fallback", label: "01 Fetch failure" },
   { id: "unsettled", label: "02 Unsettled origin" },
   { id: "loading", label: "03 Loading skeletons" },
-  { id: "strata", label: "04 Layer badges" },
-  { id: "not-found", label: "05 404" },
-  { id: "api-errors", label: "06 API errors" },
-  { id: "explore-empty", label: "07 Explore empty" },
-  { id: "learn-empty", label: "08 Learn empty" },
+  { id: "not-found", label: "04 404" },
+  { id: "api-errors", label: "05 API errors" },
+  { id: "explore-empty", label: "06 Explore empty" },
+  { id: "learn-empty", label: "07 Learn empty" },
 ];
 
 const badRequestSample = JSON.stringify(
