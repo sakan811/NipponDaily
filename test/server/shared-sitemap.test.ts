@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
+import { SITEMAP_RECENT_DAYS } from "~~/shared/limits";
 import {
   CRAWL_DELAY_SECONDS,
   SCRAPER_AGENTS,
-  SITEMAP_RECENT_DAYS,
   robotsTxt,
   sitemapPaths,
   sitemapXml,

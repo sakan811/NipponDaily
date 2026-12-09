@@ -82,6 +82,12 @@ describe("one owner per fact", () => {
     ).toEqual([]);
   });
 
+  it("the sitemap's recent-day count is set only in shared/limits.ts", () => {
+    expect(
+      typedOutside(code, ["shared/limits.ts"], /SITEMAP_RECENT_DAYS\s*=/),
+    ).toEqual([]);
+  });
+
   it("the keyed memo's size is set only in shared/limits.ts", () => {
     expect(
       typedOutside(code, ["shared/limits.ts"], /KEYED_MEMO_MAX_KEYS\s*=/),

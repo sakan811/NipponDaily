@@ -19,6 +19,9 @@ export const MAX_EXPLORE_LIMIT = 500;
 /** The longest part text the API accepts (the longest in the data is far shorter). */
 export const MAX_PART_LENGTH = 12;
 
+/** How many of the newest open days the sitemap lists. */
+export const SITEMAP_RECENT_DAYS = 60;
+
 /** How many words the "More like this" row offers. */
 export const RELATED_LIMIT = 6;
 
