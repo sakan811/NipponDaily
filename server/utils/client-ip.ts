@@ -12,6 +12,8 @@
  * edge from a public peer counts every visitor under the edge's address.
  */
 
+import { isIP } from "node:net";
+
 export interface ClientAddressInput {
   /** The socket peer; undefined for an in-process request. */
   peer: string | undefined;
@@ -20,13 +22,19 @@ export interface ClientAddressInput {
   trustCf?: boolean;
 }
 
-/** Strips brackets, a zone and the IPv4-mapped prefix. */
+/** Strips brackets, a zone, an IPv4 port and the IPv4-mapped prefix (dotted or
+ *  in hex). */
 function normalise(raw: string): string {
   let ip = raw.trim().toLowerCase();
   if (ip.startsWith("[") && ip.includes("]")) ip = ip.slice(1, ip.indexOf("]"));
   ip = ip.split("%")[0] ?? ip;
   if (ip.startsWith("::ffff:") && ip.includes(".")) ip = ip.slice(7);
-  return ip;
+  const mapped = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(ip);
+  if (mapped) {
+    const [hi, lo] = [parseInt(mapped[1]!, 16), parseInt(mapped[2]!, 16)];
+    ip = [hi >> 8, hi & 255, lo >> 8, lo & 255].join(".");
+  }
+  return ip.replace(/^(\d{1,3}(?:\.\d{1,3}){3}):\d+$/, "$1");
 }
 
 export function isPrivateAddress(raw: string): boolean {
@@ -56,7 +64,8 @@ export function isPrivateAddress(raw: string): boolean {
 
 export function clientAddress(input: ClientAddressInput): string | undefined {
   const { peer, xff, cf, trustCf } = input;
-  if (trustCf && cf?.trim()) return normalise(cf);
+  // Only a real address, so a forged header cannot fill the limiter's memory.
+  if (trustCf && cf && isIP(normalise(cf))) return normalise(cf);
   if (!peer) return undefined;
   if (!isPrivateAddress(peer)) return normalise(peer);
   const hops = (xff ?? "").split(",").map(normalise).filter(Boolean);
