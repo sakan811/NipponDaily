@@ -11,86 +11,18 @@
           {{ entry.term }}
         </h1>
         <p
-          v-if="!coverKana"
           data-testid="word-kana"
           lang="ja"
           class="text-2xl sm:text-3xl font-serif text-primary-600 dark:text-primary-400 pb-1"
         >
           {{ entry.kana }}
         </p>
-        <button
-          v-else
-          type="button"
-          data-testid="word-kana-reveal"
-          class="season-box tap-row mb-1 border border-dashed border-stone-400 dark:border-stone-600 px-4 py-1.5 text-base text-stone-600 dark:text-stone-400 hover:border-primary-500"
-          @click="coverKana = false"
-        >
-          Show the reading
-        </button>
       </div>
       <p
-        v-if="!covered"
         data-testid="word-meaning"
         class="text-xl sm:text-2xl text-stone-800 dark:text-stone-200 font-body-serif"
       >
         {{ entry.meaning }}
-      </p>
-      <button
-        v-else
-        type="button"
-        data-testid="word-reveal"
-        class="season-box border border-dashed border-stone-400 dark:border-stone-600 px-4 py-2 text-lg text-stone-600 dark:text-stone-400 hover:border-primary-500"
-        @click="covered = false"
-      >
-        Show the meaning
-      </button>
-      <div
-        role="group"
-        aria-labelledby="practice-label"
-        data-testid="word-practice"
-        class="flex flex-wrap items-center gap-2"
-      >
-        <span
-          id="practice-label"
-          class="kicker mr-1 text-stone-600 dark:text-stone-400"
-          >Test yourself</span
-        >
-        <PracticeToggle
-          testid="word-cover"
-          label="Cover the meaning"
-          :pressed="covered"
-          @toggle="covered = !covered"
-        />
-        <PracticeToggle
-          testid="word-cover-kana"
-          label="Cover the reading"
-          :pressed="coverKana"
-          @toggle="coverKana = !coverKana"
-        />
-        <template v-if="entry.examples?.length">
-          <PracticeToggle
-            testid="word-blank-toggle"
-            label="Blank the word in sentences"
-            :pressed="blankWord"
-            @toggle="blankWord = !blankWord"
-          />
-          <PracticeToggle
-            testid="word-cover-english"
-            label="Cover the translations"
-            :pressed="coverEnglish"
-            @toggle="toggleEnglish()"
-          />
-          <PracticeToggle
-            v-if="hasFurigana"
-            testid="word-readings-toggle"
-            label="Hide the furigana"
-            :pressed="!showReadings"
-            @toggle="showReadings = !showReadings"
-          />
-        </template>
-      </div>
-      <p data-testid="word-practice-help" class="hint max-w-3xl">
-        Nothing is saved: the next word starts with everything showing.
       </p>
 
       <!-- At a glance: each value opens Explore on the words that share it. -->
@@ -134,6 +66,15 @@
           data-testid="word-labels-link"
           class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
           >What the labels mean</a
+        >
+      </p>
+      <p class="hint max-w-3xl">
+        Flashcards at this word's level:
+        <NuxtLink
+          :to="learnPath({ level: [entry.level] })"
+          data-testid="word-learn-link"
+          class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
+          >Practise words like this one</NuxtLink
         >
       </p>
       <p v-if="common" data-testid="word-common-help" class="hint max-w-3xl">
@@ -389,27 +330,14 @@
         >
           <p
             class="text-xl font-serif text-stone-900 dark:text-white [&_rt]:text-[0.6em] [&_rt]:text-stone-700 dark:[&_rt]:text-stone-300"
-            :class="ex.furigana && showReadings ? 'leading-loose' : ''"
+            :class="ex.furigana ? 'leading-loose' : ''"
             lang="ja"
           >
             <template
-              v-for="(piece, i) in sentencePieces(
-                ex.ja,
-                ex.form,
-                showReadings ? ex.furigana : undefined,
-              )"
+              v-for="(piece, i) in sentencePieces(ex.ja, ex.form, ex.furigana)"
               :key="i"
-              ><mark
-                v-if="piece.hit && blankWord"
-                data-testid="word-blank"
-                class="bg-primary-500/15 text-stone-600 dark:text-stone-400 px-0.5"
-                ><span aria-hidden="true">{{
-                  "＿".repeat([...piece.text].length)
-                }}</span
-                ><span class="sr-only">blank</span></mark
               ><component
                 :is="piece.hit ? 'mark' : 'span'"
-                v-else
                 :class="
                   piece.hit ? 'bg-primary-500/15 text-inherit px-0.5' : ''
                 "
@@ -421,21 +349,11 @@
             >
           </p>
           <p
-            v-if="!coverEnglish || shownEnglish.has(ex.id)"
             data-testid="word-example-en"
             class="text-base text-stone-700 dark:text-stone-300 font-body-serif"
           >
             {{ ex.en }}
           </p>
-          <button
-            v-else
-            type="button"
-            data-testid="word-example-en-reveal"
-            class="tap-row text-sm text-stone-600 dark:text-stone-400 underline decoration-dashed hover:text-primary-600 dark:hover:text-primary-400"
-            @click="shownEnglish = new Set([...shownEnglish, ex.id])"
-          >
-            Show the translation
-          </button>
           <p class="text-xs text-stone-600 dark:text-stone-400">
             <a
               :href="tatoebaSentenceUrl(ex.id)"
@@ -652,12 +570,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed } from "vue";
 import HintList from "./HintList.vue";
 import JumpNav from "./JumpNav.vue";
 import JaText from "./JaText.vue";
 import { JLPT_NOTE } from "~~/shared/jlpt";
-import PracticeToggle from "./PracticeToggle.vue";
 import {
   MORA_NOTE,
   PITCH_TYPES,
@@ -667,7 +584,7 @@ import {
   pitchType,
   spokenPitch,
 } from "../utils/pitch";
-import { explorePath, kanjiPath, partPath } from "../utils/seo";
+import { explorePath, kanjiPath, learnPath, partPath } from "../utils/seo";
 import { sentencePieces } from "../utils/sentence";
 import {
   FREQUENCY_GROUPS,
@@ -691,34 +608,6 @@ const props = defineProps<{ entry: WordEntry }>();
 
 /** What a section says when its source has nothing for this word. */
 const NO_DATA = "We don't have the data for this section.";
-
-// The ways to practise on a page. None is kept: they live in this page's
-// state and reset with the next word, so nothing about a reader is stored.
-const covered = ref(false);
-const coverKana = ref(false);
-const blankWord = ref(false);
-const coverEnglish = ref(false);
-/** The sentences whose translation was shown one by one while covered. */
-const shownEnglish = ref(new Set<number>());
-const showReadings = ref(true);
-const toggleEnglish = () => {
-  coverEnglish.value = !coverEnglish.value;
-  shownEnglish.value = new Set();
-};
-watch(
-  () => props.entry.date,
-  () => {
-    covered.value = false;
-    coverKana.value = false;
-    blankWord.value = false;
-    coverEnglish.value = false;
-    shownEnglish.value = new Set();
-    showReadings.value = true;
-  },
-);
-const hasFurigana = computed(() =>
-  (props.entry.examples ?? []).some((ex) => ex.furigana?.length),
-);
 
 /** The distinct kanji of the term (the same range the kanji pages cover). */
 const kanjiChars = computed(() => distinctKanji(props.entry.term));
