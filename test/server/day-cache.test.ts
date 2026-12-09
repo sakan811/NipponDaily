@@ -126,6 +126,7 @@ describe("the day-cache Nitro plugin", () => {
     method: string;
     path: string;
     node: { res: { statusCode: number } };
+    context?: Record<string, unknown>;
   }) => {
     let hook: Hook | undefined;
     (global as any).defineNitroPlugin = (fn: (app: unknown) => void) => fn;
@@ -147,6 +148,7 @@ describe("the day-cache Nitro plugin", () => {
     method,
     path,
     node: { res: { statusCode } },
+    context: {},
   });
 
   beforeEach(() => {

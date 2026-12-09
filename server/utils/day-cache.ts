@@ -26,18 +26,28 @@ function dayOf(path: string): string | undefined {
   return new URLSearchParams(query).get("date") ?? undefined;
 }
 
-/** How many seconds a shared cache may keep the page or answer at `path`: until
+/** How many milliseconds a cache may keep the page or answer at `path`: until
  *  the next midnight in Japan, or `PAST_DAY_CACHE_DAYS` days for a day that has
  *  already passed (a crawler walks every one of them, and rendering the whole
- *  archive again each midnight is what spends the quota). */
-export function dayCacheSeconds(
+ *  archive again each midnight is what spends the quota). The one place the
+ *  lifetime is decided: the headers below and the in-process response cache
+ *  (`server/utils/response-cache.ts`) both read it. */
+export function dayCacheMs(
   now: number = Date.now(),
   path: string = "",
 ): number {
   const day = dayOf(path);
   return day && day < todayJst(new Date(now))
-    ? (PAST_DAY_CACHE_DAYS * DAY_MS) / 1000
-    : secondsUntilJstMidnight(now);
+    ? PAST_DAY_CACHE_DAYS * DAY_MS
+    : msUntilJstMidnight(now);
+}
+
+/** `dayCacheMs` in whole seconds, rounded up, at least 1. */
+export function dayCacheSeconds(
+  now: number = Date.now(),
+  path: string = "",
+): number {
+  return Math.max(1, Math.ceil(dayCacheMs(now, path) / 1000));
 }
 
 /** `s-maxage` only: shared caches keep it until midnight, a browser still

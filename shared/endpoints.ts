@@ -53,6 +53,10 @@ export const AUDIO_CACHE_DAYS = 7;
 /** The `cache-control` `nuxt.config.ts` sends with every `/audio` file. */
 export const AUDIO_CACHE_CONTROL = `public, max-age=${AUDIO_CACHE_DAYS * 24 * 60 * 60}`;
 
+/** The `cache-control` `nuxt.config.ts` sends with the icons and manifests in
+ *  `public/`: a day, then the browser revalidates (the names are not hashed). */
+export const PUBLIC_FILE_CACHE_CONTROL = "public, max-age=86400";
+
 /** A day's share image never changes once the day has opened. */
 export const OG_CACHE_CONTROL =
   "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400";

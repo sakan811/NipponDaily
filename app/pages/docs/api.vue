@@ -38,7 +38,10 @@
       A successful answer is cached until midnight in Japan, or longer for a day
       that has passed (<NuxtLink to="/docs/architecture#caching"
         >Caching</NuxtLink
-      >). An address that asks an <code>/api/</code> endpoint or the share image
+      >). The server keeps each such answer in memory too, compressed once
+      (brotli or gzip, with <code>Vary: Accept-Encoding</code> and an
+      <code>ETag</code>), and marks a copy it serves <code>X-Cache: hit</code>.
+      An address that asks an <code>/api/</code> endpoint or the share image
       more than {{ RATE_LIMIT.limit }} times in
       {{ RATE_LIMIT.windowMs / 1000 }} seconds gets a <code>429</code> with
       <code>Retry-After</code>. The count is kept in memory, never stored, so

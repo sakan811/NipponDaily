@@ -17,6 +17,8 @@ export default defineNitroPlugin((nitroApp) => {
     if (!isDayCacheable(path)) return;
     if (getResponseHeader(event, "cache-control")) return;
     const now = Date.now();
+    // Tells the response cache this answer is the day's to keep.
+    event.context.dayCacheMarked = true;
     setResponseHeader(event, "cache-control", dayCacheControl(now, event.path));
     setResponseHeader(
       event,

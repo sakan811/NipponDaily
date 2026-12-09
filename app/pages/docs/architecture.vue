@@ -46,7 +46,7 @@
     <h2>Layout</h2>
     <pre><code>app/        pages/, components/, composables/, utils/, data/, assets/css/tailwind.css
 shared/     code imported by both app/ and server/ (the ~~/shared alias); not auto-imported
-server/     api/ (handlers), routes/ (sitemap, robots, share images), middleware/ (rate limit), plugins/ (caching), utils/, assets/og/ (share-image fonts)
+server/     api/ (handlers), routes/ (sitemap, robots, share images), middleware/ (rate limit, response cache), plugins/ (caching), utils/, assets/og/ (share-image fonts)
 scripts/    data builders run with node: reference snapshots, etymology pins, example sentences, pitch accents, kanji records, strokes, kanji shapes, entry generator
 data/       word-plan/ (hand-written), words/ (generated), reference/ (generated evidence)
 types/      shared TypeScript shapes (index.ts)
@@ -196,7 +196,39 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       chapter. The season is applied in the browser, never in the HTML, which is
       why a cached page is safe. Without a CDN that honours
       <code>s-maxage</code> every request runs the app, which is correct but
-      slower.
+      slower, which is why the server keeps its own copy (below).
+    </p>
+    <p>
+      <strong>In-process response cache.</strong> Whatever sits in front of the
+      Node server (a CDN, a reverse proxy or nothing), the first request for a
+      page or answer renders it and the rest are served from memory
+      (<code>server/middleware/response-cache.ts</code>, with
+      <code>server/utils/response-cache.ts</code>). A copy lives exactly as long
+      as the <code>s-maxage</code> above, read from the same function
+      (<code>dayCacheMs</code>), and is timed from when its request
+      <em>began</em>, so it never survives the midnight that opens a new word.
+      Only a <code>200</code> that the day-cache plugin marked is kept, never an
+      error, a route with its own <code>cache-control</code>, a response with a
+      cookie or a <code>Vary</code> beyond <code>Accept-Encoding</code>, and the
+      pages' in-process calls to the API are left alone. The key is the host,
+      the forwarding headers and the path with its query sorted, since pages
+      carry absolute URLs. The store keeps at most
+      {{ RESPONSE_CACHE_MAX_ENTRIES }} copies and
+      {{ RESPONSE_CACHE_MAX_BYTES / 1024 / 1024 }} MB, the least recently used
+      first. Each copy is compressed once, when it enters the cache (brotli and
+      gzip, skipped under {{ RESPONSE_CACHE_MIN_COMPRESS_BYTES }} bytes), and a
+      hit serves the stored encoding with <code>Vary: Accept-Encoding</code>, an
+      <code>ETag</code> (so <code>If-None-Match</code> gets a <code>304</code>)
+      and <code>X-Cache: hit</code>, so a proxy can pass it through. A hit costs
+      a map lookup, not a render. Nitro's own cache handler was not used: it
+      cannot expire at a day boundary or keep a past day longer, keeps no bound
+      and stores nothing compressed. Static files are the other half:
+      <code>compressPublicAssets</code> writes a <code>.br</code> and a
+      <code>.gz</code> beside each at build time, the hashed
+      <code>/_nuxt/**</code> files are sent
+      <code>public, max-age=31536000, immutable</code> by the Node server
+      itself, and the icons in <code>public/</code> keep a day
+      (<code>PUBLIC_FILE_CACHE_CONTROL</code>).
     </p>
     <p>
       A day that has already passed is the one exception: its page, and its
@@ -211,8 +243,9 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       A production deploy goes further and writes those pages to disk. The build
       prerenders <code>/words/&lt;date&gt;</code> for every day before today
       (<code>scripts/lib/past-day-routes.ts</code>, read by
-      <code>nuxt.config.ts</code>) when <code>VERCEL</code> is set, or
-      <code>PRERENDER_PAST_DAYS=1</code> asks for it, and the host serves those
+      <code>nuxt.config.ts</code>) when <code>PRERENDER_PAST_DAYS=1</code> asks
+      for it (a Vercel build, where <code>VERCEL</code> is set, asks by itself;
+      a self-hosted production build must set it), and the server serves those
       files without running the app. Today and every later day stay dynamic, so
       an upcoming word is still a <code>404</code>. The related lists on a
       prerendered page are as of the build, so a deploy at least weekly keeps
@@ -246,9 +279,9 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
     <ul>
       <li>
         <strong>No service layer.</strong> The server holds no state of its own
-        beyond the day memos in the Caching section, and calls nothing outside
-        the process: the daily words are in-repo data, so handlers read them
-        through <code>shared/</code>.
+        beyond the day memos and the response cache in the Caching section, and
+        calls nothing outside the process: the daily words are in-repo data, so
+        handlers read them through <code>shared/</code>.
       </li>
       <li>
         <strong>Configuration</strong> is one optional setting, the public site
@@ -363,7 +396,12 @@ import {
   PAST_DAY_CACHE_DAYS,
   RATE_LIMIT,
 } from "~~/shared/endpoints";
-import { KEYED_MEMO_MAX_KEYS } from "~~/shared/limits";
+import {
+  KEYED_MEMO_MAX_KEYS,
+  RESPONSE_CACHE_MAX_BYTES,
+  RESPONSE_CACHE_MAX_ENTRIES,
+  RESPONSE_CACHE_MIN_COMPRESS_BYTES,
+} from "~~/shared/limits";
 import {
   ENTRIES_DIR,
   SERVER_ONLY_MODULES,
@@ -521,7 +559,7 @@ const sharedModules = [
   },
   {
     file: "limits.ts",
-    role: "The numbers the rules turn on: `MAX_PART_LENGTH`, `MAX_QUERY_LENGTH`, the Explore page size and maximum, the related-words limit, weight and minimum score, `MAX_EXAMPLES`, `STROKE_SQUARE` and the Patterns combination sizes and example limit.",
+    role: "The numbers the rules turn on: `MAX_PART_LENGTH`, `MAX_QUERY_LENGTH`, the Explore page size and maximum, the related-words limit, weight and minimum score, `MAX_EXAMPLES`, `STROKE_SQUARE`, the Patterns combination sizes and example limit, and the response cache's bounds.",
   },
   {
     file: "jst.ts",
