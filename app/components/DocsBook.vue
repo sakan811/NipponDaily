@@ -264,7 +264,9 @@ h1 {
 .book-prose :deep(li)::marker {
   color: var(--primary-500);
 }
-.book-prose :deep(a) {
+/* Prose links only: a button (`UButton`) keeps its own colours. `:where`
+   keeps the specificity, so a link's own dark: colour still wins. */
+.book-prose :deep(a:where(:not(.u-button))) {
   color: var(--primary-600);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -384,6 +386,7 @@ h1 {
   text-align: right;
 }
 @media (pointer: coarse) {
+  .book-prev,
   .book-next {
     min-height: 2.75rem;
   }
@@ -412,7 +415,7 @@ h1 {
     linear-gradient(90deg, rgb(0 0 0 / 0.35), transparent 2.75rem),
     radial-gradient(circle at 80% 10%, rgb(255 255 255 / 0.02), transparent 45%);
 }
-.dark .book-prose a {
+.dark .book-prose a:where(:not(.u-button)) {
   color: var(--primary-400);
 }
 .dark .book-prose .note-title {

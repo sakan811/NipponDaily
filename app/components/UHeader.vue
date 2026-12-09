@@ -34,16 +34,16 @@
 
     <!-- Mobile Drawer Panel -->
     <transition
-      enter-active-class="transition ease-out duration-150"
+      enter-active-class="transition ease-out duration-150 motion-reduce:transition-none"
       enter-from-class="opacity-0 -translate-y-4"
       enter-to-class="opacity-100 translate-y-0"
-      leave-active-class="transition ease-in duration-100"
+      leave-active-class="transition ease-in duration-100 motion-reduce:transition-none"
       leave-from-class="opacity-100 translate-y-0"
       leave-to-class="opacity-0 -translate-y-4"
     >
       <div
         v-if="open && $slots.body"
-        class="md:hidden border-b border-stone-200 dark:border-stone-800 bg-(--canvas) px-4 py-4 space-y-3 shadow-lg"
+        class="md:hidden border-b border-stone-200 dark:border-stone-800 bg-(--canvas) page-gutter py-4 space-y-3 shadow-lg max-h-[calc(100dvh-var(--header-height))] overflow-y-auto"
       >
         <slot name="body" />
       </div>

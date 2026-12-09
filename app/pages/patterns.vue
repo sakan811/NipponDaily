@@ -479,7 +479,12 @@
                   :key="p"
                   :to="explorePath({ pitch: [p] })"
                   :aria-label="pitchPart(row, p)"
-                  :class="['block h-full', PITCH_DOT[p]]"
+                  aria-hidden="true"
+                  tabindex="-1"
+                  :class="[
+                    'block h-full touch:pointer-events-none',
+                    PITCH_DOT[p],
+                  ]"
                   :style="{ width: pitchWidth(row, p) }"
                 />
               </span>
