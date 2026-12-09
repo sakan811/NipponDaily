@@ -4,8 +4,7 @@
       color="gray"
       variant="ghost"
       class="season-button-trigger tap-target"
-      aria-label="Change season"
-      aria-haspopup="true"
+      :aria-label="triggerLabel"
       :aria-expanded="isOpen"
       @click="isOpen = !isOpen"
     >
@@ -45,7 +44,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from "vue";
+import { computed, onMounted } from "vue";
 import { SEASON_IDS, SEASONS } from "~~/shared/seasons";
 import type { SeasonId } from "~~/types/index";
 import { useDropdown } from "../composables/useDropdown";
@@ -54,6 +53,11 @@ import { useSiteTheme } from "../composables/useSiteTheme";
 const { choice, syncFromStorage, chooseSeason } = useSiteTheme();
 
 const { isOpen, container, onFocusout } = useDropdown();
+
+const triggerLabel = computed(
+  () =>
+    `Change season (${choice.value ? SEASONS[choice.value].label : "following the season"})`,
+);
 
 const itemClasses = (selected: boolean) =>
   [
