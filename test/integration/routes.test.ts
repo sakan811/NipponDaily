@@ -195,3 +195,74 @@ describe("server routes", () => {
     await res.body?.cancel();
   });
 });
+
+describe("response headers", () => {
+  const guarded = (res: Response, path: string) => {
+    expect(res.headers.get("x-content-type-options"), path).toBe("nosniff");
+    // Nitro's own error answers send the stricter `no-referrer`.
+    expect(res.headers.get("referrer-policy"), path).toMatch(
+      /^(strict-origin-when-cross-origin|no-referrer)$/,
+    );
+    if (res.ok) {
+      expect(res.headers.get("referrer-policy"), path).toBe(
+        "strict-origin-when-cross-origin",
+      );
+    }
+    expect(res.headers.get("x-frame-options"), path).toBe("DENY");
+    expect(res.headers.get("content-security-policy"), path).toContain(
+      "frame-ancestors 'none'",
+    );
+    expect(res.headers.get("x-powered-by"), path).toBeNull();
+  };
+
+  it("every kind of answer carries the security headers", async () => {
+    const page = await html("/");
+    const hashed = /\/_nuxt\/[\w.-]+\.js/.exec(page)?.[0] ?? "";
+    expect(hashed).not.toBe("");
+    const paths = [
+      "/",
+      "/sitemap.xml",
+      "/api/catalogue",
+      "/api/daily-word?date=2999-01-01",
+      "/no-such-page",
+      "/favicon.ico",
+      "/audio/summer-bgm.mp3",
+      "/audio/nonexistent",
+      hashed,
+    ];
+    for (const path of paths) {
+      const res = await fetch(path);
+      guarded(res, path);
+      await res.body?.cancel();
+    }
+  });
+
+  it("a cached copy carries them on the miss and on the hit", async () => {
+    const asked = { headers: { "accept-encoding": "br" } };
+    const first = await fetch("/patterns?q=headers", asked);
+    guarded(first, "miss");
+    await first.arrayBuffer();
+    let hit = first;
+    for (let i = 0; i < 50 && hit.headers.get("x-cache") !== "hit"; i++) {
+      await new Promise((r) => setTimeout(r, 100));
+      hit = await fetch("/patterns?q=headers", asked);
+      await hit.arrayBuffer();
+    }
+    expect(hit.headers.get("x-cache")).toBe("hit");
+    guarded(hit, "hit");
+  });
+
+  it("a missing file under a long-cached path is not cached", async () => {
+    for (const path of [
+      "/audio/nonexistent",
+      "/light/nonexistent.png",
+      "/dark/nonexistent.png",
+    ]) {
+      const res = await fetch(path);
+      expect(res.status, path).toBe(404);
+      expect(res.headers.get("cache-control") ?? "", path).not.toMatch(
+        /public|max-age=\d{3,}/,
+      );
+    }
+  });
+});

@@ -57,6 +57,16 @@ export const AUDIO_CACHE_CONTROL = `public, max-age=${AUDIO_CACHE_DAYS * 24 * 60
  *  `public/`: a day, then the browser revalidates (the names are not hashed). */
 export const PUBLIC_FILE_CACHE_CONTROL = "public, max-age=86400";
 
+/** Sent with every response by `server/plugins/response-headers.ts`. Only
+ *  `frame-ancestors` is in the policy: a full one would need the inline boot
+ *  script hashed. No HSTS: the CDN in front sets it. */
+export const SECURITY_HEADERS = {
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "x-frame-options": "DENY",
+  "content-security-policy": "frame-ancestors 'none'",
+} as const;
+
 /** A day's share image never changes once the day has opened. */
 export const OG_CACHE_CONTROL =
   "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400";

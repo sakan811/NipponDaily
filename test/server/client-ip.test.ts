@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { clientAddress } from "~/server/utils/client-ip";
+import { clientAddress, rateLimitKey } from "~/server/utils/client-ip";
 import { createRateLimiter } from "~/server/utils/rate-limit";
 import { RATE_LIMIT } from "~~/shared/endpoints";
 
@@ -40,6 +40,29 @@ describe("clientAddress", () => {
 
   it("has no address when there is no peer", () => {
     expect(clientAddress({ peer: undefined, xff: "8.8.8.8" })).toBeUndefined();
+  });
+});
+
+describe("rateLimitKey", () => {
+  it("gives every address in one IPv6 /64 the same key", () => {
+    const key = rateLimitKey("2001:db8:1:2::1");
+    expect(rateLimitKey("2001:db8:1:2:aaaa:bbbb:cccc:dddd")).toBe(key);
+    expect(rateLimitKey("2001:0db8:0001:0002:0:0:0:9")).toBe(key);
+    expect(rateLimitKey("2001:db8:1:3::1")).not.toBe(key);
+  });
+
+  it("expands a compressed form before cutting", () => {
+    expect(rateLimitKey("2001:db8::1")).toBe(
+      rateLimitKey("2001:db8:0:0::ffff"),
+    );
+    expect(rateLimitKey("2001:db8::1")).not.toBe(rateLimitKey("2001:db9::1"));
+    expect(rateLimitKey("::1")).toBe(rateLimitKey("::2"));
+  });
+
+  it("leaves IPv4, and IPv4-mapped IPv6, as they are", () => {
+    expect(rateLimitKey("203.0.113.5")).toBe("203.0.113.5");
+    expect(rateLimitKey("::ffff:203.0.113.5")).toBe("203.0.113.5");
+    expect(rateLimitKey("203.0.113.5")).not.toBe(rateLimitKey("203.0.113.6"));
   });
 });
 
