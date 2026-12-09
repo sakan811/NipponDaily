@@ -17,7 +17,7 @@ describe("SeasonButton", () => {
     localStorage.clear();
   });
 
-  it("starts closed, then lists every season plus follow-the-calendar", async () => {
+  it("starts closed, then lists every season plus follow-the-season", async () => {
     const wrapper = mountButton();
     expect(wrapper.find(".season-menu").exists()).toBe(false);
 
@@ -65,7 +65,7 @@ describe("SeasonButton", () => {
     ).toBe("false");
   });
 
-  it("'Follow the calendar' clears the saved choice", async () => {
+  it("'Follow the season' clears the saved choice", async () => {
     localStorage.setItem("season-choice", "summer");
     const wrapper = mountButton();
     await wrapper.find("button").trigger("click");
