@@ -13,7 +13,7 @@ const entry = WORD_ENTRIES.find((e) => e.date === "2010-02-08")!;
 
 const payload = {
   success: true,
-  data: { entry, lap: 1, prev: null, next: null },
+  data: { entry, prev: null, next: null },
   timestamp: "2010-02-08T00:00:00Z",
 };
 
@@ -76,23 +76,6 @@ describe("Index Page (Landing)", () => {
     expect(wrapper.find('[data-testid="today-term"]').text()).toBe("電話");
     expect(card.text()).toContain("でんわ");
     expect(card.text()).toContain(entry.headline);
-  });
-
-  it("names the lap only once the words have started again", async () => {
-    const wrapper = mount(IndexPage);
-    await flushPromises();
-    expect(wrapper.find('[data-testid="today-lap"]').exists()).toBe(false);
-
-    (global as any).$fetch.mockResolvedValue({
-      ...payload,
-      data: { ...payload.data, lap: 2 },
-    });
-    const second = mount(IndexPage);
-    await flushPromises();
-    const lap = second.find('[data-testid="today-lap"]');
-    expect(lap.text()).toContain("Lap 2");
-    expect(lap.text()).not.toContain("first opened");
-    expect(lap.text()).not.toContain("2010");
   });
 
   it("shows a skeleton, not an error, while the word loads", () => {
@@ -298,21 +281,11 @@ describe("Index Page (Landing)", () => {
     await flushPromises();
     expect(wrapper.text()).toContain("There is no N5 word yet.");
   });
-  it("drops the skeleton once the word has loaded, on any lap", async () => {
+  it("drops the skeleton once the word has loaded", async () => {
     const wrapper = mount(IndexPage);
     await flushPromises();
     expect(wrapper.find('[data-testid="today-term"]').exists()).toBe(true);
     expect(wrapper.find('[aria-busy="true"]').exists()).toBe(false);
-    expect(wrapper.find('[data-testid="today-lap-help"]').exists()).toBe(false);
-
-    (global as any).$fetch.mockResolvedValue({
-      ...payload,
-      data: { ...payload.data, lap: 2 },
-    });
-    const second = mount(IndexPage);
-    await flushPromises();
-    expect(second.find('[data-testid="today-lap-help"]').exists()).toBe(true);
-    expect(second.find('[aria-busy="true"]').exists()).toBe(false);
   });
 
   it("shows the skeleton, not the last level's word, while a new level loads", async () => {

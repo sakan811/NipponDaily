@@ -41,7 +41,7 @@ describe("GET /api/daily-word", () => {
     expect(result.success).toBe(true);
     expect(result.data.entry.date).toBe("2010-02-12");
     expect(result.data.entry.term).toBe("時計");
-    expect(result.data.lap).toBe(1);
+    expect(result.data).not.toHaveProperty("lap");
     expect(result.data).not.toHaveProperty("next");
   });
 
@@ -59,7 +59,7 @@ describe("GET /api/daily-word", () => {
     const result = handler({} as any);
 
     expect(result.data.entry.term).toBe("今年");
-    expect(result.data.lap).toBe(1);
+    expect(result.data).not.toHaveProperty("lap");
   });
 
   it("serves the first word of the catalogue", async () => {
@@ -118,12 +118,11 @@ describe("GET /api/daily-word", () => {
     });
   });
 
-  it("is on lap 1 while the catalogue lasts", async () => {
+  it("serves the last word on its own day", async () => {
     at(`${LAST.date}T12:00:00Z`);
     const handler = await getHandler();
     const { data } = handler({} as any);
     expect(data.entry.date).toBe(LAST.date);
-    expect(data.lap).toBe(1);
   });
 
   it("starts again from the first word once the catalogue has run out", async () => {
@@ -132,22 +131,20 @@ describe("GET /api/daily-word", () => {
     at(`${addDays(LAST.date, 1)}T12:00:00Z`);
     expect(handler({} as any).data).toMatchObject({
       entry: { date: FIRST.date },
-      lap: 2,
     });
 
-    // 70 days after the last word: the 70th word, still on lap 2.
+    // 70 days after the last word: the 70th word.
     at(`${addDays(LAST.date, 70)}T12:00:00Z`);
     expect(handler({} as any).data).toMatchObject({
       entry: { date: WORD_ENTRIES[69]!.date },
-      lap: 2,
     });
   });
 
-  it("answers an explicit date from lap 1 only", async () => {
+  it("answers an explicit date with that day's word", async () => {
     at(`${addDays(LAST.date, 70)}T12:00:00Z`);
     (global as any).getQuery.mockReturnValue({ date: "2009-09-18" });
     const handler = await getHandler();
-    expect(handler({} as any).data.lap).toBe(1);
+    expect(handler({} as any).data.entry.date).toBe("2009-09-18");
   });
 
   it("returns 404 before the first word has opened", async () => {

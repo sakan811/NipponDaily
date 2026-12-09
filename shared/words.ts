@@ -648,7 +648,7 @@ export const refOf = (e: WordEntry): PartWordRef => ({
   stratum: e.stratum,
 });
 
-/** An entry as GET /api/daily-word returns it, with the lap it is shown on. */
-export function payloadFor(entry: WordEntry, lap = 1): DailyWordPayload {
-  return { entry, lap };
+/** An entry as GET /api/daily-word returns it, as the payload. */
+export function payloadFor(entry: WordEntry): DailyWordPayload {
+  return { entry };
 }

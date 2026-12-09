@@ -182,12 +182,9 @@ export interface WordNeighbor {
   term: string;
 }
 
-/** What GET /api/daily-word returns: the entry and the lap it is shown on. */
+/** What GET /api/daily-word returns: the entry. */
 export interface DailyWordPayload {
   entry: WordEntry;
-  /** Which lap of the catalogue the entry is shown on: 1 until the last
-   *  written day has passed, then 2 for the second time through, and so on. */
-  lap: number;
 }
 
 // --- PARTS (the morpheme index) ---

@@ -59,9 +59,8 @@ describe("lapEntryForDate", () => {
 });
 
 describe("payloadFor", () => {
-  it("carries the lap, defaulting to 1", () => {
-    expect(payloadFor(FIRST).lap).toBe(1);
-    expect(payloadFor(FIRST, 2).lap).toBe(2);
+  it("carries the entry", () => {
+    expect(payloadFor(FIRST)).toEqual({ entry: FIRST });
   });
 });
 
