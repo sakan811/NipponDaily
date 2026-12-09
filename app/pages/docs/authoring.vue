@@ -175,7 +175,9 @@
         <strong>Rebuild the web fonts</strong> if the new words use a character
         the page fonts lack: <code>pnpm assets:web-fonts</code>. The test (and
         <code>node scripts/build-web-fonts.mjs --check</code>) fails and names
-        the characters until you do. Commit the chunks it writes.
+        the characters until you do. Commit what it writes: the layout is
+        append-only, so new characters form new chunk files and existing ones do
+        not change.
       </li>
       <li>
         <code>pnpm test:run</code>. The range and count the docs quote are read
@@ -359,7 +361,7 @@ const commands = [
   },
   {
     cmd: "pnpm assets:web-fonts",
-    does: "Rebuilds the Japanese faces the pages are set in: Zen Old Mincho and Noto Serif JP, each weight cut to every character of the app, the shared modules and the data and split into frequency-ordered woff2 chunks in `app/assets/fonts/`, with their `@font-face` rules in `app/assets/css/web-fonts.css` and the covered characters in `coverage.json`. The upstream fonts are pinned by checksum in `scripts/build-web-fonts.mjs` and cached in `.cache/fonts/`; `--check` fails if a character is missing, with no download.",
+    does: "Rebuilds the Japanese faces the pages are set in: Zen Old Mincho and Noto Serif JP, each weight cut to every character of the app, the shared modules and the data and split into woff2 chunks in `app/assets/fonts/`, with their `@font-face` rules in `app/assets/css/web-fonts.css` and the layout in `chunks.json`. The layout is append-only: a run keeps every existing chunk (same file name, same bytes, so a returning visitor's cached font stays valid) and puts new characters in new chunks at the end; `--reseed` discards the layout and recuts everything in use order, an occasional tidy-up that invalidates every cached chunk. The upstream fonts are pinned by checksum in `scripts/build-web-fonts.mjs` and cached in `.cache/fonts/`; `--check` fails if a character is missing, with no download.",
   },
   {
     cmd: "pnpm assets:og-font",
