@@ -8,14 +8,12 @@
  */
 import { DOC_PATHS } from "./docs";
 import { memoByDay } from "./day-memo";
+import { SITEMAP_RECENT_DAYS } from "./limits";
 import { kanjiIndex } from "./kanji";
 import { partsIndex } from "./parts";
 import { SITE_MAP_SECTIONS } from "./nav";
 import { API_PREFIX, ROUTES } from "./routes";
 import { openWords, todayJst } from "./words";
-
-/** How many of the newest open days the sitemap lists. */
-export const SITEMAP_RECENT_DAYS = 60;
 
 /** Bulk scrapers that gather pages to train or feed AI models. They fetch every
  *  page of the archive and send nobody back, so robots.txt turns them away. */

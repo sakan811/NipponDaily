@@ -12,6 +12,7 @@ import {
   EXPLORE_PAGE_SIZE,
   MAX_EXPLORE_LIMIT,
   RELATED_LIMIT,
+  SITEMAP_RECENT_DAYS,
   STROKE_SQUARE,
 } from "./limits";
 import { ROUTES } from "./routes";
@@ -168,7 +169,9 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     method: "GET",
     path: ROUTES.sitemap,
     returns:
-      "Server route, not under `/api`. Lists the static pages, every open word and each part or kanji seen in more than one open word, never an upcoming day. URLs use `NUXT_PUBLIC_SITE_URL` when set, else the request's own origin.",
+      "Server route, not under `/api`. Lists the static pages, the newest " +
+      SITEMAP_RECENT_DAYS +
+      " open words and each part or kanji seen in more than one open word, never an upcoming day. URLs use `NUXT_PUBLIC_SITE_URL` when set, else the request's own origin.",
   },
   {
     method: "GET",
