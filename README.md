@@ -16,7 +16,7 @@
 
 ## Features
 
-A word of the day, new at midnight in Japan (JST) · **Explore** and **Patterns** across the words · a **Parts** index of every morpheme · a **Kanji** index from KANJIDIC2 with KanjiVG stroke order · pitch accent, with the words read alike set side by side · JMdict's register, field and dialect tags · Tatoeba example sentences with furigana · origin claims quoted from a pinned Wiktionary dump and checked in CI · seasons that restyle the whole UI · a kana guide. The words are chosen from the JLPT <!-- docs:begin levels -->N5–N1<!-- docs:end levels --> vocabulary; a section with no source behind it says so, and only each headline is hand-written. Each is described in [Core features](app/pages/docs/features.vue).
+A word of the day, new at midnight in Japan (JST) · **Explore** and **Patterns** across the words · a **Parts** index of every morpheme · a **Kanji** index from KANJIDIC2 with KanjiVG stroke order · pitch accent, with the words read alike set side by side · JMdict's register, field and dialect tags · Tatoeba example sentences with furigana · origin claims quoted from a pinned Wiktionary dump and checked in CI · **Learn** flashcards of the open words, by level · seasons that restyle the whole UI · a kana guide. The words are chosen from the JLPT <!-- docs:begin levels -->N5–N1<!-- docs:end levels --> vocabulary; a section with no source behind it says so, and only each headline is hand-written. Each is described in [Core features](app/pages/docs/features.vue).
 
 ### A closer look
 

@@ -202,7 +202,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Learn With It",
     description:
-      "Today's word at your JLPT level, starting points in Explore, a “Test yourself” row on words and kanji, the kanji index by school grade and the pitch accent explained as you read it. Nothing is saved.",
+      "Today's word at your JLPT level, starting points in Explore, flashcards of the open words at `/learn` (by level, or from an Explore search), a “Test yourself” switch on kanji, the kanji index by school grade and the pitch accent explained as you read it. Nothing is saved.",
     group: READING,
     see: { to: "/docs/learning", label: "Learning" },
   },

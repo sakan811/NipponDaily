@@ -4,7 +4,7 @@
       A guide for learners to the terms a word page uses, from the JLPT level at
       the top to the “no data” notice at the bottom. Each explanation is the
       same text the page itself shows. How to learn with the app, including the
-      “Test yourself” row, is in
+      flashcards, is in
       <NuxtLink to="/docs/learning">Learning</NuxtLink>.
     </template>
 

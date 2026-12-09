@@ -136,14 +136,14 @@ pnpm dev          # http://localhost:3000</code></pre>
         Explore starting points apply their filters, that a kanji page draws one
         frame per stroke, that its hide-readings switch and on/kun tags work,
         that the kanji index's <code>?by=grade</code> grouping shows and that
-        Test yourself (<code>e2e/practice.spec.ts</code>) keeps focus and stores
-        nothing. The music switch is driven too: it never starts by itself, asks
-        for the season's track (and the next one when the season changes), and
-        keeps the volume in the browser; the tracks are served as a short tone
-        so no browser's codecs matter. Each season's falling or rising
-        particles, glyphs and corner graphic are read back as the browser
-        computes them, in light and dark, and are gone under reduced motion.
-        Playwright needs its browsers (<code
+        the Learn flashcards (<code>e2e/practice.spec.ts</code>), opened from a
+        word page, turn, step and keep focus and store nothing. The music switch
+        is driven too: it never starts by itself, asks for the season's track
+        (and the next one when the season changes), and keeps the volume in the
+        browser; the tracks are served as a short tone so no browser's codecs
+        matter. Each season's falling or rising particles, glyphs and corner
+        graphic are read back as the browser computes them, in light and dark,
+        and are gone under reduced motion. Playwright needs its browsers (<code
           >pnpm exec playwright install chromium firefox webkit</code
         >) and the system libraries behind them; it is not part of
         <code>pnpm check-qa</code>. The API is rate limited per address and
