@@ -6,8 +6,9 @@
       with what its sources say: its reading, meaning, pitch accent, example
       sentences and kanji and, where a dictionary records how it was built, its
       morphemes, its layer of the vocabulary, the processes that shaped it and
-      the Wiktionary lines that back every claim. The front page opens one word
-      of the day; the rest is there to explore.
+      the Wiktionary lines that back every claim. Each term is defined in
+      <NuxtLink to="/docs/reading">Reading a word page</NuxtLink>. The front
+      page opens one word of the day; the rest is there to explore.
     </template>
 
     <h2>What the app is</h2>
@@ -40,13 +41,12 @@
       Every word comes from the community JLPT {{ JLPT_RANGE }} lists, and from
       nowhere else. The lists are a trusted, widely used starting point, and the
       app keeps to them rather than widen the pool to find more words. Every
-      list word is planned, one a day: first the words chosen for their origin,
-      then the rest, easiest list first, and last the words that share a
-      spelling with an earlier one (後 あと, then 後 ご), easiest list first
-      again. What an entry shows depends on what the sources hold: an origin
-      only where the pinned dump has an Etymology section for the word's
-      reading, a pitch accent only where the accent list and a second dictionary
-      agree, and so on. A section the sources have nothing for says
+      list word is planned, one a day, in the order
+      <NuxtLink to="/docs/words#word-pool">Daily words</NuxtLink> gives. What an
+      entry shows depends on what the sources hold: an origin only where the
+      pinned dump has an Etymology section for the word's reading, a pitch
+      accent only where the accent list and a second dictionary agree, and so
+      on. A section the sources have nothing for says
       <em>we don't have the data for this section</em> instead of guessing or
       disappearing.
     </p>
@@ -136,9 +136,8 @@
         season pick and a music volume stay, in the reader's own browser. The
         server sees a request only to answer it (a page, a day, a search) and
         records nothing of it; the rate limiter's count per address is kept in
-        memory for one window of {{ RATE_LIMIT.windowMs / 1000 }} seconds,
-        dropped at the first sweep after the window ends, and is written
-        nowhere. The site is the same for everyone.
+        memory and written nowhere (<NuxtLink to="/docs/api">API</NuxtLink>).
+        The site is the same for everyone.
       </li>
       <li>
         <strong>Fits whenever a reader comes.</strong> Daily is ideal but never
@@ -200,7 +199,6 @@ import { useCatalogue } from "../../composables/useCatalogue";
 import type { DiagramSpec } from "../../utils/diagram";
 import { percentText } from "~~/shared/catalogue";
 import { andList, countWord } from "~~/shared/count";
-import { RATE_LIMIT } from "~~/shared/endpoints";
 import { JLPT_RANGE } from "~~/shared/jlpt";
 import { SEASON_IDS, seasonsText as seasonsTextOf } from "~~/shared/seasons";
 import { WORD_STRATA } from "~~/shared/word-labels";

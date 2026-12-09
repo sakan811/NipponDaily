@@ -52,6 +52,16 @@
       </table>
     </div>
     <p>
+      To rebuild everything, run them in this order:
+      <code>data:reference</code>, <code>data:reference:jlpt</code>,
+      <code>data:pos</code>, <code>data:etymology</code>,
+      <code>data:sentences</code>, <code>data:pitch</code>,
+      <code>data:words</code>, <code>data:kanji</code>,
+      <code>data:strokes</code> and <code>data:components</code>. The entries
+      need the first six, and the last three read the entries and the kanji
+      snapshot.
+    </p>
+    <p>
       <code>data:etymology</code> is offline and takes seconds: it reads the
       Wiktionary dump from {{ SOURCES.wiktionary.via.name }}, a 385 MB file that
       is never committed. Put it in the repo root (it is git-ignored) or point
@@ -63,7 +73,8 @@
       day, so their size and checksum are pinned in
       <code>scripts/lib/jmdict.mjs</code>: a missing file is downloaded from the
       address there, any other copy is refused, and you should keep the two
-      files if you need to rebuild. The word lists are fetched from GitHub.
+      files if you need to rebuild. The word lists are fetched from GitHub at
+      the commits pinned in <code>scripts/word-list-source.mjs</code>.
     </p>
     <p>
       <code>data:sentences</code> is offline too: it also reads the two pinned
@@ -77,10 +88,7 @@
       <code>tatoeba</code> directory in the repo root (it is git-ignored), and
       the script verifies their size and checksum before it reads anything.
       Tatoeba overwrites its exports every week, so keep the files if you need
-      to rebuild: the committed snapshot, not the export, is what CI checks. It
-      reads the word plans, so it runs before <code>data:words</code>, which
-      copies the sentences into each entry; <code>data:kanji</code> runs after
-      it, because it reads the entries' spellings.
+      to rebuild: the committed snapshot, not the export, is what CI checks.
     </p>
     <p>
       <code>data:pitch</code> and <code>data:strokes</code> download their
@@ -91,20 +99,16 @@
       <code>scripts/lib/unidic-accent.mjs</code> and
       <code>scripts/build-strokes-reference.mjs</code>), cache them under
       <code>node_modules/.cache/</code>, and are offline after that. The UniDic
-      archive is about half a gigabyte; only its dictionary file is kept. Like
-      <code>data:sentences</code>, <code>data:pitch</code> reads the word plans
-      and the level snapshots, so it runs before <code>data:words</code>;
-      <code>data:strokes</code> reads <code>data/reference/kanji.json</code>, so
-      it runs after <code>data:kanji</code>. Neither guesses: a word the accent
-      list does not give for that exact spelling and reading shows no pitch, an
-      accent UniDic does not give for it too is not shown (UniDic is silent on
-      some words, and the snapshot's <code>heldBack</code> names each one with
-      what the two said), and a kanji whose stroke count KanjiVG and KANJIDIC2
-      disagree on shows no strokes. <code>data:components</code> downloads and
-      caches its pinned archive (EDRDG's KRADFILE, pinned in
-      <code>scripts/build-components-reference.mjs</code>) the same way, reads
-      <code>data/reference/kanji.json</code>, and so also runs after
-      <code>data:kanji</code>; a kanji the file has no line for shows no shapes.
+      archive is about half a gigabyte; only its dictionary file is kept.
+      Neither guesses: a word the accent list does not give for that exact
+      spelling and reading shows no pitch, an accent UniDic does not give for it
+      too is not shown (UniDic is silent on some words, and the snapshot's
+      <code>heldBack</code> names each one with what the two said), and a kanji
+      whose stroke count KanjiVG and KANJIDIC2 disagree on shows no strokes.
+      <code>data:components</code> downloads and caches its pinned archive
+      (EDRDG's KRADFILE, pinned in
+      <code>scripts/build-components-reference.mjs</code>) the same way; a kanji
+      the file has no line for shows no shapes.
     </p>
 
     <h2>Adding a month</h2>
@@ -116,9 +120,10 @@
     <ol>
       <li>
         <strong>Choose the words</strong> (a person or a model may do this).
-        They must be pool words ({{ JLPT_RANGE }}) that no plan holds yet. Every
-        pool word is planned, spelling and reading, so a further month means a
-        new word list.
+        Every one of the pool words ({{ JLPT_RANGE }}), described in
+        <NuxtLink to="/docs/words#word-pool">The word pool</NuxtLink>, is
+        already planned, spelling and reading, so a new month needs a new word
+        list first.
       </li>
       <li>
         <strong>Write the plan</strong>

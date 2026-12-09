@@ -14,8 +14,11 @@
       <section v-for="feature in group.features" :key="feature.title">
         <h3>{{ feature.title }}</h3>
         <p><RichText :text="feature.description" /></p>
-        <p v-if="feature.see">
-          See <NuxtLink :to="feature.see.to">{{ feature.see.label }}</NuxtLink
+        <p v-if="seeOf(feature).length">
+          See
+          <template v-for="(link, i) in seeOf(feature)" :key="link.to"
+            >{{ i ? " and " : ""
+            }}<NuxtLink :to="link.to">{{ link.label }}</NuxtLink></template
           >.
         </p>
       </section>
@@ -37,26 +40,12 @@ import RichText from "../../components/RichText.vue";
 import { useCatalogue } from "../../composables/useCatalogue";
 import { rangeMonthsText } from "~~/shared/catalogue";
 import { JLPT_RANGE } from "~~/shared/jlpt";
-import { andList, CountWord, countWord } from "~~/shared/count";
-import {
-  MAX_EXAMPLES,
-  PATTERN_MAX_COMBINATION,
-  PATTERN_MIN_COMBINATION,
-} from "~~/shared/limits";
+import { CountWord, countWord } from "~~/shared/count";
+import { MAX_EXAMPLES } from "~~/shared/limits";
 import { SEASON_IDS, seasonsText as seasonsTextOf } from "~~/shared/seasons";
 import { LICENCES } from "~~/shared/sources";
-import {
-  DEFAULT_EXPLORE_SORT,
-  EXPLORE_SORT_IDS,
-  EXPLORE_SORTS,
-} from "~~/shared/word-labels";
 
 const seasonsText = seasonsTextOf();
-const exploreSortText = andList(
-  EXPLORE_SORT_IDS.map((id) => EXPLORE_SORTS[id].label.toLowerCase()),
-);
-const defaultSortText = EXPLORE_SORTS[DEFAULT_EXPLORE_SORT].label.toLowerCase();
-
 // The word range and count come from GET /api/catalogue, never typed here.
 const { catalogue } = useCatalogue();
 
@@ -64,7 +53,7 @@ const wordsFeature = computed(() => {
   const base =
     "The front page shows one word, the same for every reader, and a new one opens at midnight in Japan (JST), all from the JLPT " +
     JLPT_RANGE +
-    " vocabulary, first the words chosen for their origin, then the rest, easiest list first, and last the words that share a spelling with an earlier one, easiest list first again. A search box under it sends you to Explore for the words that match, and a map of the site's sections follows. Each section shows what its source holds for the word and otherwise says the data is missing: the origin needs a Wiktionary Etymology section, the pitch accent an accent list and a second dictionary that agree, the sentences a Tatoeba match.";
+    " vocabulary. A search box under it sends you to Explore for the words that match, and a map of the site's sections follows. Each section shows what its source holds for the word and otherwise says the data is missing.";
   const c = catalogue.value;
   return c
     ? `${base} ${c.total} words are written, ${rangeMonthsText(c)}, and ${c.open} have opened so far.`
@@ -76,12 +65,20 @@ const EXPLORING = "Exploring across words";
 const SEASONS = "Looks and extras";
 const PRIVACY = "Trust and privacy";
 
+interface DocLink {
+  to: string;
+  label: string;
+}
+
 interface Feature {
   title: string;
   description: string;
   group: string;
-  see?: { to: string; label: string };
+  see?: DocLink | DocLink[];
 }
+
+const seeOf = (feature: Feature): DocLink[] =>
+  feature.see ? [feature.see].flat() : [];
 
 const features = computed<Feature[]>(() => [
   {
@@ -93,42 +90,42 @@ const features = computed<Feature[]>(() => [
   {
     title: "Explore by How Words Are Built",
     description:
-      "`/explore` searches every word that has opened — by the word, its reading (katakana, hiragana or romaji, so `taberu` finds 食べる) or its meaning. It narrows by JLPT level, layer (including “not stated”), process, part of speech, how common JMdict says the word is, or the pattern of its pitch accent (flat, head-high, middle-high, tail-high, or none shown). Pick several options in a group and choose whether a word needs any or all of them. Each option shows how many words it would leave. The list is in the order “Sort by” gives (" +
-      exploreSortText +
-      "; " +
-      defaultSortText +
-      " unless another is picked), with “Show more” for the rest, and the filters and the order live in the URL so a search can be shared. The order is not a filter. When nothing matches, “Clear filters” resets the search and every filter, and keeps the order. Upcoming words are never searched.",
+      "`/explore` searches every word that has opened, by the word, its reading (`taberu` finds 食べる) or its meaning, and narrows by JLPT level, layer, process, part of speech, how common the word is or the pattern of its pitch accent. The filters and the order live in the URL, so a search can be shared. Upcoming words are never searched.",
     group: EXPLORING,
-    see: {
-      to: "/docs/reading#layers",
-      label: "Reading a word page for what layers and processes are",
-    },
+    see: [
+      { to: "/docs/words#explore", label: "Daily words for the filters" },
+      {
+        to: "/docs/reading#layers",
+        label: "Reading a word page for what layers and processes are",
+      },
+    ],
   },
   {
     title: "Patterns Across the Vocabulary",
     description:
-      "`/patterns` counts the same entries across words: how the vocabulary splits by layer, how each JLPT level's mix differs, which processes are most common and which turn up together, in pairs and in sets of " +
-      countWord(PATTERN_MIN_COMBINATION) +
-      " to " +
-      countWord(PATTERN_MAX_COMBINATION) +
-      ". Every bar links into Explore, and the page opens with a short summary of its largest counts (the layout is in Daily words). The page says what the counts can't tell you — they describe these entries, not the language. It also lists which sounds voice inside a word (ひ → び, か → が…), with the parts and words that show each change — a small, parser-derived sample, not a rule of the language. Two more sections count how the pitch accents the entries show split into patterns for each layer, and how long each level's words are in morae and kanji, and a last one lists the readings several words share and how often the pitch alone tells them apart.",
+      "`/patterns` counts the same entries across words: layers, levels, processes and the sounds that voice inside a word. Every bar links into Explore, and the page says its counts describe these entries, not the language.",
     group: EXPLORING,
+    see: { to: "/docs/words#patterns", label: "Daily words" },
   },
   {
     title: "The Parts, Across Words",
     description:
-      "`/parts` gathers every part a “Taken apart” row has shown. Open one — 日, say — to see each word it turns up in, grouped by the reading it takes there (び, ひ, か, にち), with rendaku shown. Words that merely contain the character, with no breakdown naming it, are listed apart and claim nothing.",
+      "`/parts` gathers every part a “Taken apart” row has shown and lists the words each turns up in, grouped by the reading it takes there.",
     group: EXPLORING,
-    see: {
-      to: "/docs/reading#processes",
-      label: "Reading a word page for what the processes are",
-    },
+    see: [
+      { to: "/docs/words#parts", label: "Daily words" },
+      {
+        to: "/docs/reading#processes",
+        label: "Reading a word page for what the processes are",
+      },
+    ],
   },
   {
     title: "The Kanji",
     description:
-      "`/kanji` lists every kanji a word that has opened is written with. Open one — 日, say — for KANJIDIC2's record of it (on'yomi, kun'yomi, meanings, school grade, stroke count, newspaper rank), the order its strokes are drawn in (KanjiVG's, shown only where KanjiVG and KANJIDIC2 count the same number of strokes), the shapes EDRDG's KRADFILE lists it as containing (a lookup aid, not an etymology), with a few other kanji that contain the same shape, and every word so far that is written with it, grouped by JLPT level, easiest first. Each entry links its own kanji, and the page says a word doesn't use every reading or meaning of its kanji.",
+      "`/kanji` lists every kanji a word that has opened is written with: KANJIDIC2's record of it, its stroke order, the shapes it contains and every word so far that uses it. A word does not use every reading or meaning of its kanji, and the page says so.",
     group: EXPLORING,
+    see: { to: "/docs/words#kanji", label: "Daily words" },
   },
   {
     title: "In a Sentence",
@@ -141,14 +138,16 @@ const features = computed<Feature[]>(() => [
   {
     title: "More Like This",
     description:
-      "Under each entry on its own page, a few other words that have opened and share something with it: a part, a process or a layer. Each card says exactly what is shared and links to where you can see more of it. A word that shares only very common tags is not offered, and upcoming words never are.",
+      "Under each entry on its own page, a few other words that have opened and share a part, a process or a layer. Each card says exactly what is shared and links to more of it.",
     group: EXPLORING,
+    see: { to: "/docs/words#related-words", label: "Daily words" },
   },
   {
     title: "Words That Sound the Same",
     description:
-      "Under an entry, the other words so far with exactly its reading and another spelling (橋, 箸 and 端 are all はし), each beside the entry with the pitch accent its own entry shows, so you can see where the pitch tells them apart. Only the readings are compared.",
+      "Under an entry, the other words so far with exactly its reading and another spelling (橋, 箸 and 端 are all はし), each with the pitch accent its own entry shows.",
     group: EXPLORING,
+    see: { to: "/docs/words#words-read-alike", label: "Daily words" },
   },
   {
     title: "Opposites and See Also",
@@ -165,12 +164,15 @@ const features = computed<Feature[]>(() => [
   {
     title: "How It Is Said",
     description:
-      "Where the pinned Kanjium accent list gives a word's exact spelling and reading and UniDic gives the same accent, the entry shows its pitch accent: the reading with a line over the high morae and a ↓ after the one where the pitch falls, named flat (heiban), head-high (atamadaka), middle-high (nakadaka) or tail-high (odaka). A word the two do not agree on shows only the accents they share, and says what each gave; where both give several accents they are all shown.",
+      "Where the pinned Kanjium accent list and UniDic agree on a word, the entry shows its pitch accent; where they do not, only the accents they share, with what each gave.",
     group: READING,
-    see: {
-      to: "/docs/words",
-      label: "Daily words for the pitch accent fields",
-    },
+    see: [
+      { to: "/docs/reading#pitch", label: "Reading a word page for the names" },
+      {
+        to: "/docs/learning#pitch",
+        label: "Learning for how to read the diagram",
+      },
+    ],
   },
   {
     title: "Which Layer, Which Process",
@@ -196,8 +198,9 @@ const features = computed<Feature[]>(() => [
   {
     title: "Share a Word",
     description:
-      "A shared link unfolds into a card: the word, its reading, meaning, level and layer, and the headline, in the colours of the season it falls in. It never shows a word before its day.",
+      "A shared link unfolds into a card of the word in the colours of its season. It never shows a word before its day.",
     group: READING,
+    see: { to: "/docs/words#sharing", label: "Daily words" },
   },
   {
     title: "Learn With It",
@@ -217,12 +220,14 @@ const features = computed<Feature[]>(() => [
     description:
       "The season button in the header lets you choose any season, or “Follow the season”. Your choice is kept in this browser only.",
     group: SEASONS,
+    see: { to: "/docs/seasons#controls", label: "Seasons" },
   },
   {
     title: "Season Music",
     description:
-      "The header's music button plays a looping background track for the season on screen. Every track is mastered to the same loudness, and changing season while the music plays crossfades into the new season's track, unless both seasons share one. It is off every time the page loads, and the volume you choose is remembered in this browser.",
+      "The header's music button plays a looping background track for the season on screen. It is off every time the page loads.",
     group: SEASONS,
+    see: { to: "/docs/seasons#controls", label: "Seasons" },
   },
   {
     title: "Kana Reference",

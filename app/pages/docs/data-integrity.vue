@@ -143,45 +143,17 @@
     </div>
     <p>
       The evidence is committed, because dictionary data isn't in the repo's
-      tests and etymology isn't in a dictionary at all. CI checks every entry
-      against it, offline. Word-list commits are pinned in
-      <code>scripts/word-list-source.mjs</code>, and the JMdict and KANJIDIC2
-      files in <code>scripts/lib/jmdict.mjs</code> (EDRDG overwrites both every
-      day, so a pin is the only way to rebuild the same data, and the files are
-      kept beside the code, git-ignored), so no builder can fetch different
-      upstream data for the same level. The Wiktionary dump's date and checksum
-      are pinned in <code>scripts/lib/wiktionary-dump.mjs</code>; the dump
-      itself is too large to commit, so only the sections the entries quote are.
-      A pool word with no Etymology section for its reading is still an entry,
-      but it quotes nothing and is taken apart into nothing (<NuxtLink
-        to="/docs/words"
+      tests and etymology isn't in a dictionary at all. Every source is pinned
+      by size and checksum, so no builder can fetch different upstream data for
+      the same entry, and the committed snapshot, not the upstream file, is what
+      CI checks, offline. A pool word (<NuxtLink to="/docs/words#word-pool"
+        >The word pool</NuxtLink
+      >) with no Etymology section for its reading is still an entry, but it
+      quotes nothing and is taken apart into nothing (<NuxtLink to="/docs/words"
         >Daily words</NuxtLink
-      >). The Tatoeba export is pinned the same way, by size and checksum in
-      <code>scripts/lib/tatoeba-export.mjs</code>, and is too large to commit,
-      so only the sentences the entries show are. The accent list, the UniDic
-      archive that checks it and the KanjiVG release are pinned by size and
-      checksum in <code>scripts/build-pitch-reference.mjs</code>,
-      <code>scripts/lib/unidic-accent.mjs</code> and
-      <code>scripts/build-strokes-reference.mjs</code>, and only the accents and
-      strokes the entries use are committed. The KRADFILE archive is pinned by
-      size and checksum in
-      <code>scripts/build-components-reference.mjs</code> and read the same way
-      (<code>pnpm data:components</code>).
-    </p>
-    <p>
-      Data is processed offline once the pinned files are in place. The
-      reference builders read the pinned JMdict and KANJIDIC2 files from the
-      repo root (downloading a missing one, checksum-verified) and fetch the
-      word lists;
-      <code>pnpm data:pitch</code> and <code>pnpm data:strokes</code> download
-      their pinned files the first time and cache them (the UniDic archive is
-      large, and only its dictionary file is kept;
-      <NuxtLink to="/docs/authoring">Adding and fixing words</NuxtLink> says how
-      much); <code>pnpm data:sentences</code> reuses the same JMdict and
-      KANJIDIC2 files to check furigana, <code>pnpm data:pos</code> reads the
-      part-of-speech codes from the same JMdict file, and every other step, from
-      <code>pnpm data:etymology</code> to <code>pnpm data:kanji</code>,
-      <code>pnpm data:words</code> and the tests, reads only local files. The
+      >). Which file pins which source, and which builders download and which
+      run offline, is in
+      <NuxtLink to="/docs/authoring">Adding and fixing words</NuxtLink>. The
       running site reads none of these sources: the data is committed and served
       by the app.
     </p>
@@ -297,9 +269,9 @@
     />
     <p>
       The content tests (<code>test/content/</code>, their own Vitest project,
-      run by <code>pnpm test</code> in CI) regenerate every month and check each
-      entry independently of the generator, so a generator bug can't vouch for
-      itself.
+      run by <code>pnpm exec vitest run test/content</code> in CI) regenerate
+      every month and check each entry independently of the generator, so a
+      generator bug can't vouch for itself.
     </p>
     <ul>
       <li>
