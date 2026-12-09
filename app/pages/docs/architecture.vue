@@ -102,10 +102,12 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         opened), <code>/explore</code>, <code>/patterns</code>,
         <code>/parts</code>, <code>/parts/&lt;text&gt;</code>,
         <code>/kanji</code>, <code>/kanji/&lt;character&gt;</code>,
-        <code>/kana</code>, <code>/docs/*</code> (this book) and a catch-all
-        that answers a real <code>404</code> and is <code>noindex</code>. Old
-        links to <code>/game</code>, <code>/learn/**</code> and
-        <code>/vocab/**</code> redirect to <code>/</code>, and
+        <code>/kana</code>, <code>/learn</code> (flashcards of the open words,
+        read from <code>/api/explore</code>), <code>/docs/*</code> (this book)
+        and a catch-all that answers a real <code>404</code> and is
+        <code>noindex</code>. Old links to <code>/game</code> and
+        <code>/vocab/**</code> redirect to <code>/</code>, the old lessons under
+        <code>/learn/*/**</code> to <code>/learn</code>, and
         <code>/words</code> itself, which lists no dates, to
         <code>/explore</code> (<code>routeRules</code> in
         <code>nuxt.config.ts</code>).
@@ -141,10 +143,10 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         word and on Patterns), <code>HintList</code> (the one-line explanations
         under a control or a section), <code>JaText</code> (text that mixes
         English and Japanese, each Japanese run tagged <code>lang="ja"</code>),
-        <code>PracticeToggle</code> (a practice switch on a word or kanji page
-        that keeps nothing), <code>PageHero</code> (the kicker, title, rule and
-        lede at the top of a page), <code>TermHeader</code> (the kicker, the
-        Japanese term and its lines at the top of a kanji or part page),
+        <code>PracticeToggle</code> (the practice switch on a kanji page, which
+        keeps nothing), <code>PageHero</code> (the kicker, title, rule and lede
+        at the top of a page), <code>TermHeader</code> (the kicker, the Japanese
+        term and its lines at the top of a kanji or part page),
         <code>GroupedIndex</code> (the parts and kanji indexes, split into the
         recurring and the once-seen), <code>PageSkeleton</code> (the placeholder
         while a page's data loads), <code>AppHeader</code>,

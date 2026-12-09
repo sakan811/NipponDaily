@@ -2,8 +2,8 @@
   <DocsBook slug="learning">
     <template #lede>
       How to learn with NipponDaily: pick a level, find words to start with,
-      cover what you know and check yourself, and read the pitch accent. The app
-      keeps nothing about you while you do it. What each term means is in
+      check yourself with flashcards, and read the pitch accent. The app keeps
+      nothing about you while you do it. What each term means is in
       <NuxtLink to="/docs/reading">Reading a word page</NuxtLink>.
     </template>
 
@@ -29,24 +29,41 @@
       <NuxtLink to="/docs/features">Core features</NuxtLink>.
     </p>
 
-    <h2 id="practise">Test yourself on a word</h2>
+    <h2 id="flashcards">Flashcards</h2>
     <p>
-      Every word page has a “Test yourself” row of switches. Each hides one
-      thing until you ask for it:
+      The Learn page (<code>{{ learnPath }}</code
+      >) turns the words that have opened into a deck of flashcards. Pick a
+      level ({{ levelLinks }}); like the front page's level, it is kept in the
+      address (<code>{{ learnPath }}?level={{ firstLevel }}</code
+      >) and nowhere else. A word page links to the cards at its own level
+      (“Practise words like this one”), and Explore offers its matches as a deck
+      (“Practise these words as flashcards”), carrying its filters in the same
+      address. A deck holds at most {{ MAX_EXPLORE_LIMIT }} cards, the first
+      that Explore would list.
     </p>
     <ul>
-      <li>Cover the meaning, and tap “Show the meaning” to check.</li>
-      <li>Cover the reading, and tap “Show the reading” to check.</li>
       <li>
-        Where the entry has sentences: blank the word in them, cover their
-        translations (each can be shown on its own), or hide the furigana over
-        their kanji (where a sentence has any).
+        Choose which side faces up: {{ modesText }}. Say the answer to yourself,
+        then tap “Show the answer” for the word, its reading, its meaning and
+        its level, with a link to the word's own page. The cards show only what
+        the word's entry already says.
+      </li>
+      <li>
+        “Next” and “Previous” (or the arrow keys while a card's button has
+        focus) move through the deck and start each card face down; after the
+        last card comes the first. “Shuffle” deals the same cards in a new
+        order.
+      </li>
+      <li>
+        The turn button stays where it is when pressed, so keyboard focus stays
+        on it, and the answer settles in without motion when the system asks for
+        reduced motion.
       </li>
     </ul>
     <p>
-      A switch stays where it is when pressed, so keyboard focus stays on it.
-      Nothing is saved: the page says so, and the next word starts with
-      everything showing.
+      Nothing is saved: no score, no tally of what you knew, no progress. The
+      deck lives in the page and is gone when you leave it, and the page says
+      so.
     </p>
 
     <h2 id="kanji">Learn the kanji</h2>
@@ -99,15 +116,21 @@
 import DocsBook from "../../components/DocsBook.vue";
 import JaText from "../../components/JaText.vue";
 import { JLPT_LEVELS } from "~~/shared/jlpt";
+import { andList } from "~~/shared/count";
+import { MAX_EXPLORE_LIMIT } from "~~/shared/limits";
+import { SECTION_PATHS } from "~~/shared/nav";
 import {
   KANJI_TERMS,
   KANJI_UNGRADED_LABEL,
   kanjiGradeLabel,
 } from "~~/shared/word-labels";
 import { MORA_NOTE } from "../../utils/pitch";
+import { LEARN_MODES } from "../../utils/learn";
 
 const levelLinks = ["All", ...JLPT_LEVELS].join(", ");
 const firstLevel = JLPT_LEVELS[0];
+const learnPath = SECTION_PATHS.learn;
+const modesText = andList(LEARN_MODES.map((m) => `“${m.label}”`));
 const gradeFirst = kanjiGradeLabel(1);
 const gradeSecondary = kanjiGradeLabel(8);
 const gradeNames = kanjiGradeLabel(9);

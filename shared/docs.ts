@@ -45,7 +45,7 @@ export const DOC_CHAPTERS: readonly DocChapter[] = [
     part: "The idea",
     title: "Learning",
     summary:
-      "How to learn with the app: a word at your level, places to start, ways to test yourself and a guide to reading the pitch accent.",
+      "How to learn with the app: a word at your level, places to start, flashcards of the open words and a guide to reading the pitch accent.",
   },
   {
     slug: "reading",
