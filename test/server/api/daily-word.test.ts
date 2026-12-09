@@ -155,6 +155,29 @@ describe("GET /api/daily-word", () => {
     });
   });
 
+  describe("empty parameters", () => {
+    it("treats ?date= as no date, so today's word", async () => {
+      at("2010-02-12T12:00:00Z");
+      (global as any).getQuery.mockReturnValue({ date: "" });
+      const handler = await getHandler();
+      expect(handler({} as any).data.entry.date).toBe("2010-02-12");
+    });
+
+    it("treats ?date=&level=N5 as today's N5 word", async () => {
+      at("2010-02-12T12:00:00Z");
+      (global as any).getQuery.mockReturnValue({ date: "", level: "N5" });
+      const handler = await getHandler();
+      expect(handler({} as any).data.entry.level).toBe("N5");
+    });
+
+    it("treats ?level= as no level", async () => {
+      at("2010-02-12T12:00:00Z");
+      (global as any).getQuery.mockReturnValue({ level: "" });
+      const handler = await getHandler();
+      expect(handler({} as any).data.entry.date).toBe("2010-02-12");
+    });
+  });
+
   describe("?level=", () => {
     it("serves today's word from that level, the same for every call", async () => {
       at("2010-02-12T12:00:00Z");
