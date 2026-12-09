@@ -127,16 +127,20 @@ describe("No reader data", () => {
     ).toEqual([]);
   });
 
-  it("never reads the reader's address or headers except to count requests", () => {
+  it("never reads the reader's address or headers except to count or cache requests", () => {
     // The rate limiter is the one place a client address is read; it holds it
     // in memory for one window, until a later request sweeps it, and writes
-    // it nowhere.
+    // it nowhere. The response cache reads the headers that pick a copy (the
+    // host and the encodings), never an address.
     const readers = SERVER.filter((f) =>
-      /getRequestIP|getRequestHeaders?\(|x-forwarded-for|remoteAddress/i.test(
+      /getRequestIP|getRequestHeaders?\(|x-forwarded-for|remoteAddress|req\.headers/i.test(
         code(f),
       ),
     );
-    expect(readers).toEqual(["server/middleware/rate-limit.ts"]);
+    expect(readers).toEqual([
+      "server/middleware/rate-limit.ts",
+      "server/middleware/response-cache.ts",
+    ]);
   });
 });
 

@@ -192,7 +192,7 @@ const features = computed<Feature[]>(() => [
   },
   {
     title: "Evidence for Every Claim",
-    description: `Each entry quotes the Wiktionary lines it shows, taken from one dated dump, with a link to the page and its ${LICENCES.ccBySa4.name} license. Only the one-line headline is hand-written.`,
+    description: `Each entry quotes the Wiktionary lines it shows, taken from one dated dump, with a link to the page and its ${LICENCES.ccBySa4.name} licence. Only the one-line headline is hand-written.`,
     group: READING,
   },
   {
@@ -238,7 +238,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Nothing Stored About You",
     description:
-      "No accounts, no tracking. The site fetches words and counts (the season is worked out in your browser), and sends nothing about you back. Only your color mode, season choice and music volume are remembered, in your own browser.",
+      "No accounts, no tracking. The site fetches words and counts (the season is worked out in your browser), and sends nothing about you back. Only your colour mode, season choice and music volume are remembered, in your own browser.",
     group: PRIVACY,
   },
   {
