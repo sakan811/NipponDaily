@@ -21,7 +21,7 @@
  * directory), never into the repo. The app runs on its own port with a stale
  * build rebuilt first; nothing is fetched from outside it.
  */
-import { spawn, execFileSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import {
   mkdirSync,
   readdirSync,
@@ -34,6 +34,7 @@ import { tmpdir, cpus } from "node:os";
 import { join, relative } from "node:path";
 import { chromium } from "@playwright/test";
 import { ROOT, args, flagValue } from "./lib/cli.mjs";
+import { startBuiltServer } from "./lib/built-server.mjs";
 import { auditPage, focusAudit, shiftProbe } from "./lib/visual-audit.mjs";
 import { flows, NOISY_FLOWS, sizesOf } from "./lib/visual-flows.mjs";
 import { STORAGE_KEYS } from "../shared/storage-keys.ts";
@@ -123,24 +124,10 @@ const ensureBuild = () => {
 };
 
 let server;
-const up = async () => {
-  try {
-    return (await fetch(BASE)).ok;
-  } catch {
-    return false;
-  }
-};
 const startServer = async () => {
-  if (flagValue("--base") || (await up())) return;
+  if (flagValue("--base")) return;
   ensureBuild();
-  server = spawn("node", [".output/server/index.mjs"], {
-    cwd: ROOT,
-    env: { ...process.env, HOST: "127.0.0.1", PORT: String(PORT) },
-    stdio: "ignore",
-  });
-  for (let i = 0; i < 100 && !(await up()); i++)
-    await new Promise((r) => setTimeout(r, 200));
-  if (!(await up())) throw new Error(`The app did not answer on ${BASE}.`);
+  server = await startBuiltServer(PORT, BASE);
 };
 
 // ---- what to visit ---------------------------------------------------------

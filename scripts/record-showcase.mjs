@@ -10,11 +10,12 @@
  * (`pnpm exec playwright install chromium`). The app runs on its own port and
  * is stopped afterwards; nothing is fetched from outside it.
  */
-import { spawn, execFileSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, rmSync, readdirSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
+import { startBuiltServer } from "./lib/built-server.mjs";
 import { ROOT } from "./lib/cli.mjs";
 import { hydrated } from "../e2e/hydrated.ts";
 
@@ -27,7 +28,7 @@ const GIF_WIDTH = 560;
 const GIF_FPS = 6;
 
 /**
- * The entry that the pitch accent and origin clips record, by its route date: a
+ * The entry that the pitch accent, origin and example clips record, by its route date: a
  * word chosen from the generated data for having a Wiktionary etymology, morphemes,
  * a pitch accent, example sentences and another word read alike (一人, whose
  * "Also read" set has 独り). It is opened by route, so the clips do not change
@@ -35,24 +36,6 @@ const GIF_FPS = 6;
  * recording an empty state.
  */
 const SHOWN_WORD = "2009-10-27";
-
-const server = spawn("node", [".output/server/index.mjs"], {
-  cwd: ROOT,
-  env: { ...process.env, HOST: "127.0.0.1", PORT: String(PORT) },
-  stdio: "ignore",
-});
-
-const waitForServer = async () => {
-  for (let i = 0; i < 100; i++) {
-    try {
-      if ((await fetch(BASE)).ok) return;
-    } catch {
-      // not up yet
-    }
-    await new Promise((r) => setTimeout(r, 200));
-  }
-  throw new Error(`The built app did not answer on ${BASE}; run pnpm build.`);
-};
 
 /** Each clip: a file name and the steps that play on a page of the built app. */
 const clips = {
@@ -101,6 +84,19 @@ const clips = {
     await scroll(600);
     await pause(1200);
   },
+  learn: async ({ page, open, pause }) => {
+    await open("/learn?level=N5");
+    await page.getByTestId("learn-card").waitFor();
+    await pause(1500);
+    await page.getByTestId("learn-reveal").click();
+    await pause(1800);
+    await page.getByTestId("learn-next").click();
+    await pause(1200);
+    await page.getByTestId("learn-mode-meaning").click();
+    await pause(1200);
+    await page.getByTestId("learn-reveal").click();
+    await pause(1800);
+  },
   kanji: async ({ open, pause }) => {
     await open("/kanji");
     await pause(1200);
@@ -123,7 +119,7 @@ const clips = {
       await pause(2500);
     },
   }),
-  examples: wordSection(["word-examples"]),
+  examples: wordSection(["word-examples"], { date: SHOWN_WORD }),
   seasons: async (c) => {
     await c.open("/");
     await c.pause(800);
@@ -266,8 +262,8 @@ const record = async (browser, name, run) => {
   }
 };
 
+const server = await startBuiltServer(PORT, BASE);
 try {
-  await waitForServer();
   mkdirSync(GIFS, { recursive: true });
   const only = process.argv.slice(2);
   const browser = await chromium.launch({
