@@ -11,11 +11,15 @@ import {
 } from "~~/shared/words";
 
 const dailyWordQuerySchema = z.object({
-  date: openDateSchema
+  date: z
+    .union([z.literal(""), openDateSchema])
     .nullable()
     .optional()
     .transform((val) => val || undefined),
-  level: z.enum(JLPT_LEVELS).optional(),
+  level: z
+    .union([z.literal(""), z.enum(JLPT_LEVELS)])
+    .optional()
+    .transform((val) => val || undefined),
 });
 
 export default defineEventHandler((event) => {
