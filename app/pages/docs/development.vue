@@ -355,7 +355,7 @@ const stack = stackOf(pkg);
 const env = [
   {
     name: "NUXT_PUBLIC_SITE_URL",
-    use: "Optional canonical origin for canonical and Open Graph URLs and the sitemap; otherwise each request's own origin.",
+    use: "Optional canonical origin for canonical and Open Graph URLs and the sitemap; otherwise each request's own origin. Set it on a self-hosted server: the in-memory page cache then keys on the path alone, not on the Host header.",
   },
   {
     name: "NUXT_TRUST_CF_CONNECTING_IP",
