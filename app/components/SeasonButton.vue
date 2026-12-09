@@ -38,7 +38,7 @@
         @click="pick(null)"
       >
         <span aria-hidden="true">🗓️</span>
-        <span>Follow the calendar</span>
+        <span>Follow the season</span>
       </button>
     </div>
   </div>
