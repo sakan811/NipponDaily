@@ -158,6 +158,10 @@ export default defineNuxtConfig({
     "/audio/**": { headers: { "cache-control": AUDIO_CACHE_CONTROL } },
   },
   runtimeConfig: {
+    // Server only. Set NUXT_TRUST_CF_CONNECTING_IP=true when the server is
+    // reachable through Cloudflare alone: the rate limiter then counts by
+    // CF-Connecting-IP.
+    trustCfConnectingIp: false,
     public: {
       // The site's canonical origin, for absolute canonical/Open Graph URLs and
       // the sitemap. Optional: without it the origin of the request is used.

@@ -37,8 +37,13 @@ const PITCH_TEXT = choicesText(PITCH_KEY_IDS);
 /** The sort ids, as EXPLORE_SORT_IDS lists them. */
 const SORT_TEXT = choicesText(EXPLORE_SORT_IDS);
 
-/** What the rate limiter allows one address, per window (`server/utils/rate-limit.ts`). */
-export const RATE_LIMIT = { limit: 120, windowMs: 60_000 } as const;
+/** What the rate limiter allows one address, per window, and how many
+ *  addresses it holds at once (`server/utils/rate-limit.ts`). */
+export const RATE_LIMIT = {
+  limit: 120,
+  windowMs: 60_000,
+  maxKeys: 10_000,
+} as const;
 
 /** How many days a browser keeps a `/audio` file (the background music). Not
  *  `immutable`: the file names are not hashed, so a changed track keeps its

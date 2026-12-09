@@ -42,8 +42,14 @@
       more than {{ RATE_LIMIT.limit }} times in
       {{ RATE_LIMIT.windowMs / 1000 }} seconds gets a <code>429</code> with
       <code>Retry-After</code>. The count is kept in memory, never stored, so
-      each server instance counts alone, and a client behind a proxy that does
-      not set <code>X-Forwarded-For</code> is counted by the proxy's address. A
+      each server instance counts alone, and at most
+      {{ RATE_LIMIT.maxKeys }} addresses are held (the oldest go first). The
+      address is the socket peer's. Only when the peer is on this host or
+      network (a proxy) is <code>X-Forwarded-For</code> read, from the right,
+      taking the first public address; entries further left are the client's and
+      ignored. <code>CF-Connecting-IP</code> is ignored unless
+      <code>NUXT_TRUST_CF_CONNECTING_IP</code> is set, so a site behind
+      Cloudflare without it counts visitors by Cloudflare's edge address. A
       day's words are served only once it is open (<NuxtLink to="/docs/words"
         >Daily words</NuxtLink
       >); what each failure looks like on a page is in
