@@ -5,7 +5,8 @@
  * timer, so a quiet instance keeps an expired address until its next request).
  * Nothing is written anywhere. Each server instance counts for itself, so on a
  * platform that runs several instances the limit is per instance. It is a
- * brake on a runaway client, not a quota.
+ * brake on a runaway client, not a quota. The map holds at most
+ * `RATE_LIMIT.maxKeys` addresses; past that the oldest are dropped.
  */
 
 import { RATE_LIMIT } from "~~/shared/endpoints";
@@ -26,6 +27,7 @@ export interface RateVerdict {
 export function createRateLimiter(
   limit: number = RATE_LIMIT.limit,
   windowMs: number = RATE_LIMIT.windowMs,
+  maxKeys: number = RATE_LIMIT.maxKeys,
 ) {
   const windows = new Map<string, { start: number; count: number }>();
   let lastSweep = 0;
@@ -47,6 +49,14 @@ export function createRateLimiter(
       }
       let w = windows.get(key);
       if (!w || now - w.start >= windowMs) {
+        windows.delete(key);
+        // Bound the map: a flood of distinct addresses drops the oldest first.
+        if (windows.size >= maxKeys) sweep(now);
+        while (windows.size >= maxKeys) {
+          const oldest = windows.keys().next().value;
+          if (oldest === undefined) break;
+          windows.delete(oldest);
+        }
         w = { start: now, count: 0 };
         windows.set(key, w);
       }

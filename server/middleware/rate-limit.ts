@@ -1,3 +1,4 @@
+import { clientAddress } from "../utils/client-ip";
 import { createRateLimiter, isRateLimited } from "../utils/rate-limit";
 
 const limiter = createRateLimiter();
@@ -12,7 +13,15 @@ export default defineEventHandler((event) => {
   const path = event.path.split("?")[0] ?? "";
   if (!isRateLimited(path)) return;
 
-  const ip = getRequestIP(event, { xForwardedFor: true });
+  const trustCf = [true, 1, "1", "true"].includes(
+    useRuntimeConfig(event).trustCfConnectingIp as boolean | number | string,
+  );
+  const ip = clientAddress({
+    peer: getRequestIP(event),
+    xff: getRequestHeader(event, "x-forwarded-for"),
+    cf: getRequestHeader(event, "cf-connecting-ip"),
+    trustCf,
+  });
   if (!ip) return;
 
   const { allowed, retryAfter } = limiter.hit(ip);

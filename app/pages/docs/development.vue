@@ -20,8 +20,8 @@ pnpm dev          # http://localhost:3000</code></pre>
 
     <h2>Environment</h2>
     <p>
-      See <code>.env.example</code>. Both variables are optional; the site URL
-      is read from <code>runtimeConfig.public</code>, and the build reads the
+      See <code>.env.example</code>. All variables are optional; the site URL is
+      read from <code>runtimeConfig.public</code>, and the build reads the
       prerender switch from the environment.
     </p>
     <div class="table-wrap">
@@ -356,6 +356,10 @@ const env = [
   {
     name: "NUXT_PUBLIC_SITE_URL",
     use: "Optional canonical origin for canonical and Open Graph URLs and the sitemap; otherwise each request's own origin.",
+  },
+  {
+    name: "NUXT_TRUST_CF_CONNECTING_IP",
+    use: "Set `true` only when the server is reachable through Cloudflare alone: the rate limiter then counts by `CF-Connecting-IP`. Off by default, because the header can be forged on any other route; without it, Cloudflare's public edge addresses stand in for visitors, so many share one count.",
   },
   {
     name: "PRERENDER_PAST_DAYS",
