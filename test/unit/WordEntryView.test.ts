@@ -478,7 +478,7 @@ describe("WordEntryView", () => {
       render({ pitch: [0] })
         .find('[data-testid="word-pitch-help"]')
         .text(),
-    ).toContain("A line over a kana");
+    ).toContain("A kana with no line is low");
     expect(
       render({ pitch: [0] })
         .find('[data-testid="word-mora-help"]')
