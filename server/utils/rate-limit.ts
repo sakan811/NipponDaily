@@ -9,6 +9,8 @@
  * `RATE_LIMIT.maxKeys` addresses; past that the oldest are dropped.
  */
 
+import { dropOldest } from "./bounded-map";
+import { wholeSeconds } from "./day-cache";
 import { RATE_LIMIT } from "~~/shared/endpoints";
 import { API_PREFIX, ROUTES } from "~~/shared/routes";
 
@@ -52,18 +54,14 @@ export function createRateLimiter(
         windows.delete(key);
         // Bound the map: a flood of distinct addresses drops the oldest first.
         if (windows.size >= maxKeys) sweep(now);
-        while (windows.size >= maxKeys) {
-          const oldest = windows.keys().next().value;
-          if (oldest === undefined) break;
-          windows.delete(oldest);
-        }
+        dropOldest(windows, maxKeys - 1);
         w = { start: now, count: 0 };
         windows.set(key, w);
       }
       w.count += 1;
       return {
         allowed: w.count <= limit,
-        retryAfter: Math.max(1, Math.ceil((w.start + windowMs - now) / 1000)),
+        retryAfter: wholeSeconds(w.start + windowMs - now),
       };
     },
     get size() {

@@ -1,4 +1,5 @@
 import { notFound } from "../utils/api-response";
+import { dropOldest } from "../utils/bounded-map";
 import { openDateSchema, safeGetQuery } from "../utils/http-query";
 import { renderOgImage, type OgAssets } from "../utils/og-image";
 import { OG_CACHE_CONTROL } from "~~/shared/endpoints";
@@ -62,11 +63,7 @@ function ogImage(
     Buffer.from(await renderOgImage(entry, await ogAssets())))();
   images.set(date, png);
   png.catch(() => images.delete(date));
-  while (images.size > OG_IMAGE_CACHE_MAX_ENTRIES) {
-    const oldest = images.keys().next().value;
-    if (oldest === undefined) break;
-    images.delete(oldest);
-  }
+  dropOldest(images, OG_IMAGE_CACHE_MAX_ENTRIES);
   return png;
 }
 
