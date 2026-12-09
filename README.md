@@ -84,7 +84,7 @@ Pitch accents are from the accent list of [Kanjium](https://github.com/mifunetos
 
 Stroke order is from [KanjiVG](https://kanjivg.tagaini.net), copyright Ulrich Apel, under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). A kanji is drawn only where KanjiVG and KANJIDIC2 count the same number of strokes.
 
-The site is set in [Zen Old Mincho](https://github.com/google/fonts/tree/main/ofl/zenoldmincho), [Outfit](https://github.com/google/fonts/tree/main/ofl/outfit) and [Noto Serif JP](https://github.com/google/fonts/tree/main/ofl/notoserifjp), served from the app by way of the `@fontsource` packages, and the share images are drawn in the first two; all are under the [SIL Open Font License 1.1](https://openfontlicense.org/). The share-image licences ship beside the font files in `server/assets/og/`.
+The site is set in [Zen Old Mincho](https://github.com/google/fonts/tree/main/ofl/zenoldmincho), [Outfit](https://github.com/google/fonts/tree/main/ofl/outfit) and [Noto Serif JP](https://github.com/google/fonts/tree/main/ofl/notoserifjp), served from the app (Outfit by way of the `@fontsource` package, the other two as subsets cut at build time from the upstream fonts), and the share images are drawn in the first two; all are under the [SIL Open Font License 1.1](https://openfontlicense.org/). The licences ship beside the font files in `app/assets/fonts/` and `server/assets/og/`.
 <!-- docs:end attribution -->
 
 Details: [`/docs/data-integrity`](app/pages/docs/data-integrity.vue).

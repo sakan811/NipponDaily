@@ -75,8 +75,9 @@ pnpm dev          # http://localhost:3000</code></pre>
       </table>
     </div>
     <p>
-      The <code>data:*</code> commands and <code>pnpm assets:og-font</code> are
-      listed once, with what they read and write, in
+      The <code>data:*</code> commands, <code>pnpm assets:web-fonts</code> and
+      <code>pnpm assets:og-font</code> are listed once, with what they read and
+      write, in
       <NuxtLink to="/docs/authoring">Adding and fixing words</NuxtLink>. A test
       fails if a script in <code>package.json</code> is in neither table.
     </p>
@@ -193,6 +194,10 @@ pnpm dev          # http://localhost:3000</code></pre>
       <li>
         <code>og-font</code>: the share-image fonts can draw every word, reading
         and meaning, and nearly every headline.
+      </li>
+      <li>
+        <code>web-fonts</code>: the committed font chunks cover every character
+        of the app and the data, and the generated stylesheet lists each chunk.
       </li>
       <li>
         <code>contrast</code>: text on colour in every season and mode against

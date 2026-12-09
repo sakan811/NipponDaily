@@ -208,7 +208,7 @@ export const SOURCES = {
     url: ZEN_OLD_MINCHO_URL,
     licence: LICENCES.ofl11,
     use: "The faces the site is set in and the share images are drawn in",
-    credit: `The site is set in ${link("Zen Old Mincho", ZEN_OLD_MINCHO_URL)}, ${link("Outfit", OUTFIT_URL)} and ${link("Noto Serif JP", NOTO_SERIF_JP_URL)}, served from the app by way of the \`@fontsource\` packages, and the share images are drawn in the first two; all are under the ${link(LICENCES.ofl11.name, LICENCES.ofl11.url)}. The share-image licences ship beside the font files in \`server/assets/og/\`.`,
+    credit: `The site is set in ${link("Zen Old Mincho", ZEN_OLD_MINCHO_URL)}, ${link("Outfit", OUTFIT_URL)} and ${link("Noto Serif JP", NOTO_SERIF_JP_URL)}, served from the app (Outfit by way of the \`@fontsource\` package, the other two as subsets cut at build time from the upstream fonts), and the share images are drawn in the first two; all are under the ${link(LICENCES.ofl11.name, LICENCES.ofl11.url)}. The licences ship beside the font files in \`app/assets/fonts/\` and \`server/assets/og/\`.`,
   },
 } as const satisfies Record<DataSource["id"], DataSource>;
 

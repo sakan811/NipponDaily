@@ -28,8 +28,9 @@
       <li>
         <strong>Nothing about a reader is stored by the app.</strong>
         No accounts, and no request to a third party: the fonts are served from
-        the app. The server sees a request only to answer it. The rate limiter
-        counts addresses in process memory only, one window of
+        the app, cut at build time to the characters it can show. The server
+        sees a request only to answer it. The rate limiter counts addresses in
+        process memory only, one window of
         {{ RATE_LIMIT.windowMs / 1000 }} seconds at a time, drops each at the
         first sweep after its window ends (a sweep runs inside a request), and
         writes them nowhere.
