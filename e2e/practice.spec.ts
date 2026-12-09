@@ -1,47 +1,64 @@
 import { test, expect, hydrated } from "./fixtures";
+import { STORAGE_KEYS } from "../shared/storage-keys";
 
-/** The first word: it has example sentences with readings over their kanji. */
+/** The first word's page: its level links to that level's flashcards. */
 const WORD = "/words/2009-10-27";
 
-test("the practice switches hide and show, keep focus, and keep nothing", async ({
+test("a word page links to flashcards at its level, which turn, step and keep nothing", async ({
   page,
 }) => {
   await page.goto(WORD);
   await hydrated(page);
+  await expect(page.getByTestId("word-practice")).toHaveCount(0);
+  await page.getByTestId("word-learn-link").click();
+  await expect(page).toHaveURL(/\/learn\?level=N\d$/);
+  await hydrated(page);
 
-  // Covering the meaning keeps keyboard focus on the same switch.
-  const cover = page.getByTestId("word-cover");
-  await cover.focus();
+  // Turning the card keeps keyboard focus on the same button.
+  await expect(page.getByTestId("learn-answer")).toHaveCount(0);
+  const reveal = page.getByTestId("learn-reveal");
+  await reveal.focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByTestId("word-meaning")).toHaveCount(0);
-  await expect(cover).toBeFocused();
-  await expect(cover).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("learn-answer")).toBeVisible();
+  await expect(reveal).toBeFocused();
+  await expect(reveal).toHaveAttribute("aria-expanded", "true");
 
-  await page.getByTestId("word-cover-kana").click();
-  await expect(page.getByTestId("word-kana")).toHaveCount(0);
-  await page.getByTestId("word-kana-reveal").click();
-  await expect(page.getByTestId("word-kana")).toBeVisible();
+  // The next card starts face down; the arrow keys step too.
+  const position = page.getByTestId("learn-position");
+  await page.getByTestId("learn-next").click();
+  await expect(position).toContainText("Card 2 of");
+  await expect(page.getByTestId("learn-answer")).toHaveCount(0);
+  await page.keyboard.press("ArrowLeft");
+  await expect(position).toContainText("Card 1 of");
 
-  await page.getByTestId("word-readings-toggle").click();
-  await expect(page.locator('[data-testid="word-example"] rt')).toHaveCount(0);
+  await page.getByTestId("learn-mode-meaning").click();
+  await expect(page.getByTestId("learn-mode-meaning")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
 
-  await page.getByTestId("word-blank-toggle").click();
-  await expect(page.getByTestId("word-blank").first()).toBeVisible();
-
-  await page.getByTestId("word-cover-english").click();
-  await expect(page.getByTestId("word-example-en")).toHaveCount(0);
-  await page.getByTestId("word-example-en-reveal").first().click();
-  await expect(page.getByTestId("word-example-en")).toHaveCount(1);
-
-  // Nothing was stored: a fresh load starts with everything showing.
+  // Nothing was stored: a fresh load starts at the first card, face down.
+  await page.getByTestId("learn-next").click();
+  const stored = await page.evaluate(() => ({
+    local: Object.keys(localStorage),
+    // Vue Router keeps the scroll positions of the pages visited in this
+    // tab, as it does on every page; the deck adds nothing of its own.
+    session: Object.keys(sessionStorage).filter(
+      (key) => !key.startsWith("vue-router:"),
+    ),
+    cookie: document.cookie,
+  }));
+  const allowed: string[] = Object.values(STORAGE_KEYS);
+  expect(stored.local.filter((key) => !allowed.includes(key))).toEqual([]);
+  expect(stored.session).toEqual([]);
+  expect(stored.cookie).toBe("");
   await page.reload();
   await hydrated(page);
-  await expect(page.getByTestId("word-meaning")).toBeVisible();
-  await expect(page.getByTestId("word-kana")).toBeVisible();
-  await expect(page.getByTestId("word-blank")).toHaveCount(0);
-  await expect(
-    page.locator('[data-testid="word-example"] rt').first(),
-  ).toBeVisible();
+  await expect(position).toContainText("Card 1 of");
+  await expect(page.getByTestId("learn-mode-term")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
 });
 
 test("a kanji page hides its readings and tags how words read it", async ({
