@@ -1,6 +1,7 @@
 import type { ExploreFilters, WordEntry } from "~~/types/index";
 import { queryFromFilters } from "~~/shared/explore-query";
 import { ROUTES } from "~~/shared/routes";
+import { SECTION_PATHS } from "~~/shared/nav";
 
 /** Cuts `text` to at most `max` characters at a word boundary, with an ellipsis. */
 export function truncate(text: string, max = 160): string {
@@ -49,4 +50,11 @@ export function kanjiPath(char: string): string {
 /** The Explore page narrowed by `filters`, as a link. */
 export function explorePath(filters: ExploreFilters): string {
   return `/explore?${new URLSearchParams(queryFromFilters(filters)).toString()}`;
+}
+
+/** The Learn page's flashcards drawn from the words `filters` match, as a link
+ *  (`/learn?level=N5`). Explore's filters travel in the same format. */
+export function learnPath(filters: ExploreFilters): string {
+  const query = new URLSearchParams(queryFromFilters(filters)).toString();
+  return query ? `${SECTION_PATHS.learn}?${query}` : SECTION_PATHS.learn;
 }

@@ -7,6 +7,7 @@ import { EXPLORE_SORT_IDS, WORD_STRATA } from "~~/shared/word-labels";
 import { filtersFromQuery } from "~~/shared/explore-query";
 import { EXPLORE_PAGE_SIZE, MAX_EXPLORE_LIMIT } from "~~/shared/limits";
 import { WORD_ENTRIES } from "~~/shared/words";
+import { learnPath } from "~/app/utils/seo";
 
 const TODAY = "2012-10-09";
 
@@ -330,6 +331,29 @@ describe("Explore Page (/explore)", () => {
     );
     await wrapper.find('[data-testid="explore-clear-part"]').trigger("click");
     expect(replace).toHaveBeenLastCalledWith({ query: {} });
+  });
+
+  it("links the matching words to flashcards with the active filters, and hides the link with no words", async () => {
+    vi.mocked(useRoute).mockReturnValue({
+      path: "/explore",
+      query: { level: "N5", process: "compound" },
+      params: {},
+    } as any);
+    const wrapper = mount(ExplorePage);
+    await flushPromises();
+
+    expect(
+      wrapper.find('[data-testid="explore-learn"]').attributes("href"),
+    ).toBe(learnPath({ level: ["N5"], process: ["compound"] }));
+
+    vi.mocked(useRoute).mockReturnValue({
+      path: "/explore",
+      query: { q: "zzzzzz-no-such-word" },
+      params: {},
+    } as any);
+    const none = mount(ExplorePage);
+    await flushPromises();
+    expect(none.find('[data-testid="explore-learn"]').exists()).toBe(false);
   });
 
   it("says so when nothing matches", async () => {

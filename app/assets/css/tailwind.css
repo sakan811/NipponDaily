@@ -2110,6 +2110,23 @@ body {
   }
 }
 
+/* A flashcard's answer (Learn) settles in as the card turns; with reduced
+   motion it simply appears. */
+@keyframes card-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+}
+.card-reveal {
+  animation: card-reveal 180ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-reveal {
+    animation: none;
+  }
+}
+
 /* One visible focus ring for every keyboard focus. Components that style their
    own focus (BgmControl, UButton) keep their rings; this covers the rest.
    Layered in base so the utilities (focus:outline-none plus their own ring)
