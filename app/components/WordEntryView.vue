@@ -174,7 +174,8 @@
         class="text-sm text-stone-600 dark:text-stone-400"
       >
         Pitch accent: {{ NO_DATA }} Our pitch sources don't give this word an
-        accent that two of them agree on, so we show none rather than guess.
+        accent that more than one of them backs, so we show none rather than
+        guess.
       </p>
       <details v-if="pitches.length" class="max-w-3xl">
         <summary
@@ -183,10 +184,8 @@
           How to read the diagram
         </summary>
         <p data-testid="word-pitch-help" class="hint mt-2">
-          A line over a kana means the voice is high there, and ↓ marks where it
-          drops. A kana with no line is low. With no ↓ the pitch stays high to
-          the end and does not drop even on a following particle (<span
-            lang="ja"
+          A kana with no line is low. With no ↓ the pitch stays high to the end
+          and does not drop even on a following particle (<span lang="ja"
             >が, は</span
           >).
         </p>
