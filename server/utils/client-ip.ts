@@ -66,3 +66,32 @@ export function clientAddress(input: ClientAddressInput): string | undefined {
   }
   return normalise(peer);
 }
+
+/**
+ * The key the rate limiter counts under. An IPv6 client usually holds a whole
+ * /64, so counting its single addresses would give it a fresh bucket per
+ * address: every address collapses to its /64 prefix. IPv4, and IPv4-mapped
+ * IPv6, stay as the IPv4 address.
+ */
+export function rateLimitKey(raw: string): string {
+  const ip = normalise(raw);
+  if (!ip.includes(":")) return ip;
+  const [head = "", tail] = ip.split("::");
+  const words = (part: string) => (part ? part.split(":") : []);
+  const front = words(head);
+  const back = tail === undefined ? [] : words(tail);
+  const full =
+    tail === undefined
+      ? front
+      : [
+          ...front,
+          ...Array(Math.max(0, 8 - front.length - back.length)).fill("0"),
+          ...back,
+        ];
+  return (
+    full
+      .slice(0, 4)
+      .map((w) => parseInt(w || "0", 16).toString(16))
+      .join(":") + "::/64"
+  );
+}

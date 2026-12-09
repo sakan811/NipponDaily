@@ -238,6 +238,22 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       (<code>PUBLIC_FILE_CACHE_CONTROL</code>).
     </p>
     <p>
+      <strong>Headers on every response.</strong> One Nitro plugin
+      (<code>server/plugins/response-headers.ts</code>) sets
+      <code>X-Content-Type-Options: nosniff</code>,
+      <code>Referrer-Policy: strict-origin-when-cross-origin</code>,
+      <code>X-Frame-Options: DENY</code> and
+      <code>Content-Security-Policy: frame-ancestors 'none'</code> (the list is
+      <code>SECURITY_HEADERS</code>) on pages, answers, errors, files and the
+      cache's hits alike, and removes <code>X-Powered-By</code>. The policy
+      names only <code>frame-ancestors</code>: a full one would need the inline
+      boot script hashed. There is no HSTS; the CDN in front sets it. The same
+      plugin turns a long public <code>cache-control</code> that
+      <code>nuxt.config.ts</code> gives <code>/audio</code>,
+      <code>/light</code> and <code>/dark</code> into <code>no-store</code> on
+      anything that is not a success, so a proxy never keeps a missing file.
+    </p>
+    <p>
       A day that has already passed is the one exception: its page, and its
       <code>/api/daily-word</code> and <code>/api/related</code> answers, are
       kept for {{ PAST_DAY_CACHE_DAYS }} days. Its word cannot change, but a

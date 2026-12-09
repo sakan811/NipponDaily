@@ -1,4 +1,4 @@
-import { clientAddress } from "../utils/client-ip";
+import { clientAddress, rateLimitKey } from "../utils/client-ip";
 import { createRateLimiter, isRateLimited } from "../utils/rate-limit";
 
 const limiter = createRateLimiter();
@@ -24,7 +24,7 @@ export default defineEventHandler((event) => {
   });
   if (!ip) return;
 
-  const { allowed, retryAfter } = limiter.hit(ip);
+  const { allowed, retryAfter } = limiter.hit(rateLimitKey(ip));
   if (allowed) return;
 
   setResponseHeader(event, "retry-after", retryAfter);
