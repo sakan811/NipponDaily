@@ -70,9 +70,11 @@ export const KEYED_MEMO_MAX_KEYS = 1000;
  *  most this many pages and answers, and at most this many bytes of them (each
  *  stored plain and, past the minimum, compressed twice). Past either the least
  *  recently used goes first, so a client asking for endless query strings
- *  cannot grow the memory without bound. */
+ *  cannot grow the memory without bound. The bytes are few because memory is
+ *  what the host is short of: a proxy or CDN in front holds its own copies, and
+ *  a page pushed out is only rendered again. */
 export const RESPONSE_CACHE_MAX_ENTRIES = 1000;
-export const RESPONSE_CACHE_MAX_BYTES = 64 * 1024 * 1024;
+export const RESPONSE_CACHE_MAX_BYTES = 8 * 1024 * 1024;
 
 /** A response larger than this is not cached at all, and one smaller than the
  *  minimum is stored but not compressed (the headers would cost as much). */
@@ -82,7 +84,7 @@ export const RESPONSE_CACHE_MIN_COMPRESS_BYTES = 1024;
 /** The share-image route (`server/routes/og.png.get.ts`) keeps the PNG of at
  *  most this many days in memory, the least recently asked for going first. A
  *  day's image never changes once the day has opened, so it needs no expiry. */
-export const OG_IMAGE_CACHE_MAX_ENTRIES = 200;
+export const OG_IMAGE_CACHE_MAX_ENTRIES = 10;
 
 /** The newspaper-frequency ranks KANJIDIC2 gives a kanji run from 1 to this
  *  (scripts/lib/jmdict.mjs reads them as they come), so a page says "No. n of
