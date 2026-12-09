@@ -29,11 +29,20 @@ export default defineEventHandler((event) => {
   if (!isDayCacheable(event.path.split("?")[0] ?? "")) return;
   if (req.headers.authorization || req.headers.range) return;
 
+  // With a canonical origin set, no page reads the host, so leaving it out of
+  // the key stops made-up Host headers from filling the cache with copies.
+  const fixedOrigin = Boolean(
+    String(useRuntimeConfig(event).public?.siteUrl ?? "").trim(),
+  );
   const request: CacheRequest = {
     path: event.path,
-    host: header(req.headers.host),
-    forwardedHost: header(req.headers["x-forwarded-host"]),
-    forwardedProto: header(req.headers["x-forwarded-proto"]),
+    host: fixedOrigin ? undefined : header(req.headers.host),
+    forwardedHost: fixedOrigin
+      ? undefined
+      : header(req.headers["x-forwarded-host"]),
+    forwardedProto: fixedOrigin
+      ? undefined
+      : header(req.headers["x-forwarded-proto"]),
     acceptEncoding: header(req.headers["accept-encoding"]),
     ifNoneMatch: header(req.headers["if-none-match"]),
   };
