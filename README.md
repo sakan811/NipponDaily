@@ -41,6 +41,10 @@ A word of the day, new at midnight in Japan (JST) · **Explore** and **Patterns*
     <td width="50%" valign="top"><b>Seasons</b><br />Dark mode and seasons that restyle the whole interface.<br /><img src="./.github/gifs/seasons.gif" alt="Toggling dark mode, then choosing three seasons" /></td>
     <td width="50%" valign="top"><b>Kana guide</b><br />The kana, with their sounds, to look up while reading.<br /><img src="./.github/gifs/kana.gif" alt="Scrolling the kana guide" /></td>
   </tr>
+  <tr>
+    <td width="50%" valign="top"><b>Learn</b><br />Flashcards of the open words by JLPT level, with nothing saved.<br /><img src="./.github/gifs/learn.gif" alt="A flashcard turned for its answer, the next card, then the meaning side face up" /></td>
+    <td width="50%" valign="top"></td>
+  </tr>
 </table>
 
 To re-record these GIFs, run `pnpm assets:showcase`; the [Development chapter](app/pages/docs/development.vue) says what it needs.
