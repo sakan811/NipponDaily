@@ -75,9 +75,8 @@
               <NuxtLink
                 :to="f.to"
                 class="tap-row font-semibold text-primary-600 dark:text-primary-400 hover:underline"
-                ><JaText :text="f.lead"
-              /></NuxtLink>
-              <JaText :text="f.rest" />
+                ><JaText :text="f.lead" /></NuxtLink
+              >{{ " " }}<JaText :text="f.rest" />
             </li>
           </ul>
         </section>
