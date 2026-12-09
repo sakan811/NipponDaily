@@ -101,8 +101,8 @@
         data-testid="learn-deck"
         aria-label="Flashcards"
         class="mt-10 space-y-4"
-        @keydown.left.prevent="step(-1)"
-        @keydown.right.prevent="step(1)"
+        @keydown.left.exact.prevent="step(-1)"
+        @keydown.right.exact.prevent="step(1)"
       >
         <div class="flex flex-wrap items-baseline justify-between gap-2">
           <p
@@ -113,11 +113,11 @@
             Card {{ position + 1 }} of {{ deck.length }}
           </p>
           <p
-            v-if="result.count > deck.length"
+            v-if="result.count > words.length"
             data-testid="learn-first"
             class="hint"
           >
-            The first {{ deck.length }} of {{ result.count }} words.
+            The first {{ words.length }} of {{ result.count }} words.
             <template v-if="!filters.level?.length"
               >Pick a level for a smaller deck.</template
             >
@@ -324,12 +324,19 @@ const position = ref(0);
 const revealed = ref(false);
 
 const words = computed(() => result.value?.words ?? []);
+/** The cards in play: a word spelled in kana alone has no reading to ask for,
+ *  so Reading → word leaves it out. */
+const cards = computed(() =>
+  mode.value === "reading"
+    ? words.value.filter((w) => w.term !== w.kana)
+    : words.value,
+);
 const deck = computed(
   () =>
-    shuffled.value?.filter((i) => i < words.value.length) ??
-    words.value.map((_, i) => i),
+    shuffled.value?.filter((i) => i < cards.value.length) ??
+    cards.value.map((_, i) => i),
 );
-const card = computed(() => words.value[deck.value[position.value] ?? -1]);
+const card = computed(() => cards.value[deck.value[position.value] ?? -1]);
 const promptLabel = computed(
   () => LEARN_MODES.find((m) => m.id === mode.value)!.prompt,
 );
@@ -343,6 +350,9 @@ watch(words, () => {
 
 const setMode = (next: LearnMode) => {
   mode.value = next;
+  // The deck may differ in this mode, so its order and place start over.
+  shuffled.value = null;
+  position.value = 0;
   revealed.value = false;
 };
 

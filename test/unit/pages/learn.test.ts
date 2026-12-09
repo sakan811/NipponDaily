@@ -123,6 +123,38 @@ describe("Learn Page (/learn)", () => {
     expect(find("learn-prompt").text()).toBe(word.kana);
   });
 
+  it("leaves the arrow keys alone while a modifier is held", async () => {
+    const { find } = await open();
+    const { words } = exploreWords({}, TODAY, MAX_EXPLORE_LIMIT);
+    for (const mod of ["altKey", "ctrlKey", "metaKey"]) {
+      const event = new KeyboardEvent("keydown", {
+        key: "ArrowRight",
+        [mod]: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      find("learn-deck").element.dispatchEvent(event);
+      await flushPromises();
+      expect(event.defaultPrevented).toBe(false);
+      expect(find("learn-position").text()).toBe(`Card 1 of ${words.length}`);
+    }
+  });
+
+  it("leaves kana-only words out of Reading → word", async () => {
+    const { find } = await open();
+    const all = exploreWords({}, TODAY, MAX_EXPLORE_LIMIT).words;
+    const kept = all.filter((w) => w.term !== w.kana);
+    expect(kept.length).toBeLessThan(all.length);
+
+    await find("learn-mode-reading").trigger("click");
+    expect(find("learn-position").text()).toBe(`Card 1 of ${kept.length}`);
+    for (let i = 0; i < kept.length; i++) {
+      expect(find("learn-prompt").text()).toBe(kept[i]!.kana);
+      expect(find("learn-prompt").text()).not.toBe(kept[i]!.term);
+      await find("learn-next").trigger("click");
+    }
+  });
+
   it("shuffles the same cards and starts again from the first", async () => {
     const { find, wrapper } = await open();
     const terms = exploreWords({}, TODAY, MAX_EXPLORE_LIMIT).words.map(
