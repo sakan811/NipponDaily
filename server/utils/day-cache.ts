@@ -12,7 +12,8 @@ import { API_PREFIX, ROUTES } from "~~/shared/routes";
 import { todayJst } from "~~/shared/words";
 
 /** Milliseconds as whole seconds, rounded up, at least 1. */
-const wholeSeconds = (ms: number): number => Math.max(1, Math.ceil(ms / 1000));
+export const wholeSeconds = (ms: number): number =>
+  Math.max(1, Math.ceil(ms / 1000));
 
 /** Whole seconds from `now` to the next midnight in Japan, at least 1. */
 export function secondsUntilJstMidnight(now: number = Date.now()): number {
