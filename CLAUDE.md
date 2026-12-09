@@ -89,6 +89,15 @@ README or the demo GIFs:
 | Docs quality | `check-docs-quality` | `fix-docs-quality` | Development chapter, `shared/docs.ts`              |
 | GIFs         | `check-gifs`         | `fix-gifs`         | `scripts/record-showcase.mjs`, Development chapter |
 
+The bug-hunt pair runs on request (`/bughunt [scope]`), before a release, or
+when something behaves oddly. Unlike the others it sweeps an area, not only the
+diff, and reports a bug only with the input that triggers it; its fixer writes
+a failing test for each bug before fixing it.
+
+| Check    | Checker      | Fixer      | Reads                                             |
+| -------- | ------------ | ---------- | ------------------------------------------------- |
+| Bug hunt | `check-bugs` | `fix-bugs` | Architecture, API, Error states; `server-only.ts` |
+
 Two operators do chores rather than review: `ops-merge` (Haiku) merges a green
 PR and clears superseded branches, `ops-deps` (Sonnet) batches Dependabot bumps
 and repairs the pins they break.
@@ -122,7 +131,8 @@ dependency fallout).
   checks, `check-docs`, `check-theme` and `fix-docs`, which compare text to
   text; Sonnet for `check-code`, `check-dry`, `check-feature`, `check-data` and
   the fixers that edit code or data (`fix-code`, `fix-dry`, `fix-feature`,
-  `fix-data`, `fix-theme`, the UX, viewport, visual and perf pairs, `ops-deps`), which
+  `fix-data`, `fix-theme`, the UX, viewport, visual, perf and bug-hunt pairs,
+  `ops-deps`), which
   need judgment about types, reuse, behaviour and the AI-never-supplies-data
   rule.
 - **Commit** (`/commit`): one-line conventional messages, grouped by topic, no
