@@ -319,6 +319,17 @@ const levelChoices = computed(() => {
 const { result, loading, error, refresh } = useExplore(
   () => filters.value,
   MAX_EXPLORE_LIMIT,
+  // The cards read five fields; the rest would only weigh down the page.
+  ({ count, words }) => ({
+    count,
+    words: words.map(({ date, term, kana, meaning, level }) => ({
+      date,
+      term,
+      kana,
+      meaning,
+      level,
+    })),
+  }),
 );
 
 // The practice state lives in this page only and is lost on leaving it.
