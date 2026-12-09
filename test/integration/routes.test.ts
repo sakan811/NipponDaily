@@ -145,14 +145,19 @@ describe("server routes", () => {
 
   it("a page is rendered once, then served compressed from memory", async () => {
     const asked = { headers: { "accept-encoding": "br" } };
-    const first = await fetch("/explore", asked);
+    // A query no other test asked, so this is the request that renders it.
+    const first = await fetch("/explore?q=first-render", asked);
     await first.arrayBuffer();
     expect(first.headers.get("vary")).toMatch(/accept-encoding/i);
+    // The request that renders it is answered from the stored, compressed copy.
+    expect(first.headers.get("x-cache")).toBe("miss");
+    expect(first.headers.get("content-encoding")).toBe("br");
+    expect(first.headers.get("etag")).toBeTruthy();
     // The copy is stored once its compression has finished.
     let hit = first;
     for (let i = 0; i < 50 && hit.headers.get("x-cache") !== "hit"; i++) {
       await new Promise((r) => setTimeout(r, 100));
-      hit = await fetch("/explore", asked);
+      hit = await fetch("/explore?q=first-render", asked);
       await hit.arrayBuffer();
     }
     expect(hit.headers.get("x-cache")).toBe("hit");

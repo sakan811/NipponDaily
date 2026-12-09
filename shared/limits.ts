@@ -76,6 +76,11 @@ export const RESPONSE_CACHE_MAX_BYTES = 64 * 1024 * 1024;
 export const RESPONSE_CACHE_MAX_ENTRY_BYTES = 4 * 1024 * 1024;
 export const RESPONSE_CACHE_MIN_COMPRESS_BYTES = 1024;
 
+/** The share-image route (`server/routes/og.png.get.ts`) keeps the PNG of at
+ *  most this many days in memory, the least recently asked for going first. A
+ *  day's image never changes once the day has opened, so it needs no expiry. */
+export const OG_IMAGE_CACHE_MAX_ENTRIES = 200;
+
 /** The newspaper-frequency ranks KANJIDIC2 gives a kanji run from 1 to this
  *  (scripts/lib/jmdict.mjs reads them as they come), so a page says "No. n of
  *  this". 2500 is KANJIDIC2's documented range; data/reference/kanji.json

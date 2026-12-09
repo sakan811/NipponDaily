@@ -192,7 +192,10 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       sets no <code>stale-while-revalidate</code>, which would show yesterday's
       word after the day had turned, and it never marks an error. The exception
       is the share image, which never changes once its day has opened and so
-      keeps longer; its rule is in <code>shared/endpoints.ts</code> and the
+      keeps longer, and the server keeps the rendered image of the last
+      {{ OG_IMAGE_CACHE_MAX_ENTRIES }} days it was asked for in memory, since
+      drawing one is the costliest route; its rule is in
+      <code>shared/endpoints.ts</code> and the
       <NuxtLink to="/docs/api">API</NuxtLink>
       chapter. The season is applied in the browser, never in the HTML, which is
       why a cached page is safe. Without a CDN that honours
@@ -217,8 +220,11 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       {{ RESPONSE_CACHE_MAX_ENTRIES }} copies and
       {{ RESPONSE_CACHE_MAX_BYTES / 1024 / 1024 }} MB, the least recently used
       first. Each copy is compressed once, when it enters the cache (brotli and
-      gzip, skipped under {{ RESPONSE_CACHE_MIN_COMPRESS_BYTES }} bytes), and a
-      hit serves the stored encoding with <code>Vary: Accept-Encoding</code>, an
+      gzip, skipped under {{ RESPONSE_CACHE_MIN_COMPRESS_BYTES }} bytes), and
+      the request that rendered it is answered from that copy too, so the first
+      reader (often the proxy in front, which then stores it) gets the
+      compressed body, marked <code>X-Cache: miss</code>. A hit serves the
+      stored encoding with <code>Vary: Accept-Encoding</code>, an
       <code>ETag</code> (so <code>If-None-Match</code> gets a <code>304</code>)
       and <code>X-Cache: hit</code>, so a proxy can pass it through. A hit costs
       a map lookup, not a render. Nitro's own cache handler was not used: it
@@ -400,6 +406,7 @@ import {
 import {
   KEYED_MEMO_MAX_KEYS,
   RESPONSE_CACHE_MAX_BYTES,
+  OG_IMAGE_CACHE_MAX_ENTRIES,
   RESPONSE_CACHE_MAX_ENTRIES,
   RESPONSE_CACHE_MIN_COMPRESS_BYTES,
 } from "~~/shared/limits";
