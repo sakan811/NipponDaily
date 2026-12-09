@@ -1,12 +1,12 @@
 <template>
-  <div class="border-l-2 border-primary-500 pl-4">
+  <div class="error-state border-l-2 border-primary-500 pl-4">
     <div class="flex items-baseline gap-2 flex-wrap">
       <span class="text-xs font-mono text-stone-600 dark:text-stone-400">{{
         index
       }}</span>
-      <h3 class="!m-0">
+      <h2 class="error-state-title !m-0">
         {{ title }}
-      </h3>
+      </h2>
     </div>
     <p
       class="text-xs font-mono text-primary-600 dark:text-primary-400 mt-1 mb-1"
@@ -15,6 +15,7 @@
     </p>
     <p class="text-xs text-stone-600 dark:text-stone-400 m-0 max-w-2xl">
       <span class="font-semibold">Trigger:</span>
+      {{ " " }}
       <!-- eslint-disable-next-line vue/no-v-html -->
       <span v-html="trigger" />
     </p>
@@ -29,3 +30,19 @@ defineProps<{
   trigger: string;
 }>();
 </script>
+
+<style scoped>
+/* A section heading of the chapter (h2, so headings stay in order), drawn
+   like the book's h3: the index above already numbers it. */
+.error-state .error-state-title {
+  counter-increment: none;
+  padding: 0;
+  border: 0;
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.error-state .error-state-title::before {
+  content: none;
+}
+</style>
