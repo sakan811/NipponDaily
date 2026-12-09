@@ -25,8 +25,8 @@ export default defineEventHandler((event) => {
   );
 
   const today = todayJst();
-  // ?level= picks today's word from that level's words alone (lap 1, as the
-  // pool is only the words that have opened); it is a way to read today, so
+  // ?level= picks today's word from that level's words alone (the pool is
+  // only the words that have opened); it is a way to read today, so
   // it does not combine with ?date=.
   if (level) {
     if (requestedDate) {
@@ -41,10 +41,8 @@ export default defineEventHandler((event) => {
     return ok(payloadFor(entry));
   }
 
-  // No ?date= means "today's word". When the catalogue has run out the words
-  // start again from the first (a lap), so the page is never empty and never
-  // shows a word that has not opened. An explicit date must have its own entry
-  // and is always on lap 1.
+  // No ?date= means "today's word": the page is never empty and never shows a
+  // word that has not opened. An explicit date must have its own entry.
   const shown = requestedDate ? undefined : lapEntryForDate(today);
   const entry = requestedDate ? entryForDate(requestedDate) : shown?.entry;
 
@@ -56,5 +54,5 @@ export default defineEventHandler((event) => {
     );
   }
 
-  return ok(payloadFor(entry, shown?.lap));
+  return ok(payloadFor(entry));
 });

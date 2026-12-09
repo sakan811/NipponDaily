@@ -82,8 +82,7 @@ const example = `{
       ],
       "sources": [{ "quote": "Borrowed from English thank you." }],
       "wiktionaryDump": "2026-09-02"
-    },
-    "lap": 1
+    }
   },
   "timestamp": "2026-10-07T00:00:00.000Z"
 }`;
