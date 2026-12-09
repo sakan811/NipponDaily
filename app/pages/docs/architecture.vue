@@ -294,6 +294,18 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       identical to an unmemoized computation.
     </p>
     <p>
+      <strong>Memory.</strong> The entries, the kanji references and the
+      share-image fonts are imported as usual, but a production build does not
+      compile them into the server's code, which would keep their source text in
+      memory for the life of the process. <code>scripts/lib/data-files.ts</code>
+      writes them as files in the server's own output directory, read once when
+      first needed. That directory is never served, so an upcoming word is no
+      easier to reach. Node also holds on to freed memory by default: a small
+      host can start it with
+      <code>--max-semi-space-size=2 --optimize-for-size</code>, which costs some
+      speed on an uncached page.
+    </p>
+    <p>
       The background music in <code>/audio</code> is kept by the browser for
       {{ AUDIO_CACHE_DAYS }} days. It is not marked <code>immutable</code>: the
       track file names are not hashed, so a track replaced under the same name

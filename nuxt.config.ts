@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
+import { dataFiles } from "./scripts/lib/data-files";
 import { pastDayRoutes } from "./scripts/lib/past-day-routes";
 import {
   AUDIO_CACHE_CONTROL,
@@ -131,8 +132,8 @@ export default defineNuxtConfig({
       ],
     },
   },
-  // The entries are bundled into the server, and mapping them as well ran the
-  // build out of memory at the default heap size; nothing reads the maps.
+  // Mapping the server ran the build out of memory at the default heap size;
+  // nothing reads the maps.
   sourcemap: { server: false },
   nitro: {
     sourceMap: false,
@@ -140,6 +141,11 @@ export default defineNuxtConfig({
     // and the server hands out the one the reader accepts, so nothing is
     // compressed while a request waits.
     compressPublicAssets: { gzip: true, brotli: true },
+    // The entries and fonts are files the server reads, not code it keeps in
+    // memory (scripts/lib/data-files.ts).
+    rollupConfig: {
+      plugins: [dataFiles(fileURLToPath(new URL(".", import.meta.url)))],
+    },
     externals: { traceInclude: [HARFBUZZ_WASM] },
     prerender: {
       // The archive's links are not followed: the list below is the whole set.
