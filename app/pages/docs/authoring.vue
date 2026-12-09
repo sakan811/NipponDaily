@@ -172,6 +172,12 @@
         names the characters until you do.
       </li>
       <li>
+        <strong>Rebuild the web fonts</strong> if the new words use a character
+        the page fonts lack: <code>pnpm assets:web-fonts</code>. The test (and
+        <code>node scripts/build-web-fonts.mjs --check</code>) fails and names
+        the characters until you do. Commit the chunks it writes.
+      </li>
+      <li>
         <code>pnpm test:run</code>. The range and count the docs quote are read
         live from <code>data/words/</code>, so there is nothing to update.
       </li>
@@ -352,6 +358,10 @@ const commands = [
     does: "Copies KanjiVG's strokes for every kanji in `data/reference/kanji.json` into `data/reference/strokes.json`, keeping those whose count matches KANJIDIC2's (`--file <path>` names the release, `--check` fails if the snapshot is out of date).",
   },
   {
+    cmd: "pnpm assets:web-fonts",
+    does: "Rebuilds the Japanese faces the pages are set in: Zen Old Mincho and Noto Serif JP, each weight cut to every character of the app, the shared modules and the data and split into frequency-ordered woff2 chunks in `app/assets/fonts/`, with their `@font-face` rules in `app/assets/css/web-fonts.css` and the covered characters in `coverage.json`. The upstream fonts are pinned by checksum in `scripts/build-web-fonts.mjs` and cached in `.cache/fonts/`; `--check` fails if a character is missing, with no download.",
+  },
+  {
     cmd: "pnpm assets:og-font",
     does: "Rebuilds the fonts the share images are drawn with in `server/assets/og/`: a subset of Zen Old Mincho Bold cut to the characters of the entries, Outfit copied from `@fontsource/outfit`, and `glyphs.json`, the list of characters they can draw. The upstream font is pinned by commit and checksum in `scripts/build-og-font.mjs`; download it into the repo root (git-ignored) or pass `--font <path>`.",
   },
@@ -450,6 +460,10 @@ const failures = [
   {
     failure: "Headline mentions Japanese no evidence contains",
     fix: "Reword it in `data/word-plan/`.",
+  },
+  {
+    failure: "Web font missing a character",
+    fix: "A new word, or new text in the app, uses a character the font chunks were not cut for. Run `pnpm assets:web-fonts` and commit the chunks. Until then the character shows in the next face of the stack.",
   },
   {
     failure: "Share-image font missing a character",

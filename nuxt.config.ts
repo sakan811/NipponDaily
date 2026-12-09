@@ -9,13 +9,15 @@ import {
 import { seasonBootScript } from "./shared/seasons";
 import { STORAGE_KEYS } from "./shared/storage-keys";
 
-// The site's faces, served from the app itself (@fontsource ships each as
-// unicode-range slices, so a page downloads only the slices its text needs).
-// Weights match what the markup uses; no request goes to a third party.
+// The site's faces, served from the app itself; no request goes to a third
+// party. Outfit comes from @fontsource (two Latin slices a weight). The two
+// Japanese faces are our own subsets, cut to the characters the app can show
+// and split into a few chunks (scripts/build-web-fonts.mjs, `pnpm
+// assets:web-fonts`), because @fontsource's slices for them are some 480 rules
+// the browser must parse before it paints. Weights match what the markup uses.
 const FONT_CSS = [
   ...[400, 500, 600, 700].map((w) => `@fontsource/outfit/${w}.css`),
-  ...[400, 700].map((w) => `@fontsource/zen-old-mincho/${w}.css`),
-  ...[400, 700].map((w) => `@fontsource/noto-serif-jp/${w}.css`),
+  "~/assets/css/web-fonts.css",
 ];
 
 // Every browser that runs the app reads woff2, so the woff fallback each
