@@ -11,12 +11,16 @@ import { ROUTES } from "~~/shared/routes";
 
 /** GET /api/explore — the first `limit` open words in the `sort` order, matching `filters`;
  *  refetches when either changes. */
-export function useExplore(
+export function useExplore<R = ExplorePayload>(
   filters: MaybeRefOrGetter<ExploreFilters>,
   limit: MaybeRefOrGetter<number> = EXPLORE_PAGE_SIZE,
+  /** Keeps only what the page reads, so the server-rendered payload stays small. */
+  transform?: (payload: ExplorePayload) => R,
 ) {
-  const { data, ...rest } = useApiData<ExplorePayload>({
-    key: () => `explore:${JSON.stringify(toValue(filters))}:${toValue(limit)}`,
+  const { data, ...rest } = useApiData<ExplorePayload, R>({
+    transform,
+    key: () =>
+      `explore:${JSON.stringify(toValue(filters))}:${toValue(limit)}${transform ? ":slim" : ""}`,
     path: ROUTES.explore,
     query: () => ({
       ...queryFromFilters(toValue(filters)),

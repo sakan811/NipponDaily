@@ -51,7 +51,7 @@ export async function fetchPage<T>(
 
 type ErrorMessages = { 400?: string; 404?: string };
 
-export interface ApiDataOptions {
+export interface ApiDataOptions<T = unknown, R = T> {
   /** The `useAsyncData` key; a getter makes the data follow whatever it reads. */
   key: string | (() => string);
   /** The endpoint, e.g. `/api/part`. */
@@ -67,6 +67,9 @@ export interface ApiDataOptions {
   /** A supplementary read: a failure resolves to null, with no log and no
    *  `404` during server rendering, so it never turns the page into an error. */
   quiet?: boolean;
+  /** Reduces the payload before it is stored, so the page's server-rendered
+   *  data (`__NUXT_DATA__`) carries only what the page reads. */
+  transform?: (data: T) => R;
 }
 
 /**
@@ -74,7 +77,7 @@ export interface ApiDataOptions {
  * is pending, a message when it failed, and `refresh`. A failure during server
  * rendering turns the HTTP response into a `404` (see `fetchPage`).
  */
-export function useApiData<T>(options: ApiDataOptions) {
+export function useApiData<T, R = T>(options: ApiDataOptions<T, R>) {
   const { data, error, status, refresh } = useAsyncData(
     options.key,
     (nuxtApp) =>
@@ -87,6 +90,12 @@ export function useApiData<T>(options: ApiDataOptions) {
         options.label,
         options.quiet,
       ),
+    options.transform
+      ? {
+          transform: (value: T | null) =>
+            value ? options.transform!(value) : null,
+        }
+      : undefined,
   );
 
   return {
