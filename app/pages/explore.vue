@@ -279,6 +279,26 @@ const STARTS: { label: string; filters: ExploreFilters }[] = [
   { label: WORD_PROCESSES.wasei.label, filters: { process: ["wasei"] } },
 ];
 
+/** The query the filters on screen stand for, as last read or written. */
+const queryKey = (f: ExploreFilters): string =>
+  JSON.stringify(queryFromFilters(f));
+let synced = queryKey(filters.value);
+
+// A link to another search (the header's plain /explore) reuses this page, so
+// the filters follow the address. A change this page wrote itself is skipped,
+// so text still being typed is not overwritten.
+watch(
+  () => route.query,
+  (query) => {
+    if (route.path !== SECTION_PATHS.explore) return;
+    const next = filtersFromQuery(query);
+    if (queryKey(next) === synced) return;
+    synced = queryKey(next);
+    filters.value = next;
+    limit.value = EXPLORE_PAGE_SIZE;
+  },
+);
+
 const startWith = (next: ExploreFilters): Promise<void> => {
   filters.value = next;
   return apply(next);
@@ -287,6 +307,7 @@ const startWith = (next: ExploreFilters): Promise<void> => {
 /** Keeps the filters in the URL, so a search can be shared. */
 const apply = async (next: ExploreFilters): Promise<void> => {
   limit.value = EXPLORE_PAGE_SIZE;
+  synced = queryKey(next);
   await router.replace({ query: queryFromFilters(next) });
 };
 </script>

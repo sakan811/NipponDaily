@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { reactive } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
 import { useRoute, useRouter } from "#app";
 import ExplorePage from "~/app/pages/explore.vue";
@@ -631,5 +632,23 @@ describe("Explore Page (/explore)", () => {
     expect(wrapper.find('[data-testid="explore-count"]').text()).toContain(
       `${n5.count} of ${n5.total}`,
     );
+  });
+
+  it("follows the address when a link to another search reuses the page", async () => {
+    const route = reactive({
+      path: "/explore",
+      query: { level: "N5" } as Record<string, string>,
+      params: {},
+    });
+    vi.mocked(useRoute).mockReturnValue(route as any);
+    const wrapper = mount(ExplorePage);
+    await flushPromises();
+    const count = () => wrapper.find('[data-testid="explore-count"]').text();
+    const n5 = exploreWords({ level: ["N5"] }, TODAY);
+    expect(count()).toContain(`${n5.count} of ${n5.total}`);
+
+    route.query = {};
+    await flushPromises();
+    expect(count()).toContain(`${n5.total} of ${n5.total}`);
   });
 });
