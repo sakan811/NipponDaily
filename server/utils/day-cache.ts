@@ -11,9 +11,12 @@ import { DAY_MS, msUntilJstMidnight } from "~~/shared/jst";
 import { API_PREFIX, ROUTES } from "~~/shared/routes";
 import { todayJst } from "~~/shared/words";
 
+/** Milliseconds as whole seconds, rounded up, at least 1. */
+const wholeSeconds = (ms: number): number => Math.max(1, Math.ceil(ms / 1000));
+
 /** Whole seconds from `now` to the next midnight in Japan, at least 1. */
 export function secondsUntilJstMidnight(now: number = Date.now()): number {
-  return Math.max(1, Math.ceil(msUntilJstMidnight(now) / 1000));
+  return wholeSeconds(msUntilJstMidnight(now));
 }
 
 /** The day a page or answer is about, when the path names one: `/words/<date>`,
@@ -47,7 +50,7 @@ export function dayCacheSeconds(
   now: number = Date.now(),
   path: string = "",
 ): number {
-  return Math.max(1, Math.ceil(dayCacheMs(now, path) / 1000));
+  return wholeSeconds(dayCacheMs(now, path));
 }
 
 /** `s-maxage` only: shared caches keep it until midnight, a browser still
