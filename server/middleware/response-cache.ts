@@ -61,12 +61,36 @@ export default defineEventHandler((event) => {
   setResponseHeader(event, "x-cache", "miss");
   appendResponseHeader(event, "vary", "Accept-Encoding");
 
-  // Keep what the route sends. `now` is when the request began, so a page that
-  // started before midnight is never kept past it.
+  // Hold what the route sends, compress it once, keep it and serve the same
+  // variant a hit would, so the first reader (often the proxy in front) gets
+  // the small body too. `now` is when the request began, so a page that
+  // started before midnight is never kept past it. A response that is not
+  // ours to keep (decided when it starts to be written) passes through as is.
+  const write = res.write.bind(res) as (...args: unknown[]) => boolean;
+  const end = res.end.bind(res) as (...args: unknown[]) => typeof res;
   const chunks: Buffer[] = [];
+  const callbacks: Array<() => void> = [];
   let size = 0;
-  const take = (chunk: unknown, encoding: unknown) => {
+  let decided: "hold" | "pass" | undefined;
+  let storable: Record<string, string> | undefined;
+
+  const decide = () => {
+    if (decided) return;
+    storable =
+      res.statusCode === 200 && event.context.dayCacheMarked
+        ? storableHeaders(res.getHeaders())
+        : undefined;
+    decided = storable ? "hold" : "pass";
+    if (decided === "pass") {
+      res.write = write as typeof res.write;
+      res.end = end as typeof res.end;
+    }
+  };
+  const take = (chunk: unknown, rest: unknown[]) => {
+    for (const arg of rest)
+      if (typeof arg === "function") callbacks.push(arg as () => void);
     if (typeof chunk !== "string" && !(chunk instanceof Uint8Array)) return;
+    const encoding = rest[0];
     const buffer =
       typeof chunk === "string"
         ? Buffer.from(
@@ -77,33 +101,51 @@ export default defineEventHandler((event) => {
           )
         : Buffer.from(chunk);
     size += buffer.length;
-    if (size <= RESPONSE_CACHE_MAX_ENTRY_BYTES) chunks.push(buffer);
+    chunks.push(buffer);
   };
-  const write = res.write.bind(res) as (...args: unknown[]) => boolean;
-  const end = res.end.bind(res) as (...args: unknown[]) => typeof res;
+  const flush = (body: Buffer) => {
+    const done = callbacks.splice(0);
+    end(body, () => done.forEach((cb) => cb()));
+  };
+
   res.write = ((chunk: unknown, ...rest: unknown[]) => {
-    take(chunk, rest[0]);
-    return write(chunk, ...rest);
+    decide();
+    if (decided === "pass") return write(chunk, ...rest);
+    take(chunk, rest);
+    return true;
   }) as typeof res.write;
   res.end = ((chunk?: unknown, ...rest: unknown[]) => {
-    take(chunk, rest[0]);
-    const done = end(chunk, ...rest);
-    if (
-      res.statusCode === 200 &&
-      event.context.dayCacheMarked &&
-      size <= RESPONSE_CACHE_MAX_ENTRY_BYTES
-    ) {
-      const headers = storableHeaders(res.getHeaders());
-      if (headers)
-        void buildCachedResponse({
-          path: event.path,
-          startedAt: now,
-          headers,
-          body: Buffer.concat(chunks),
-        })
-          .then((built) => built && cache.set(key, built, Date.now()))
-          .catch(() => {});
+    decide();
+    if (decided === "pass") return end(chunk, ...rest);
+    take(chunk, rest);
+    const body = Buffer.concat(chunks);
+    if (size > RESPONSE_CACHE_MAX_ENTRY_BYTES || !storable) {
+      flush(body);
+      return res;
     }
-    return done;
+    buildCachedResponse({
+      path: event.path,
+      startedAt: now,
+      headers: storable,
+      body,
+    })
+      .then((built) => {
+        if (!built) return flush(body);
+        cache.set(key, built, Date.now());
+        const hit = serveCached(built, request, Date.now());
+        for (const name of ["content-length", "etag", "content-encoding"])
+          res.removeHeader(name);
+        res.statusCode = hit.status;
+        for (const [name, value] of Object.entries(hit.headers))
+          res.setHeader(name, value);
+        // The first reader's answer is a miss, whatever variant it carries.
+        res.setHeader("x-cache", "miss");
+        if (hit.body === null) {
+          const done = callbacks.splice(0);
+          end(() => done.forEach((cb) => cb()));
+        } else flush(hit.body);
+      })
+      .catch(() => flush(body));
+    return res;
   }) as typeof res.end;
 });

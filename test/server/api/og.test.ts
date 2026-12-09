@@ -41,6 +41,15 @@ describe("GET /og.png", () => {
     expect(headers.get("cache-control")).toContain("s-maxage=604800");
   });
 
+  it("draws a day once and serves the same bytes after", async () => {
+    at("2010-02-12T12:00:00Z");
+    (global as any).getQuery.mockReturnValue({ date: "2010-02-09" });
+    const handler = await getHandler();
+    const first = (await handler({} as any)) as Buffer;
+    const second = (await handler({} as any)) as Buffer;
+    expect(second).toBe(first);
+  });
+
   it("serves today's card, since today has opened", async () => {
     at("2010-02-12T12:00:00Z");
     (global as any).getQuery.mockReturnValue({ date: "2010-02-12" });
