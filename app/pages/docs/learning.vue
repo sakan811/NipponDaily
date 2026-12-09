@@ -45,8 +45,9 @@
       <li>
         Choose which side faces up: {{ modesText }}. Say the answer to yourself,
         then tap “Show the answer” for the word, its reading, its meaning and
-        its level, with a link to the word's own page. The cards show only what
-        the word's entry already says.
+        its level, with a link to the word's own page. A word spelled in kana
+        alone is left out of “Reading → word”, since its reading would give the
+        answer away. The cards show only what the word's entry already says.
       </li>
       <li>
         “Next” and “Previous” (or the arrow keys while a card's button has
