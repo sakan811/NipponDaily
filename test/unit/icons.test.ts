@@ -13,8 +13,10 @@ function walk(dir: string): string[] {
 }
 
 const appDir = resolve(import.meta.dirname, "../../app");
+/** The sections' icons are named in shared/nav.ts, outside app/. */
+const navFile = resolve(import.meta.dirname, "../../shared/nav.ts");
 const referenced = new Set(
-  walk(appDir)
+  [...walk(appDir), navFile]
     .filter((f) => /\.(vue|ts)$/.test(f) && !f.endsWith("icons.ts"))
     .flatMap((f) =>
       [

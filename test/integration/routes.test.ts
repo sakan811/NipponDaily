@@ -4,7 +4,7 @@ import { afterAll, describe, it, expect } from "vitest";
 import { $fetch, fetch, setup } from "@nuxt/test-utils/e2e";
 import { DOC_CHAPTERS, docPath } from "~~/shared/docs";
 import { AUDIO_CACHE_CONTROL } from "~~/shared/endpoints";
-import { SITE_MAP_SECTIONS } from "~~/shared/nav";
+import { SECTION_PATHS, SITE_MAP_SECTIONS } from "~~/shared/nav";
 
 /**
  * The one place the whole app runs: Nuxt builds into a throwaway directory,
@@ -98,11 +98,20 @@ describe("what must not be served", () => {
   });
 
   it("the removed game and lesson routes redirect to the home page", async () => {
-    for (const path of ["/game", "/learn/anything", "/vocab/anything"]) {
+    for (const path of ["/game", "/vocab/anything"]) {
       const res = await fetch(path, { redirect: "manual" });
       expect(res.status, path).toBe(302);
       expect(res.headers.get("location"), path).toBe("/");
     }
+  });
+
+  it("the old lesson links open the Learn page, which itself stays put", async () => {
+    for (const path of ["/learn/anything", "/learn/a/b"]) {
+      const res = await fetch(path, { redirect: "manual" });
+      expect(res.status, path).toBe(302);
+      expect(res.headers.get("location"), path).toBe(SECTION_PATHS.learn);
+    }
+    expect(await status(SECTION_PATHS.learn)).toBe(200);
   });
 });
 

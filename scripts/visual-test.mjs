@@ -83,6 +83,7 @@ const KEY_ROUTES = [
   "/patterns",
   "/kanji",
   "/kana",
+  "/learn",
   "/parts",
   "/docs/features",
 ];

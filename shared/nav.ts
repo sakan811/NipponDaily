@@ -13,6 +13,7 @@ export const SECTION_PATHS = {
   parts: "/parts",
   kanji: "/kanji",
   kana: "/kana",
+  learn: "/learn",
   docs: "/docs",
 } as const;
 
@@ -54,6 +55,12 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     label: "Kana",
     summary: "A guide to hiragana and katakana, side by side.",
     icon: "i-heroicons-academic-cap",
+  },
+  {
+    to: SECTION_PATHS.learn,
+    label: "Learn",
+    summary: "Flashcards of the open words, at your level.",
+    icon: "i-heroicons-rectangle-stack",
   },
   {
     to: SECTION_PATHS.docs,

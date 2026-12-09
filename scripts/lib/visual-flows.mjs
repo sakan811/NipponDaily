@@ -209,6 +209,42 @@ export const flows = {
     await shot("scrolled");
   },
 
+  "learn: a word's level, turn a card, step, shuffle": async ({
+    page,
+    open,
+    shot,
+  }) => {
+    await open("/words/2009-10-27");
+    await page.getByTestId("word-learn-link").click();
+    await page.waitForURL(/\/learn\?level=/, { timeout: 8000 });
+    await visible(page.getByTestId("learn-card"), "the first card");
+    const reveal = page.getByTestId("learn-reveal");
+    await reveal.click();
+    await visible(page.getByTestId("learn-answer"), "the answer");
+    check(
+      (await reveal.getAttribute("aria-expanded")) === "true",
+      "the turn button does not say the card is turned",
+    );
+    await shot("answer");
+    const position = page.getByTestId("learn-position");
+    await page.getByTestId("learn-next").click();
+    check(
+      /Card 2 of/.test((await position.textContent()) ?? ""),
+      "Next did not move to the second card",
+    );
+    check(
+      (await page.getByTestId("learn-answer").count()) === 0,
+      "the next card is not face down",
+    );
+    await page.getByTestId("learn-mode-meaning").click();
+    await page.getByTestId("learn-shuffle").click();
+    check(
+      /Card 1 of/.test((await position.textContent()) ?? ""),
+      "Shuffle did not start again from the first card",
+    );
+    await shot("meaning-up");
+  },
+
   "kanji and parts: an index opens a detail": async ({ page, open, shot }) => {
     await open("/kanji");
     await page.getByTestId("kanji-link").first().click();

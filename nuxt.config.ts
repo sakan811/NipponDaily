@@ -146,9 +146,12 @@ export default defineNuxtConfig({
     // word of the day. Temporary (not 301) redirects, so old bookmarks and
     // links land on the front page without a browser caching the move forever.
     // The calendar was removed; Explore is where the rest of the words are.
+    // The old lessons lived under /learn/<lesson>; /learn itself is now the
+    // flashcards page, so only the paths below it are sent there (`/learn/**`
+    // would match /learn too and send the page away).
     "/words": { redirect: { to: "/explore", statusCode: 302 } },
     "/game": { redirect: { to: "/", statusCode: 302 } },
-    "/learn/**": { redirect: { to: "/", statusCode: 302 } },
+    "/learn/*/**": { redirect: { to: "/learn", statusCode: 302 } },
     "/vocab/**": { redirect: { to: "/", statusCode: 302 } },
     // The background music: a browser keeps a track for a week. Not immutable,
     // since the file names are not hashed.

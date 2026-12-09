@@ -55,17 +55,26 @@
         :aria-busy="stale ? 'true' : undefined"
         data-testid="explore-answer"
       >
-        <p
-          data-testid="explore-count"
-          aria-live="polite"
-          class="text-sm text-stone-600 dark:text-stone-400"
-        >
-          <template v-if="stale">Finding the words…</template>
-          <template v-else>
-            {{ shown.count }} of {{ shown.total }}
-            {{ wordNoun(shown.total) }}
-          </template>
-        </p>
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+          <p
+            data-testid="explore-count"
+            aria-live="polite"
+            class="text-sm text-stone-600 dark:text-stone-400"
+          >
+            <template v-if="stale">Finding the words…</template>
+            <template v-else>
+              {{ shown.count }} of {{ shown.total }}
+              {{ wordNoun(shown.total) }}
+            </template>
+          </p>
+          <NuxtLink
+            v-if="shown.words.length && !stale"
+            :to="learnPath(filters)"
+            data-testid="explore-learn"
+            class="tap-row text-sm underline text-stone-600 dark:text-stone-400 hover:text-primary-600 dark:hover:text-primary-400"
+            >Practise these words as flashcards</NuxtLink
+          >
+        </div>
 
         <ul
           v-if="shown.words.length"
@@ -177,6 +186,7 @@ import PageHero from "../components/PageHero.vue";
 import { useExplore } from "../composables/useExplore";
 import { usePageSeo } from "../composables/usePageSeo";
 import { STRATUM_DOT } from "../utils/stratum";
+import { learnPath } from "../utils/seo";
 import {
   activeFilterKeys,
   filtersFromQuery,
