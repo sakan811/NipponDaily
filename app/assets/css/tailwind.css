@@ -23,6 +23,13 @@
   }
 }
 
+/* The page's side padding: 1rem, or the notch's inset when that is larger
+   (viewport-fit=cover), as the header and footer do. */
+@utility page-gutter {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+
 @theme {
   --color-primary-50: var(--primary-50);
   --color-primary-100: var(--primary-100);

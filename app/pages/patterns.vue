@@ -1,6 +1,8 @@
 <template>
   <AppShell>
-    <div class="relative z-10 container mx-auto px-4 max-w-5xl py-16 flex-1">
+    <div
+      class="relative z-10 container mx-auto page-gutter max-w-5xl py-16 flex-1"
+    >
       <PageHero kicker="Patterns" title="What the vocabulary is made of">
         The same entries, counted across words instead of read one at a time:
         which layer of the vocabulary they come from, how the JLPT levels
