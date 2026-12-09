@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { notFound, ok } from "../utils/api-response";
+import { badRequest, notFound, ok } from "../utils/api-response";
 import { openDateSchema, parseQuery } from "../utils/http-query";
 import { JLPT_LEVELS } from "~~/shared/jlpt";
 import {
@@ -34,11 +34,7 @@ export default defineEventHandler((event) => {
   // it does not combine with ?date=.
   if (level) {
     if (requestedDate) {
-      throw createError({
-        statusCode: 400,
-        statusMessage: "Bad Request",
-        data: { error: "Use either date or level, not both" },
-      });
+      throw badRequest("Use either date or level, not both");
     }
     const entry = levelEntryForDate(level, today);
     if (!entry) throw notFound(`There is no ${level} word yet.`);

@@ -1,5 +1,6 @@
 import type { H3Event } from "h3";
 import { z } from "zod";
+import { badRequest } from "./api-response";
 import { isValidIsoDate, todayJst } from "~~/shared/words";
 
 /**
@@ -23,17 +24,13 @@ export function safeGetQuery(event: H3Event): Record<string, unknown> {
 /** Turns a failed query parse into the `400` every endpoint answers with. */
 export function rejectQuery(error: unknown): never {
   if (error instanceof z.ZodError) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: "Bad Request",
-      data: {
-        error: "Invalid query parameters",
-        details: error.issues.map((e) => ({
-          path: e.path.join("."),
-          message: e.message,
-        })),
-      },
-    });
+    throw badRequest(
+      "Invalid query parameters",
+      error.issues.map((e) => ({
+        path: e.path.join("."),
+        message: e.message,
+      })),
+    );
   }
   throw error;
 }

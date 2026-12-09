@@ -14,3 +14,12 @@ export const notFound = (message: string) =>
     statusMessage: "Not Found",
     data: { error: message },
   });
+
+/** The `400` every endpoint answers with when the request itself is wrong. */
+export const badRequest = (message: string, details?: unknown) =>
+  createError({
+    statusCode: 400,
+    statusMessage: "Bad Request",
+    data:
+      details === undefined ? { error: message } : { error: message, details },
+  });
