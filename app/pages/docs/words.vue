@@ -35,13 +35,12 @@
       and <code>pitch</code> as the reading with a line over the high morae and
       a ↓ after the one the pitch falls on, named heiban, atamadaka, nakadaka or
       odaka (<code>app/utils/pitch.ts</code> only lays the number over the
-      word's own kana), in a section of its own: a one-line key above it, the
-      fall named by its kana and beat (“falls after が (beat 2)”), the same
-      contour in words for a screen reader, and a “How to read the diagram”
-      disclosure under it that also says what a mora is. The accent is the
-      word's own: how it changes in a compound, with a particle or in a sentence
-      is not shown, and where several accents are kept all are shown, without
-      saying which is more usual. Neither adds a claim.
+      word's own kana), in a section of its own, with a key and a “How to read
+      the diagram” note (the learner's side is in
+      <NuxtLink to="/docs/learning#pitch">Learning</NuxtLink>). The accent is
+      the word's own: how it changes in a compound, with a particle or in a
+      sentence is not shown, and where several accents are kept all are shown,
+      without saying which is more usual. Neither adds a claim.
     </p>
     <p>
       The page reads top to bottom: the term and its reading, then the meaning
@@ -61,31 +60,27 @@
       <NuxtLink to="/docs/data-integrity#provenance">Data integrity</NuxtLink>.
     </p>
 
-    <h2>When a day opens</h2>
+    <h2 id="when-a-day-opens">When a day opens</h2>
     <p>
       Dates are JST (<code>shared/jst.ts</code>). <code>todayJst()</code> shifts
-      UTC to Japan's calendar, so a new word opens at midnight there. With no
-      <code>date</code>, <code>GET /api/daily-word</code> serves today's word.
-      Once the catalogue has run out it starts a new lap
-      (<code>lapEntryForDate()</code>): the day after the last word shows the
-      first, the next day the second, and so on, round again after the last.
-      Until the last written day it serves the newest word that is open, on lap
-      1. The payload's <code>lap</code> says which one (1 until then), and the
-      home page names the lap from 2 on. A word shown on a later lap has always
-      opened already, so nothing leaks; an explicit <code>date</code> is always
-      lap 1. The page is never empty, and before the first day it is a
+      UTC to the date in Japan, so a new word opens at midnight there. With no
+      <code>date</code>, <code>GET /api/daily-word</code> serves today's word:
+      it always has one and never serves a word that has not opened. An explicit
+      <code>date</code> serves that day's word, and before the first day it is a
       <code>404</code>.
     </p>
     <p>
       A reader who studies one level can ask for
-      <code>GET /api/daily-word?level=N5</code> (the home page's “At my level”
-      links, <code>/?level=N5</code>). <code>levelEntryForDate()</code> draws
-      from that level's words that have opened, in catalogue order, by the
-      number of days since the first word modulo the size of that pool. The date
-      alone decides it, so every reader at the level sees the same word and
-      nothing about a reader is stored: the level lives in the address. The pool
-      grows by the level's words until the catalogue's last day, so the step
-      from one day to the next is not a fixed cycle until then.
+      <code>GET /api/daily-word?level=N5</code> (the home page's level links,
+      <code>/?level=N5</code>, see
+      <NuxtLink to="/docs/learning#level">Learning</NuxtLink>).
+      <code>levelEntryForDate()</code> draws from that level's words that have
+      opened, in catalogue order, by the number of days since the first word
+      modulo the size of that pool. The date alone decides it, so every reader
+      at the level sees the same word and nothing about a reader is stored: the
+      level lives in the address. The pool grows by the level's words until the
+      catalogue's last day, so the step from one day to the next is not a fixed
+      cycle until then.
     </p>
 
     <DocDiagram
@@ -483,7 +478,7 @@ const flow: Required<Pick<DiagramSpec, "nodes" | "edges">> = {
     {
       id: "entry",
       label: "The day's entry",
-      sub: "no date: today, by lap; a level: from its own words",
+      sub: "no date: today; a level: from its own words",
       col: 1,
       row: 1.5,
     },
@@ -497,8 +492,8 @@ const flow: Required<Pick<DiagramSpec, "nodes" | "edges">> = {
     },
     {
       id: "payload",
-      label: "Entry + lap",
-      sub: "the word and its pass",
+      label: "Entry",
+      sub: "the word",
       col: 2,
       row: 1.5,
       kind: "check",

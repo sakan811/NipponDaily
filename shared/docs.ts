@@ -41,11 +41,18 @@ export const DOC_CHAPTERS: readonly DocChapter[] = [
       "What a reader gets: a word of the day, the linguistic data of every word to explore, patterns across the words, the evidence behind every claim, and no tracking.",
   },
   {
+    slug: "learning",
+    part: "The idea",
+    title: "Learning",
+    summary:
+      "How to learn with the app: a word at your level, places to start, ways to test yourself and a guide to reading the pitch accent.",
+  },
+  {
     slug: "reading",
     part: "The idea",
     title: "Reading a word page",
     summary:
-      "A learner's guide to the terms a word page uses: JLPT levels, laps, layers, processes, kanji readings, pitch accent and the no-data notice.",
+      "A learner's guide to the terms a word page uses: JLPT levels, layers, processes, kanji readings, pitch accent and the no-data notice.",
   },
   {
     slug: "architecture",

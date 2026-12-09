@@ -200,8 +200,8 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       A day that has already passed is the one exception: its page, and its
       <code>/api/daily-word</code> and <code>/api/related</code> answers, are
       kept for {{ PAST_DAY_CACHE_DAYS }} days. Its word cannot change, but a
-      crawler walks every day of the archive, and rendering all of them again at
-      each midnight would spend the host's free allowance. The cost is that the
+      crawler walks every word page, and rendering all of them again at each
+      midnight would spend the host's free allowance. The cost is that the
       related list beside an old word can be that many days behind a word that
       has just opened.
     </p>
@@ -217,7 +217,7 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       them current. The same responses carry <code>CDN-Cache-Control</code>, the
       header a CDN such as Cloudflare reads, and <code>robots.txt</code> turns
       bulk AI scrapers away and the sitemap lists only the newest days, so a
-      crawler does not walk the whole archive.
+      crawler does not walk every date route.
     </p>
     <p>
       This saves invocations, not computation: with every entry in memory a
@@ -421,7 +421,7 @@ const system: Required<DiagramSpec> = {
 const sharedModules = [
   {
     file: "words.ts",
-    role: "The catalogue (`WORD_ENTRIES`), JST date logic (`todayJst`…), the open-word gate (`openWords`), `entryForDate`, `lapEntryForDate`, `payloadFor`.",
+    role: "The catalogue (`WORD_ENTRIES`), JST date logic (`todayJst`…), the open-word gate (`openWords`), `entryForDate`, `payloadFor`.",
   },
   {
     file: "stored-words.ts",
@@ -523,7 +523,7 @@ const sharedModules = [
   },
   {
     file: "jst.ts",
-    role: "Japan's calendar: `JST_OFFSET_MS`, `DAY_MS`, `toJst()`.",
+    role: "the date in Japan: `JST_OFFSET_MS`, `DAY_MS`, `toJst()`.",
   },
   {
     file: "storage-keys.ts",
@@ -560,7 +560,7 @@ const sources = [
     readers: "The CSS (a test keeps it in step), Seasons, Colour and shape",
   },
   {
-    fact: "Japan's calendar: the offset and the length of a day",
+    fact: "the date in Japan: the offset and the length of a day",
     file: "shared/jst.ts",
     readers:
       "`todayJst()`, `seasonForDate()`, the cache lifetime in `server/utils/day-cache.ts`",

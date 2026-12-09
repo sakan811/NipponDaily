@@ -6,7 +6,7 @@
       <NuxtLink to="/docs/core-theme">Core theme</NuxtLink>. The front page
       opens a word of the day and maps the sections of the site; the header
       marks the section you are in, and the phone menu says what each holds.
-      Everything else is there to explore, with no calendar to go through.
+      Everything else is there to explore.
     </template>
 
     <template v-for="group in groups" :key="group.title">
@@ -64,9 +64,7 @@ const wordsFeature = computed(() => {
   const base =
     "The front page shows one word, the same for every reader, and a new one opens at midnight in Japan (JST), all from the JLPT " +
     JLPT_RANGE +
-    " vocabulary, first the words chosen for their origin, then the rest, easiest list first, and last the words that share a spelling with an earlier one, easiest list first again. “At my level” links under it show today's word from one level (" +
-    JLPT_RANGE +
-    ") alone, chosen by the date, the same for every reader, with the level kept in the address and nowhere else. A search box under it sends you to Explore for the words that match, and a map of the site's sections follows. Each section shows what its source holds for the word and otherwise says the data is missing: the origin needs a Wiktionary Etymology section, the pitch accent an accent list and a second dictionary that agree, the sentences a Tatoeba match.";
+    " vocabulary, first the words chosen for their origin, then the rest, easiest list first, and last the words that share a spelling with an earlier one, easiest list first again. A search box under it sends you to Explore for the words that match, and a map of the site's sections follows. Each section shows what its source holds for the word and otherwise says the data is missing: the origin needs a Wiktionary Etymology section, the pitch accent an accent list and a second dictionary that agree, the sentences a Tatoeba match.";
   const c = catalogue.value;
   return c
     ? `${base} ${c.total} words are written, ${rangeMonthsText(c)}, and ${c.open} have opened so far.`
@@ -99,7 +97,7 @@ const features = computed<Feature[]>(() => [
       exploreSortText +
       "; " +
       defaultSortText +
-      " unless another is picked), with “Show more” for the rest, and the filters and the order live in the URL so a search can be shared. The order is not a filter. When nothing matches, “Clear filters” resets the search and every filter, and keeps the order. With no search or filter yet, a row of a few starting points, each named from the same labels as the filters, applies one in a tap. Upcoming words are never searched.",
+      " unless another is picked), with “Show more” for the rest, and the filters and the order live in the URL so a search can be shared. The order is not a filter. When nothing matches, “Clear filters” resets the search and every filter, and keeps the order. Upcoming words are never searched.",
     group: EXPLORING,
     see: {
       to: "/docs/reading#layers",
@@ -129,7 +127,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "The Kanji",
     description:
-      "`/kanji` lists every kanji a word that has opened is written with. Open one — 日, say — for KANJIDIC2's record of it (on'yomi, kun'yomi, meanings, school grade, stroke count, newspaper rank), the order its strokes are drawn in (KanjiVG's, shown only where KanjiVG and KANJIDIC2 count the same number of strokes), the shapes EDRDG's KRADFILE lists it as containing (a lookup aid, not an etymology), with a few other kanji that contain the same shape, and every word so far that is written with it, grouped by JLPT level, easiest first. A word is tagged on'yomi or kun'yomi where one of its own parts is the kanji and that part's reading matches one of KANJIDIC2's readings of one kind exactly; otherwise it has no tag. A “Hide the readings” switch hides the readings and tags to practise, kept nowhere. The index can also be grouped by school grade (`?by=grade`), in teaching order. Each entry links its own kanji, and the page says a word doesn't use every reading or meaning of its kanji.",
+      "`/kanji` lists every kanji a word that has opened is written with. Open one — 日, say — for KANJIDIC2's record of it (on'yomi, kun'yomi, meanings, school grade, stroke count, newspaper rank), the order its strokes are drawn in (KanjiVG's, shown only where KanjiVG and KANJIDIC2 count the same number of strokes), the shapes EDRDG's KRADFILE lists it as containing (a lookup aid, not an etymology), with a few other kanji that contain the same shape, and every word so far that is written with it, grouped by JLPT level, easiest first. Each entry links its own kanji, and the page says a word doesn't use every reading or meaning of its kanji.",
     group: EXPLORING,
   },
   {
@@ -202,21 +200,22 @@ const features = computed<Feature[]>(() => [
     group: READING,
   },
   {
-    title: "Practise Without Keeping Anything",
+    title: "Learn With It",
     description:
-      "A “Test yourself” row on an entry covers its meaning or its reading until you tap them, and, where it has sentences, blanks the word in them, covers their translations (each can be shown on its own) or hides the readings over their kanji. Every switch stays where it is when pressed, so keyboard focus stays on it. All of it lives in the page alone: nothing is saved, and the next word starts with everything showing.",
+      "Today's word at your JLPT level, starting points in Explore, a “Test yourself” row on words and kanji, the kanji index by school grade and the pitch accent explained as you read it. Nothing is saved.",
     group: READING,
+    see: { to: "/docs/learning", label: "Learning" },
   },
   {
     title: `${CountWord(SEASON_IDS.length)} Seasons`,
-    description: `The site follows the Japanese calendar: ${seasonsText}. Each one changes the palette, the shapes of cards, buttons and badges, and the falling petals, bubbles and fireflies, leaves or snow.`,
+    description: `The site follows the date in Japan: ${seasonsText}. Each one changes the palette, the shapes of cards, buttons and badges, and the falling petals, bubbles and fireflies, leaves or snow.`,
     group: SEASONS,
     see: { to: "/docs/seasons", label: "Seasons" },
   },
   {
     title: "Pick Your Season",
     description:
-      "The season button in the header lets you choose any season, or “Follow the calendar”. Your choice is kept in this browser only.",
+      "The season button in the header lets you choose any season, or “Follow the season”. Your choice is kept in this browser only.",
     group: SEASONS,
   },
   {
