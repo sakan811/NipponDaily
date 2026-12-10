@@ -27,6 +27,10 @@ word or refreshing sources.
   size and console errors. Then open the contact sheets it lists and look; fix
   what looks wrong before reporting done. Output goes to the scratchpad via
   `--out`, never the repo.
+- **Use it like a real reader.** `pnpm visual` proves nothing is broken, not that
+  the app is good to use: it passed clean while the exact word sat far down its
+  own search results. For any UX, visual or feature work, also do the reader
+  test below, before choosing what to change and again on the finished build.
 - **Never hand-edit generated data**: `data/words/`, `data/reference/`. Fix the
   source or the parser and regenerate (see the Adding and fixing words chapter).
 - **Nothing under `app/` imports the modules listed in `shared/server-only.ts`
@@ -55,6 +59,35 @@ word or refreshing sources.
   third-party script, font or embed (core theme, principle 7).
 - AI may pick words, draft headlines and write code. It must never supply a
   reading, meaning, level, layer, morpheme split or etymology.
+
+## Reader test
+
+Use the built app with a goal, in a real browser, through the UI only: tap,
+click, type, Tab and Back. Go straight to an address only for the first page or
+a shared link. Run it as agents, one reader each, read-only, then fix, then send
+fresh readers to the fixed build.
+
+| Reader       | Screen                         | Goals                                                                       |
+| ------------ | ------------------------------ | --------------------------------------------------------------------------- |
+| Beginner     | Phone and the narrowest phone  | Understand the front page, read today's word, find "water", kana, ten cards |
+| Word nerd    | Laptop, small to wide          | Combine filters, share the link, open a word and come Back, find one kanji  |
+| Access       | Keyboard, screen reader, zoom  | Every menu, filter and card; larger text; forced colours; reduced motion    |
+| Slow network | Throttled phone (network, CPU) | First paint, layout shift, typing, page changes; compare with `main`        |
+
+- **Ask at each step:** is the thing I came for on the first screen? What made me
+  hesitate? Did Back, reload or a shared link lose my place or filters? Does each
+  label tell the truth for this word (try words with little data too)?
+- **Look at the screenshots**, in both colour modes and more than one season.
+  Cover short, long and data-poor words, not only today's.
+- **Report** what happened with a measurement (the y of the first result, the
+  rank of the exact match, keys to reach it), as P1 blocks or misleads, P2
+  friction, P3 polish. Reproduce it twice. Say what worked, so it is kept.
+- **After a fix**, measure the same thing again, and add a playtest to
+  `scripts/lib/visual-flows.mjs` so it cannot quietly come back.
+- **Parallel work:** one git worktree and one port per agent that edits, with
+  files split between them; never two builds in one tree. A focus ring in a sweep
+  screenshot is the keyboard check, not a defect.
+- A fix that would need a reading, meaning or term definition goes to a human.
 
 ## Review pipeline
 
