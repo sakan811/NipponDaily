@@ -69,9 +69,10 @@
     <h2 id="no-data">“We don't have the data for this section”</h2>
     <p>
       Every reading, meaning and origin comes from a cited source. Where the
-      sources have nothing for a word, the section says so rather than guess,
-      and a line under it names what is missing. It is not a bug, and the gap is
-      filled only if a source fills it. See
+      sources have nothing for a word, its page says so rather than guess: one
+      line names every section that is missing, and “Why not” under it says why
+      each one is. It is not a bug, and the gap is filled only if a source fills
+      it. See
       <NuxtLink to="/docs/data-integrity">Data integrity</NuxtLink> for how the
       sources are checked.
     </p>

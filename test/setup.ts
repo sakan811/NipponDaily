@@ -130,6 +130,7 @@ vi.mock("#app", () => ({
   defineNuxtPlugin: vi.fn(),
   defineNuxtRouteMiddleware: vi.fn(),
   navigateTo: vi.fn(),
+  preloadRouteComponents: vi.fn(async () => {}),
   abortNavigation: vi.fn(),
   createError: vi.fn((error) => error),
   useError: vi.fn(() => ref(null)),

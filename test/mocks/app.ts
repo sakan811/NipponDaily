@@ -37,3 +37,5 @@ export function useRequestEvent() {
 }
 
 export function setResponseStatus() {}
+
+export async function preloadRouteComponents() {}

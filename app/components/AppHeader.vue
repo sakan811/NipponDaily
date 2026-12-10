@@ -2,13 +2,15 @@
   <UHeader v-model:open="menuOpen">
     <template #top>
       <div
-        class="min-h-8 flex items-center justify-between text-stone-600 dark:text-stone-400"
+        class="h-full flex items-center justify-between whitespace-nowrap text-stone-600 dark:text-stone-400"
       >
-        <span class="kicker"
+        <span class="kicker leading-none"
           ><span class="season-glyph" aria-hidden="true" /> {{ dateline }}</span
         >
-        <span class="hidden sm:inline"
-          ><span class="kicker">Linguistic Data on JLPT Words</span></span
+        <span class="hidden sm:flex"
+          ><span class="kicker leading-none"
+            >Linguistic Data on JLPT Words</span
+          ></span
         >
       </div>
     </template>
@@ -16,7 +18,7 @@
     <template #left>
       <NuxtLink
         to="/"
-        class="tap-row tap-target inline-flex items-center gap-2 text-lg min-[360px]:text-xl min-[400px]:gap-2.5 min-[400px]:text-2xl sm:text-3xl"
+        class="tap-row tap-target inline-flex items-center gap-2 text-lg @min-[24rem]/header:text-xl @min-[26rem]/header:text-2xl sm:gap-2.5 @2xl/header:text-3xl"
       >
         <span
           class="relative flex items-center justify-center w-[1.35em] h-[1.35em] rounded-full bg-primary-500/10 ring-1 ring-primary-500/30 shrink-0"
@@ -40,19 +42,17 @@
           />
         </span>
         <span
-          class="font-serif font-bold text-[1em] leading-none text-stone-900 dark:text-white max-[359px]:sr-only"
+          class="font-serif font-bold text-[1em] leading-none text-stone-900 dark:text-white @max-[22rem]/header:sr-only"
           >NipponDaily</span
         >
       </NuxtLink>
     </template>
 
     <template #right>
-      <div
-        class="flex items-center gap-2 max-[15rem]:min-w-0 max-[15rem]:flex-wrap md:gap-3 lg:gap-4"
-      >
+      <div class="header-right flex items-center gap-2 lg:gap-4">
         <nav
           aria-label="Main"
-          class="hidden md:flex items-center gap-3 lg:gap-4 text-sm font-medium text-stone-600 dark:text-stone-300"
+          class="hidden @3xl/header:flex items-center gap-3 lg:gap-4 text-sm font-medium text-stone-600 dark:text-stone-300"
         >
           <NuxtLink
             v-for="link in NAV_SECTIONS"
@@ -63,7 +63,7 @@
             >{{ link.label }}</NuxtLink
           >
         </nav>
-        <div class="flex items-center gap-1 max-[15rem]:flex-wrap">
+        <div class="header-controls flex items-center">
           <BgmControl />
           <SeasonButton />
           <UColorModeButton
@@ -106,7 +106,7 @@
 
 <script setup lang="ts">
 import { ref, watch, onMounted } from "vue";
-import { useRoute } from "#app";
+import { preloadRouteComponents, useRoute } from "#app";
 
 import { NAV_SECTIONS, inSection } from "~~/shared/nav";
 
@@ -122,6 +122,11 @@ watch(
     menuOpen.value = false;
   },
 );
+
+// The menu's pages load while the reader chooses, not after the tap.
+watch(menuOpen, (open) => {
+  if (open) for (const { to } of NAV_SECTIONS) void preloadRouteComponents(to);
+});
 
 const dateline = ref("");
 

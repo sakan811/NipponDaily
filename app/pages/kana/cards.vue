@@ -1,10 +1,10 @@
 <template>
   <AppShell>
     <div
-      class="relative z-10 container mx-auto page-gutter max-w-3xl py-6 flex-1"
+      class="relative z-10 container mx-auto page-gutter max-w-3xl pt-3 pb-6 sm:pt-6 flex-1"
     >
-      <PageHero kicker="The Kana Guide" title="Kana flashcards">
-        Say the sound to yourself, then turn the card to check.
+      <PageHero kicker="The Kana Guide" title="Kana flashcards" compact>
+        Say the sound, then turn the card to check.
         <NuxtLink
           :to="SECTION_PATHS.kana"
           class="underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
@@ -12,16 +12,17 @@
         >.
       </PageHero>
 
-      <div class="mt-4 space-y-2 text-sm">
+      <div class="mt-2 sm:mt-4 space-y-1.5 sm:space-y-2 text-sm">
         <nav
           data-testid="kana-scripts"
           aria-label="Cards by script"
-          class="space-y-1.5"
+          class="sm:flex sm:items-center sm:gap-3"
         >
-          <span class="kicker block text-stone-600 dark:text-stone-400"
+          <span
+            class="kicker sm:w-20 sm:shrink-0 max-sm:sr-only text-stone-600 dark:text-stone-400"
             >Script</span
           >
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-3 gap-1.5 sm:gap-2 sm:flex-1">
             <NuxtLink
               v-for="choice in scriptChoices"
               :key="choice.label"

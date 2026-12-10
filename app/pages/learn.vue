@@ -1,34 +1,26 @@
 <template>
   <AppShell>
     <div
-      class="relative z-10 container mx-auto page-gutter max-w-3xl py-6 flex-1"
+      class="relative z-10 container mx-auto page-gutter max-w-3xl pt-3 pb-6 sm:pt-6 flex-1"
     >
-      <PageHero kicker="Learn" title="Flashcards of the open words">
-        Say the answer to yourself, then turn the card to check.
-        <span class="block"
-          >New to kana?
-          <NuxtLink
-            :to="KANA_CARDS_PATH"
-            data-testid="learn-kana-link"
-            class="underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
-            >Start with the kana cards</NuxtLink
-          >.</span
-        >
+      <PageHero kicker="Learn" title="Flashcards" compact>
+        Say the answer, then turn the card to check.
       </PageHero>
 
       <!-- The level is in the address, so nothing about the reader is stored. -->
-      <div class="mt-4 space-y-2 text-sm">
+      <div class="mt-2 sm:mt-4 space-y-1.5 sm:space-y-2 text-sm">
         <nav
           data-testid="learn-levels"
           aria-label="Cards by JLPT level"
-          class="space-y-1.5"
+          class="sm:flex sm:items-center sm:gap-3"
         >
-          <span class="kicker block text-stone-600 dark:text-stone-400"
+          <span
+            class="kicker sm:w-20 sm:shrink-0 max-sm:sr-only text-stone-600 dark:text-stone-400"
             >Level</span
           >
           <!-- Six equal cells on a phone keep every chip at touch size inside
                the narrowest screen; wider screens let them sit at their own width. -->
-          <div class="grid grid-cols-6 gap-1 sm:flex sm:gap-2">
+          <div class="grid grid-cols-6 gap-1 sm:flex sm:flex-1 sm:gap-2">
             <NuxtLink
               v-for="choice in levelChoices"
               :key="choice.label"
@@ -51,13 +43,13 @@
       <p
         v-if="fromExplore"
         data-testid="learn-filters"
-        class="text-sm text-stone-600 dark:text-stone-400 mt-3"
+        class="text-sm text-stone-700 dark:text-stone-300 mt-2"
       >
-        This deck keeps the other filters you picked in Explore.
+        Only words matching: <JaText :text="filterSummary(filters)" />.
         <NuxtLink
           :to="explorePath(filters)"
           class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
-          >See these words in Explore</NuxtLink
+          >See them in Explore</NuxtLink
         >
       </p>
 
@@ -124,7 +116,7 @@
           <p
             v-if="mode === 'meaning'"
             data-testid="learn-prompt"
-            class="text-2xl sm:text-3xl font-body-serif text-stone-900 dark:text-white break-words [overflow-wrap:anywhere] max-w-full"
+            class="text-xl sm:text-3xl font-body-serif text-stone-900 dark:text-white break-words [overflow-wrap:anywhere] max-w-full"
           >
             <JaText :text="card.meaning" />
           </p>
@@ -193,6 +185,7 @@
               >, or go on to
               <NuxtLink
                 :to="setLink(setNo + 1)"
+                aria-current-value="false"
                 class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
                 >set {{ setNo + 1 }}</NuxtLink
               ></template
@@ -214,6 +207,7 @@
             <NuxtLink
               v-if="setNo > 1"
               :to="setLink(setNo - 1)"
+              aria-current-value="false"
               data-testid="learn-set-prev"
               rel="prev"
               class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
@@ -222,6 +216,7 @@
             <NuxtLink
               v-if="setNo < sets"
               :to="setLink(setNo + 1)"
+              aria-current-value="false"
               data-testid="learn-set-next"
               rel="next"
               class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
@@ -232,6 +227,15 @@
       </FlashDeck>
 
       <FlashHelp :keys="!!card" />
+      <p class="mt-2 text-sm text-stone-700 dark:text-stone-300">
+        New to kana?
+        <NuxtLink
+          :to="KANA_CARDS_PATH"
+          data-testid="learn-kana-link"
+          class="tap-row underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
+          >Start with the kana cards</NuxtLink
+        >
+      </p>
     </div>
   </AppShell>
 </template>
@@ -251,6 +255,7 @@ import { useExplore } from "../composables/useExplore";
 import { useFlashDeck } from "../composables/useFlashDeck";
 import { usePageSeo } from "../composables/usePageSeo";
 import { CHIP, CHIP_OFF, CHIP_ON } from "../utils/chip";
+import { filterSummary } from "../utils/filter-summary";
 import { LEARN_MODES, type LearnMode } from "../utils/learn";
 import { explorePath, learnPath } from "../utils/seo";
 import { activeFilterKeys, filtersFromQuery } from "~~/shared/explore-query";
@@ -265,7 +270,9 @@ const route = useRoute();
 const filters = computed(() => filtersFromQuery(route?.query ?? {}));
 /** A filter other than the level came with the link (from Explore). */
 const fromExplore = computed(() =>
-  activeFilterKeys(filters.value).some((key) => key !== "level"),
+  activeFilterKeys(filters.value).some(
+    (key) => key !== "level" && key !== "match",
+  ),
 );
 
 /** The set asked for (`?set=2`): a whole number from 1, anything else the first. */

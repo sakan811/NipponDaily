@@ -78,6 +78,20 @@ describe("WordEntryView", () => {
     expect(link.attributes("href")).toBe("/learn?level=N4");
   });
 
+  it("shows an Old Japanese form in the headline with its source's subscripts", () => {
+    const headline = render({
+      headline: "It was pi1dari once, in 1200.",
+      sources: [{ quote: "Compare Old Japanese 一人 (pi₁dari → hidari)." }],
+    }).find('[data-testid="word-headline"]');
+    expect(headline.text()).toBe("It was pi₁dari once, in 1200.");
+    // Nothing in the quotes backs a subscript: the text stays as written.
+    expect(
+      render({ headline: "It was pi1dari." })
+        .find('[data-testid="word-headline"]')
+        .text(),
+    ).toBe("It was pi1dari.");
+  });
+
   it("links each part to the page listing every word it appears in", () => {
     const wrapper = render();
 
@@ -363,26 +377,38 @@ describe("WordEntryView", () => {
     expect(render().find('[data-testid="word-examples"]').exists()).toBe(false);
   });
 
-  it("says so, section by section, when a source has nothing for the word", () => {
+  it("names every section its sources have nothing for, in one line, and says why", () => {
     const wrapper = render({
       headline: undefined,
       morphemes: [],
       sources: [],
       wiktionaryDump: undefined,
     });
-    for (const id of [
-      "word-no-sources",
-      "word-no-parts-data",
-      "word-no-examples",
-      "word-no-pitch",
+    const notice = wrapper.find('[data-testid="word-no-data"]');
+    expect(notice.find("p").text().replace(/\s+/g, " ")).toBe(
+      "We don't have the data for these sections: Pitch accent, Taken apart, In a sentence, What Wiktionary says.",
+    );
+    for (const [id, why] of [
+      ["word-no-pitch", "rather than guess"],
+      ["word-no-parts", "would be a guess"],
+      ["word-no-examples", "Tatoeba has no sentence"],
+      ["word-no-sources", "no Etymology section"],
     ])
-      expect(wrapper.find(`[data-testid="${id}"]`).text(), id).toContain(
-        "We don't have the data for this section.",
-      );
+      expect(notice.find(`[data-testid="${id}"]`).text(), id).toContain(why);
+    // Named there, so no empty heading repeats it.
+    for (const id of ["pitch", "parts", "examples", "sources"])
+      expect(wrapper.find(`#${id}-heading`).exists(), id).toBe(false);
     expect(wrapper.find('[data-testid="word-headline"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="word-sources"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="word-no-breakdown"]').exists()).toBe(
       false,
+    );
+  });
+
+  it("names only the sections that are missing", () => {
+    const notice = render({ pitch: [0] }).find('[data-testid="word-no-data"]');
+    expect(notice.find("p").text().replace(/\s+/g, " ")).toBe(
+      "We don't have the data for this section: In a sentence.",
     );
   });
 
@@ -418,13 +444,7 @@ describe("WordEntryView", () => {
         },
       ],
     });
-    for (const id of [
-      "word-no-sources",
-      "word-no-parts-data",
-      "word-no-examples",
-      "word-no-pitch",
-    ])
-      expect(wrapper.find(`[data-testid="${id}"]`).exists(), id).toBe(false);
+    expect(wrapper.find('[data-testid="word-no-data"]').exists()).toBe(false);
   });
 
   it("links each kanji of the word to its page", () => {
@@ -523,17 +543,15 @@ describe("WordEntryView", () => {
     expect(jump.find('a[href="#pitch-heading"]').exists()).toBe(false);
     expect(link("#parts-heading")).toBe("Taken apart 2 parts");
     expect(jump.find('a[href="#examples-heading"]').exists()).toBe(false);
-    // The empty sections stay on the page, with their explanation.
-    expect(wrapper.find("#pitch-heading").exists()).toBe(true);
-    expect(wrapper.find("#examples-heading").exists()).toBe(true);
+    // The empty sections are named together instead.
+    expect(wrapper.find('[data-testid="word-no-data"]').text()).toContain(
+      "Pitch accent, In a sentence",
+    );
     expect(link("#sources-heading")).toBe("What Wiktionary says 2 lines");
-    expect(jump.find('a[href="#labels-heading"]').exists()).toBe(true);
+    // The labels are linked once, beside the facts.
+    expect(jump.find('a[href="#labels-heading"]').exists()).toBe(false);
+    expect(wrapper.findAll('a[href="#labels-heading"]')).toHaveLength(1);
     expect(wrapper.find("#labels-heading").exists()).toBe(true);
-    expect(
-      jump
-        .find('a[href="#labels-heading"] [data-testid="word-jump-count"]')
-        .exists(),
-    ).toBe(false);
   });
 
   it("counts the pitch accents in the jump link", () => {
