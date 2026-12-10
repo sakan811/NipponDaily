@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { mount } from "@vue/test-utils";
-import KanaPage from "~/app/pages/kana.vue";
+import KanaPage from "~/app/pages/kana/index.vue";
 import { KANA_ROWS } from "~/app/data/kana-guide";
 import { exploreWords } from "~~/shared/explore";
 
@@ -50,6 +50,17 @@ describe("Kana Page", () => {
 
     expect(wrapper.text()).toContain("Voicing Marks");
     expect(wrapper.text()).toContain("Combos & Small Kana");
+  });
+
+  it("has a contents bar whose links reach every section", () => {
+    const wrapper = mount(KanaPage);
+    const links = wrapper.findAll('[data-testid="kana-contents"] a');
+
+    expect(links.length).toBeGreaterThan(2);
+    for (const link of links) {
+      const id = link.attributes("href")!.slice(1);
+      expect(wrapper.find(`#${id}`).exists(), id).toBe(true);
+    }
   });
 
   it("links each kana to the Explore search for it, reading it as Japanese", () => {

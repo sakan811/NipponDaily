@@ -47,22 +47,32 @@
             <p
               class="text-sm leading-relaxed text-stone-600 dark:text-stone-400"
             >
-              Used for loanwords borrowed from other languages (<span lang="ja"
-                >コンピューター</span
-              >, computer), foreign names, onomatopoeia, and for emphasis — the
-              rough equivalent of italics in English.
+              Used for loanwords borrowed from other languages (<span
+                lang="ja"
+                >{{ KATAKANA_EXAMPLE.term }}</span
+              >, {{ KATAKANA_EXAMPLE.meaning }}), foreign names, onomatopoeia,
+              and for emphasis — the rough equivalent of italics in English.
             </p>
           </div>
         </EmaPlaque>
       </section>
 
+      <!-- The sections; stays in view below the header -->
+      <JumpNav
+        class="mt-8"
+        :items="contentLinks"
+        aria-label="Sections of this page"
+        testid="kana-contents"
+      />
+
       <div class="rule-double my-16" />
 
       <!-- Gojuon table -->
-      <section class="space-y-10">
+      <section class="space-y-10" aria-labelledby="base-sounds-heading">
         <div class="text-center max-w-lg mx-auto space-y-3">
           <h2
-            class="text-3xl font-serif font-bold text-stone-900 dark:text-white"
+            id="base-sounds-heading"
+            class="below-header text-3xl font-serif font-bold text-stone-900 dark:text-white"
           >
             The {{ baseSounds }} Base Sounds
           </h2>
@@ -77,23 +87,24 @@
           <p class="kicker text-stone-600 dark:text-stone-400">
             {{ group.row }}-row
           </p>
-          <div
-            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-x-3 gap-y-4"
-          >
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-x-3 gap-y-4">
             <OmamoriCharm
               v-for="(entry, entryIndex) in group.entries"
               :key="entry.romaji"
               :index="entryIndex"
               mark="学"
+              class="min-w-0 max-lg:last:odd:col-span-2 max-sm:[--face-pad:0.9rem_0.55rem_0.8rem]!"
             >
-              <div class="space-y-3">
+              <div class="space-y-1 sm:space-y-3">
                 <p
                   class="font-serif text-sm font-bold text-primary-600 dark:text-primary-400 tracking-wide uppercase"
                 >
                   {{ entry.romaji }}
                 </p>
 
-                <div class="flex items-start gap-2">
+                <div
+                  class="flex flex-col items-start gap-1 sm:flex-row sm:gap-2"
+                >
                   <NuxtLink
                     :to="explorePath({ q: entry.hiragana })"
                     lang="ja"
@@ -101,7 +112,7 @@
                     >{{ entry.hiragana }}</NuxtLink
                   >
                   <p
-                    class="text-xs leading-relaxed text-stone-600 dark:text-stone-400"
+                    class="text-sm leading-snug sm:leading-relaxed wrap-anywhere text-stone-600 dark:text-stone-400"
                   >
                     <JaText :text="entry.hiraganaMnemonic" />
                   </p>
@@ -111,7 +122,9 @@
                   class="border-t border-stone-100 dark:border-stone-800/80"
                 />
 
-                <div class="flex items-start gap-2">
+                <div
+                  class="flex flex-col items-start gap-1 sm:flex-row sm:gap-2"
+                >
                   <NuxtLink
                     :to="explorePath({ q: entry.katakana })"
                     lang="ja"
@@ -119,7 +132,7 @@
                     >{{ entry.katakana }}</NuxtLink
                   >
                   <p
-                    class="text-xs leading-relaxed text-stone-600 dark:text-stone-400"
+                    class="text-sm leading-snug sm:leading-relaxed wrap-anywhere text-stone-600 dark:text-stone-400"
                   >
                     <JaText :text="entry.katakanaMnemonic" />
                   </p>
@@ -133,10 +146,11 @@
       <div class="rule-double my-16" />
 
       <template v-for="section in kanaSections" :key="section.title">
-        <section class="space-y-6">
+        <section class="space-y-6" :aria-labelledby="section.id">
           <div class="text-center max-w-lg mx-auto space-y-3">
             <h2
-              class="text-3xl font-serif font-bold text-stone-900 dark:text-white"
+              :id="section.id"
+              class="below-header text-3xl font-serif font-bold text-stone-900 dark:text-white"
             >
               {{ section.title }}
             </h2>
@@ -162,7 +176,12 @@
                   <JaText :text="group.description" />
                 </p>
                 <p class="text-xs text-stone-600 dark:text-stone-400 italic">
-                  <JaText :text="group.example" />
+                  <NuxtLink
+                    :to="`/words/${group.example.word.date}`"
+                    class="underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
+                    ><span lang="ja">{{ wordLabel(group.example.word) }}</span>
+                    “{{ group.example.word.meaning }}”</NuxtLink
+                  >: <JaText :text="group.example.note" />
                 </p>
               </div>
             </EmaPlaque>
@@ -173,9 +192,13 @@
       </template>
 
       <!-- CTA -->
-      <section class="space-y-6 max-w-2xl mx-auto text-center">
+      <section
+        class="space-y-6 max-w-2xl mx-auto text-center"
+        aria-labelledby="practice-heading"
+      >
         <h2
-          class="text-3xl font-serif font-bold text-stone-900 dark:text-white"
+          id="practice-heading"
+          class="below-header text-3xl font-serif font-bold text-stone-900 dark:text-white"
         >
           Put It Into Practice
         </h2>
@@ -188,6 +211,15 @@
           “Taken apart” breakdown.
         </p>
         <div class="flex flex-wrap gap-3 justify-center pt-2">
+          <UButton
+            data-testid="kana-cards-cta"
+            label="Practice the Kana"
+            :to="KANA_CARDS_PATH"
+            color="primary"
+            variant="outline"
+            size="lg"
+            icon="i-heroicons-rectangle-stack"
+          />
           <UButton
             data-testid="kana-word-cta"
             label="Read Today's Word"
@@ -212,34 +244,55 @@
 </template>
 
 <script setup lang="ts">
-import { SECTION_PATHS } from "~~/shared/nav";
-import AppShell from "../components/AppShell.vue";
-import PageHero from "../components/PageHero.vue";
-import { usePageSeo } from "../composables/usePageSeo";
-import { explorePath } from "../utils/seo";
-import EmaPlaque from "../components/EmaPlaque.vue";
-import OmamoriCharm from "../components/OmamoriCharm.vue";
-import JaText from "../components/JaText.vue";
-import { KANA_ROWS, DAKUTEN_GROUPS, DIGRAPH_GROUPS } from "../data/kana-guide";
+import { KANA_CARDS_PATH, SECTION_PATHS } from "~~/shared/nav";
+import AppShell from "../../components/AppShell.vue";
+import PageHero from "../../components/PageHero.vue";
+import { usePageSeo } from "../../composables/usePageSeo";
+import { explorePath } from "../../utils/seo";
+import EmaPlaque from "../../components/EmaPlaque.vue";
+import OmamoriCharm from "../../components/OmamoriCharm.vue";
+import JaText from "../../components/JaText.vue";
+import JumpNav from "../../components/JumpNav.vue";
+import {
+  KANA_ROWS,
+  DAKUTEN_GROUPS,
+  DIGRAPH_GROUPS,
+  KATAKANA_EXAMPLE,
+  type KanaWord,
+} from "../../data/kana-guide";
 
 const kanaRows = KANA_ROWS;
+/** 鍵（かぎ）; a word spelled in kana alone is not repeated. */
+const wordLabel = ({ term, kana }: KanaWord) =>
+  term === kana ? term : `${term}（${kana}）`;
 const baseSounds = KANA_ROWS.reduce((n, r) => n + r.entries.length, 0);
 // Two sections of the same shape: a heading, a line, and a grid of plaques.
 const kanaSections = [
   {
+    id: "voicing-heading",
     title: "Voicing Marks",
+    short: "Voicing",
     blurb:
       "Small marks that turn a base kana into a related sound — no new shapes to memorize.",
     groups: DAKUTEN_GROUPS,
     columns: "sm:grid-cols-2",
   },
   {
+    id: "combos-heading",
     title: "Combos & Small Kana",
+    short: "Combos",
     blurb:
       "The remaining pieces that let kana spell out any sound in the language.",
     groups: DIGRAPH_GROUPS,
     columns: "sm:grid-cols-3",
   },
+];
+
+/** The page's sections, in order, for its contents nav. */
+const contentLinks = [
+  { href: "#base-sounds-heading", label: "Sounds" },
+  ...kanaSections.map((s) => ({ href: `#${s.id}`, label: s.short })),
+  { href: "#practice-heading", label: "Practice" },
 ];
 
 usePageSeo({

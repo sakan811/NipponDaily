@@ -16,6 +16,11 @@ export const EXPLORE_PAGE_SIZE = 100;
  *  pull the whole list; a larger `limit` is a `400`. "Show more" stops here. */
 export const MAX_EXPLORE_LIMIT = 500;
 
+/** How many cards one set of the Learn page deals. A deck of more words is
+ *  dealt in sets of this many, one per `?set=` (`/learn?level=N5&set=2`), so
+ *  no word is out of reach and a page carries one set, not the whole list. */
+export const LEARN_SET_SIZE = 100;
+
 /** The longest part text the API accepts (the longest in the data is far shorter). */
 export const MAX_PART_LENGTH = 12;
 
