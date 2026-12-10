@@ -102,9 +102,10 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         opened), <code>/explore</code>, <code>/patterns</code>,
         <code>/parts</code>, <code>/parts/&lt;text&gt;</code>,
         <code>/kanji</code>, <code>/kanji/&lt;character&gt;</code>,
-        <code>/kana</code>, <code>/learn</code> (flashcards of the open words,
-        read from <code>/api/explore</code>), <code>/docs/*</code> (this book)
-        and a catch-all that answers a real <code>404</code> and is
+        <code>/kana</code>, <code>/kana/cards</code> (flashcards of the kana),
+        <code>/learn</code> (flashcards of the open words, read from
+        <code>/api/explore</code>), <code>/docs/*</code> (this book) and a
+        catch-all that answers a real <code>404</code> and is
         <code>noindex</code>. Old links to <code>/game</code> and
         <code>/vocab/**</code> redirect to <code>/</code>, the old lessons under
         <code>/learn/*/**</code> to <code>/learn</code>, and
@@ -119,7 +120,12 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <code>404</code>; <code>useDailyWord</code>, <code>usePartsIndex</code>,
         <code>usePart</code>, <code>useKanjiIndex</code>, <code>useKanji</code>,
         <code>useExplore</code>, <code>usePatterns</code> and
-        <code>useCatalogue</code> are each a call to it.
+        <code>useCatalogue</code> are each a call to it. A call may pass
+        <code>transform</code> to keep only what the page reads, so the page's
+        <code>__NUXT_DATA__</code> stays small: the kanji and parts indexes keep
+        one short row per item, and the page's list of links, not that data, is
+        what the reader sees. Any other <code>/api</code> path answers the same
+        short JSON <code>404</code> as the endpoints do.
         <code>useRelatedWords</code> is the one call that passes
         <code>quiet</code>, because its failure must never make the page a
         <code>404</code>. Besides these are <code>usePageSeo</code> (with
@@ -149,19 +155,23 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         term and its lines at the top of a kanji or part page),
         <code>GroupedIndex</code> (the parts and kanji indexes, split into the
         recurring and the once-seen), <code>PageSkeleton</code> (the placeholder
-        while a page's data loads), <code>AppHeader</code>,
-        <code>AppFooter</code>, <code>AppShell</code> (the header, backdrop and
-        footer every page sits in), <code>DocsBook</code> (a docs page),
-        <code>DocDiagram</code>, <code>SeasonButton</code>,
-        <code>BgmControl</code>, <code>SeasonalEffects</code>,
-        <code>TrendingFallback</code> (the generic fetch-error card),
-        <code>OmamoriCharm</code> and <code>EmaPlaque</code> (the charms of
-        <code>/kana</code>), the book's own parts (<code>DocsContents</code>,
-        <code>CatalogueRange</code>, <code>RichText</code> for the light markup
-        in tables, <code>ColorSwatchBadge</code> and
-        <code>ErrorStateHeading</code>), and small local
-        <code>U*.vue</code> primitives that mimic the <code>@nuxt/ui</code> API
-        (the project does not depend on it).
+        while a page's data loads), <code>DetailFrame</code> (the back link,
+        error card and placeholder around a word, part or kanji page),
+        <code>FlashDeck</code>, <code>FaceUpPicker</code> and
+        <code>FlashHelp</code> (the flashcards of <code>/learn</code> and
+        <code>/kana/cards</code>, whose state is <code>useFlashDeck</code>),
+        <code>AppHeader</code>, <code>AppFooter</code>,
+        <code>AppShell</code> (the header, backdrop and footer every page sits
+        in), <code>DocsBook</code> (a docs page), <code>DocDiagram</code>,
+        <code>SeasonButton</code>, <code>BgmControl</code>,
+        <code>SeasonalEffects</code>, <code>TrendingFallback</code> (the generic
+        fetch-error card), <code>OmamoriCharm</code> and
+        <code>EmaPlaque</code> (the charms of <code>/kana</code>), the book's
+        own parts (<code>DocsContents</code>, <code>CatalogueRange</code>,
+        <code>RichText</code> for the light markup in tables,
+        <code>ColorSwatchBadge</code> and <code>ErrorStateHeading</code>), and
+        small local <code>U*.vue</code> primitives that mimic the
+        <code>@nuxt/ui</code> API (the project does not depend on it).
       </li>
       <li>
         <strong>SEO:</strong> the pages call <code>usePageSeo</code> (title,
@@ -349,7 +359,7 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         below). <code>test/server/single-source.test.ts</code> fails when one of
         those facts is typed again beside its owner.
       </li>
-      <li><strong>Package manager</strong> is pnpm only.</li>
+      <li><strong>Package manager</strong> is <code>pnpm</code> only.</li>
     </ul>
 
     <h2 id="single-sources">Single sources of truth</h2>
@@ -509,7 +519,7 @@ const sharedModules = [
   },
   {
     file: "explore.ts",
-    role: "`exploreWords(filters, today, limit?)`: search and filters (several choices, any or all) with facet counts, sorted by `sort` before listing only the first `limit` matches.",
+    role: "`exploreWords(filters, today, limit?, offset?)`: search and filters (several choices, any or all) with facet counts, sorted by `sort` before listing the `limit` matches after the first `offset`.",
   },
   {
     file: "related.ts",
@@ -537,7 +547,7 @@ const sharedModules = [
   },
   {
     file: "word-labels.ts",
-    role: "`WORD_STRATA`, `WORD_PROCESSES`, `POS_GROUPS` and `FREQUENCY_GROUPS` labels and definitions, `posGroupsOf()`, `frequencyOf()` and `isHedged()`. Data-free.",
+    role: "`WORD_STRATA`, `STRATUM_KEYS`, `WORD_PROCESSES`, `POS_GROUPS` and `FREQUENCY_GROUPS` labels and definitions, `posGroupsOf()`, `frequencyOf()` and `isHedged()`. Data-free.",
   },
   {
     file: "meanings.ts",
@@ -591,7 +601,11 @@ const sharedModules = [
   },
   {
     file: "jst.ts",
-    role: "the date in Japan: `JST_OFFSET_MS`, `DAY_MS`, `toJst()`.",
+    role: "the date in Japan: `JST_OFFSET_MS`, `DAY_MS`, `toJst()`, and `isValidIsoDate()`.",
+  },
+  {
+    file: "favicons.ts",
+    role: "The favicon swap for the colour mode, written once as source: the boot script defines it and `app.vue` calls it on a toggle.",
   },
   {
     file: "storage-keys.ts",

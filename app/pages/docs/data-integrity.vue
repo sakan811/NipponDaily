@@ -286,6 +286,11 @@
         sorted.
       </li>
       <li>
+        <strong>The kana guide</strong> (<code>kana-guide.test.ts</code>): each
+        example word and each word a mnemonic glosses equals an entry, and the
+        romaji and the hiragana and katakana pairs are the ones wanakana gives.
+      </li>
+      <li>
         <strong>Every entry</strong> (<code>words.test.ts</code>):
         <ul>
           <li>

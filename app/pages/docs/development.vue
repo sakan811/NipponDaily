@@ -311,6 +311,7 @@ pnpm dev          # http://localhost:3000</code></pre>
       <li>
         <strong>Facts live in code.</strong> Attribution is
         <code>shared/sources.ts</code>, routes are
+        <code>shared/routes.ts</code>, endpoint rules
         <code>shared/endpoints.ts</code>, seasons are
         <code>shared/seasons.ts</code>, the limits are
         <code>shared/limits.ts</code>, the Node range and framework versions are
