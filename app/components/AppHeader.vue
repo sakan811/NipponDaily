@@ -9,7 +9,10 @@
         >
         <span class="hidden sm:flex"
           ><span class="kicker leading-none"
-            >Linguistic Data on JLPT Words</span
+            ><span lang="ja" class="font-serif font-normal tracking-widest"
+              >学業成就</span
+            >
+            · Linguistic Data on JLPT Words</span
           ></span
         >
       </div>

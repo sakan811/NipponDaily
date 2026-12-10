@@ -39,7 +39,7 @@
               ><span class="sr-only">, level</span
               ><span
                 data-testid="today-level"
-                class="ml-2.5 align-middle inline-block border border-primary-500 px-2 py-0.5 font-sans text-xs font-semibold text-primary-600 dark:text-primary-400"
+                class="season-chip ml-2.5 align-middle inline-block border border-primary-500 px-2 py-0.5 font-sans text-xs font-semibold text-primary-600 dark:text-primary-400"
                 >{{ payload.entry.level }}</span
               ></template
             >
@@ -59,7 +59,7 @@
                 :data-testid="`level-${choice.label}`"
                 :aria-current="choice.current ? 'page' : undefined"
                 :class="[
-                  'tap-row inline-flex items-center justify-center min-h-11 sm:min-w-11 px-1 sm:px-2.5 border text-sm font-medium transition-colors',
+                  'tap-row inline-flex items-center justify-center min-h-11 sm:min-w-11 px-1 sm:px-2.5 border text-sm font-medium transition-colors season-chip',
                   choice.current
                     ? 'border-primary-500 bg-primary-500 text-on-primary'
                     : 'border-stone-300 dark:border-stone-700 bg-(--canvas) text-stone-700 dark:text-stone-300 hover:border-primary-500',
@@ -85,11 +85,17 @@
           v-else-if="payload && !loading"
           :to="`/words/${payload.entry.date}`"
           data-testid="today-word"
-          class="today-card group season-box mt-3 grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 no-underline hover:border-primary-500 transition-colors"
+          class="today-card omamori-panel group season-box mt-3 grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 no-underline hover:border-primary-500 transition-colors"
         >
           <div
             class="relative flex flex-col items-center justify-center gap-2 sm:gap-4 px-5 pt-5 pb-3 sm:p-8 text-center"
           >
+            <span
+              lang="ja"
+              aria-hidden="true"
+              class="pointer-events-none select-none absolute top-3.5 left-3.5 font-serif text-xs tracking-[0.25em] text-primary-600/35 dark:text-primary-400/35"
+              >学業成就</span
+            >
             <span
               data-testid="today-term"
               lang="ja"
@@ -289,8 +295,7 @@
           </p>
         </div>
 
-        <!-- Season-shaped tiles (petal / pebble / cut-leaf / ice) — see
-             .season-box in tailwind.css. -->
+        <!-- Omamori-shaped tiles — see .season-box in tailwind.css. -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div
             v-for="(part, idx) in entryParts"
@@ -341,9 +346,9 @@
           disagree — or nobody knows — the entry says so instead of picking a
           winner. The words are the JLPT {{ JLPT_RANGE }} vocabulary, and a
           section with no source behind it says so instead of guessing. The
-          site's colors and shapes follow the seasons — {{ seasonsText }} — and
-          the season button in the header lets you pick your own. Nothing about
-          you is sent or saved on a server.
+          site's colours follow the seasons — {{ seasonsText }} — and the season
+          button in the header lets you pick your own. Nothing about you is sent
+          or saved on a server.
         </p>
       </section>
 
