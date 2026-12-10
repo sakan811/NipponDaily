@@ -20,7 +20,7 @@ export function nodeRangeText(range: string): string {
 }
 
 /** The major version a dependency range starts at (`^4.6.0` is 4). */
-export function majorOf(pkg: PackageFacts, name: string): number {
+function majorOf(pkg: PackageFacts, name: string): number {
   const range = pkg.dependencies?.[name] ?? pkg.devDependencies?.[name];
   const major = Number(range?.match(/\d+/)?.[0]);
   if (!Number.isInteger(major)) throw new Error(`package.json has no ${name}`);

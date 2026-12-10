@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { isValidIsoDate, todayJst } from "~~/shared/words";
+import { isValidIsoDate } from "~~/shared/jst";
+import { todayJst } from "~~/shared/words";
 
 describe("isValidIsoDate", () => {
   it.each(["2026-01-01", "2024-02-29", "2026-12-31"])("accepts %s", (d) => {
