@@ -69,6 +69,9 @@ const itemClasses = (selected: boolean) =>
 
 const pick = (season: SeasonId | null) => {
   chooseSeason(season);
+  // The chosen button is about to leave the page: focus goes back to the
+  // trigger first, so a keyboard or switch user does not start again from the top.
+  container.value?.querySelector<HTMLElement>("button")?.focus();
   isOpen.value = false;
 };
 
