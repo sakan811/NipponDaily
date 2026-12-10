@@ -8,6 +8,7 @@ import {
   PUBLIC_FILE_CACHE_CONTROL,
 } from "./shared/endpoints";
 import { seasonBootScript } from "./shared/seasons";
+import { FAVICON_SWAP_GLOBAL, faviconSwapScript } from "./shared/favicons";
 import { STORAGE_KEYS } from "./shared/storage-keys";
 
 // The site's faces, served from the app itself; no request goes to a third
@@ -70,33 +71,18 @@ export default defineNuxtConfig({
         {
           innerHTML: `(function() {
             ${seasonBootScript(STORAGE_KEYS.seasonChoice)}
+            ${faviconSwapScript()}
             try {
               const theme = localStorage.getItem(${JSON.stringify(STORAGE_KEYS.colorTheme)});
               const isDark = theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
-              const folder = isDark ? 'dark' : 'light';
               if (isDark) {
                 document.documentElement.classList.add('dark');
               } else {
                 document.documentElement.classList.remove('dark');
               }
-              const updateLinkPaths = function() {
-                const links = document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]');
-                for (let i = 0; i < links.length; i++) {
-                  const link = links[i];
-                  const currentHref = link.getAttribute('href');
-                  if (currentHref) {
-                    if (currentHref.indexOf('/favicon-light.ico') === 0 || currentHref.indexOf('/favicon-dark.ico') === 0) {
-                      link.setAttribute('href', isDark ? '/favicon-dark.ico' : '/favicon-light.ico');
-                    } else if (currentHref.indexOf('/light/') === 0) {
-                      link.setAttribute('href', currentHref.replace('/light/', '/' + folder + '/'));
-                    } else if (currentHref.indexOf('/dark/') === 0) {
-                      link.setAttribute('href', currentHref.replace('/dark/', '/' + folder + '/'));
-                    }
-                  }
-                }
-              };
-              updateLinkPaths();
-              document.addEventListener('DOMContentLoaded', updateLinkPaths);
+              const swap = function() { window.${FAVICON_SWAP_GLOBAL}(isDark); };
+              swap();
+              document.addEventListener('DOMContentLoaded', swap);
             } catch (_) {}
           })()`,
           type: "text/javascript",

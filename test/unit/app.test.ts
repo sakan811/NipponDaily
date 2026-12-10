@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { mount } from "@vue/test-utils";
 import App from "~/app/app.vue";
+import { faviconSwapScript } from "~/shared/favicons";
 
 // Mock components
 const NuxtRouteAnnouncerMock = {
@@ -73,6 +74,9 @@ describe("App", () => {
   });
 
   it("updates favicons on mount and document theme mutations", async () => {
+    // The inline boot script defines the swap before the app mounts.
+    new Function(faviconSwapScript())();
+
     // Mount App (initial run: not dark)
     mount(App, { global: { components: globalComponents } });
 
