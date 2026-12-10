@@ -258,7 +258,7 @@
                   v-for="(ex, i) in pair.examples"
                   :key="ex.date"
                   :to="`/words/${ex.date}`"
-                  class="text-primary-600 dark:text-primary-400 hover:underline"
+                  class="text-primary-600 dark:text-primary-400 hover:underline touch:inline-block touch:min-h-6"
                   >{{ ex.term
                   }}<span v-if="i < pair.examples.length - 1"
                     >、</span
@@ -310,7 +310,7 @@
                   v-for="(ex, i) in combo.examples"
                   :key="ex.date"
                   :to="`/words/${ex.date}`"
-                  class="text-primary-600 dark:text-primary-400 hover:underline"
+                  class="text-primary-600 dark:text-primary-400 hover:underline touch:inline-block touch:min-h-6"
                   >{{ ex.term
                   }}<span v-if="i < combo.examples.length - 1"
                     >、</span
@@ -509,7 +509,7 @@
             The mean length of each level's words so far: the beats (morae) in
             the reading and the kanji in the spelling.
           </p>
-          <div class="overflow-x-auto">
+          <div class="overflow-x-auto scroll-cue-x">
             <table
               data-testid="pattern-lengths"
               class="w-full min-w-[34rem] border-collapse border-y-2 border-primary-500 font-sans text-sm tabular-nums"
@@ -671,6 +671,7 @@ import { wordNoun } from "~~/shared/count";
 import { percentText } from "~~/shared/catalogue";
 import { PATTERN_PREVIEW_GROUPS, PATTERN_PREVIEW_ROWS } from "~~/shared/limits";
 import {
+  STRATUM_KEYS,
   STRATUM_UNSTATED,
   WORD_PROCESSES,
   WORD_STRATA,
@@ -692,14 +693,6 @@ usePageSeo({
     "NipponDaily's words counted across the whole set: layers of the vocabulary, JLPT levels, the processes that shaped them and which ones turn up together.",
   path: SECTION_PATHS.patterns,
 });
-
-const STRATUM_KEYS: StratumKey[] = [
-  "wago",
-  "kango",
-  "gairaigo",
-  "hybrid",
-  "unstated",
-];
 
 const layerName = (key: StratumKey): string =>
   key === "unstated"

@@ -25,7 +25,7 @@ import type {
   WordProcess,
   WordStratum,
 } from "~~/types/index";
-import { PITCH_TYPES, moraeOf, pitchTypesOf } from "../app/utils/pitch";
+import { PITCH_TYPES, pitchMoraeOf, pitchTypesOf } from "../app/utils/pitch";
 import type { PitchType } from "../app/utils/pitch";
 import { JLPT_LEVELS } from "./jlpt";
 import { kanjiIn } from "./japanese";
@@ -36,6 +36,7 @@ import {
   PATTERN_MIN_COMBINATION,
 } from "./limits";
 import { PROCESS_IDS, STRATUM_IDS } from "./explore";
+import { STRATUM_KEYS } from "./word-labels";
 import { readingKey } from "./related";
 import { memoByDay } from "./day-memo";
 import { openWords, todayJst } from "./words";
@@ -44,8 +45,6 @@ import { openWords, todayJst } from "./words";
 const PAIR_LIMIT = 10;
 const COMBINATION_LIMIT = 10;
 // Combination sizes and the example limit are in shared/limits.ts.
-
-const STRATUM_KEYS: StratumKey[] = [...STRATUM_IDS, "unstated"];
 
 const stratumKey = (e: WordEntry): StratumKey => e.stratum ?? "unstated";
 
@@ -295,7 +294,7 @@ function lengthsByLevel(open: WordEntry[]): LengthByLevel[] {
     return {
       value,
       words: words.length,
-      meanMorae: mean((e) => moraeOf(e.kana.replace(/[～〜]/g, "")).length),
+      meanMorae: mean((e) => pitchMoraeOf(e.kana).length),
       meanKanji: mean((e) => kanjiIn(e.term).length),
       kanaOnly: words.filter((e) => kanjiIn(e.term).length === 0).length,
     };

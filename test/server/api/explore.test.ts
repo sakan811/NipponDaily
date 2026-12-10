@@ -77,6 +77,44 @@ describe("GET /api/explore", () => {
     expect(thrownBy(() => handler({} as any))?.statusCode).toBe(400);
   });
 
+  it("skips the first offset matches, in the sort order, and still counts every match", async () => {
+    const handler = await getExplore();
+    const dates = (query: Record<string, string>) => {
+      (global as any).getQuery.mockReturnValue(query);
+      return handler({} as any).data.words.map((w: any) => w.date);
+    };
+    (global as any).getQuery.mockReturnValue({ limit: "5" });
+    const first = handler({} as any).data;
+    const shifted = dates({ limit: "5", offset: "3" });
+    expect(shifted).toEqual(dates({ limit: "8" }).slice(3, 8));
+
+    (global as any).getQuery.mockReturnValue({ limit: "5", offset: "3" });
+    const data = handler({} as any).data;
+    expect(data.count).toBe(first.count);
+    expect(data.filters).toEqual({});
+
+    // An empty offset and a zero are the first page.
+    for (const offset of ["", "0"]) {
+      (global as any).getQuery.mockReturnValue({ limit: "5", offset });
+      expect(handler({} as any).data.words).toEqual(first.words);
+    }
+  });
+
+  it("lists nothing past the end, with the count intact, and 400s an offset that is not a count", async () => {
+    const handler = await getExplore();
+    const count = handler({} as any).data.count;
+
+    (global as any).getQuery.mockReturnValue({ offset: String(count) });
+    const past = handler({} as any).data;
+    expect(past.words).toEqual([]);
+    expect(past.count).toBe(count);
+
+    for (const offset of ["-1", "1.5", "many", "1e"]) {
+      (global as any).getQuery.mockReturnValue({ offset });
+      expect(thrownBy(() => handler({} as any))?.statusCode).toBe(400);
+    }
+  });
+
   it("applies the filters it is given", async () => {
     (global as any).getQuery.mockReturnValue({
       level: "N5",

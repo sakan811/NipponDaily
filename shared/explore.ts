@@ -32,6 +32,7 @@ import {
   DEFAULT_EXPLORE_SORT,
   FREQUENCY_IDS,
   POS_GROUP_IDS,
+  STRATUM_KEYS,
   WORD_PROCESSES,
   WORD_STRATA,
   frequencyOf,
@@ -39,10 +40,9 @@ import {
 } from "./word-labels";
 import { openWords, todayJst } from "./words";
 
+export { STRATUM_KEYS };
 export const STRATUM_IDS = Object.keys(WORD_STRATA) as WordStratum[];
 export const PROCESS_IDS = Object.keys(WORD_PROCESSES) as WordProcess[];
-/** The layers Explore offers: the four, then the words with none stated. */
-export const STRATUM_KEYS: StratumKey[] = [...STRATUM_IDS, "unstated"];
 
 /** Lower-case, with katakana folded to hiragana, so ラジオ is found by らじお. */
 export function foldForSearch(text: string): string {
@@ -220,33 +220,56 @@ const SORTS: Record<ExploreSort, (a: WordEntry, b: WordEntry) => number> = {
 /** The open words matching every filter, in the order `filters.sort` gives
  *  (newest first by default), with each facet's counts. The matches are sorted
  *  before `limit` keeps the first that many in `words`; `count` still says how
- *  many matched. `open` is the entries to search: the caller keeps only the
- *  days that have opened. */
+ *  many matched. `offset` skips that many of the sorted matches first, so a
+ *  list can be read in sets. `open` is the entries to search: the caller keeps
+ *  only the days that have opened. */
 export function exploreEntries(
   open: readonly WordEntry[],
   filters: ExploreFilters = {},
   limit: number = Infinity,
+  offset: number = 0,
 ): ExplorePayload {
   const q = searchFor(filters.q ?? "");
   // One pass over the entries answers every count: a facet's pool is the
-  // entries that pass every gate but its own.
-  const rows = open.map((entry) => {
+  // entries that pass every gate but its own. A row failing no gate is a match
+  // and counts toward every facet; a row failing exactly one counts toward
+  // that gate's facet only (if it is one); a row failing more counts nowhere.
+  const matches: WordEntry[] = [];
+  const counts: Record<Facet, Map<string, number>> = {
+    level: new Map(),
+    stratum: new Map(),
+    process: new Map(),
+    pos: new Map(),
+    frequency: new Map(),
+    pitch: new Map(),
+  };
+  const FACETS = Object.keys(counts) as Facet[];
+  const tally = (key: Facet, labels: Labels) => {
+    for (const value of labels[key])
+      counts[key].set(value, (counts[key].get(value) ?? 0) + 1);
+  };
+  for (const entry of open) {
     const labels = labelsOf(entry);
-    return { entry, labels, gates: gatesOf(entry, labels, filters, q) };
-  });
-  const poolWithout = (skip?: Gate) =>
-    rows.filter((r) => GATES.every((g) => g === skip || r.gates[g]));
+    const gates = gatesOf(entry, labels, filters, q);
+    let failed: Gate | undefined;
+    let failures = 0;
+    for (const g of GATES) {
+      if (gates[g]) continue;
+      failed = g;
+      if (++failures > 1) break;
+    }
+    if (failures === 0) {
+      matches.push(entry);
+      for (const key of FACETS) tally(key, labels);
+    } else if (failures === 1 && failed && failed in counts) {
+      tally(failed as Facet, labels);
+    }
+  }
   const facet = <T extends string>(
     values: readonly T[],
     key: Facet,
-  ): FacetCount<T>[] => {
-    const pool = poolWithout(key);
-    return values.map((value) => ({
-      value,
-      count: pool.filter((r) => r.labels[key].includes(value)).length,
-    }));
-  };
-  const matches = poolWithout().map((r) => r.entry);
+  ): FacetCount<T>[] =>
+    values.map((value) => ({ value, count: counts[key].get(value) ?? 0 }));
 
   return {
     filters,
@@ -254,7 +277,7 @@ export function exploreEntries(
     count: matches.length,
     words: [...matches]
       .sort(SORTS[filters.sort ?? DEFAULT_EXPLORE_SORT])
-      .slice(0, limit)
+      .slice(offset, offset + limit)
       .map(summaryOf),
     facets: {
       level: facet<JlptLevel>(JLPT_LEVELS, "level"),
@@ -272,6 +295,7 @@ export function exploreWords(
   filters: ExploreFilters = {},
   today: string = todayJst(),
   limit: number = Infinity,
+  offset: number = 0,
 ): ExplorePayload {
-  return exploreEntries(openWords(today), filters, limit);
+  return exploreEntries(openWords(today), filters, limit, offset);
 }
