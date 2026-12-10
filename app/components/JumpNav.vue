@@ -13,7 +13,7 @@
       ><span
         v-if="j.count !== undefined"
         data-testid="word-jump-count"
-        class="no-underline text-xs"
+        class="ml-1 inline-block text-xs"
         :class="
           j.empty
             ? 'text-stone-600 dark:text-stone-400'
