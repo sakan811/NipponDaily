@@ -128,7 +128,7 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     method: "GET",
     path: ROUTES.explore,
     query:
-      "?q=&level=&stratum=&process=&pos=&frequency=&pitch=&part=&match=&sort=&limit=",
+      "?q=&level=&stratum=&process=&pos=&frequency=&pitch=&part=&match=&sort=&limit=&offset=",
     returns:
       "The open words matching every filter, in the order `sort` gives (" +
       SORT_TEXT +
@@ -138,7 +138,7 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
       EXPLORE_PAGE_SIZE +
       " in that order unless `limit` asks for more, up to " +
       MAX_EXPLORE_LIMIT +
-      " (a whole number from 1 to that maximum). Every filter is optional and an empty value means “no filter”; anything else invalid is a `400`. `level`, `stratum` (which also takes `unstated`), `process`, `pos` (a group such as `verb`), `frequency` (" +
+      " (a whole number from 1 to that maximum). `offset` skips that many of the sorted matches first (a whole number from 0; `count` stays the total), so a long list can be read in sets. Every filter is optional and an empty value means “no filter”; anything else invalid is a `400`. `level`, `stratum` (which also takes `unstated`), `process`, `pos` (a group such as `verb`), `frequency` (" +
       FREQUENCY_TEXT +
       ", from JMdict's priority codes) and `pitch` (" +
       PITCH_TEXT +

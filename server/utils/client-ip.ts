@@ -37,7 +37,7 @@ function normalise(raw: string): string {
   return ip.replace(/^(\d{1,3}(?:\.\d{1,3}){3}):\d+$/, "$1");
 }
 
-export function isPrivateAddress(raw: string): boolean {
+function isPrivateAddress(raw: string): boolean {
   const ip = normalise(raw);
   const v4 = /^(\d{1,3})\.(\d{1,3})\.\d{1,3}\.\d{1,3}$/.exec(ip);
   if (v4) {

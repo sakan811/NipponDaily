@@ -1,7 +1,8 @@
 import type { H3Event } from "h3";
 import { z } from "zod";
 import { badRequest } from "./api-response";
-import { isValidIsoDate, todayJst } from "~~/shared/words";
+import { isValidIsoDate } from "~~/shared/jst";
+import { todayJst } from "~~/shared/words";
 
 /**
  * getQuery(event) as used by the GET endpoints under server/api/ — wrapped
@@ -22,7 +23,7 @@ export function safeGetQuery(event: H3Event): Record<string, unknown> {
 }
 
 /** Turns a failed query parse into the `400` every endpoint answers with. */
-export function rejectQuery(error: unknown): never {
+function rejectQuery(error: unknown): never {
   if (error instanceof z.ZodError) {
     throw badRequest(
       "Invalid query parameters",

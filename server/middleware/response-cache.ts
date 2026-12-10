@@ -87,6 +87,8 @@ export default defineEventHandler((event) => {
     }
   };
   const take = (chunk: unknown, rest: unknown[]) => {
+    // `end(callback)` and `write(callback)` pass the callback first.
+    if (typeof chunk === "function") callbacks.push(chunk as () => void);
     for (const arg of rest)
       if (typeof arg === "function") callbacks.push(arg as () => void);
     if (typeof chunk !== "string" && !(chunk instanceof Uint8Array)) return;
