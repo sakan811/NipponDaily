@@ -86,7 +86,7 @@ export const DOC_CHAPTERS: readonly DocChapter[] = [
     part: "How it is built",
     title: "Colour and shape",
     summary:
-      "The seasonal palettes, named, and the shape language each season gives the UI.",
+      "The seasonal palettes, named, and the gakugyō-jōju omamori shape language shared across the UI.",
   },
   {
     slug: "error-states",
