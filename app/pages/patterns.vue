@@ -1,7 +1,7 @@
 <template>
   <AppShell>
     <div
-      class="relative z-10 container mx-auto page-gutter max-w-5xl py-16 flex-1"
+      class="relative z-10 container mx-auto page-gutter max-w-5xl py-8 sm:py-12 flex-1"
     >
       <PageHero kicker="Patterns" title="What the vocabulary is made of">
         The same entries, counted across words instead of read one at a time:
@@ -258,7 +258,7 @@
                   v-for="(ex, i) in pair.examples"
                   :key="ex.date"
                   :to="`/words/${ex.date}`"
-                  class="text-primary-600 dark:text-primary-400 hover:underline touch:inline-block touch:min-h-6"
+                  class="tap-target touch:inline-flex touch:items-center touch:justify-center text-primary-600 dark:text-primary-400 hover:underline"
                   >{{ ex.term
                   }}<span v-if="i < pair.examples.length - 1"
                     >、</span
@@ -310,7 +310,7 @@
                   v-for="(ex, i) in combo.examples"
                   :key="ex.date"
                   :to="`/words/${ex.date}`"
-                  class="text-primary-600 dark:text-primary-400 hover:underline touch:inline-block touch:min-h-6"
+                  class="tap-target touch:inline-flex touch:items-center touch:justify-center text-primary-600 dark:text-primary-400 hover:underline"
                   >{{ ex.term
                   }}<span v-if="i < combo.examples.length - 1"
                     >、</span
@@ -542,7 +542,7 @@
                   <th scope="row" class="px-4 py-3 text-left font-semibold">
                     <NuxtLink
                       :to="explorePath({ level: [row.value] })"
-                      class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
+                      class="tap-target touch:justify-center underline hover:text-primary-600 dark:hover:text-primary-400"
                       >{{ row.value }}</NuxtLink
                     >
                   </th>
@@ -615,7 +615,7 @@
                   <NuxtLink
                     :to="`/words/${w.date}`"
                     lang="ja"
-                    class="font-serif text-lg text-stone-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400"
+                    class="tap-target touch:inline-flex touch:items-center touch:justify-center font-serif text-lg text-stone-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400"
                     >{{ w.term }}</NuxtLink
                   >
                   <span lang="ja" class="text-stone-600 dark:text-stone-400">{{

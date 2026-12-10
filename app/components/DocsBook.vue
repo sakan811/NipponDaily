@@ -8,7 +8,9 @@
         <DocsContents :current="slug" />
       </details>
       <aside class="hidden lg:block">
-        <div class="sticky top-24">
+        <div
+          class="sticky top-24 -m-1 max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain p-1"
+        >
           <DocsContents :current="slug" />
         </div>
       </aside>
@@ -178,8 +180,11 @@ usePageSeo({
   align-items: baseline;
   gap: 0.75rem;
   margin: 0 0 0.25rem;
-  color: var(--primary-500);
+  /* The 600 and 400 steps of the season's primary: the 500 is a fill, and as
+     12px text it falls short of 4.5:1 on the paper in autumn. */
+  color: var(--primary-600);
 }
+
 .book-chapter-kanji {
   font-family: var(--font-serif);
   font-size: 1.5rem;
@@ -264,9 +269,11 @@ h1 {
 .book-prose :deep(li)::marker {
   color: var(--primary-500);
 }
-/* Prose links only: a button (`UButton`) keeps its own colours. `:where`
-   keeps the specificity, so a link's own dark: colour still wins. */
-.book-prose :deep(a:where(:not(.u-button))) {
+/* Prose links only: a button (`UButton`) keeps its own colours, and so does a
+   link inside an example card (the error states' "Today's word" button, which
+   is text on a solid fill). `:where` keeps the specificity, so a link's own
+   dark: colour still wins. */
+.book-prose :deep(a:where(:not(.u-button, .u-card a))) {
   color: var(--primary-600);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -415,7 +422,10 @@ h1 {
     linear-gradient(90deg, rgb(0 0 0 / 0.35), transparent 2.75rem),
     radial-gradient(circle at 80% 10%, rgb(255 255 255 / 0.02), transparent 45%);
 }
-.dark .book-prose a:where(:not(.u-button)) {
+.dark .book-prose a:where(:not(.u-button, .u-card a)) {
+  color: var(--primary-400);
+}
+.dark .book-chapter {
   color: var(--primary-400);
 }
 .dark .book-prose .note-title {
