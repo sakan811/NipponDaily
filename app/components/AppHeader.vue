@@ -47,7 +47,9 @@
     </template>
 
     <template #right>
-      <div class="flex items-center gap-2 md:gap-3 lg:gap-4">
+      <div
+        class="flex items-center gap-2 max-[15rem]:min-w-0 max-[15rem]:flex-wrap md:gap-3 lg:gap-4"
+      >
         <nav
           aria-label="Main"
           class="hidden md:flex items-center gap-3 lg:gap-4 text-sm font-medium text-stone-600 dark:text-stone-300"
@@ -61,7 +63,7 @@
             >{{ link.label }}</NuxtLink
           >
         </nav>
-        <div class="flex items-center gap-1">
+        <div class="flex items-center gap-1 max-[15rem]:flex-wrap">
           <BgmControl />
           <SeasonButton />
           <UColorModeButton

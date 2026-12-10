@@ -2,6 +2,7 @@ import { toValue, type MaybeRefOrGetter } from "vue";
 import type { DailyWordPayload } from "~~/types/index";
 import { useApiData } from "./useApiData";
 import { ROUTES } from "~~/shared/routes";
+import { isValidIsoDate } from "~~/shared/jst";
 
 /**
  * GET /api/daily-word — the home page's word of the day (no date) and the
@@ -22,7 +23,10 @@ export function useDailyWord(
     label: "daily word",
     failed: "Failed to load the word. Please try again.",
     errors: () => ({
-      400: "That day hasn't arrived yet.",
+      400:
+        toValue(date) && !isValidIsoDate(toValue(date)!)
+          ? "That isn't a real date."
+          : "That day hasn't arrived yet.",
       404: toValue(level)
         ? `There is no ${toValue(level)} word yet.`
         : "There is no word for this day.",

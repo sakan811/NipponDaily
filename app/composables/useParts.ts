@@ -1,21 +1,46 @@
-import { toValue, type MaybeRefOrGetter } from "vue";
+import { computed, toValue, type MaybeRefOrGetter } from "vue";
 import type {
   PartDetail,
+  PartSummary,
   PartsIndexPayload,
   RelatedPayload,
 } from "~~/types/index";
 import { useApiData } from "./useApiData";
 import { ROUTES } from "~~/shared/routes";
+import { isValidIsoDate } from "~~/shared/jst";
+
+/** One part as the page's payload keeps it: `[text, count, ...readings]`. The
+ *  readings are shown only for a part seen more than once, so a part seen once
+ *  carries none. Rows, not objects, keep the server-rendered data
+ *  (`__NUXT_DATA__`) small. */
+type PartRow = [string, number, ...string[]];
 
 /** GET /api/parts — every morpheme shown by an open word. */
 export function usePartsIndex() {
-  const { data, ...rest } = useApiData<PartsIndexPayload>({
+  const { data, ...rest } = useApiData<PartsIndexPayload, PartRow[]>({
     key: "parts-index",
+    transform: ({ parts }) =>
+      parts.map((p): PartRow => [
+        p.text,
+        p.count,
+        ...(p.count > 1 ? p.readings : []),
+      ]),
     path: ROUTES.parts,
     label: "parts index",
     failed: "Failed to load the parts. Please try again.",
   });
-  return { index: data, ...rest };
+  const index = computed<PartsIndexPayload | null>(() =>
+    data.value
+      ? {
+          parts: data.value.map(([text, count, ...readings]): PartSummary => ({
+            text,
+            count,
+            readings,
+          })),
+        }
+      : null,
+  );
+  return { index, ...rest };
 }
 
 /** GET /api/part?text= — one morpheme and every open word that shows it. */
@@ -41,6 +66,7 @@ export function useRelatedWords(date: MaybeRefOrGetter<string>) {
     query: () => ({ date: toValue(date) }),
     label: "related words",
     quiet: true,
+    skip: () => !isValidIsoDate(toValue(date)),
   });
 
   return { related: data };

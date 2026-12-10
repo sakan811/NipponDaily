@@ -12,19 +12,25 @@
           class="w-14 h-14 mx-auto rounded-full bg-error-500/10 dark:bg-error-500/20 text-error-600 dark:text-error-400 flex items-center justify-center"
         >
           <UIcon
-            name="i-heroicons-cloud-arrow-down"
-            class="w-7 h-7 animate-pulse"
+            :name="
+              notFound
+                ? 'i-heroicons-magnifying-glass'
+                : 'i-heroicons-cloud-arrow-down'
+            "
+            class="w-7 h-7"
+            :class="{ 'animate-pulse motion-reduce:animate-none': !notFound }"
             aria-hidden="true"
           />
         </div>
 
         <!-- Header & Explanation -->
         <div class="space-y-1.5">
-          <h2
+          <component
+            :is="`h${headingLevel}`"
             class="text-xl font-serif font-bold text-stone-900 dark:text-white"
           >
-            {{ title }}
-          </h2>
+            {{ notFound ? "Nothing here" : title }}
+          </component>
           <p
             role="alert"
             class="text-xs text-error-600 dark:text-error-400 font-medium bg-error-500/10 dark:bg-error-500/20 px-3 py-1.5 season-chip inline-block break-words max-w-full"
@@ -36,11 +42,31 @@
         <p
           class="text-xs text-stone-600 dark:text-stone-400 leading-relaxed font-sans"
         >
-          {{ detail }}
+          {{
+            notFound
+              ? "There is no such page. Today's word and Explore are good places to look."
+              : detail
+          }}
         </p>
 
+        <div
+          v-if="notFound"
+          class="pt-2 flex flex-wrap justify-center gap-3 font-sans"
+        >
+          <NuxtLink
+            to="/"
+            class="tap-row inline-flex items-center justify-center min-h-11 px-5 border border-primary-500 bg-primary-500 text-on-primary text-sm font-medium"
+            >Today's word</NuxtLink
+          >
+          <NuxtLink
+            :to="SECTION_PATHS.explore"
+            class="tap-row inline-flex items-center justify-center min-h-11 px-5 border border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300 text-sm font-medium hover:border-primary-500"
+            >Explore the words</NuxtLink
+          >
+        </div>
+
         <!-- Retry Action -->
-        <div class="pt-2 flex justify-center gap-3">
+        <div v-else class="pt-2 flex justify-center gap-3">
           <UButton
             color="primary"
             size="md"
@@ -58,16 +84,24 @@
 </template>
 
 <script setup lang="ts">
+import { SECTION_PATHS } from "~~/shared/nav";
+
 withDefaults(
   defineProps<{
     error?: string | null;
     loading?: boolean;
     title?: string;
     detail?: string;
+    /** A 400/404: the page does not exist, so there is nothing to retry. */
+    notFound?: boolean;
+    /** The title's heading level: 1 where the card is the whole page. */
+    headingLevel?: 1 | 2;
   }>(),
   {
     error: null,
     loading: false,
+    notFound: false,
+    headingLevel: 2,
     title: "Unable to Load This Page",
     detail: "The page could not fetch its data. This is usually temporary.",
   },

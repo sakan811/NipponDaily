@@ -61,7 +61,7 @@ const mockRuntimeConfig = vi.fn(() => ({ public: {} }));
 // A working stand-in for Nuxt's useAsyncData: runs the handler straight away
 // (as the browser would), re-runs it when a reactive key changes, and exposes
 // the same data/error/status/refresh surface. No SSR payload is involved.
-const mockUseAsyncData = vi.fn((key: any, handler: any) => {
+const mockUseAsyncData = vi.fn((key: any, handler: any, options?: any) => {
   const data = ref<unknown>(null);
   const error = ref<unknown>(null);
   const status = ref<"idle" | "pending" | "success" | "error">("idle");
@@ -69,7 +69,8 @@ const mockUseAsyncData = vi.fn((key: any, handler: any) => {
     status.value = "pending";
     error.value = null;
     try {
-      data.value = await handler({});
+      const value = await handler({});
+      data.value = options?.transform ? options.transform(value) : value;
       status.value = "success";
     } catch (err) {
       data.value = null;
@@ -93,9 +94,20 @@ const mockUseAsyncData = vi.fn((key: any, handler: any) => {
   };
 });
 
+// A stand-in for Nuxt's useState: one ref per key, kept for the whole test
+// file like the browser keeps it across client navigation, so a page that is
+// mounted again finds what it left. `clearStates` is a fresh load.
+const states = new Map<string, ReturnType<typeof ref>>();
+const mockUseState = vi.fn((key: string, init?: () => unknown) => {
+  if (!states.has(key)) states.set(key, ref(init?.()));
+  return states.get(key)!;
+});
+(global as any).clearStates = () => states.clear();
+
 vi.mock("#app", () => ({
   useRuntimeConfig: mockRuntimeConfig,
   useAsyncData: mockUseAsyncData,
+  useState: mockUseState,
   useSeoMeta: vi.fn(),
   useHead: vi.fn(),
   useRequestURL: vi.fn(() => new URL("https://nippondaily.test/")),

@@ -29,17 +29,14 @@
           <NuxtLink
             :to="partPath(part.text)"
             data-testid="part-link"
-            class="season-box season-card block px-4 py-3"
+            no-prefetch
+            class="season-box season-card index-tile"
           >
             <span class="flex items-baseline justify-between gap-2">
-              <span
-                lang="ja"
-                class="text-3xl font-serif font-bold text-stone-900 dark:text-white"
-                >{{ part.text }}</span
-              >
-              <span class="text-xs text-stone-600 dark:text-stone-400"
-                >{{ part.count }} words</span
-              >
+              <span lang="ja" class="index-glyph text-3xl">{{
+                part.text
+              }}</span>
+              <span class="hint">{{ part.count }} words</span>
             </span>
             <span
               lang="ja"
@@ -52,9 +49,9 @@
         <template #once="{ item: part }">
           <NuxtLink
             :to="partPath(part.text)"
-            data-testid="part-link"
             lang="ja"
-            class="season-chip season-card inline-flex items-center justify-center px-3 py-1 font-serif text-lg tap-target"
+            no-prefetch
+            class="season-chip season-card index-chip text-lg"
             >{{ part.text }}</NuxtLink
           >
         </template>

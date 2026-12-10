@@ -53,8 +53,12 @@ export function explorePath(filters: ExploreFilters): string {
 }
 
 /** The Learn page's flashcards drawn from the words `filters` match, as a link
- *  (`/learn?level=N5`). Explore's filters travel in the same format. */
-export function learnPath(filters: ExploreFilters): string {
-  const query = new URLSearchParams(queryFromFilters(filters)).toString();
+ *  (`/learn?level=N5`). Explore's filters travel in the same format. Set 1 is
+ *  the plain address; a later set is `&set=2`. */
+export function learnPath(filters: ExploreFilters, set = 1): string {
+  const query = new URLSearchParams({
+    ...queryFromFilters(filters),
+    ...(set > 1 ? { set: String(set) } : {}),
+  }).toString();
   return query ? `${SECTION_PATHS.learn}?${query}` : SECTION_PATHS.learn;
 }

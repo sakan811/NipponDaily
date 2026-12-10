@@ -48,7 +48,7 @@ describe("Parts Page (/parts)", () => {
 
     const once = wrapper.find('[data-testid="parts-once"]');
     expect(once.exists()).toBe(true);
-    expect(once.findAll('[data-testid="part-link"]').length).toBeGreaterThan(0);
+    expect(once.findAll("a").length).toBeGreaterThan(0);
     expect(once.text()).toContain("二");
   });
 
@@ -168,7 +168,7 @@ describe("Part Page (/parts/[text])", () => {
     const wrapper = mount(PartPage);
     await flushPromises();
 
-    expect(wrapper.text()).toContain("Unable to Load This Part");
+    expect(wrapper.text()).toContain("Nothing here");
     expect(wrapper.text()).toContain(
       "No word has been taken apart into this part yet.",
     );

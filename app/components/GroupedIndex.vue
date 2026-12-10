@@ -45,7 +45,7 @@
       aria-labelledby="once-heading"
     >
       <h2 id="once-heading" class="section-title">{{ onceTitle }}</h2>
-      <ul :data-testid="onceTestid" class="flex flex-wrap gap-2">
+      <ul :data-testid="onceTestid" class="index-chips">
         <li v-for="item in once" :key="itemKey(item)">
           <slot name="once" :item="item" />
         </li>

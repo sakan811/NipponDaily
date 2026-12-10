@@ -84,6 +84,7 @@ const KEY_ROUTES = [
   "/patterns",
   "/kanji",
   "/kana",
+  "/kana/cards",
   "/learn",
   "/parts",
   "/docs/features",

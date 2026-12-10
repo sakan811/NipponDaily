@@ -22,7 +22,7 @@
         data-testid="word-meaning"
         class="text-xl sm:text-2xl text-stone-800 dark:text-stone-200 font-body-serif"
       >
-        {{ entry.meaning }}
+        <JaText :text="entry.meaning" />
       </p>
 
       <!-- At a glance: each value opens Explore on the words that share it. -->
@@ -74,7 +74,7 @@
           :to="learnPath({ level: [entry.level] })"
           data-testid="word-learn-link"
           class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
-          >Practise words like this one</NuxtLink
+          >Practice words like this one</NuxtLink
         >
       </p>
       <p v-if="common" data-testid="word-common-help" class="hint max-w-3xl">
@@ -234,8 +234,8 @@
                   >)</span
                 >
               </p>
-              <p class="text-xs text-stone-600 dark:text-stone-400">
-                {{ m.meaning }}
+              <p class="text-sm text-stone-600 dark:text-stone-400">
+                <JaText :text="m.meaning" />
               </p>
             </NuxtLink>
           </li>
@@ -578,7 +578,7 @@ import {
   MORA_NOTE,
   PITCH_TYPES,
   fallText,
-  moraeOf,
+  pitchMoraeOf,
   pitchContour,
   pitchType,
   spokenPitch,
@@ -615,7 +615,7 @@ const common = computed(() => frequencyOf(props.entry.priority) === "common");
 
 /** The pitch accent(s) of the word, laid over its own kana. */
 const pitches = computed(() => {
-  const morae = moraeOf(props.entry.kana);
+  const morae = pitchMoraeOf(props.entry.kana);
   return (props.entry.pitch ?? []).map((accent) => {
     const type = pitchType(morae.length, accent);
     return {
@@ -637,7 +637,7 @@ const pitches = computed(() => {
 const disagreement = computed(() => {
   const d = props.entry.pitchDisagreement;
   if (!d) return null;
-  const morae = moraeOf(props.entry.kana);
+  const morae = pitchMoraeOf(props.entry.kana);
   const count = morae.length;
   const say = (accents: number[]) =>
     accents
@@ -761,9 +761,9 @@ const glance = computed(() => {
   return rows;
 });
 
-/** The sections in reading order, each with what it holds for this word, so a
- *  reader sees the shape of the entry before scrolling. Counts are of the
- *  entry's own data. */
+/** The sections that have something in them, in reading order, each with what
+ *  it holds for this word, so a reader sees the shape of the entry before
+ *  scrolling. Counts are of the entry's own data. */
 const jumps = computed(() => {
   const e = props.entry;
   const n = (count: number, one: string, many: string) =>
@@ -805,7 +805,9 @@ const jumps = computed(() => {
     label: "What the labels mean",
     empty: false,
   });
-  return list;
+  // A section with nothing in it stays on the page, with its explanation, but
+  // is not offered as a link.
+  return list.filter((j) => !j.empty);
 });
 
 const fromKanjidic = computed(() =>

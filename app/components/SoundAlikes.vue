@@ -36,7 +36,7 @@
           >
         </p>
         <p class="text-sm text-stone-600 dark:text-stone-400">
-          {{ w.meaning }}
+          <JaText :text="w.meaning" />
         </p>
         <p class="text-sm text-stone-800 dark:text-stone-200">
           <template v-if="w.accents.length">
@@ -67,6 +67,7 @@
 </template>
 
 <script setup lang="ts">
+import JaText from "./JaText.vue";
 import { computed } from "vue";
 import { PITCH_TYPES, markFall, pitchTypesOf } from "../utils/pitch";
 import type { SoundAlike, WordEntry } from "~~/types/index";
