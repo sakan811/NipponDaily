@@ -40,7 +40,7 @@ describe("useSiteTheme", () => {
       at("2026-02-28T20:00:00Z");
       const stop = useSiteTheme().startSeasonCheck();
 
-      expect(season()).toBe("sakura");
+      expect(season()).toBe("spring");
       stop();
     });
 

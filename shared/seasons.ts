@@ -76,13 +76,35 @@ const BASE_DARK_STATES = {
 } satisfies Partial<SeasonPalette>;
 
 export const SEASONS: Record<SeasonId, SeasonPreset> = {
-  sakura: {
-    id: "sakura",
-    label: "Spring (sakura)",
-    glyph: { light: "🌸", dark: "🌸" },
+  spring: {
+    id: "spring",
+    label: "Spring (haru)",
+    glyph: { light: "🌱", dark: "🌿" },
     months: [3, 4, 5],
     motif:
-      "Cherry-blossom rose and sage; petal cards with a scooped notch tip, pill buttons, falling petals.",
+      "Wakakusa young-leaf green and nanohana canola gold; asanoha hemp-leaf brocade weave, drifting spring leaves.",
+    palette: {
+      light: {
+        primary: { name: "Wakakusa Green", hex: "#3d7d3a" },
+        secondary: { name: "Nanohana Gold", hex: "#c89619" },
+        ...BASE_LIGHT_STATES,
+      },
+      dark: {
+        primary: { name: "Wakaba Leaf", hex: "#3aad5f" },
+        secondary: { name: "Nanohana Moon", hex: "#d4a626" },
+        ...BASE_DARK_STATES,
+      },
+    },
+  },
+  sakura: {
+    id: "sakura",
+    label: "Sakura (hanami)",
+    glyph: { light: "🌸", dark: "🌸" },
+    months: [],
+    // Peak hanami (cherry-blossom viewing) fortnight in Japan.
+    window: { month: 4, from: 1, to: 15 },
+    motif:
+      "Cherry-blossom rose and sage; kinran gold-dot brocade weave, falling cherry petals.",
     palette: {
       light: {
         primary: { name: "Deep Rose", hex: "#d2385a" },
@@ -102,7 +124,7 @@ export const SEASONS: Record<SeasonId, SeasonPreset> = {
     glyph: { light: "🎐", dark: "🎆" },
     months: [6, 7, 8],
     motif:
-      "Asagi sea-teal and asagao violet; squircle pebble panels, droplet buttons, wave-edged cards, rising fireflies.",
+      "Asagi sea-teal and asagao violet; seigaiha wave brocade weave, rising bubbles by day and fireflies by night.",
     palette: {
       light: {
         primary: { name: "Asagi Sea-Teal", hex: "#1a7f95" },
@@ -122,7 +144,7 @@ export const SEASONS: Record<SeasonId, SeasonPreset> = {
     glyph: { light: "🍁", dark: "🎑" },
     months: [9, 10, 11],
     motif:
-      "Momiji red-orange and ginkgo gold; bevel-cut leaf cards and tag buttons/badges, falling maple leaves, tsukimi moon at night.",
+      "Momiji red-orange and ginkgo gold; hishi diamond brocade weave, falling maple leaves, tsukimi moon at night.",
     palette: {
       light: {
         primary: { name: "Momiji", hex: "#d26b38" },
@@ -148,7 +170,7 @@ export const SEASONS: Record<SeasonId, SeasonPreset> = {
     // In Japan the decorations come down on the 25th, when New Year's go up.
     window: { month: 12, from: 15, to: 25 },
     motif:
-      "Matsu pine green and akane madder red; frosted round-cornered panels with a ribbon edge, pill buttons and badges like baubles, falling snow with the odd star by night.",
+      "Matsu pine green and akane madder red; snow-and-star brocade weave, falling snow with the odd star by night.",
     palette: {
       light: {
         primary: { name: "Matsu Green", hex: "#1f6b45" },
@@ -168,7 +190,7 @@ export const SEASONS: Record<SeasonId, SeasonPreset> = {
     glyph: { light: "❄️", dark: "❄️" },
     months: [12, 1, 2],
     motif:
-      "Ai indigo and silver wisteria; frosted octagonal panels, hexagonal buttons and badges, falling snow.",
+      "Ai indigo and silver wisteria; snow-flecked brocade weave, falling snow.",
     palette: {
       light: {
         primary: { name: "Ai Indigo", hex: "#34568f" },
@@ -186,6 +208,7 @@ export const SEASONS: Record<SeasonId, SeasonPreset> = {
 
 /** Implemented presets, in calendar order starting from spring. */
 export const SEASON_IDS = [
+  "spring",
   "sakura",
   "summer",
   "autumn",

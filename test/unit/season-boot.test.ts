@@ -48,11 +48,27 @@ describe("the pre-paint season script", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-02-28T15:00:00Z")); // 1 March, 00:00 JST
     run();
-    expect(season()).toBe("sakura");
+    expect(season()).toBe("spring");
 
     vi.setSystemTime(new Date("2026-02-28T14:59:59Z")); // still 28 Feb in Japan
     run();
     expect(season()).toBe("winter");
+  });
+
+  it("sets sakura only in its April window, spring around it", () => {
+    vi.useFakeTimers();
+    for (const [iso, expected] of [
+      ["2026-03-15T00:00:00Z", "spring"],
+      ["2026-03-31T14:59:59Z", "spring"], // 23:59 on 31 March in Japan
+      ["2026-03-31T15:00:00Z", "sakura"], // 00:00 on 1 April in Japan
+      ["2026-04-15T14:59:59Z", "sakura"], // 23:59 on 15 April in Japan
+      ["2026-04-15T15:00:00Z", "spring"], // 00:00 on 16 April in Japan
+      ["2026-05-20T00:00:00Z", "spring"],
+    ] as const) {
+      vi.setSystemTime(new Date(iso));
+      run();
+      expect(season(), iso).toBe(expected);
+    }
   });
 
   it("sets christmas only in its December window, winter around it", () => {

@@ -58,7 +58,7 @@ describe("the share card", () => {
     expect(cardSeason("2025-07-31").id).toBe("summer");
     expect(cardSeason("2025-12-01").id).toBe("winter");
     expect(cardSeason("2025-12-15").id).toBe("christmas");
-    expect(cardSeason("2025-03-01").id).toBe("sakura");
+    expect(cardSeason("2025-03-01").id).toBe("spring");
     const style = ogCard({ ...entry, date: "2026-10-01" }).props.style!;
     expect(String(style.borderLeft)).toContain("#d26b38");
   });

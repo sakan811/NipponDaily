@@ -337,13 +337,81 @@
    combination. Only neutral (canvas backgrounds, body text, borders) stays
    constant across seasons: it's the shared reading surface, not part of a
    season's identity. sakura IS the base palette (:root / .dark above), so it
-   needs no block of its own; summer/christmas/winter define only primary/secondary
-   (+ on-colors) and inherit the base success/warning/error, which stay
-   distinct from their cool hues. The names + 500 values of every season are
-   mirrored in shared/seasons.ts (docs page) and checked against this file by
-   test/unit/seasons-css-sync.test.ts. Every season also carries its own
-   SHAPE language (card/button/badge silhouettes, motifs, dividers,
-   backdrop) — see "Seasonal shape language" further down this file. */
+   needs no block of its own; spring/summer/christmas/winter define only
+   primary/secondary (+ on-colors) and inherit the base success/warning/error,
+   which stay distinct from their hues. The names + 500 values of every season
+   are mirrored in shared/seasons.ts (docs page) and checked against this file
+   by test/unit/seasons-css-sync.test.ts. All seasons share the unified
+   gakugyō-jōju omamori (学業成就) shape language below — each season re-dresses
+   its palette, brocade weave, cord colour and ambient layer. */
+[data-season="spring"] {
+  /* Wakakusa (young-grass) green — fresh spring meadow, warmer and lighter
+     than Christmas's evergreen matsu pine */
+  --primary-50: #f3faf2;
+  --primary-100: #e2f4e0;
+  --primary-200: #c5e8c2;
+  --primary-300: #99d494;
+  --primary-400: #68b563;
+  --primary-500: #3d7d3a;
+  --primary-600: #2f662d;
+  --primary-700: #245022;
+  --primary-800: #1b3d1a;
+  --primary-900: #132c12;
+  --primary-950: #0a190a;
+
+  /* Nanohana (canola blossom) gold — the classic Japanese spring pairing with
+     wakakusa young grass */
+  --secondary-50: #fefcf0;
+  --secondary-100: #fcf5cf;
+  --secondary-200: #f7e89e;
+  --secondary-300: #efd364;
+  --secondary-400: #e3b936;
+  --secondary-500: #c89619;
+  --secondary-600: #87630d;
+  --secondary-700: #70510a;
+  --secondary-800: #563d08;
+  --secondary-900: #3e2b05;
+  --secondary-950: #241802;
+
+  /* Inherits :root's success/warning/error. White on wakakusa ~5.0:1,
+     Bark Brown on nanohana ~6.3:1. */
+  --on-primary: #ffffff;
+  --on-secondary: #2e231c;
+}
+
+[data-season="spring"].dark {
+  /* Wakaba (young leaf) green under spring night */
+  --primary-50: #eefbf1;
+  --primary-100: #d6f5de;
+  --primary-200: #b0eabf;
+  --primary-300: #7fd999;
+  --primary-400: #54c777;
+  --primary-500: #3aad5f;
+  --primary-600: #2b8c4a;
+  --primary-700: #216e3a;
+  --primary-800: #17512a;
+  --primary-900: #0f381c;
+  --primary-950: #071e0e;
+
+  /* Nanohana moon gold */
+  --secondary-50: #fefcf0;
+  --secondary-100: #fcf5cf;
+  --secondary-200: #f8e9a0;
+  --secondary-300: #f2d86e;
+  --secondary-400: #e8c342;
+  --secondary-500: #d4a626;
+  --secondary-600: #ad8319;
+  --secondary-700: #856312;
+  --secondary-800: #61470c;
+  --secondary-900: #423007;
+  --secondary-950: #241a03;
+
+  /* Inherits .dark's success/warning/error. Midnight Slate on both 500s
+     (~7.0:1 and ~8.6:1). */
+  --on-primary: #0b0e14;
+  --on-secondary: #0b0e14;
+}
+
 [data-season="autumn"] {
   /* Momiji (Japanese maple) red-orange */
   --primary-50: #fff8f5;
@@ -707,129 +775,46 @@
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Seasonal shape language
+   Gakugyō-jōju omamori (学業成就 御守) shape language
    ─────────────────────────────────────────────────────────────────────────
-   A season is more than a palette: the same data-season attribute that
-   swaps colours also swaps the SHAPE of the UI. Every silhouette the shared
-   components draw — card/panel/button/badge corners, card shadow, the card's
-   corner motif, dividers, the page backdrop pattern and the kicker bullet —
-   reads from the --shape-* / --motif-* tokens below, and each
-   [data-season] block re-points those tokens. Components never branch on
-   season themselves (UCard/UPageCard/UButton/UBadge use
-   rounded-(--shape-*) etc.), so adding a season means adding one token block
-   here plus its palette above — nothing in Vue changes.
+   Every component across the app shares one unified theme — the Japanese
+   gakugyō-jōju omamori (academic-achievement amulet) — while the active
+   season supplies the palette, brocade weave, cord colour and ambient layer:
 
-     spring (sakura) — petals: generous round corners with one tight "stem"
-                       corner, pill buttons, blossom motif
-     summer          — water: wave-edged cards, fan-shaped badges, droplet
-                       bullets, rippled backdrop
-     autumn          — leaves: leaf-cut asymmetric corners, tag badges,
-                       diamond bullets, maple-leaf motif
-     christmas       — baubles: frosted round-cornered panels with a ribbon
-                       edge, pill buttons and badges, round bullets, star motif
-     winter          — ice: crisp, frosted, double-ruled panels, hexagonal
-                       snow-crystal badges and bullets, snowflake motif
+     cards & panels — top-chamfered omamori pouch silhouette, woven brocade
+                      top trim, stitched inner border and agemaki crest
+     buttons        — chamfered fuda (talisman tag) silhouette
+     badges         — chamfered shrine-seal tag
+     bullets        — agemaki diamond knot (45deg)
+     dividers       — kumihimo braided cord with a centred agemaki knot
+
+   Browsers without CSS corner-shape fall back cleanly to the rounded
+   --shape-* radii below; nothing breaks.
    ───────────────────────────────────────────────────────────────────────── */
 :root {
-  --motif-blossom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cpath transform='rotate(0)' d='M0 -9 C-13 -17 -17 -36 -7 -46 L0 -39 L7 -46 C17 -36 13 -17 0 -9Z'/%3E%3Cpath transform='rotate(72)' d='M0 -9 C-13 -17 -17 -36 -7 -46 L0 -39 L7 -46 C17 -36 13 -17 0 -9Z'/%3E%3Cpath transform='rotate(144)' d='M0 -9 C-13 -17 -17 -36 -7 -46 L0 -39 L7 -46 C17 -36 13 -17 0 -9Z'/%3E%3Cpath transform='rotate(216)' d='M0 -9 C-13 -17 -17 -36 -7 -46 L0 -39 L7 -46 C17 -36 13 -17 0 -9Z'/%3E%3Cpath transform='rotate(288)' d='M0 -9 C-13 -17 -17 -36 -7 -46 L0 -39 L7 -46 C17 -36 13 -17 0 -9Z'/%3E%3Ccircle r='7'/%3E%3C/svg%3E");
-  --motif-leaf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cpolygon points='20.9,-3.3 25.5,-1.8 31.9,2.8 24.8,6.2 20.0,6.9 13.6,6.3 10.2,6.1 11.6,8.5 12.7,12.7 8.5,11.6 6.1,10.2 0.0,8.0 -6.1,10.2 -8.5,11.6 -12.7,12.7 -11.6,8.5 -10.2,6.1 -13.6,6.3 -20.0,6.9 -24.8,6.2 -31.9,2.8 -25.5,-1.8 -20.9,-3.3 -14.3,-4.5 -24.9,-12.2 -28.8,-17.3 -32.2,-27.0 -22.0,-25.4 -16.3,-22.4 -6.3,-13.6 -7.3,-29.5 -5.8,-36.3 -0.0,-46.0 5.8,-36.3 7.3,-29.5 6.3,-13.6 16.3,-22.4 22.0,-25.4 32.2,-27.0 28.8,-17.3 24.9,-12.2 14.3,-4.5'/%3E%3Cpath d='M0 0 L4 44' stroke='black' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
-  --motif-snow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'%3E%3Cg transform='rotate(0)'%3E%3Cpath d='M0 0V-44M0 -28L-10 -38M0 -28L10 -38M0 -14L-8 -22M0 -14L8 -22'/%3E%3C/g%3E%3Cg transform='rotate(60)'%3E%3Cpath d='M0 0V-44M0 -28L-10 -38M0 -28L10 -38M0 -14L-8 -22M0 -14L8 -22'/%3E%3C/g%3E%3Cg transform='rotate(120)'%3E%3Cpath d='M0 0V-44M0 -28L-10 -38M0 -28L10 -38M0 -14L-8 -22M0 -14L8 -22'/%3E%3C/g%3E%3Cg transform='rotate(180)'%3E%3Cpath d='M0 0V-44M0 -28L-10 -38M0 -28L10 -38M0 -14L-8 -22M0 -14L8 -22'/%3E%3C/g%3E%3Cg transform='rotate(240)'%3E%3Cpath d='M0 0V-44M0 -28L-10 -38M0 -28L10 -38M0 -14L-8 -22M0 -14L8 -22'/%3E%3C/g%3E%3Cg transform='rotate(300)'%3E%3Cpath d='M0 0V-44M0 -28L-10 -38M0 -28L10 -38M0 -14L-8 -22M0 -14L8 -22'/%3E%3C/g%3E%3C/svg%3E");
-  --motif-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cpath d='M0 -46 C4 -14 14 -4 46 0 C14 4 4 14 0 46 C-4 14 -14 4 -46 0 C-14 -4 -4 -14 0 -46Z'/%3E%3Ccircle r='6' transform='translate(30 -30)'/%3E%3Ccircle r='4' transform='translate(-32 30)'/%3E%3C/svg%3E");
-  --motif-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 8'%3E%3Cpath d='M0 4 Q6 0.5 12 4 T24 4' fill='none' stroke='black' stroke-width='1.8'/%3E%3C/svg%3E");
+  /* Agemaki (総角) knot — the braided bow tied at the top of an omamori */
+  --motif-knot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100' fill='none' stroke='black' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 -34 L16 -14 L0 6 L-16 -14 Z'/%3E%3Cpath d='M-14 -14 C-38 -24 -42 6 -16 4 C-4 3 0 -4 0 -14'/%3E%3Cpath d='M14 -14 C38 -24 42 6 16 4 C4 3 0 -4 0 -14'/%3E%3Cpath d='M-8 6 L-18 38 M8 6 L18 38'/%3E%3C/svg%3E");
+  /* Omamori pouch crest — subtle chamfered charm silhouette with knot */
+  --motif-omamori: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100' fill='none' stroke='black' stroke-width='4.5' stroke-linejoin='round'%3E%3Cpath d='M-12 -30 C-18 -44 18 -44 12 -30'/%3E%3Cpath d='M0 -30 L-10 -20 L0 -10 L10 -20 Z' fill='black' stroke='none'/%3E%3Cpath d='M-18 -14 L18 -14 L30 -2 L30 42 L-30 42 L-30 -2 Z'/%3E%3Cpath d='M-13 -8 L13 -8 L22 1 L22 35 L-22 35 L-22 1 Z' stroke-dasharray='4 4' stroke-width='2.5'/%3E%3C/svg%3E");
   --motif-ripple: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 24' fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M0 6 Q6 2 12 6 T24 6 T36 6 T48 6M-12 18 Q-6 14 0 18 T12 18 T24 18 T36 18 T48 18'/%3E%3C/svg%3E");
 
-  /* Spring / sakura — also the un-seasoned default */
-  --shape-card: 1.75rem 1.75rem 1.75rem 0.5rem;
-  --shape-panel: 1.25rem 1.25rem 1.25rem 0.375rem;
-  --shape-button: 9999px;
-  --shape-badge: 9999px;
-  --shape-bullet: 9999px;
-  --shape-bullet-rotate: 0deg;
-  --shape-badge-clip: none;
-  --shape-card-shadow:
-    0 1px 3px color-mix(in srgb, var(--primary-500) 8%, transparent),
-    0 14px 32px -18px color-mix(in srgb, var(--primary-500) 40%, transparent);
-  --shape-card-ring: 0 0 #0000;
-  --motif-card: var(--motif-blossom);
-  --motif-card-size: 3.5rem;
-  --motif-card-rotate: -12deg;
-  --motif-divider: var(--motif-blossom);
-}
-
-[data-season="summer"] {
-  --shape-card: 1.25rem 1.25rem 0.625rem 0.625rem;
+  /* Unified gakugyō-jōju omamori tokens (fallback radii without corner-shape) */
+  --shape-card: 1.35rem 1.35rem 0.625rem 0.625rem;
   --shape-panel: 1rem 1rem 0.5rem 0.5rem;
-  --shape-button: 0.875rem;
-  --shape-badge: 1em 1em 0.3em 0.3em;
-  /* rotated half-rounded square = a water droplet */
-  --shape-bullet: 50% 0 50% 50%;
-  --shape-bullet-rotate: -45deg;
-  --motif-card: none;
-  --motif-divider: none;
-}
-
-[data-season="autumn"] {
-  --shape-card: 0.25rem 1.75rem 0.25rem 1.75rem;
-  --shape-panel: 0.25rem 1.25rem 0.25rem 1.25rem;
-  --shape-button: 0.25rem 0.875rem 0.25rem 0.875rem;
-  --shape-badge: 0.25rem;
+  --shape-button: 0.5rem;
+  --shape-badge: 0.375rem;
   --shape-bullet: 2px;
   --shape-bullet-rotate: 45deg;
-  --motif-card: var(--motif-leaf);
-  --motif-card-size: 3.75rem;
-  --motif-card-rotate: 18deg;
-  --motif-divider: var(--motif-leaf);
-}
+  --shape-badge-clip: none;
+  --shape-card-shadow:
+    0 1px 3px color-mix(in srgb, var(--primary-500) 10%, transparent),
+    0 14px 30px -18px color-mix(in srgb, var(--primary-500) 36%, transparent);
+  --shape-card-ring: inset 0 3px 0 var(--primary-500);
+  --motif-card: var(--motif-omamori);
+  --motif-card-size: 3.5rem;
+  --motif-card-rotate: 6deg;
+  --motif-divider: var(--motif-knot);
 
-[data-season="winter"] {
-  --shape-card: 0.5rem;
-  --shape-panel: 0.375rem;
-  --shape-button: 0.3rem;
-  --shape-badge: 0;
-  --shape-bullet: 0;
-  --shape-bullet-rotate: 0deg;
-  /* flat-topped hexagon — a snow crystal / kikkō tortoiseshell cell */
-  --shape-badge-clip: polygon(
-    0.55em 0,
-    calc(100% - 0.55em) 0,
-    100% 50%,
-    calc(100% - 0.55em) 100%,
-    0.55em 100%,
-    0 50%
-  );
-  --motif-card: var(--motif-snow);
-  --motif-card-size: 3.25rem;
-  --motif-card-rotate: 0deg;
-  --motif-divider: var(--motif-snow);
-}
-
-[data-season="christmas"] {
-  --shape-card: 1.25rem;
-  --shape-panel: 1rem;
-  --shape-button: 9999px;
-  --shape-badge: 9999px;
-  --shape-bullet: 9999px;
-  --shape-bullet-rotate: 0deg;
-  --motif-card: var(--motif-star);
-  --motif-card-size: 3.25rem;
-  --motif-card-rotate: 12deg;
-  --motif-divider: var(--motif-star);
-}
-
-/* ── True silhouettes (corner-shape) ──────────────────────────────────────
-   Border radius alone only softens a rectangle. Where the browser supports
-   CSS corner-shape, each season swaps in a real silhouette — and borders,
-   shadows, focus rings and overflow clipping all follow it:
-
-     spring  — petals: soft round corners with one scooped "notch" tip
-     summer  — sea glass & water: squircle pebble panels, droplet buttons
-     autumn  — cut leaves / tags: two diagonally cut (bevel) corners
-     christmas — baubles: round-cornered panels, ribbon-edged cards, pills
-     winter  — ice crystals: bevelled octagon panels, hexagon buttons/badges
-
-   Browsers without corner-shape keep the rounded --shape-* radii above, so
-   nothing breaks — it just looks like the pre-silhouette design. */
-:root {
   --corner-card: round;
   --corner-panel: round;
   --corner-button: round;
@@ -838,71 +823,20 @@
 
 @supports (corner-shape: bevel) {
   :root {
-    --shape-card: 2rem 1.25rem 2rem 2rem;
-    --corner-card: round scoop round round;
-    --shape-panel: 1.4rem 0.9rem 1.4rem 1.4rem;
-    --corner-panel: round scoop round round;
-  }
-
-  [data-season="summer"] {
-    --shape-card: 2.5rem;
-    --corner-card: squircle;
-    --shape-panel: 1.75rem;
-    --corner-panel: squircle;
-    /* a water droplet: three full curves and one tight tip */
-    --shape-button: 9999px 9999px 9999px 0.35rem;
-    --corner-button: round;
-  }
-
-  [data-season="autumn"] {
-    --shape-card: 0 1.75rem 0 1.75rem;
-    --corner-card: bevel;
-    --shape-panel: 0 1.1rem 0 1.1rem;
-    --corner-panel: bevel;
-    --shape-button: 0 0.8rem 0 0.8rem;
+    /* True omamori pouch silhouette: top-chamfered shoulders, soft bottom */
+    --shape-card: 1.5rem 1.5rem 0.625rem 0.625rem;
+    --corner-card: bevel bevel round round;
+    --shape-panel: 1.125rem 1.125rem 0.5rem 0.5rem;
+    --corner-panel: bevel bevel round round;
+    /* Chamfered fuda (talisman tag) buttons & shrine-seal badges */
+    --shape-button: 0.55rem;
     --corner-button: bevel;
-    /* a luggage / tanzaku tag pointing left */
-    --shape-badge: 9999px 0.2em 0.2em 9999px;
+    --shape-badge: 0.4rem;
     --corner-badge: bevel;
-  }
-
-  [data-season="christmas"] {
-    --shape-card: 1.5rem;
-    --corner-card: round;
-    --shape-panel: 1.1rem;
-    --corner-panel: round;
-    --corner-button: round;
-    --corner-badge: round;
-  }
-
-  [data-season="winter"] {
-    --shape-card: 1.1rem;
-    --corner-card: bevel;
-    --shape-panel: 0.75rem;
-    --corner-panel: bevel;
-    --shape-button: 9999px;
-    --corner-button: bevel;
-    --shape-badge: 9999px;
-    --corner-badge: bevel;
-    --shape-badge-clip: none;
-  }
-
-  /* Hexagon buttons need room for the angled ends (icon-only buttons,
-     which have no label <span>, keep their compact padding). */
-  [data-season="winter"] .u-button:has(> span) {
-    padding-inline: 1.6em;
-  }
-
-  [data-season="autumn"] .u-badge {
-    padding-left: 0.95em;
-  }
-
-  [data-season="winter"] .u-badge {
-    padding-inline: 0.95em;
   }
 }
 
-/* Reusable season-shaped surfaces for boxes that aren't UCard/UButton:
+/* Reusable omamori-shaped surfaces for boxes that aren't UCard/UButton:
    docs callouts, notes, inputs, sample panels. */
 .season-box {
   border-radius: var(--shape-panel);
@@ -915,24 +849,45 @@
 }
 
 .u-page-card {
+  position: relative;
   corner-shape: var(--corner-panel);
+  box-shadow:
+    inset 0 2px 0 color-mix(in srgb, var(--primary-500) 35%, transparent),
+    0 1px 2px color-mix(in srgb, var(--primary-500) 6%, transparent);
 }
 
-/* ── Cards ─────────────────────────────────────────────────────────────── */
+.u-page-card:hover {
+  box-shadow:
+    inset 0 3px 0 var(--primary-500),
+    0 10px 24px -16px color-mix(in srgb, var(--primary-500) 38%, transparent);
+}
+
+/* ── Omamori cards & study panels ──────────────────────────────────────── */
 .u-card {
   position: relative;
   corner-shape: var(--corner-card);
   box-shadow: var(--shape-card-ring), var(--shape-card-shadow);
 }
 
-/* Keep card content above the corner motif. */
+/* Keep card content above the stitched frame and corner crest. */
 .u-card > * {
   position: relative;
   z-index: 1;
 }
 
-/* Corner motif: blossom / leaf / snowflake, ghosted in the season's primary.
-   Sits inside the card's padding box so no overflow clipping is needed. */
+/* Delicate embroidered stitch frame inside every omamori card */
+.u-card::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: inherit;
+  corner-shape: inherit;
+  border: 1px dashed color-mix(in srgb, var(--primary-500) 20%, transparent);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Corner crest: ghosted omamori charm silhouette in the season's primary. */
 .u-card::after {
   content: "";
   position: absolute;
@@ -941,80 +896,66 @@
   width: var(--motif-card-size, 3.5rem);
   height: var(--motif-card-size, 3.5rem);
   background-color: var(--primary-500);
-  opacity: 0.1;
+  opacity: 0.08;
   pointer-events: none;
+  z-index: 0;
   transform: rotate(var(--motif-card-rotate, 0deg));
   mask: var(--motif-card) center / contain no-repeat;
 }
 
-/* Summer swaps the corner motif for a wave-line "waterline" along the
-   card's bottom edge. */
-[data-season="summer"] .u-card::after {
-  top: auto;
-  bottom: 0.5rem;
-  left: 1.5rem;
-  right: 1.5rem;
-  width: auto;
-  height: 8px;
-  transform: none;
-  opacity: 0.35;
-  background-image: linear-gradient(
-    to right,
-    var(--primary-500),
-    var(--secondary-500)
-  );
-  mask: var(--motif-wave) 0 0 / 24px 8px repeat-x;
-}
-
 .dark .u-card {
   --shape-card-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.3),
-    0 14px 32px -16px color-mix(in srgb, var(--primary-500) 30%, #000);
+    0 1px 3px rgba(0, 0, 0, 0.35),
+    0 14px 32px -16px color-mix(in srgb, var(--primary-500) 32%, #000);
 }
 
-/* Winter and Christmas cards are a near-opaque frosted surface over the snowy backdrop, with
-   an inner frost line like a double-ruled yukimi shoji frame. */
-[data-season="christmas"] .u-card,
-[data-season="winter"] .u-card {
-  --card-surface: rgb(255 255 255 / 0.86);
-  --shape-card-ring:
-    inset 0 0 0 4px var(--card-surface),
-    inset 0 0 0 5px color-mix(in srgb, var(--primary-500) 22%, transparent);
-  background-color: var(--card-surface);
+/* Study-charm panel (used for flashcards and featured omamori surfaces):
+   woven brocade top trim + delicate stitched inner frame. */
+.omamori-panel {
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shape-card-shadow);
 }
 
-[data-season="christmas"].dark .u-card,
-[data-season="winter"].dark .u-card {
-  --card-surface: rgb(21 26 36 / 0.82);
+.omamori-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: var(--charm-weave), var(--charm-brocade);
+  pointer-events: none;
+  z-index: 2;
 }
 
-/* Christmas adds a gift-ribbon edge along the card's top. */
-[data-season="christmas"] .u-card {
-  --shape-card-ring:
-    inset 0 3px 0 var(--secondary-500), inset 0 0 0 4px var(--card-surface),
-    inset 0 0 0 5px color-mix(in srgb, var(--primary-500) 25%, transparent);
+.omamori-panel::after {
+  content: "";
+  position: absolute;
+  inset: 8px 6px 6px;
+  border-radius: var(--shape-panel);
+  corner-shape: var(--corner-panel);
+  border: 1px dashed color-mix(in srgb, var(--primary-500) 22%, transparent);
+  pointer-events: none;
+  z-index: 0;
 }
 
-/* Autumn's leaf-cut shadow leans warm, like light through maple. */
-[data-season="autumn"] .u-card {
-  --shape-card-shadow:
-    0 1px 3px rgba(120, 55, 10, 0.1), 0 14px 30px -16px rgba(178, 82, 20, 0.35);
-}
-
-[data-season="autumn"].dark .u-card {
-  --shape-card-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.35), 0 14px 32px -16px rgba(179, 90, 25, 0.45);
+.omamori-panel > * {
+  position: relative;
+  z-index: 1;
 }
 
 /* ── Buttons & badges ─────────────────────────────────────────────────── */
 .u-button.shadow-sm {
-  box-shadow: 0 2px 5px -1px
-    color-mix(in srgb, var(--primary-500) 30%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 2px 5px -1px color-mix(in srgb, var(--primary-500) 30%, transparent);
 }
 
 .u-button.shadow-sm:hover {
-  box-shadow: 0 8px 18px -6px
-    color-mix(in srgb, var(--primary-500) 55%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 8px 18px -6px color-mix(in srgb, var(--primary-500) 55%, transparent);
 }
 
 .u-button {
@@ -1024,20 +965,7 @@
 .u-badge {
   corner-shape: var(--corner-badge);
   clip-path: var(--shape-badge-clip);
-}
-
-[data-season="autumn"] .u-badge {
-  letter-spacing: 0.07em;
-}
-
-/* Fallback for browsers without corner-shape: the hexagon is a clip-path,
-   which cuts the side borders, so winter badges get extra side padding and
-   drop the (clipped) border. (Christmas badges are plain pills, no clip.) */
-@supports not (corner-shape: bevel) {
-  [data-season="winter"] .u-badge {
-    padding-inline: 0.85em;
-    border-color: transparent;
-  }
+  letter-spacing: 0.06em;
 }
 
 /* ── Page backdrop ────────────────────────────────────────────────────── */
@@ -1055,6 +983,22 @@
   background-size: 24px 24px;
   opacity: 0.6;
   mask: var(--backdrop-fade);
+}
+
+[data-season="spring"] .season-backdrop {
+  background-image:
+    repeating-linear-gradient(
+      60deg,
+      color-mix(in srgb, var(--primary-500) 7%, transparent) 0 1px,
+      transparent 1px 28px
+    ),
+    repeating-linear-gradient(
+      -60deg,
+      color-mix(in srgb, var(--primary-500) 7%, transparent) 0 1px,
+      transparent 1px 28px
+    );
+  background-size: auto;
+  opacity: 0.85;
 }
 
 [data-season="summer"] .season-backdrop {
@@ -1200,6 +1144,10 @@
    mode: momiji leaves by day, susuki (pampas grass) ears at night. */
 [data-season] .seasonal-effects .seasonal-particle {
   display: block;
+}
+
+[data-season="spring"] .seasonal-effects .seasonal-particle::before {
+  content: "🍃";
 }
 
 [data-season="sakura"] .seasonal-effects .seasonal-particle::before {
@@ -1626,28 +1574,27 @@ body {
   }
 }
 
-/* Divider — a soft brush-stroke rule with the season's motif knotted into
-   its centre (blossom / leaf / snowflake). Summer replaces the stroke with
-   a wave line; winter and Christmas with a dotted line of falling snow. Kept the
-   historical class name (rule-double) so every call site picks this up. */
+/* Divider — a kumihimo braided cord rule with the omamori agemaki knot tied
+   at its centre, coloured in the active season's primary and secondary hues.
+   Kept the historical class name (rule-double) so every call site picks this up. */
 .rule-double {
   position: relative;
   height: 3px;
   border: 0;
   border-radius: 9999px;
-  /* transparent gap in the middle leaves room for the motif */
+  /* transparent gap in the middle leaves room for the agemaki knot */
   background: linear-gradient(
     to right,
     transparent,
-    var(--primary-500) 15%,
-    var(--primary-500) calc(50% - 13px),
-    transparent calc(50% - 12px),
-    transparent calc(50% + 12px),
-    var(--primary-500) calc(50% + 13px),
-    var(--primary-500) 85%,
+    var(--primary-500) 14%,
+    var(--secondary-500) calc(50% - 14px),
+    transparent calc(50% - 13px),
+    transparent calc(50% + 13px),
+    var(--secondary-500) calc(50% + 14px),
+    var(--primary-500) 86%,
     transparent
   );
-  opacity: 0.55;
+  opacity: 0.65;
 }
 
 .rule-double::after {
@@ -1655,88 +1602,25 @@ body {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   translate: -50% -50%;
   background-color: var(--primary-500);
   mask: var(--motif-divider) center / contain no-repeat;
-}
-
-[data-season="summer"] .rule-double::after {
-  display: none;
-}
-
-/* Autumn's divider runs momiji red into ginkgo gold instead of holding one
-   flat hue — the same red/gold pairing koyo (autumn foliage viewing) is
-   known for. */
-[data-season="autumn"] .rule-double {
-  background: linear-gradient(
-    to right,
-    transparent,
-    var(--primary-500) 12%,
-    var(--secondary-500) calc(50% - 13px),
-    transparent calc(50% - 12px),
-    transparent calc(50% + 12px),
-    var(--secondary-500) calc(50% + 13px),
-    var(--primary-500) 88%,
-    transparent
-  );
-  opacity: 0.7;
-}
-
-[data-season="autumn"] .rule-double::after {
-  background-color: var(--secondary-500);
-}
-
-[data-season="summer"] .rule-double {
-  height: 8px;
-  border-radius: 0;
-  background: linear-gradient(
-    to right,
-    var(--primary-500),
-    var(--secondary-500)
-  );
-  mask:
-    var(--motif-wave) 0 0 / 24px 8px repeat-x,
-    linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
-  mask-composite: intersect;
-  opacity: 0.6;
-}
-
-/* Winter's dotted snow line lives on ::before (with its own fade/gap mask)
-   so the snowflake on ::after isn't clipped to the 4px-tall rule. */
-[data-season="christmas"] .rule-double,
-[data-season="winter"] .rule-double {
-  height: 4px;
-  border-radius: 0;
-  background: none;
-  opacity: 0.6;
-}
-
-[data-season="christmas"] .rule-double::before,
-[data-season="winter"] .rule-double::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle, var(--primary-500) 1.5px, transparent 2px)
-    0 0 / 10px 4px repeat-x;
-  mask: linear-gradient(
-    to right,
-    transparent,
-    #000 15%,
-    #000 calc(50% - 13px),
-    transparent calc(50% - 12px),
-    transparent calc(50% + 12px),
-    #000 calc(50% + 13px),
-    #000 85%,
-    transparent
-  );
 }
 
 /* Small season-matched glyph, CSS-driven off [data-season] the same way
    SeasonalEffects.vue's particle layer is — no JS season-branching needed. */
 .season-glyph::before {
   content: "";
+}
+
+[data-season="spring"] .season-glyph::before {
+  content: "🌱";
+}
+
+[data-season="spring"].dark .season-glyph::before {
+  content: "🌿";
 }
 
 [data-season="sakura"] .season-glyph::before {
@@ -1816,6 +1700,22 @@ body {
   --charm-face: #161b24;
   --ema-wood: #33271d;
   --ema-grain: rgb(0 0 0 / 0.14);
+}
+
+[data-season="spring"] {
+  --charm-cord: var(--secondary-400);
+  /* asanoha-inspired spring diagonal weave — young leaf & canola gold */
+  --charm-weave:
+    repeating-linear-gradient(
+      60deg,
+      rgb(255 245 190 / 0.35) 0 1px,
+      transparent 1px 7px
+    ),
+    repeating-linear-gradient(
+      -60deg,
+      rgb(255 245 190 / 0.35) 0 1px,
+      transparent 1px 7px
+    );
 }
 
 [data-season="summer"] {

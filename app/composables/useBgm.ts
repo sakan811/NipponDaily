@@ -10,6 +10,7 @@ import { useSiteTheme } from "./useSiteTheme";
  * never changes how loud the music is.
  */
 export const BGM_TRACKS: Record<SeasonId, string> = {
+  spring: "/audio/sakura-bgm.mp3",
   sakura: "/audio/sakura-bgm.mp3",
   summer: "/audio/summer-bgm.mp3",
   autumn: "/audio/autumn-bgm.mp3",
