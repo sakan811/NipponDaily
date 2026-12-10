@@ -11,7 +11,7 @@ test("an At my level link shows a word of that level and writes the URL", async 
   await expect(page).toHaveURL(/[?&]level=N5/);
   await expect(page.getByTestId("level-N5")).toHaveAttribute(
     "aria-current",
-    "true",
+    "page",
   );
   await expect(page.getByTestId("today-word")).toContainText("N5");
 
