@@ -1,14 +1,25 @@
 import { test, expect, hydrated } from "./fixtures";
 
-/** Unfolds one filter group, as a visitor would (one is open at a time). */
-const openGroup = (page: import("@playwright/test").Page, key: string) =>
-  page.getByTestId(`facet-tab-${key}`).click();
+/** Unfolds one filter group, as a visitor would (one is open at a time). On a
+ *  phone the groups themselves start folded behind one "Filters" button. */
+const openGroup = async (
+  page: import("@playwright/test").Page,
+  key: string,
+) => {
+  const toggle = page.getByTestId("filter-toggle");
+  if (
+    (await toggle.isVisible()) &&
+    (await toggle.getAttribute("aria-expanded")) === "false"
+  )
+    await toggle.click();
+  await page.getByTestId(`facet-tab-${key}`).click();
+};
 
 /** The shown count, or NaN while a new filter loads ("Finding the words…"),
  *  so `expect.poll` keeps waiting instead of throwing. */
 const count = async (page: import("@playwright/test").Page) => {
   const text = await page.getByTestId("explore-count").textContent();
-  return Number(/^\s*(\d+) of/.exec(text ?? "")?.[1] ?? Number.NaN);
+  return Number(/^\s*(\d+) words?/.exec(text ?? "")?.[1] ?? Number.NaN);
 };
 
 test("a level chip narrows the list, writes the URL, and Clear undoes it", async ({
@@ -218,4 +229,53 @@ test("the sort orders the list, writes the URL, and newest leaves it out", async
 
   await page.getByTestId("explore-sort").selectOption("newest");
   await expect(page).not.toHaveURL(/sort=/);
+});
+
+test("a search lists the best match first, and sort=newest still works from a shared link", async ({
+  page,
+}) => {
+  await page.goto("/explore?q=water");
+  await hydrated(page);
+  await expect(page.getByTestId("explore-sort")).toHaveValue("relevance");
+  await expect(page.getByTestId("explore-word").first()).toContainText("水");
+
+  await page.goto("/explore?q=water&sort=newest");
+  await hydrated(page);
+  await expect(page.getByTestId("explore-sort")).toHaveValue("newest");
+  await expect(page.getByTestId("explore-word").first()).not.toContainText(
+    /^水\n/,
+  );
+});
+
+test("Back from a word returns to the same results, as long as they were", async ({
+  page,
+}) => {
+  await openExplore(page);
+  await page.getByTestId("explore-more").click();
+  const words = page.getByTestId("explore-word");
+  await expect.poll(() => words.count()).toBeGreaterThan(100);
+  const shown = await words.count();
+  const card = words.nth(shown - 5);
+  await card.scrollIntoViewIfNeeded();
+  const y = await page.evaluate(() => Math.round(window.scrollY));
+
+  await card.click();
+  await expect(page).toHaveURL(/\/words\//);
+  await page.goBack();
+  await expect.poll(() => words.count()).toBe(shown);
+  await expect
+    .poll(() => page.evaluate(() => Math.round(window.scrollY)))
+    .toBeGreaterThan(y - 50);
+});
+
+test("a word opened from filtered results leads back to those results", async ({
+  page,
+}) => {
+  await page.goto("/explore?level=N5");
+  await hydrated(page);
+  await page.getByTestId("explore-word").first().click();
+  await expect(page).toHaveURL(/\/words\//);
+  await expect(
+    page.getByRole("link", { name: "Explore the words" }),
+  ).toHaveAttribute("href", "/explore?level=N5");
 });

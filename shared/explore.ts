@@ -23,48 +23,41 @@ import type {
   WordStratum,
   WordSummary,
 } from "~~/types/index";
-import { isRomaji, toHiragana } from "wanakana";
 import { katakanaToHiragana } from "./japanese";
+import { foldForSearch, searchFor, type Search } from "./search-text";
 import { pitchTypesOf } from "../app/utils/pitch";
 import { PITCH_KEY_IDS } from "./explore-query";
 import { JLPT_LEVELS } from "./jlpt";
 import {
-  DEFAULT_EXPLORE_SORT,
   FREQUENCY_IDS,
   POS_GROUP_IDS,
   STRATUM_KEYS,
   WORD_PROCESSES,
   WORD_STRATA,
+  effectiveSort,
   frequencyOf,
   posGroupsOf,
 } from "./word-labels";
 import { openWords, todayJst } from "./words";
 
-export { STRATUM_KEYS };
+export { STRATUM_KEYS, foldForSearch, searchFor };
+export type { Search };
 export const STRATUM_IDS = Object.keys(WORD_STRATA) as WordStratum[];
 export const PROCESS_IDS = Object.keys(WORD_PROCESSES) as WordProcess[];
 
-/** Lower-case, with katakana folded to hiragana, so ラジオ is found by らじお. */
-export function foldForSearch(text: string): string {
-  return katakanaToHiragana(text.normalize("NFKC").toLowerCase()).trim();
+/** What the reader typed as a whole, and, when it has several words (split on
+ *  any space, full-width included), each word as a search of its own. An entry
+ *  matches when the whole text is in it, or when every word is somewhere in it,
+ *  so "水 道" finds 水道 and "water well" still finds "water well". */
+export interface Query {
+  whole: Search;
+  words: Search[];
 }
 
-/** What a search looks for: the folded text, and, when the text is romaji
- *  (`taberu`), the kana it reads as (`たべる`), which is matched against the
- *  reading only, so a romaji search finds a word by how it is read without
- *  matching kana inside an English meaning. */
-export interface Search {
-  text: string;
-  reading?: string;
-}
-
-export function searchFor(raw: string): Search {
-  const text = foldForSearch(raw);
-  if (!text || !isRomaji(text)) return { text };
-  const reading = toHiragana(text);
-  // Only a reading that came out as kana whole is a reading: `x` or `tea.`
-  // leaves letters or marks behind, and then only the text itself is searched.
-  return /^[\p{sc=Hiragana}ー]+$/u.test(reading) ? { text, reading } : { text };
+export function queryFor(raw: string): Query {
+  const whole = searchFor(raw);
+  const parts = whole.text.split(/\s+/).filter(Boolean);
+  return { whole, words: parts.length > 1 ? parts.map(searchFor) : [] };
 }
 
 /** The folded term, reading and meaning of one entry. Entries are immutable
@@ -93,6 +86,23 @@ const foldedFieldsOf = memoOnEntry<FoldedFields>((e) => ({
   kana: foldForSearch(e.kana),
   meaning: foldForSearch(e.meaning),
 }));
+
+/** The folded senses of an entry's meaning, which JMdict-style glosses list
+ *  separated by commas or semicolons. */
+const sensesOf = memoOnEntry<string[]>((e) =>
+  e.meaning
+    .split(/[,;]/)
+    .map(foldForSearch)
+    .filter(Boolean)
+    // A verb's gloss is "to go": typing "go" names it whole too.
+    .flatMap((s) => (s.startsWith("to ") ? [s, s.slice(3)] : [s])),
+);
+
+/** The meaning as words, each with a space before it, so " eat" is found at the
+ *  start of a word and not inside "death". */
+const meaningWordsOf = memoOnEntry<string>(
+  (e) => ` ${foldForSearch(e.meaning).replace(/[^\p{L}\p{N}]+/gu, " ")}`,
+);
 
 const summaryOf = (e: WordEntry): WordSummary => ({
   date: e.date,
@@ -155,14 +165,36 @@ const satisfies = (
     : chosen.some((c) => have.includes(c)));
 
 /** Whether the folded text, or the reading a romaji search reads as, is in the entry. */
-function textMatches(e: WordEntry, q: Search): boolean {
-  if (!q.text) return true;
+function fieldMatches(e: WordEntry, q: Search): boolean {
   const folded = foldedFieldsOf(e);
   return (
     [folded.term, folded.kana, folded.meaning].some((h) =>
       h.includes(q.text),
     ) ||
     (q.reading !== undefined && folded.kana.includes(q.reading))
+  );
+}
+
+/** Whether one word of several is in the entry. A Latin one must start a word of
+ *  the meaning: "to eat" is not "conception to death". Japanese has no spaces to
+ *  start a word at, so it may be anywhere, as in a search of one word. */
+function wordMatches(e: WordEntry, q: Search): boolean {
+  if (!/^[a-z]/.test(q.text)) return fieldMatches(e, q);
+  const { term, kana } = foldedFieldsOf(e);
+  return (
+    term.includes(q.text) ||
+    kana.includes(q.text) ||
+    meaningWordsOf(e).includes(` ${q.text}`) ||
+    (q.reading !== undefined && kana.includes(q.reading))
+  );
+}
+
+/** Whether the entry holds the whole text, or every word of it. */
+function textMatches(e: WordEntry, q: Query): boolean {
+  if (!q.whole.text) return true;
+  return (
+    fieldMatches(e, q.whole) ||
+    (q.words.length > 0 && q.words.every((w) => wordMatches(e, w)))
   );
 }
 
@@ -173,7 +205,7 @@ function gatesOf(
   e: WordEntry,
   labels: Labels,
   f: ExploreFilters,
-  q: Search,
+  q: Query,
 ): Record<Gate, boolean> {
   const match = f.match ?? "any";
   return {
@@ -205,9 +237,82 @@ const byDateAsc = (a: WordEntry, b: WordEntry): number =>
 /** The reading in hiragana, converted once per entry for the reading sort. */
 const hiraganaKanaOf = memoOnEntry<string>((e) => katakanaToHiragana(e.kana));
 
+/** How well a search fits an entry, 0 the best: the text is the whole spelling,
+ *  reading or one whole sense (0); starts one of them (1); is a whole word of
+ *  the meaning (2); is somewhere inside (3). A romaji search is also read as
+ *  kana against the reading. Nothing but the entry's own fields is consulted. */
+function fitOf(e: WordEntry, s: Search): number {
+  const f = foldedFieldsOf(e);
+  const needles = [s.text, ...(s.reading ? [s.reading] : [])];
+  const t = s.text;
+  if (
+    f.term === t ||
+    f.kana === t ||
+    (s.reading !== undefined && f.kana === s.reading) ||
+    sensesOf(e).includes(t)
+  )
+    return 0;
+  if (
+    needles.some((n) => f.term.startsWith(n) || f.kana.startsWith(n)) ||
+    f.meaning.startsWith(t)
+  )
+    return 1;
+  if (
+    new RegExp(
+      `(^|[^\\p{L}\\p{N}])${escapeRegExp(t)}($|[^\\p{L}\\p{N}])`,
+      "u",
+    ).test(f.meaning)
+  )
+    return 2;
+  return 3;
+}
+
+const escapeRegExp = (s: string): string =>
+  s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** The fit of an entry that matched `q`: the whole text's, or, when only its
+ *  words matched one by one, the worst of theirs after every whole-text fit. */
+function relevanceOf(e: WordEntry, q: Query): number {
+  if (fieldMatches(e, q.whole)) return fitOf(e, q.whole);
+  return 4 + Math.max(...q.words.map((w) => fitOf(e, w)));
+}
+
+/** JMdict's frequency band (nf01 the most used, nf48 the least), 49 when none. */
+const bandOf = memoOnEntry<number>((e) => {
+  const bands = (e.priority ?? [])
+    .map((p) => /^nf(\d+)$/.exec(p))
+    .filter((m): m is RegExpExecArray => m !== null)
+    .map((m) => Number(m[1]));
+  return bands.length ? Math.min(...bands) : 49;
+});
+
+const COMMONNESS: Record<FrequencyGroup, number> = {
+  common: 0,
+  less: 1,
+  unlisted: 2,
+};
+
+/** Within a fit: the commoner word, then the easier level, then the oldest. */
+const byCommonness = (a: WordEntry, b: WordEntry): number =>
+  COMMONNESS[frequencyOf(a.priority)] - COMMONNESS[frequencyOf(b.priority)] ||
+  bandOf(a) - bandOf(b) ||
+  JLPT_LEVELS.indexOf(a.level) - JLPT_LEVELS.indexOf(b.level) ||
+  byDateAsc(a, b);
+
+/** The matches best fit first. Each fit is worked out once, not per comparison. */
+function byRelevance(matches: readonly WordEntry[], q: Query): WordEntry[] {
+  const fit = new Map(matches.map((e) => [e, relevanceOf(e, q)]));
+  return [...matches].sort(
+    (a, b) => fit.get(a)! - fit.get(b)! || byCommonness(a, b),
+  );
+}
+
 /** The order each sort puts the matches in. "Newest" and "oldest" go by date;
  *  the others break their ties by date, oldest first. */
-const SORTS: Record<ExploreSort, (a: WordEntry, b: WordEntry) => number> = {
+const SORTS: Record<
+  Exclude<ExploreSort, "relevance">,
+  (a: WordEntry, b: WordEntry) => number
+> = {
   newest: (a, b) => b.date.localeCompare(a.date) || byText(a, b),
   oldest: byDateAsc,
   easiest: (a, b) =>
@@ -217,8 +322,23 @@ const SORTS: Record<ExploreSort, (a: WordEntry, b: WordEntry) => number> = {
     JA.compare(hiraganaKanaOf(a), hiraganaKanaOf(b)) || byDateAsc(a, b),
 };
 
+/** The matches in the order the filters ask for; "best match" needs the text,
+ *  so it falls back to newest first when there is none. */
+function ordered(
+  matches: readonly WordEntry[],
+  filters: ExploreFilters,
+  q: Query,
+): WordEntry[] {
+  const sort = effectiveSort(filters);
+  if (sort === "relevance")
+    return q.whole.text
+      ? byRelevance(matches, q)
+      : [...matches].sort(SORTS.newest);
+  return [...matches].sort(SORTS[sort]);
+}
+
 /** The open words matching every filter, in the order `filters.sort` gives
- *  (newest first by default), with each facet's counts. The matches are sorted
+ *  (best match when there is search text, else newest first), with each facet's counts. The matches are sorted
  *  before `limit` keeps the first that many in `words`; `count` still says how
  *  many matched. `offset` skips that many of the sorted matches first, so a
  *  list can be read in sets. `open` is the entries to search: the caller keeps
@@ -229,7 +349,7 @@ export function exploreEntries(
   limit: number = Infinity,
   offset: number = 0,
 ): ExplorePayload {
-  const q = searchFor(filters.q ?? "");
+  const q = queryFor(filters.q ?? "");
   // One pass over the entries answers every count: a facet's pool is the
   // entries that pass every gate but its own. A row failing no gate is a match
   // and counts toward every facet; a row failing exactly one counts toward
@@ -275,8 +395,7 @@ export function exploreEntries(
     filters,
     total: open.length,
     count: matches.length,
-    words: [...matches]
-      .sort(SORTS[filters.sort ?? DEFAULT_EXPLORE_SORT])
+    words: ordered(matches, filters, q)
       .slice(offset, offset + limit)
       .map(summaryOf),
     facets: {

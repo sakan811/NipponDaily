@@ -53,4 +53,74 @@ describe("WordFilters", () => {
       .findAll('[data-testid="facet-process"] button')
       .forEach((button) => expect(button.attributes("title")).toBeUndefined());
   });
+
+  it("reads each count as words, and styles it with utilities so dark mode applies", () => {
+    const wrapper = mountFilters();
+    const count = wrapper.find('[data-testid="facet-process"] button span');
+    expect(wrapper.find('[data-testid="facet-process"] button').text()).toMatch(
+      /\d+ words$/,
+    );
+    expect(wrapper.find('[data-testid="facet-level"] button').text()).toMatch(
+      /4 words$/,
+    );
+    expect(count.exists()).toBe(true);
+    expect(
+      wrapper.find('[data-testid="facet-process"] .tabular-nums').classes(),
+    ).toContain("dark:text-stone-400");
+  });
+
+  it("puts each group's panel directly after its own button", () => {
+    const wrapper = mountFilters();
+    const row = wrapper.find('[data-testid="facet-tabs"]').element;
+    const kids = [...row.children];
+    const tab = kids.findIndex(
+      (el) => el.getAttribute("data-testid") === "facet-tab-process",
+    );
+    expect(kids[tab + 1]!.id).toBe("facet-panel-process");
+  });
+
+  it("closes the open group on Escape and returns focus to its button", async () => {
+    const wrapper = mount(WordFilters, {
+      props: { modelValue: {}, facets, startOpen: true },
+      attachTo: document.body,
+    });
+    const tab = wrapper.find('[data-testid="facet-tab-process"]');
+    await tab.trigger("click");
+    expect(tab.attributes("aria-expanded")).toBe("true");
+
+    await wrapper
+      .find('[data-testid="facet-process"] button')
+      .trigger("keydown", { key: "Escape" });
+    await wrapper.vm.$nextTick();
+    expect(tab.attributes("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(tab.element);
+    wrapper.unmount();
+  });
+
+  it("shows each active filter as a chip, and offers best match only with text", () => {
+    const wrapper = mountFilters({ q: "water", level: ["N5"] });
+    const chips = wrapper.find('[data-testid="active-filters"]');
+    expect(chips.text()).toContain("“water”");
+    expect(chips.text()).toContain("N5");
+    expect(
+      wrapper
+        .findAll('[data-testid="explore-sort"] option')
+        .map((o) => o.text()),
+    ).toContain("Best match");
+    const plain = mountFilters({ level: ["N5"] });
+    expect(
+      plain.findAll('[data-testid="explore-sort"] option').map((o) => o.text()),
+    ).not.toContain("Best match");
+  });
+
+  it("moves focus to the search after Clear filters", async () => {
+    const wrapper = mount(WordFilters, {
+      props: { modelValue: { q: "water" }, facets },
+      attachTo: document.body,
+    });
+    await wrapper.find('[data-testid="explore-clear"]').trigger("click");
+    await wrapper.vm.$nextTick();
+    expect(document.activeElement?.id).toBe("word-filter-q");
+    wrapper.unmount();
+  });
 });

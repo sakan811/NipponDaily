@@ -233,6 +233,11 @@ export const EXPLORE_SORTS: Record<
   ExploreSort,
   { label: string; description: string }
 > = {
+  relevance: {
+    label: "Best match",
+    description:
+      "The words that spell, read or mean exactly what you typed first, then the ones that begin with it, then the ones that contain it; the more common, then the easier, word first within each.",
+  },
   newest: {
     label: "Newest first",
     description: "The word that opened most recently comes first.",
@@ -255,8 +260,35 @@ export const EXPLORE_SORTS: Record<
 
 export const EXPLORE_SORT_IDS = Object.keys(EXPLORE_SORTS) as ExploreSort[];
 
-/** The order Explore uses when the URL names none. It is never written into a URL. */
+/** The order Explore uses when the URL names none and there is no search text.
+ *  It is never written into a URL. */
 export const DEFAULT_EXPLORE_SORT: ExploreSort = "newest";
+
+/** The order used when the URL names none: best match for a search, else newest. */
+export const defaultSortFor = (hasText: boolean): ExploreSort =>
+  hasText ? "relevance" : DEFAULT_EXPLORE_SORT;
+
+/** The order a set of filters lists in. */
+export const effectiveSort = (f: {
+  q?: string;
+  sort?: ExploreSort;
+}): ExploreSort => f.sort ?? defaultSortFor(!!f.q);
+
+/** The orders on offer: "Best match" only when there is text to match. */
+export const sortIdsFor = (hasText: boolean): ExploreSort[] =>
+  hasText
+    ? EXPLORE_SORT_IDS
+    : EXPLORE_SORT_IDS.filter((id) => id !== "relevance");
+
+/** A sort as the filters keep it: dropped when it is the default for this
+ *  text, or "best match" with no text to match. */
+export const keptSort = (
+  q: string | undefined,
+  sort: ExploreSort | undefined,
+): ExploreSort | undefined =>
+  sort && sort !== defaultSortFor(!!q) && (sort !== "relevance" || q)
+    ? sort
+    : undefined;
 
 /** The kanji index's group for a kanji KANJIDIC2 gives no school grade. */
 export const KANJI_UNGRADED_LABEL = "No school grade in KANJIDIC2";

@@ -52,3 +52,30 @@ export function usePatterns() {
   });
   return { patterns: data, ...rest };
 }
+
+/** Whether the router must leave the scroll alone on arriving at Explore: a
+ *  Back to a scrolled list, which the page puts back itself once the cards are
+ *  on screen (restoring it sooner would clamp to a list that is still short). */
+export const keepsScroll = (): boolean =>
+  typeof history !== "undefined" &&
+  ((history.state as { explore?: { y?: number } } | null)?.explore?.y ?? 0) > 0;
+
+/**
+ * The Explore address a reader left for a word, so the word page's way back
+ * leads to those results instead of plain /explore. Held in memory only, in the
+ * browser: the server never sets it, so a shared link or a first server render
+ * gets the plain address, and a reload forgets it.
+ */
+let leftExplore: string | null = null;
+
+export const rememberExplorePath = (path: string): void => {
+  if (typeof window !== "undefined") leftExplore = path;
+};
+
+/** The remembered address, once: a later visit that did not come from Explore
+ *  finds nothing. */
+export const takeExplorePath = (): string | null => {
+  const path = leftExplore;
+  leftExplore = null;
+  return path;
+};

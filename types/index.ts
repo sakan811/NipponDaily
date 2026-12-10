@@ -339,7 +339,8 @@ export type PitchKey = PitchType | "unstated";
 export type ExploreMatch = "any" | "all";
 
 /** The order Explore lists its matches in (see EXPLORE_SORTS in shared/word-labels.ts). */
-export type ExploreSort = "newest" | "oldest" | "easiest" | "reading";
+export type ExploreSort =
+  "relevance" | "newest" | "oldest" | "easiest" | "reading";
 
 /** The filters GET /api/explore accepts. Every one is optional; different
  *  filters narrow together, and several choices within one filter combine
@@ -361,7 +362,8 @@ export interface ExploreFilters {
   part?: string;
   /** Defaults to "any". */
   match?: ExploreMatch;
-  /** The order of the matches; not a filter. Defaults to "newest", which is
+  /** The order of the matches; not a filter. The default is "relevance" when
+   *  there is search text and "newest" when there is none; the default is
    *  never kept here. */
   sort?: ExploreSort;
 }
