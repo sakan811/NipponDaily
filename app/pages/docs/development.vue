@@ -239,6 +239,122 @@ pnpm dev          # http://localhost:3000</code></pre>
       </li>
     </ul>
 
+    <h2 id="visual-and-reader-testing">Visual, UX and real-user testing</h2>
+    <p>
+      Unit tests and a clean build prove nothing crashed; they do not prove the
+      app looks right or feels natural to use. Any visual, theme or UX change is
+      verified in a real browser in two stages: an automated visual sweep and a
+      real-user (“reader”) walkthrough.
+    </p>
+    <h3>1. Automated visual and UX sweep (<code>pnpm visual</code>)</h3>
+    <p>
+      <code>scripts/visual-test.mjs</code> serves the built app and drives
+      Playwright's Chromium across phone, narrow-phone and desktop viewports in
+      light and dark modes (add <code>--full</code> for tablet and every season
+      preset, <code>--quick</code> for a fast loop while editing, or
+      <code>--compare DIR</code> to diff screenshots against an earlier run).
+      Output is written to <code>--out</code> outside the repository, never
+      committed.
+    </p>
+    <ul>
+      <li>
+        <strong>Measured checks</strong>
+        (<code>scripts/lib/visual-audit.mjs</code>): horizontal overflow,
+        stacked header bars, overlapping or unlabelled controls, WCAG AA
+        contrast, touch-target size, visible keyboard focus rings, layout shift,
+        console errors and requests leaving the app.
+      </li>
+      <li>
+        <strong>Scripted playtests</strong>
+        (<code>scripts/lib/visual-flows.mjs</code>): end-to-end flows covering
+        section navigation, phone menu, today's word, front-page search, Explore
+        search/sort/clear/empty states, season and colour-mode pickers, music
+        controls, 404s and failed API states.
+      </li>
+      <li>
+        <strong>Visual inspection:</strong> open the generated contact sheets
+        and per-flow screenshots and inspect typography, alignment, omamori card
+        framing, seasonal palettes and dark mode directly before calling a
+        change done.
+      </li>
+    </ul>
+    <h3>2. Real-user (“reader”) testing</h3>
+    <p>
+      Use the built app with a concrete goal through the UI only — tap, click,
+      type, <code>Tab</code>, <code>Enter</code>, <code>Escape</code> and
+      browser Back — jumping straight to a URL only for the entry page or a
+      shared link. Run across four reader profiles:
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Reader</th>
+            <th>Environment</th>
+            <th>Goals</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Beginner</td>
+            <td>Phone and narrowest phone (320px)</td>
+            <td>
+              Understand the front page, read today's word, search “water”,
+              browse kana and flip ten flashcards
+            </td>
+          </tr>
+          <tr>
+            <td>Word nerd</td>
+            <td>Laptop, narrow to wide</td>
+            <td>
+              Combine Explore filters, share and reload the URL, open a word and
+              return via Back, inspect a kanji and its parts
+            </td>
+          </tr>
+          <tr>
+            <td>Access</td>
+            <td>Keyboard, screen reader, zoom</td>
+            <td>
+              Operate every menu, filter, picker and card by keyboard; check
+              larger text, forced colours and
+              <code>prefers-reduced-motion</code>
+            </td>
+          </tr>
+          <tr>
+            <td>Slow network</td>
+            <td>Throttled mobile network and CPU</td>
+            <td>
+              Check first paint, layout shift, typing responsiveness and page
+              transitions
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li>
+        <strong>Questions at every step:</strong> is what the reader came for on
+        the first screen? What caused hesitation? Did Back, reload or a shared
+        link lose state or filters? Does every label stay accurate on short,
+        long and data-poor words?
+      </li>
+      <li>
+        <strong>Seasonal and mode sweep:</strong> inspect both light and dark
+        modes across multiple seasons (including <code>spring</code> and
+        <code>sakura</code> separately) to confirm the omamori shapes stay
+        consistent while each seasonal palette, brocade weave and ambient layer
+        reads cleanly.
+      </li>
+      <li>
+        <strong>Triage and regression lock:</strong> record each finding with a
+        measurement (rank, pixel offset, keystrokes) and severity —
+        <strong>P1</strong> blocks or misleads, <strong>P2</strong> friction,
+        <strong>P3</strong> polish — reproduce it twice, fix it, re-measure on
+        the rebuilt app and add a regression playtest to
+        <code>scripts/lib/visual-flows.mjs</code> so it cannot return.
+      </li>
+    </ul>
+
     <h2 id="releases">Releases</h2>
     <p>
       A release is a git tag on <code>main</code> plus a GitHub Release; the tag

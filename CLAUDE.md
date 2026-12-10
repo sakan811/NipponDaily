@@ -20,17 +20,20 @@ word or refreshing sources.
   test, which builds the app and requests every route, so it does prove the app
   builds; run `pnpm build` on its own only to see its output.
 - **See it, play it.** Test visual and feature changes in a real browser, not
-  by reading code or unit tests alone. Run `pnpm visual` (`--quick` while
-  working, the default run before reporting done, `--full` for seasons): it
-  screenshots every page at phone, narrow and desktop widths in both colour
-  modes, plays the main flows and measures overflow, stacking, contrast, touch
-  size and console errors. Then open the contact sheets it lists and look; fix
-  what looks wrong before reporting done. Output goes to the scratchpad via
-  `--out`, never the repo.
+  by reading code or unit tests alone (canonical method:
+  `app/pages/docs/development.vue#visual-and-reader-testing`). Run `pnpm visual`
+  (`--quick` while working, the default run before reporting done, `--full` for
+  all seasons including `spring` and `sakura`): it screenshots every page at
+  phone, narrow and desktop widths in both colour modes, plays the main flows
+  and measures overflow, stacking, contrast, touch size and console errors. Then
+  open the contact sheets it lists and look; fix what looks wrong before
+  reporting done. Output goes to the scratchpad via `--out`, never the repo.
 - **Use it like a real reader.** `pnpm visual` proves nothing is broken, not that
   the app is good to use: it passed clean while the exact word sat far down its
-  own search results. For any UX, visual or feature work, also do the reader
-  test below, before choosing what to change and again on the finished build.
+  own search results. For any UX, visual or feature work, also run the real-user
+  reader test documented in
+  `app/pages/docs/development.vue#visual-and-reader-testing` (summarised below),
+  before choosing what to change and again on the finished build.
 - **Never hand-edit generated data**: `data/words/`, `data/reference/`. Fix the
   source or the parser and regenerate (see the Adding and fixing words chapter).
 - **Nothing under `app/` imports the modules listed in `shared/server-only.ts`
@@ -61,6 +64,9 @@ word or refreshing sources.
   reading, meaning, level, layer, morpheme split or etymology.
 
 ## Reader test
+
+Full method and checklist live in
+`app/pages/docs/development.vue#visual-and-reader-testing`. Quick summary:
 
 Use the built app with a goal, in a real browser, through the UI only: tap,
 click, type, Tab and Back. Go straight to an address only for the first page or
