@@ -49,7 +49,30 @@ describe("Parts Page (/parts)", () => {
     const once = wrapper.find('[data-testid="parts-once"]');
     expect(once.exists()).toBe(true);
     expect(once.findAll("a").length).toBeGreaterThan(0);
-    expect(once.text()).toContain("二");
+    // Folded to the first few, with a button that opens the rest.
+    await wrapper.findAll('[data-testid="show-all"]').at(-1)!.trigger("click");
+    expect(wrapper.find('[data-testid="parts-once"]').text()).toContain("二");
+  });
+
+  it("finds a part by its text, its kana reading or its romaji reading", async () => {
+    const wrapper = mount(PartsPage);
+    await flushPromises();
+    const box = wrapper.find('[data-testid="parts-filter"]');
+    const hrefs = () =>
+      wrapper.findAll("a[href^='/parts/']").map((a) => a.attributes("href"));
+
+    await box.setValue("日");
+    expect(hrefs()).toContain("/parts/%E6%97%A5");
+    expect(wrapper.find('[data-testid="index-count"]').text()).toMatch(/of/);
+
+    await box.setValue("nichi"); // 日 reads にち in some words
+    expect(hrefs()).toContain("/parts/%E6%97%A5");
+
+    await box.setValue("qqq");
+    expect(hrefs()).toEqual([]);
+    expect(wrapper.find('[data-testid="index-count"]').text()).toBe(
+      "No parts match “qqq”.",
+    );
   });
 
   it("says so when nothing has turned up twice", async () => {

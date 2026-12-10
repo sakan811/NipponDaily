@@ -1,7 +1,7 @@
 <template>
   <AppShell>
     <div
-      class="relative z-10 container mx-auto page-gutter max-w-5xl py-16 flex-1"
+      class="relative z-10 container mx-auto page-gutter max-w-5xl py-8 sm:py-12 flex-1"
     >
       <GroupedIndex
         kicker="The Kanji"
@@ -11,6 +11,11 @@
         :item-key="(k) => k.char"
         :loading="loading"
         :error="error"
+        noun="kanji"
+        placeholder="Find a kanji, or a school grade"
+        :match="matchKanji"
+        :group-by="byGrade ? gradeGroupsOf : undefined"
+        group-testid="kanji-grade"
         columns="grid-cols-3 sm:grid-cols-4 md:grid-cols-6"
         recurring-title="In more than one word"
         recurring-empty="No kanji has turned up in more than one word yet."
@@ -37,42 +42,12 @@
             <NuxtLink
               v-for="option in GROUPINGS"
               :key="option.id"
-              :to="{ query: option.query }"
+              :to="{ query: { ...option.query, q: route.query.q } }"
               :aria-current="byGrade === option.grade ? 'page' : undefined"
               :class="[CHIP, byGrade === option.grade ? CHIP_ON : CHIP_OFF]"
               >{{ option.label }}</NuxtLink
             >
           </nav>
-        </template>
-
-        <template v-if="byGrade" #groups>
-          <section
-            v-for="group in gradeGroups"
-            :key="group.key"
-            class="mt-10 space-y-4"
-            data-testid="kanji-grade"
-            :aria-label="group.label"
-          >
-            <h2 class="section-title">
-              {{ group.label }}
-              <span
-                class="text-sm font-sans font-normal text-stone-600 dark:text-stone-400"
-                >{{ group.items.length }} kanji</span
-              >
-            </h2>
-            <ul class="index-chips">
-              <li v-for="k in group.items" :key="k.char">
-                <NuxtLink
-                  :to="kanjiPath(k.char)"
-                  data-testid="kanji-link"
-                  lang="ja"
-                  no-prefetch
-                  class="season-chip season-card index-chip"
-                  >{{ k.char }}</NuxtLink
-                >
-              </li>
-            </ul>
-          </section>
         </template>
 
         <template #recurring="{ item: k }">
@@ -90,6 +65,7 @@
         <template #once="{ item: k }">
           <NuxtLink
             :to="kanjiPath(k.char)"
+            data-testid="kanji-link"
             lang="ja"
             no-prefetch
             class="season-chip season-card index-chip"
@@ -114,6 +90,8 @@ import { SECTION_PATHS } from "~~/shared/nav";
 import AppShell from "../../components/AppShell.vue";
 import GroupedIndex from "../../components/GroupedIndex.vue";
 import RichText from "../../components/RichText.vue";
+import { kanjiIn } from "~~/shared/japanese";
+import type { Search } from "~~/shared/search-text";
 import { usePageSeo } from "../../composables/usePageSeo";
 import { useKanjiIndex } from "../../composables/useKanji";
 import { kanjiPath } from "../../utils/seo";
@@ -140,25 +118,33 @@ const GROUPINGS = [
   { id: "grade", label: "School grade", grade: true, query: { by: "grade" } },
 ] as const;
 
+/** A kanji answers a search that holds it (a pasted word finds each of its
+ *  kanji) or that names its school grade ("2", "grade 2", "secondary"). The
+ *  index holds no readings or meanings, so those cannot be searched here. */
+const matchKanji = (k: KanjiSummary, { text }: Search): boolean => {
+  const typed = kanjiIn(text);
+  if (typed.length) return typed.includes(k.char);
+  return gradeLabelOf(k).toLowerCase().includes(text);
+};
+const gradeLabelOf = (k: KanjiSummary): string => {
+  const key = kanjiGradeGroup(k.grade);
+  return key === KANJI_UNGRADED_GROUP
+    ? KANJI_UNGRADED_LABEL
+    : kanjiGradeLabel(key);
+};
+
 /** The kanji by KANJIDIC2 school grade, in teaching order; most used first
  *  within a grade, as the index already is. */
-const gradeGroups = computed(() => {
+const gradeGroupsOf = (kanji: KanjiSummary[]) => {
   const groups = new Map<number, KanjiSummary[]>();
-  for (const k of index.value?.kanji ?? []) {
+  for (const k of kanji) {
     const key = kanjiGradeGroup(k.grade);
     groups.set(key, [...(groups.get(key) ?? []), k]);
   }
   return [...groups.entries()]
     .sort(([a], [b]) => a - b)
-    .map(([key, items]) => ({
-      key,
-      label:
-        key === KANJI_UNGRADED_GROUP
-          ? KANJI_UNGRADED_LABEL
-          : kanjiGradeLabel(key),
-      items,
-    }));
-});
+    .map(([key, items]) => ({ key, label: gradeLabelOf(items[0]!), items }));
+};
 
 usePageSeo({
   title: "The kanji the words are written with",

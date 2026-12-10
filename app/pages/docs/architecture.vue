@@ -132,7 +132,9 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <code>useSiteUrl</code>, the canonical origin),
         <code>useSiteTheme</code>, <code>useBgm</code> and
         <code>useDropdown</code> (the open state of the header's season and
-        music panels).
+        music panels), <code>useIndexFilter</code> (the find-as-you-type box of
+        the kanji and parts indexes) and <code>useShowAll</code> (their “Show
+        all” folds).
       </li>
       <li>
         <strong>Components:</strong> <code>WordEntryView</code> (one entry, with
@@ -154,24 +156,26 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         at the top of a page), <code>TermHeader</code> (the kicker, the Japanese
         term and its lines at the top of a kanji or part page),
         <code>GroupedIndex</code> (the parts and kanji indexes, split into the
-        recurring and the once-seen), <code>PageSkeleton</code> (the placeholder
-        while a page's data loads), <code>DetailFrame</code> (the back link,
-        error card and placeholder around a word, part or kanji page),
-        <code>FlashDeck</code>, <code>FaceUpPicker</code> and
-        <code>FlashHelp</code> (the flashcards of <code>/learn</code> and
-        <code>/kana/cards</code>, whose state is <code>useFlashDeck</code>),
-        <code>AppHeader</code>, <code>AppFooter</code>,
-        <code>AppShell</code> (the header, backdrop and footer every page sits
-        in), <code>DocsBook</code> (a docs page), <code>DocDiagram</code>,
-        <code>SeasonButton</code>, <code>BgmControl</code>,
-        <code>SeasonalEffects</code>, <code>TrendingFallback</code> (the generic
-        fetch-error card), <code>OmamoriCharm</code> and
-        <code>EmaPlaque</code> (the charms of <code>/kana</code>), the book's
-        own parts (<code>DocsContents</code>, <code>CatalogueRange</code>,
-        <code>RichText</code> for the light markup in tables,
-        <code>ColorSwatchBadge</code> and <code>ErrorStateHeading</code>), and
-        small local <code>U*.vue</code> primitives that mimic the
-        <code>@nuxt/ui</code> API (the project does not depend on it).
+        recurring and the once-seen, with a find-as-you-type filter over what
+        the page already holds and each long list folded behind “Show all”),
+        <code>PageSkeleton</code> (the placeholder while a page's data loads),
+        <code>DetailFrame</code> (the back link, error card and placeholder
+        around a word, part or kanji page), <code>FlashDeck</code>,
+        <code>FaceUpPicker</code> and <code>FlashHelp</code> (the flashcards of
+        <code>/learn</code> and <code>/kana/cards</code>, whose state is
+        <code>useFlashDeck</code>), <code>AppHeader</code>,
+        <code>AppFooter</code>, <code>AppShell</code> (the header, backdrop and
+        footer every page sits in), <code>DocsBook</code> (a docs page),
+        <code>DocDiagram</code>, <code>SeasonButton</code>,
+        <code>BgmControl</code>, <code>SeasonalEffects</code>,
+        <code>TrendingFallback</code> (the generic fetch-error card),
+        <code>OmamoriCharm</code> and <code>EmaPlaque</code> (the charms of
+        <code>/kana</code>), the book's own parts (<code>DocsContents</code>,
+        <code>CatalogueRange</code>, <code>RichText</code> for the light markup
+        in tables, <code>ColorSwatchBadge</code> and
+        <code>ErrorStateHeading</code>), and small local
+        <code>U*.vue</code> primitives that mimic the <code>@nuxt/ui</code> API
+        (the project does not depend on it).
       </li>
       <li>
         <strong>SEO:</strong> the pages call <code>usePageSeo</code> (title,
@@ -578,6 +582,10 @@ const sharedModules = [
   {
     file: "japanese.ts",
     role: "What counts as a kanji (`KANJI_CHARS`, `kanjiIn()`, `hasKanji()`) and `katakanaToHiragana()`, for the kanji records, the search and the data scripts.",
+  },
+  {
+    file: "search-text.ts",
+    role: "`foldForSearch()` and `searchFor()`: how a typed query is read (lower-case hiragana, plus the kana a romaji query reads as). Explore's search and the kanji and parts filters share it. Data-free.",
   },
   {
     file: "jlpt.ts",

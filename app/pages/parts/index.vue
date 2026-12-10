@@ -1,7 +1,7 @@
 <template>
   <AppShell>
     <div
-      class="relative z-10 container mx-auto page-gutter max-w-5xl py-16 flex-1"
+      class="relative z-10 container mx-auto page-gutter max-w-5xl py-8 sm:py-12 flex-1"
     >
       <GroupedIndex
         kicker="The Parts"
@@ -11,6 +11,9 @@
         :item-key="(part) => part.text"
         :loading="loading"
         :error="error"
+        noun="parts"
+        placeholder="Find a part, or a reading"
+        :match="matchPart"
         columns="grid-cols-2 sm:grid-cols-3 md:grid-cols-4"
         recurring-title="Seen in more than one word"
         recurring-empty="No part has turned up in more than one word yet."
@@ -75,8 +78,16 @@ import GroupedIndex from "../../components/GroupedIndex.vue";
 import { usePageSeo } from "../../composables/usePageSeo";
 import { usePartsIndex } from "../../composables/useParts";
 import { partPath } from "../../utils/seo";
+import { foldForSearch, type Search } from "~~/shared/search-text";
+import type { PartSummary } from "~~/types/index";
 
 const { index, loading, error, refresh } = usePartsIndex();
+
+/** A part answers a search that is in its text, or in one of its readings
+ *  (typed in kana, or in romaji, which is read as kana). */
+const matchPart = (p: PartSummary, { text, reading }: Search): boolean =>
+  foldForSearch(p.text).includes(reading ?? text) ||
+  p.readings.some((r) => foldForSearch(r).includes(reading ?? text));
 
 usePageSeo({
   title: "The parts words are built from",

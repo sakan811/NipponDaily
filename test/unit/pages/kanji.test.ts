@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 import { useRoute } from "#app";
 import KanjiPage from "~/app/pages/kanji/index.vue";
+import { INDEX_CAP } from "~/app/composables/useIndexFilter";
 import KanjiDetailPage from "~/app/pages/kanji/[char].vue";
 import { kanjiDetail, kanjiIndex } from "~~/shared/kanji";
 import {
@@ -54,9 +55,64 @@ describe("Kanji Page (/kanji)", () => {
     await flushPromises();
 
     const once = kanjiIndex(TODAY).filter((k) => k.count === 1);
+    expect(once.length).toBeGreaterThan(INDEX_CAP);
+    const list = () => wrapper.find('[data-testid="kanji-once"]').findAll("li");
+    // The long tail starts folded, so a keyboard can reach what follows it.
+    expect(list()).toHaveLength(INDEX_CAP);
+    const button = wrapper.findAll('[data-testid="show-all"]').at(-1)!;
+    expect(button.text()).toBe(`Show all ${once.length} kanji`);
+    await button.trigger("click");
+    expect(list()).toHaveLength(once.length);
+  });
+
+  it("finds a kanji as you type, counts the matches and says when there are none", async () => {
+    const wrapper = mount(KanjiPage);
+    await flushPromises();
+    const top = kanjiIndex(TODAY)[0]!;
+    const box = wrapper.find('[data-testid="kanji-filter"]');
+    const status = () => wrapper.find('[data-testid="index-count"]');
+
+    expect(status().text()).toBe(
+      `${kanjiIndex(TODAY).length.toLocaleString("en")} kanji`,
+    );
+    expect(status().attributes("role")).toBe("status");
+
+    await box.setValue(top.char);
+    const links = wrapper.findAll('[data-testid="kanji-link"]');
+    expect(links.map((a) => a.attributes("href"))).toEqual([
+      `/kanji/${encodeURIComponent(top.char)}`,
+    ]);
+    expect(status().text()).toContain("1 of");
+
+    await box.setValue("zzz");
+    expect(wrapper.findAll('[data-testid="kanji-link"]')).toHaveLength(0);
+    expect(status().text()).toBe("No kanji match “zzz”.");
+    expect(wrapper.find('[data-testid="index-empty"]').exists()).toBe(true);
+
+    // Esc empties the box and brings the whole index back.
+    await box.trigger("keydown", { key: "Escape" });
+    expect((box.element as HTMLInputElement).value).toBe("");
+    expect(wrapper.find('[data-testid="index-empty"]').exists()).toBe(false);
+  });
+
+  it("finds each kanji of a pasted word, and a school grade by its name", async () => {
+    const wrapper = mount(KanjiPage);
+    await flushPromises();
+    const [a, b] = kanjiIndex(TODAY);
+    const box = wrapper.find('[data-testid="kanji-filter"]');
+
+    await box.setValue(`${a!.char}${b!.char}`);
     expect(
-      wrapper.find('[data-testid="kanji-once"]').findAll("li"),
-    ).toHaveLength(once.length);
+      wrapper
+        .findAll('[data-testid="kanji-link"]')
+        .map((l) => l.attributes("href")),
+    ).toEqual([a!.char, b!.char].map((c) => `/kanji/${encodeURIComponent(c)}`));
+
+    await box.setValue("grade 1");
+    const grade1 = kanjiIndex(TODAY).filter((k) => k.grade === 1).length;
+    expect(wrapper.find('[data-testid="index-count"]').text()).toContain(
+      `${grade1} of`,
+    );
   });
 
   it("groups by school grade with ?by=grade, the ungraded last", async () => {

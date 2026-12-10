@@ -187,7 +187,7 @@
                 ><NuxtLink
                   :to="kanjiPath(other)"
                   lang="ja"
-                  class="tap-row font-serif text-base text-primary-600 dark:text-primary-400 underline underline-offset-2"
+                  class="tap-target touch:inline-flex touch:items-center touch:justify-center font-serif text-base text-primary-600 dark:text-primary-400 underline underline-offset-2"
                   >{{ other }}</NuxtLink
                 ><template v-if="i < c.also.length - 1"
                   >&nbsp;</template
