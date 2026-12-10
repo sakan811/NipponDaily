@@ -165,8 +165,15 @@
       <code>process</code>, <code>pos</code>, <code>frequency</code>,
       <code>pitch</code> and <code>part</code>. <code>sort</code> orders the
       matches before the list is cut,
+      {{ EXPLORE_SORTS[defaultSortFor(true)].label.toLowerCase() }}
+      when there is search text and
       {{ EXPLORE_SORTS[DEFAULT_EXPLORE_SORT].label.toLowerCase() }}
-      unless it says otherwise, and is not a filter.
+      when there is none, unless it says otherwise, and is not a filter. The
+      best-match order ranks a word that spells, reads or means exactly the text
+      above one that begins with it, and that above one that contains it; within
+      each, the more common word (JMdict's priority codes), then the easier
+      level, comes first. A search of several words (split at any space) keeps a
+      word that holds the whole text or every one of them.
       <code>count</code> is every match, but <code>words</code> holds only the
       first {{ EXPLORE_PAGE_SIZE }} in that order; the page's “Show more” asks
       again with <code>limit</code> raised by a page, up to
@@ -355,6 +362,7 @@ import {
   COMMON_PRIORITY_TEXT,
   DEFAULT_EXPLORE_SORT,
   EXPLORE_SORTS,
+  defaultSortFor,
   FREQUENCY_GROUPS,
   POS_GROUP_IDS,
   POS_GROUPS,

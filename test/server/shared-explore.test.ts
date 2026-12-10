@@ -331,6 +331,9 @@ describe("exploreWords sort", () => {
       levelRank(a.level) - levelRank(b.level) || byDate(a.date, b.date),
     reading: (a, b) =>
       hira(a.kana).localeCompare(hira(b.kana), "ja") || byDate(a.date, b.date),
+    // No text to match, so "best match" is newest first (ranking with text is
+    // covered below).
+    relevance: (a, b) => byDate(b.date, a.date),
   };
 
   it("newest first is the default, and sort=newest is the same list", () => {
@@ -431,5 +434,115 @@ describe("exploreWords sort", () => {
       expect(datesOf(exploreEntries(rotated, { sort }))).toEqual(expected);
     }
     expect(WORD_ENTRIES.map((e) => e.date)).toEqual(before);
+  });
+});
+
+describe("exploreWords best match", () => {
+  const first = (q: string, extra = {}) =>
+    exploreWords({ q, ...extra }, TODAY, 8).words.map((w) => w.term);
+
+  it("puts 水 first for its spelling, its romaji, its reading and its English", () => {
+    for (const q of ["水", "mizu", "みず", "ミズ", "water"])
+      expect(first(q)[0], q).toBe("水");
+  });
+
+  it("is the order of a search with no sort, and an explicit newest still works", () => {
+    expect(exploreWords({ q: "水" }, TODAY).words[0]!.term).toBe("水");
+    const newest = exploreWords({ q: "水", sort: "newest" }, TODAY).words;
+    expect(newest.map((w) => w.date)).toEqual(
+      newest.map((w) => w.date).sort((a, b) => b.localeCompare(a)),
+    );
+  });
+
+  it("ranks exact, then beginning, then a whole word, then inside", () => {
+    const list = [
+      {
+        ...open[0]!,
+        date: "2001-01-04",
+        term: "島",
+        kana: "しま",
+        meaning: "a sea waterway",
+      },
+      {
+        ...open[0]!,
+        date: "2001-01-03",
+        term: "雨",
+        kana: "あめ",
+        meaning: "falling water",
+      },
+      {
+        ...open[0]!,
+        date: "2001-01-02",
+        term: "滝",
+        kana: "たき",
+        meaning: "waterfall",
+      },
+      {
+        ...open[0]!,
+        date: "2001-01-01",
+        term: "湯",
+        kana: "ゆ",
+        meaning: "water, hot water",
+      },
+      {
+        ...open[0]!,
+        date: "2001-01-05",
+        term: "川",
+        kana: "かわ",
+        meaning: "the water of a river",
+      },
+    ];
+    expect(
+      exploreEntries(list, { q: "water" }).words.map((w) => w.term),
+    ).toEqual(["湯", "滝", "雨", "川", "島"]);
+  });
+
+  it("breaks a tie by commonness, then the easier level", () => {
+    const common = { ...open[0]!, term: "甲", kana: "こう", meaning: "x" };
+    const list = [
+      { ...common, date: "2001-01-01", priority: [], level: "N5" as const },
+      {
+        ...common,
+        date: "2001-01-02",
+        priority: ["news2"],
+        level: "N1" as const,
+      },
+      {
+        ...common,
+        date: "2001-01-03",
+        priority: ["ichi1"],
+        level: "N1" as const,
+      },
+      {
+        ...common,
+        date: "2001-01-04",
+        priority: ["ichi1"],
+        level: "N5" as const,
+      },
+    ];
+    expect(exploreEntries(list, { q: "x" }).words.map((w) => w.date)).toEqual([
+      "2001-01-04",
+      "2001-01-03",
+      "2001-01-02",
+      "2001-01-01",
+    ]);
+  });
+
+  it("splits the text on any space, so 水 道 finds 水道", () => {
+    for (const q of ["水 道", "水　道", " 水   道 "]) {
+      const terms = first(q);
+      expect(terms, q).toContain("水道");
+    }
+    expect(first("水 道")[0]).toBe("水道");
+  });
+
+  it("still finds an English phrase, and a phrase with a stray word is no match", () => {
+    expect(first("water well")).toEqual(["井戸"]);
+    // Each word starts a word of the meaning: not the "eat" inside "death".
+    expect(first("to eat")[0]).toBe("食べる");
+    expect(first("to eat")).not.toContain("人生");
+    // A verb is named by its gloss without the "to".
+    expect(first("go").slice(0, 8)).toContain("行く");
+    expect(first("water zzzzqq")).toEqual([]);
   });
 });

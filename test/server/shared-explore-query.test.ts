@@ -100,6 +100,32 @@ describe("the sort", () => {
     expect(filtersFromQuery(queryFromFilters(filters))).toEqual(filters);
   });
 
+  it("makes best match the default with text, so only another order is kept", () => {
+    expect(filtersFromQuery({ q: "water", sort: "relevance" })).toEqual({
+      q: "water",
+    });
+    expect(queryFromFilters({ q: "water", sort: "relevance" })).toEqual({
+      q: "water",
+    });
+    // Newest was the old default for a search, so a shared link that says so
+    // keeps saying so.
+    expect(filtersFromQuery({ q: "water", sort: "newest" })).toEqual({
+      q: "water",
+      sort: "newest",
+    });
+    expect(queryFromFilters({ q: "water", sort: "newest" })).toEqual({
+      q: "water",
+      sort: "newest",
+    });
+  });
+
+  it("has no best match without text", () => {
+    expect(filtersFromQuery({ sort: "relevance" })).toEqual({});
+    expect(queryFromFilters({ sort: "relevance" })).toEqual({
+      sort: "relevance",
+    });
+  });
+
   it("is not counted as a filter", () => {
     expect(activeFilterKeys({ sort: "oldest" })).toEqual([]);
     expect(activeFilterKeys({ sort: "oldest", q: "water" })).toEqual(["q"]);

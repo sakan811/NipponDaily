@@ -15,8 +15,9 @@ import type { PitchType } from "../app/utils/pitch";
 import { JLPT_LEVELS } from "./jlpt";
 import { MAX_PART_LENGTH, MAX_QUERY_LENGTH } from "./limits";
 import {
-  DEFAULT_EXPLORE_SORT,
+  defaultSortFor,
   EXPLORE_SORT_IDS,
+  keptSort,
   FREQUENCY_IDS,
   POS_GROUP_IDS,
   STRATUM_KEYS,
@@ -64,8 +65,9 @@ export function filtersFromQuery(
 ): ExploreFilters {
   const match = text(query.match, 3);
   const sort = EXPLORE_SORT_IDS.find((id) => id === text(query.sort, 16));
+  const q = text(query.q, MAX_QUERY_LENGTH);
   const filters: ExploreFilters = {
-    q: text(query.q, MAX_QUERY_LENGTH),
+    q,
     level: only(query.level, JLPT_LEVELS),
     stratum: only(query.stratum, STRATUM_KEYS),
     process: only(query.process, PROCESS_KEY_IDS),
@@ -74,7 +76,7 @@ export function filtersFromQuery(
     pitch: only(query.pitch, PITCH_KEY_IDS),
     part: text(query.part, MAX_PART_LENGTH),
     match: match === "all" ? ("all" as ExploreMatch) : undefined,
-    sort: sort && sort !== DEFAULT_EXPLORE_SORT ? sort : undefined,
+    sort: keptSort(q, sort),
   };
   return Object.fromEntries(
     Object.entries(filters).filter(([, v]) => v !== undefined),
@@ -82,7 +84,8 @@ export function filtersFromQuery(
 }
 
 /** The query that carries `filters`: lists comma-joined, empty filters left out.
- *  `match` and `sort` are written only when they are not the default. */
+ *  `match` and `sort` are written only when they are not the default (the
+ *  default sort depends on whether there is search text). */
 export function queryFromFilters(
   filters: ExploreFilters,
 ): Record<string, string> {
@@ -93,7 +96,7 @@ export function queryFromFilters(
       if (value.length) out[key] = value.join(",");
     } else if (
       key === "sort"
-        ? value !== DEFAULT_EXPLORE_SORT
+        ? value !== defaultSortFor(!!filters.q)
         : key !== "match" || value !== "any"
     ) {
       out[key] = String(value);

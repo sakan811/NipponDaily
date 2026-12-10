@@ -7,11 +7,11 @@ import {
 import { MAX_PART_LENGTH, MAX_QUERY_LENGTH } from "~~/shared/limits";
 import { JLPT_LEVELS } from "~~/shared/jlpt";
 import {
-  DEFAULT_EXPLORE_SORT,
   EXPLORE_SORT_IDS,
   FREQUENCY_IDS,
   POS_GROUP_IDS,
   STRATUM_KEYS,
+  keptSort,
 } from "~~/shared/word-labels";
 import type { ExploreFilters, ExploreSort } from "~~/types/index";
 
@@ -51,10 +51,9 @@ export const exploreFilterShape = {
   match: optional(z.enum(["any", "all"])).transform((m) =>
     m === "all" ? m : undefined,
   ),
-  // The order of the list, not a filter. The default is left out, like "any".
-  sort: optional(
-    z.enum(EXPLORE_SORT_IDS as [ExploreSort, ...ExploreSort[]]),
-  ).transform((s) => (s === DEFAULT_EXPLORE_SORT ? undefined : s)),
+  // The order of the list, not a filter. Whether it is the default depends on
+  // the search text, so `filtersOf` drops the default, like "any".
+  sort: optional(z.enum(EXPLORE_SORT_IDS as [ExploreSort, ...ExploreSort[]])),
 };
 
 /** `fields` without the keys whose value is undefined. */
@@ -79,5 +78,5 @@ export const filtersOf = (
     pitch: parsed.pitch,
     part: parsed.part,
     match: parsed.match,
-    sort: parsed.sort,
+    sort: keptSort(parsed.q, parsed.sort),
   });

@@ -19,6 +19,7 @@ import { ROUTES } from "./routes";
 import { countWord } from "./count";
 import {
   DEFAULT_EXPLORE_SORT,
+  defaultSortFor,
   EXPLORE_SORT_IDS,
   FREQUENCY_IDS,
 } from "./word-labels";
@@ -132,9 +133,15 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     returns:
       "The open words matching every filter, in the order `sort` gives (" +
       SORT_TEXT +
-      "; `" +
+      "; left out, it is `" +
+      defaultSortFor(true) +
+      "` when `q` has text and `" +
       DEFAULT_EXPLORE_SORT +
-      "` when it is left out): `{ filters, total, count, words, facets }`. `count` is every match, but `words` holds only the first " +
+      "` when it has none, and `" +
+      defaultSortFor(true) +
+      "` with no `q` reads as `" +
+      DEFAULT_EXPLORE_SORT +
+      "`): `{ filters, total, count, words, facets }`. `count` is every match, but `words` holds only the first " +
       EXPLORE_PAGE_SIZE +
       " in that order unless `limit` asks for more, up to " +
       MAX_EXPLORE_LIMIT +

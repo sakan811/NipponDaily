@@ -9,8 +9,15 @@ import { filtersFromQuery } from "~~/shared/explore-query";
 import { EXPLORE_PAGE_SIZE, MAX_EXPLORE_LIMIT } from "~~/shared/limits";
 import { WORD_ENTRIES } from "~~/shared/words";
 import { learnPath } from "~/app/utils/seo";
+import { takeExplorePath } from "~/app/composables/useExplore";
 
 const TODAY = "2012-10-09";
+
+// Compile-time macro and auto-import of the app (Nuxt adds them; plain Vite
+// does not). The guard is kept so a test can leave the page.
+vi.stubGlobal("definePageMeta", vi.fn());
+const onLeave = vi.fn();
+vi.stubGlobal("onBeforeRouteLeave", onLeave);
 
 const respond = (data: unknown) => ({
   success: true,
@@ -53,7 +60,7 @@ describe("Explore Page (/explore)", () => {
 
     const total = exploreWords({}, TODAY).total;
     expect(wrapper.find('[data-testid="explore-count"]').text()).toContain(
-      `${total} of ${total} words`,
+      `${total} words`,
     );
     expect(wrapper.findAll('[data-testid="explore-word"]')).toHaveLength(
       EXPLORE_PAGE_SIZE,
@@ -167,7 +174,7 @@ describe("Explore Page (/explore)", () => {
     expect(chip().attributes("aria-pressed")).toBe("true");
     const n5 = exploreWords({ level: ["N5"] }, TODAY).count;
     expect(wrapper.find('[data-testid="explore-count"]').text()).toContain(
-      `${n5} of`,
+      `${n5} words of`,
     );
 
     await chip().trigger("click");
@@ -191,7 +198,7 @@ describe("Explore Page (/explore)", () => {
     expect(level(1).attributes("aria-pressed")).toBe("true");
     const both = exploreWords({ level: ["N5", "N4"] }, TODAY).count;
     expect(wrapper.find('[data-testid="explore-count"]').text()).toContain(
-      `${both} of`,
+      `${both} words of`,
     );
 
     await level(0).trigger("click");
@@ -210,7 +217,7 @@ describe("Explore Page (/explore)", () => {
 
     const any = exploreWords({ process: ["compound", "rendaku"] }, TODAY);
     expect(wrapper.find('[data-testid="explore-count"]').text()).toContain(
-      `${any.count} of`,
+      `${any.count} words of`,
     );
 
     await wrapper.find('[data-testid="match-all"]').trigger("click");
@@ -225,7 +232,7 @@ describe("Explore Page (/explore)", () => {
     );
     expect(all.count).toBeLessThan(any.count);
     expect(wrapper.find('[data-testid="explore-count"]').text()).toContain(
-      `${all.count} of`,
+      `${all.count} words of`,
     );
     expect(
       wrapper.find('[data-testid="match-all"]').attributes("aria-pressed"),
@@ -268,7 +275,7 @@ describe("Explore Page (/explore)", () => {
     await flushPromises();
 
     const chips = wrapper.findAll('[data-testid="facet-pitch"] button');
-    expect(chips.map((b) => b.text().replace(/\s*\d+$/, ""))).toEqual([
+    expect(chips.map((b) => b.text().replace(/\s*\d+\s*words$/, ""))).toEqual([
       "flat (heiban)",
       "head-high (atamadaka)",
       "middle-high (nakadaka)",
@@ -326,9 +333,11 @@ describe("Explore Page (/explore)", () => {
     const wrapper = mount(ExplorePage);
     await flushPromises();
 
-    expect(wrapper.text()).toContain("Only words taken apart into");
+    expect(wrapper.find('[data-testid="explore-clear-part"]').text()).toContain(
+      "Taken apart into 日",
+    );
     expect(wrapper.find('[data-testid="explore-count"]').text()).toContain(
-      `${exploreWords({ part: "日" }, TODAY).count} of`,
+      `${exploreWords({ part: "日" }, TODAY).count} words of`,
     );
     await wrapper.find('[data-testid="explore-clear-part"]').trigger("click");
     expect(replace).toHaveBeenLastCalledWith({ query: {} });
@@ -471,7 +480,10 @@ describe("Explore Page (/explore)", () => {
     const select = wrapper.find('[data-testid="explore-sort"]')
       .element as HTMLSelectElement;
     expect(select.value).toBe("newest");
-    expect([...select.options].map((o) => o.value)).toEqual(EXPLORE_SORT_IDS);
+    // "Best match" needs text to match, so it is not offered without any.
+    expect([...select.options].map((o) => o.value)).toEqual(
+      EXPLORE_SORT_IDS.filter((id) => id !== "relevance"),
+    );
   });
 
   it("lists the chosen order, keeps it in the URL, and newest is left out", async () => {
@@ -630,7 +642,7 @@ describe("Explore Page (/explore)", () => {
     expect(answer().attributes("aria-busy")).toBeUndefined();
     const n5 = exploreWords({ level: ["N5"] }, TODAY);
     expect(wrapper.find('[data-testid="explore-count"]').text()).toContain(
-      `${n5.count} of ${n5.total}`,
+      `${n5.count} words of ${n5.total}`,
     );
   });
 
@@ -645,10 +657,182 @@ describe("Explore Page (/explore)", () => {
     await flushPromises();
     const count = () => wrapper.find('[data-testid="explore-count"]').text();
     const n5 = exploreWords({ level: ["N5"] }, TODAY);
-    expect(count()).toContain(`${n5.count} of ${n5.total}`);
+    expect(count()).toContain(`${n5.count} words of ${n5.total}`);
 
     route.query = {};
     await flushPromises();
-    expect(count()).toContain(`${n5.total} of ${n5.total}`);
+    expect(count()).toBe(`${n5.total} words`);
+  });
+
+  describe("compact search tool", () => {
+    const at = (query: Record<string, string>) =>
+      vi.mocked(useRoute).mockReturnValue({
+        path: "/explore",
+        query,
+        params: {},
+      } as any);
+
+    it("draws the introduction only while nothing is searched or picked", async () => {
+      const plain = mount(ExplorePage);
+      await flushPromises();
+      expect(
+        plain.find('[data-testid="explore-intro"] p:nth-of-type(2)').exists(),
+      ).toBe(true);
+      expect(plain.find('[data-testid="explore-starts"]').exists()).toBe(true);
+
+      at({ q: "water" });
+      const active = mount(ExplorePage);
+      await flushPromises();
+      expect(
+        active.find('[data-testid="explore-intro"] p:nth-of-type(2)').exists(),
+      ).toBe(false);
+      expect(active.find('[data-testid="explore-starts"]').exists()).toBe(
+        false,
+      );
+      // The page keeps its one heading either way.
+      expect(active.find("h1").exists()).toBe(true);
+    });
+
+    it("says what is narrowing the list, as chips that each remove themselves", async () => {
+      at({ q: "water", level: "N5", process: "compound" });
+      const wrapper = mount(ExplorePage);
+      await flushPromises();
+
+      const chips = wrapper.find('[data-testid="active-filters"]');
+      expect(chips.text()).toContain("“water”");
+      expect(chips.text()).toContain("N5");
+      expect(chips.text()).toContain("Compound");
+      await chips.find('[data-testid="explore-clear-text"]').trigger("click");
+      await flushPromises();
+      expect(replace).toHaveBeenLastCalledWith({
+        query: { level: "N5", process: "compound" },
+      });
+      expect(
+        (
+          wrapper.find('[data-testid="explore-search"]')
+            .element as HTMLInputElement
+        ).value,
+      ).toBe("");
+    });
+
+    it("counts the matches, with the total in a quieter form only when filtered", async () => {
+      at({ level: "N5" });
+      const wrapper = mount(ExplorePage);
+      await flushPromises();
+      const n5 = exploreWords({ level: ["N5"] }, TODAY);
+      expect(wrapper.find('[data-testid="explore-count"] strong').text()).toBe(
+        `${n5.count} words`,
+      );
+      expect(wrapper.find('[data-testid="explore-count"]').text()).toContain(
+        `of ${n5.total} open`,
+      );
+    });
+
+    it("offers best match once there is text, defaults to it, and keeps another order in the URL", async () => {
+      at({ q: "水" });
+      const wrapper = mount(ExplorePage);
+      await flushPromises();
+      const select = wrapper.find('[data-testid="explore-sort"]')
+        .element as HTMLSelectElement;
+      expect(select.value).toBe("relevance");
+      expect([...select.options].map((o) => o.value)).toEqual(EXPLORE_SORT_IDS);
+      expect(
+        wrapper.findAll('[data-testid="explore-word"]')[0]!.text(),
+      ).toContain("水");
+
+      await wrapper.find('[data-testid="explore-sort"]').setValue("newest");
+      expect(replace).toHaveBeenLastCalledWith({
+        query: { q: "水", sort: "newest" },
+      });
+    });
+
+    it("tells a text-only miss from a filter miss", async () => {
+      at({ q: "umbrela" });
+      const text = mount(ExplorePage);
+      await flushPromises();
+      expect(text.find('[data-testid="explore-empty"]').text()).toContain(
+        "No open word matches “umbrela”",
+      );
+      expect(text.find('[data-testid="explore-empty"]').text()).toMatch(
+        /reading.*kana.*English/,
+      );
+
+      at({ q: "umbrela", level: "N5" });
+      const both = mount(ExplorePage);
+      await flushPromises();
+      expect(both.find('[data-testid="explore-empty"]').text()).toContain(
+        "Remove a filter",
+      );
+    });
+
+    it("finds words by a text of several words split at a full-width space", async () => {
+      at({ q: "水　面" });
+      const wrapper = mount(ExplorePage);
+      await flushPromises();
+      expect(wrapper.find('[data-testid="explore-empty"]').exists()).toBe(
+        false,
+      );
+      expect(wrapper.text()).toContain("水面");
+    });
+
+    it("keeps the list's length and scroll in the history entry, and puts them back", async () => {
+      at({ level: "N5" });
+      const key = JSON.stringify([["level", "N5"]]);
+      window.history.replaceState(
+        { explore: { key, limit: EXPLORE_PAGE_SIZE * 2, y: 1234 } },
+        "",
+      );
+      const scrollTo = vi
+        .spyOn(window, "scrollTo")
+        .mockImplementation(() => {});
+      const wrapper = mount(ExplorePage);
+      await flushPromises();
+      await new Promise((r) => setTimeout(r, 60));
+
+      const asked = (global as any).$fetch.mock.calls.map(
+        ([, o]: [string, { query: Record<string, string> }]) => o.query.limit,
+      );
+      expect(asked).toContain(String(EXPLORE_PAGE_SIZE * 2));
+      expect(scrollTo).toHaveBeenCalledWith({
+        left: 0,
+        top: 1234,
+        behavior: "instant",
+      });
+
+      // Another search's saved place is not restored.
+      scrollTo.mockClear();
+      window.history.replaceState(
+        { explore: { key: "[]", limit: EXPLORE_PAGE_SIZE * 2, y: 99 } },
+        "",
+      );
+      mount(ExplorePage);
+      await flushPromises();
+      await new Promise((r) => setTimeout(r, 60));
+      expect(scrollTo).not.toHaveBeenCalled();
+      wrapper.unmount();
+      window.history.replaceState(null, "");
+      scrollTo.mockRestore();
+    });
+
+    it("records where it was left, and remembers its address for a word opened from it", async () => {
+      at({ level: "N5" });
+      mount(ExplorePage);
+      await flushPromises();
+      const leave = onLeave.mock.calls.at(-1)![0] as (to: {
+        path: string;
+      }) => void;
+
+      leave({ path: "/words/2010-10-21" });
+      expect(
+        (window.history.state as { explore: { y: number } }).explore,
+      ).toMatchObject({ key: JSON.stringify([["level", "N5"]]) });
+      expect(takeExplorePath()).toBe("/explore?level=N5");
+      // Taken once: a later visit that did not come from Explore finds none.
+      expect(takeExplorePath()).toBeNull();
+
+      leave({ path: "/learn" });
+      expect(takeExplorePath()).toBeNull();
+      window.history.replaceState(null, "");
+    });
   });
 });

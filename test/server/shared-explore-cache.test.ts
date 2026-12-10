@@ -42,7 +42,65 @@ const REFERENCE_ORDER: Record<
     JA.compare(hiraKana(a.kana), hiraKana(b.kana)) ||
     a.date.localeCompare(b.date) ||
     textOrder(a, b),
+  // "Best match" with no text to match has nothing to rank by: newest first.
+  // With text, the reference below ranks instead (see `relevanceOrder`).
+  relevance: (a, b) => b.date.localeCompare(a.date) || textOrder(a, b),
 };
+
+const FREQ_RANK = { common: 0, less: 1, unlisted: 2 } as const;
+/** Best match, written again plainly: a fit (0 exact, 1 begins, 2 whole word of
+ *  the meaning, 3 contains), the fit of the whole text or else 4 + the worst of
+ *  its words, then commoner, lower nf band, easier level, oldest, text. */
+function relevanceOrder(
+  q: { text: string; reading?: string },
+  words: { text: string; reading?: string }[],
+): (a: WordEntry, b: WordEntry) => number {
+  const fitOf = (e: WordEntry, s: { text: string; reading?: string }) => {
+    const term = fold(e.term);
+    const kana = fold(e.kana);
+    const meaning = fold(e.meaning);
+    const senses = e.meaning
+      .split(/[,;]/)
+      .map(fold)
+      .filter((x) => x)
+      .flatMap((x) => (x.startsWith("to ") ? [x, x.slice(3)] : [x]));
+    const needles = s.reading ? [s.text, s.reading] : [s.text];
+    if (
+      [term, kana, ...senses].includes(s.text) ||
+      (s.reading !== undefined && kana === s.reading)
+    )
+      return 0;
+    if (
+      needles.some((n) => term.startsWith(n) || kana.startsWith(n)) ||
+      meaning.startsWith(s.text)
+    )
+      return 1;
+    const pad = ` ${meaning.replace(/[^\p{L}\p{N}]/gu, " ")} `;
+    if (pad.includes(` ${s.text} `)) return 2;
+    return 3;
+  };
+  const containsText = (e: WordEntry, s: { text: string; reading?: string }) =>
+    [e.term, e.kana, e.meaning].some((x) => fold(x).includes(s.text)) ||
+    (s.reading !== undefined && fold(e.kana).includes(s.reading));
+  const fit = (e: WordEntry) =>
+    containsText(e, q)
+      ? fitOf(e, q)
+      : 4 + Math.max(...words.map((w) => fitOf(e, w)));
+  const band = (e: WordEntry) => {
+    const n = (e.priority ?? [])
+      .map((p) => /^nf(\d+)$/.exec(p)?.[1])
+      .filter((x): x is string => x !== undefined)
+      .map(Number);
+    return n.length ? Math.min(...n) : 49;
+  };
+  return (a, b) =>
+    fit(a) - fit(b) ||
+    FREQ_RANK[frequencyOf(a.priority)] - FREQ_RANK[frequencyOf(b.priority)] ||
+    band(a) - band(b) ||
+    JLPT_LEVELS.indexOf(a.level) - JLPT_LEVELS.indexOf(b.level) ||
+    a.date.localeCompare(b.date) ||
+    textOrder(a, b);
+}
 // One collator, built once: `localeCompare(x, "ja")` makes one on every call,
 // and the reference sorts thousands of times. Same order, a fraction of the time.
 const JA = new Intl.Collator("ja");
@@ -98,6 +156,27 @@ function referenceExplore(
       ? chosen.every((c) => have.includes(c))
       : chosen.some((c) => have.includes(c)));
   const q = searchFor(filters.q ?? "");
+  // A text of several words (split at any space) is also matched word by word.
+  const words =
+    q.text.split(/\s+/).filter((w) => w).length > 1
+      ? q.text
+          .split(/\s+/)
+          .filter((w) => w)
+          .map(searchFor)
+      : [];
+  const hasText = (e: WordEntry, s: { text: string; reading?: string }) =>
+    [e.term, e.kana, e.meaning].map(fold).some((h) => h.includes(s.text)) ||
+    (s.reading !== undefined && fold(e.kana).includes(s.reading));
+
+  // One Latin word of several must start a word of the meaning.
+  const hasWord = (e: WordEntry, s: { text: string; reading?: string }) =>
+    /^[a-z]/.test(s.text)
+      ? [e.term, e.kana].map(fold).some((h) => h.includes(s.text)) ||
+        fold(e.meaning)
+          .split(/[^\p{L}\p{N}]+/u)
+          .some((m) => m.startsWith(s.text)) ||
+        (s.reading !== undefined && fold(e.kana).includes(s.reading))
+      : hasText(e, s);
 
   function passes(e: WordEntry, skip?: Facet): boolean {
     const match = filters.match ?? "any";
@@ -119,10 +198,9 @@ function referenceExplore(
     if (filters.part && !e.morphemes.some((m) => m.text === filters.part))
       return false;
     if (q.text) {
-      const haystack = [e.term, e.kana, e.meaning].map(fold);
       const found =
-        haystack.some((h) => h.includes(q.text)) ||
-        (q.reading !== undefined && fold(e.kana).includes(q.reading));
+        hasText(e, q) ||
+        (words.length > 0 && words.every((w) => hasWord(e, w)));
       if (!found) return false;
     }
     return true;
@@ -145,10 +223,16 @@ function referenceExplore(
     filters,
     total: open.length,
     count: matches.length,
-    // The order the filters ask for (newest first by default), one total order,
-    // so the answer does not depend on the order the entries came in.
+    // The order the filters ask for (best match with text, else newest first),
+    // one total order, so the answer does not depend on the order the entries
+    // came in.
     words: [...matches]
-      .sort(REFERENCE_ORDER[filters.sort ?? "newest"])
+      .sort(
+        (filters.sort ?? (q.text ? "relevance" : "newest")) === "relevance" &&
+          q.text
+          ? relevanceOrder(q, words)
+          : REFERENCE_ORDER[filters.sort ?? "newest"],
+      )
       .slice(0, limit)
       .map((e) => ({
         date: e.date,
@@ -191,6 +275,11 @@ const QUERIES = [
   "tea",
   "tea.",
   "water",
+  "water well",
+  "to eat",
+  "go",
+  "水 道",
+  "た　べ",
   "ラジオ",
   "らじお",
   "zzz-no-such-word",

@@ -244,6 +244,23 @@ describe("GET /api/explore with a sort", () => {
     expect(result.data.words[0].date).toBe("2026-03-08");
   });
 
+  it("makes best match the default for a search and drops it from the echoed filters", async () => {
+    (global as any).getQuery.mockReturnValue({ q: "水", sort: "relevance" });
+    const ranked = (await getExplore())({} as any);
+    expect(ranked.data.filters).toEqual({ q: "水" });
+    expect(ranked.data.words[0].term).toBe("水");
+
+    (global as any).getQuery.mockReturnValue({ q: "水", sort: "newest" });
+    const newest = (await getExplore())({} as any);
+    expect(newest.data.filters).toEqual({ q: "水", sort: "newest" });
+    expect(newest.data.words[0].term).not.toBe("水");
+
+    // No text, nothing to rank: the sort reads as the default.
+    (global as any).getQuery.mockReturnValue({ sort: "relevance" });
+    const none = (await getExplore())({} as any);
+    expect(none.data.filters).toEqual({});
+  });
+
   it("400s a sort that is not one of the orders", async () => {
     const handler = await getExplore();
     for (const sort of ["alphabetical", "Oldest", "oldest,reading"]) {

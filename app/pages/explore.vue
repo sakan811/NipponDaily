@@ -1,21 +1,38 @@
 <template>
   <AppShell>
     <div
-      class="relative z-10 container mx-auto page-gutter max-w-5xl py-16 flex-1"
+      class="relative z-10 container mx-auto page-gutter max-w-5xl xl:max-w-6xl py-8 sm:py-10 flex-1"
     >
-      <PageHero kicker="Explore" title="Find words by how they're built">
-        Search every word that has opened, then narrow by JLPT level, layer of
-        the vocabulary, the process that shaped it or part of speech. Pick as
-        many options as you like in each group. Each option shows how many words
-        it would leave.
-      </PageHero>
+      <header class="max-w-2xl space-y-1.5" data-testid="explore-intro">
+        <p class="kicker text-primary-600 dark:text-primary-400">Explore</p>
+        <h1
+          class="text-3xl sm:text-4xl font-serif font-bold tracking-tight text-stone-900 dark:text-white leading-tight"
+        >
+          Find words by how they're built
+        </h1>
+        <p
+          v-if="!anyActive"
+          class="text-base leading-relaxed text-stone-600 dark:text-stone-400 font-body-serif"
+        >
+          Search every word that has opened, then narrow by level, layer,
+          process or part of speech.
+        </p>
+      </header>
+
+      <WordFilters
+        ref="filtersPanel"
+        v-model="filters"
+        class="mt-4"
+        :facets="result?.facets"
+        @update:model-value="apply"
+      />
 
       <div
         v-if="!anyActive"
         role="group"
         aria-label="Places to start"
         data-testid="explore-starts"
-        class="mt-6 flex flex-wrap items-center gap-2 text-sm"
+        class="mt-3 flex flex-wrap items-center gap-2 text-sm"
       >
         <span class="kicker mr-1 text-stone-600 dark:text-stone-400"
           >Start with</span
@@ -32,18 +49,9 @@
         </button>
       </div>
 
-      <WordFilters
-        ref="filtersPanel"
-        v-model="filters"
-        class="mt-10"
-        start-open
-        :facets="result?.facets"
-        @update:model-value="apply"
-      />
-
       <TrendingFallback
         v-if="error"
-        class="mt-10"
+        class="mt-6"
         :error="error"
         :loading="loading"
         title="Unable to Load the Words"
@@ -52,7 +60,7 @@
 
       <section
         v-else-if="shown"
-        class="mt-10 space-y-4 transition-opacity"
+        class="mt-5 space-y-4 transition-opacity"
         :class="stale ? 'opacity-50' : ''"
         :aria-busy="stale ? 'true' : undefined"
         data-testid="explore-answer"
@@ -65,8 +73,12 @@
           >
             <template v-if="stale">Finding the words…</template>
             <template v-else>
-              {{ shown.count }} of {{ shown.total }}
-              {{ wordNoun(shown.total) }}
+              <strong class="font-medium text-stone-900 dark:text-white"
+                >{{ shown.count }} {{ wordNoun(shown.count) }}</strong
+              >
+              <span v-if="shown.count !== shown.total" class="text-xs">
+                of {{ shown.total }} open</span
+              >
             </template>
           </p>
           <NuxtLink
@@ -74,14 +86,14 @@
             :to="learnPath(filters)"
             data-testid="explore-learn"
             class="tap-row text-sm underline text-stone-600 dark:text-stone-400 hover:text-primary-600 dark:hover:text-primary-400"
-            >Practice these words as flashcards</NuxtLink
+            >Practise these words as flashcards</NuxtLink
           >
         </div>
 
         <ul
           v-if="shown.words.length"
           data-testid="explore-results"
-          class="grid grid-cols-1 sm:grid-cols-2 gap-3"
+          class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3"
         >
           <li v-for="w in shown.words" :key="w.date">
             <NuxtLink
@@ -157,8 +169,14 @@
           data-testid="explore-empty"
           class="text-stone-600 dark:text-stone-400 font-body-serif"
         >
-          No word that has opened matches all of those. Remove a filter to widen
-          the search.
+          <template v-if="textOnly">
+            No open word matches “{{ shown.filters.q }}”. Try its reading in
+            kana, or its meaning in English, and check the spelling.
+          </template>
+          <template v-else>
+            No word that has opened matches all of those. Remove a filter to
+            widen the search.
+          </template>
         </p>
         <ClearFiltersButton
           v-if="anyActive && !shown.words.length"
@@ -175,7 +193,7 @@
         </p>
       </section>
 
-      <div v-else class="mt-10 space-y-3" aria-busy="true">
+      <div v-else class="mt-6 space-y-3" aria-busy="true">
         <p role="status" class="sr-only">Loading…</p>
         <USkeleton class="h-6 w-32" />
         <USkeleton class="h-48 w-full" />
@@ -188,16 +206,19 @@
 import { SECTION_PATHS } from "~~/shared/nav";
 import { CHIP, CHIP_OFF } from "../utils/chip";
 import AppShell from "../components/AppShell.vue";
-import { computed, ref, shallowRef, watch } from "vue";
+import { computed, nextTick, onMounted, ref, shallowRef, watch } from "vue";
 import { useRoute, useRouter } from "#app";
 import TrendingFallback from "../components/TrendingFallback.vue";
 import ClearFiltersButton from "../components/ClearFiltersButton.vue";
 import WordFilters from "../components/WordFilters.vue";
-import PageHero from "../components/PageHero.vue";
-import { useExplore } from "../composables/useExplore";
+import {
+  keepsScroll,
+  rememberExplorePath,
+  useExplore,
+} from "../composables/useExplore";
 import { usePageSeo } from "../composables/usePageSeo";
 import { STRATUM_DOT } from "../utils/stratum";
-import { learnPath } from "../utils/seo";
+import { explorePath, learnPath } from "../utils/seo";
 import {
   activeFilterKeys,
   filtersFromQuery,
@@ -218,13 +239,50 @@ import type { ExploreFilters } from "~~/types/index";
 const route = useRoute();
 const router = useRouter();
 
+definePageMeta({
+  // Back to a scrolled list keeps the reader's place (the page restores it
+  // once the cards have rendered); any other arrival starts at the top.
+  scrollToTop: () => !keepsScroll(),
+});
+
 const filters = ref<ExploreFilters>(filtersFromQuery(route.query));
-/** Any filter or search text in the URL: the empty state offers to clear them. */
+/** Any filter or search text in the URL. It comes from the address, so the
+ *  server render already leaves out the intro and the starting points, and
+ *  nothing shifts after hydration. */
 const anyActive = computed(() => activeFilterKeys(filters.value).length > 0);
 const filtersPanel = ref<InstanceType<typeof WordFilters> | null>(null);
 
 /** How many matches are listed; "Show more" raises it, a new filter resets it. */
 const limit = ref(EXPLORE_PAGE_SIZE);
+
+/** The filters as one comparable value that does not depend on the order the
+ *  keys were set in: which search a saved place belongs to. */
+const placeKey = (f: ExploreFilters): string =>
+  JSON.stringify(Object.entries(queryFromFilters(f)).sort());
+
+/** The reader's place in this list, kept in the history entry (not in storage)
+ *  so Back to it finds the same number of cards at the same scroll. */
+interface Place {
+  key: string;
+  limit: number;
+  y?: number;
+}
+const savePlace = (more: Partial<Place> = {}): void => {
+  if (typeof window === "undefined") return;
+  window.history.replaceState(
+    {
+      ...window.history.state,
+      explore: { key: placeKey(filters.value), limit: limit.value, ...more },
+    },
+    "",
+  );
+};
+const savedPlace = (): Place | null => {
+  if (typeof window === "undefined") return null;
+  const place = (window.history.state as { explore?: Place } | null)?.explore;
+  return place?.key === placeKey(filters.value) ? place : null;
+};
+watch(limit, () => savePlace());
 
 const { result, loading, error, refresh } = useExplore(
   () => filters.value,
@@ -249,6 +307,49 @@ watch(
   { immediate: true },
 );
 const shown = computed(() => result.value ?? last.value?.list ?? null);
+
+/** The words answered a search with text and nothing else, so the way out is
+ *  the text, not a filter. */
+const textOnly = computed(() => {
+  const answered = shown.value?.filters;
+  return !!answered?.q && activeFilterKeys(answered).length === 1;
+});
+
+// Back finds the list as it was left: as many cards as were showing, scrolled
+// to where the reader was, once those cards are on the page.
+let pendingY: number | null = null;
+const restoreScroll = (): void => {
+  const list = shown.value;
+  if (
+    pendingY === null ||
+    loading.value ||
+    !list ||
+    list.words.length < Math.min(list.count, limit.value)
+  )
+    return;
+  const top = pendingY;
+  pendingY = null;
+  void nextTick(() =>
+    requestAnimationFrame(() =>
+      window.scrollTo({ left: 0, top, behavior: "instant" }),
+    ),
+  );
+};
+watch([shown, loading], restoreScroll);
+onMounted(() => {
+  const place = savedPlace();
+  if (!place) return;
+  if (place.y && place.y > 0) pendingY = place.y;
+  if (place.limit > limit.value)
+    limit.value = Math.min(place.limit, MAX_EXPLORE_LIMIT);
+  restoreScroll();
+});
+onBeforeRouteLeave((to) => {
+  savePlace({ y: window.scrollY });
+  // A word opened from these results leads back to them, not to a plain Explore.
+  if (to.path.startsWith("/words/"))
+    rememberExplorePath(explorePath(filters.value).replace(/\?$/, ""));
+});
 
 /** The list on screen answers other filters than the ones now picked: it stays
  *  (dimmed and marked busy) until the new answer arrives, rather than passing
