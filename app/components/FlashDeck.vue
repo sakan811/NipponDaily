@@ -22,7 +22,7 @@
 
     <div
       data-testid="learn-card"
-      class="season-box season-surface px-5 py-4 sm:px-10 sm:py-5 min-h-44 flex flex-col items-center justify-center gap-3 text-center"
+      class="season-box season-surface omamori-panel px-5 py-4 sm:px-10 sm:py-5 min-h-44 flex flex-col items-center justify-center gap-3 text-center"
     >
       <p class="kicker text-stone-600 dark:text-stone-400">
         {{ promptLabel }}

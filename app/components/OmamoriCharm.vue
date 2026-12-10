@@ -46,10 +46,10 @@
 <script setup lang="ts">
 import { ref } from "vue";
 
-// An omamori (御守) — specifically the 学業守 academic-success charm students
-// carry into exams. The brocade, cord colour and weave pattern all come from
-// the season's --charm-* tokens (see "Education charms" in tailwind.css), so
-// the charm re-dresses itself with the rest of the theme.
+// An omamori (御守) — specifically the 学業成就 (gakugyō-jōju) academic-success
+// charm students carry into exams. The brocade, cord colour and weave pattern
+// all come from the season's --charm-* tokens (see "Education charms" in
+// tailwind.css), so the charm re-dresses itself with the rest of the theme.
 withDefaults(
   defineProps<{
     /** Faint embroidered kanji in the charm's corner, e.g. 学 or 守. */
