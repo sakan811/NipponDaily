@@ -7,6 +7,7 @@ import type {
   ExploreSort,
   FrequencyGroup,
   PosGroup,
+  StratumKey,
   WordProcess,
   WordStratum,
 } from "~~/types/index";
@@ -102,6 +103,13 @@ const HEDGE =
 
 export const isHedged = (quote: string): boolean => HEDGE.test(quote);
 
+/** Every layer key, in display order: the four layers, then "unstated" for the
+ *  words with none stated. The one list Explore, Patterns and the query read. */
+export const STRATUM_KEYS: StratumKey[] = [
+  ...(Object.keys(WORD_STRATA) as WordStratum[]),
+  "unstated",
+];
+
 /** How a word with no stated layer is named wherever layers are listed. */
 export const STRATUM_UNSTATED = {
   label: "Not stated",
@@ -177,7 +185,7 @@ export function posGroupsOf(pos: readonly string[]): PosGroup[] {
 }
 
 /** The first-tier codes JMdict treats as marking a common word. */
-export const COMMON_PRIORITY_CODES = [
+const COMMON_PRIORITY_CODES = [
   "ichi1",
   "news1",
   "spec1",

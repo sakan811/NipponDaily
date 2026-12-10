@@ -34,7 +34,7 @@
           v-model="text"
           label="Search words"
           testid="explore-search"
-          placeholder="Search a word, its reading (kana or romaji), or its meaning"
+          placeholder="Word, reading or meaning"
           @update:model-value="onType"
         />
         <ClearFiltersButton
@@ -170,13 +170,14 @@
         Only words taken apart into
         <NuxtLink
           :to="partPath(modelValue.part)"
-          class="font-serif text-lg text-primary-600 dark:text-primary-400"
+          class="font-serif text-lg text-primary-600 dark:text-primary-400 underline underline-offset-2"
           >{{ modelValue.part }}</NuxtLink
         >.
         <button
           type="button"
           data-testid="explore-clear-part"
-          class="underline hover:text-primary-600 dark:hover:text-primary-400"
+          :aria-label="`Remove the ${modelValue.part} filter`"
+          class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
           @click="removePart"
         >
           Remove

@@ -17,11 +17,19 @@ const exploreQuerySchema = z.object({
     ])
     .optional()
     .transform((n) => n || EXPLORE_PAGE_SIZE),
+  // How many of the sorted matches to skip: a whole number from 0, so a long
+  // list can be read in sets. Empty means 0, like the filters.
+  offset: z
+    .union([z.literal(""), z.coerce.number().int().min(0)])
+    .optional()
+    .transform((n) => n || 0),
 });
 
 export default defineEventHandler((event) => {
   const parsed = parseQuery(event, exploreQuerySchema);
 
   // Only open days are ever searched, so an upcoming word cannot be found early.
-  return ok(exploreWords(filtersOf(parsed), todayJst(), parsed.limit));
+  return ok(
+    exploreWords(filtersOf(parsed), todayJst(), parsed.limit, parsed.offset),
+  );
 });

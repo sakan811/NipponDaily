@@ -4,8 +4,14 @@
  * Data-free on purpose, so the page, the API handler and the links that point
  * into Explore all read and write the same format.
  */
-import type { ExploreFilters, ExploreMatch } from "~~/types/index";
+import type {
+  ExploreFilters,
+  ExploreMatch,
+  PitchKey,
+  WordProcess,
+} from "~~/types/index";
 import { PITCH_TYPES } from "../app/utils/pitch";
+import type { PitchType } from "../app/utils/pitch";
 import { JLPT_LEVELS } from "./jlpt";
 import { MAX_PART_LENGTH, MAX_QUERY_LENGTH } from "./limits";
 import {
@@ -13,13 +19,15 @@ import {
   EXPLORE_SORT_IDS,
   FREQUENCY_IDS,
   POS_GROUP_IDS,
+  STRATUM_KEYS,
   WORD_PROCESSES,
-  WORD_STRATA,
 } from "./word-labels";
 
-export const STRATUM_KEY_IDS = [...Object.keys(WORD_STRATA), "unstated"];
-export const PROCESS_KEY_IDS = Object.keys(WORD_PROCESSES);
-export const PITCH_KEY_IDS = [...Object.keys(PITCH_TYPES), "unstated"];
+export const PROCESS_KEY_IDS = Object.keys(WORD_PROCESSES) as WordProcess[];
+export const PITCH_KEY_IDS: PitchKey[] = [
+  ...(Object.keys(PITCH_TYPES) as PitchType[]),
+  "unstated",
+];
 
 /** "a,b" (or ["a,b", "c"]) as a list; blanks and repeats dropped. */
 export function splitList(value: unknown): string[] {
@@ -59,7 +67,7 @@ export function filtersFromQuery(
   const filters: ExploreFilters = {
     q: text(query.q, MAX_QUERY_LENGTH),
     level: only(query.level, JLPT_LEVELS),
-    stratum: only(query.stratum, STRATUM_KEY_IDS),
+    stratum: only(query.stratum, STRATUM_KEYS),
     process: only(query.process, PROCESS_KEY_IDS),
     pos: only(query.pos, POS_GROUP_IDS),
     frequency: only(query.frequency, FREQUENCY_IDS),

@@ -74,7 +74,7 @@
             :to="learnPath(filters)"
             data-testid="explore-learn"
             class="tap-row text-sm underline text-stone-600 dark:text-stone-400 hover:text-primary-600 dark:hover:text-primary-400"
-            >Practise these words as flashcards</NuxtLink
+            >Practice these words as flashcards</NuxtLink
           >
         </div>
 
@@ -143,6 +143,14 @@
           <span class="text-xs text-stone-600 dark:text-stone-400">
             Showing the first {{ shown.words.length }}
           </span>
+          <p
+            v-if="limit >= MAX_EXPLORE_LIMIT"
+            data-testid="explore-cap"
+            class="basis-full text-sm text-stone-600 dark:text-stone-400"
+          >
+            That is as many as fit on one page. Add a filter or search to reach
+            the rest.
+          </p>
         </div>
         <p
           v-else-if="!shown.words.length"
@@ -168,6 +176,7 @@
       </section>
 
       <div v-else class="mt-10 space-y-3" aria-busy="true">
+        <p role="status" class="sr-only">Loading…</p>
         <USkeleton class="h-6 w-32" />
         <USkeleton class="h-48 w-full" />
       </div>
