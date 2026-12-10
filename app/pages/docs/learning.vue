@@ -36,10 +36,17 @@
       level ({{ levelLinks }}); like the front page's level, it is kept in the
       address (<code>{{ learnPath }}?level={{ firstLevel }}</code
       >) and nowhere else. A word page links to the cards at its own level
-      (“Practise words like this one”), and Explore offers its matches as a deck
-      (“Practise these words as flashcards”), carrying its filters in the same
-      address. A deck holds at most {{ MAX_EXPLORE_LIMIT }} cards, the first
-      that Explore would list.
+      (“Practice words like this one”), and Explore offers its matches as a deck
+      (“Practice these words as flashcards”), carrying its filters in the same
+      address. A deck is dealt in sets of {{ LEARN_SET_SIZE }} words, the order
+      Explore would list them in, so no word is out of reach: the set is in the
+      address too (<code>{{ learnPath }}?set=2</code>; the first set is the
+      plain address). A deck of more than one set says which it is (“Set 2 of 8,
+      words 101 to 200 of 717”) and links to the previous and next set, keeping
+      the filters; at the last card of a set it says that “Next” starts the set
+      again and points to the next set. A set past the last says so and leads
+      back to the first. Choosing another level starts at its first set, and
+      every level an Explore link carried counts as picked.
     </p>
     <ul>
       <li>
@@ -53,10 +60,11 @@
       <li>
         “Next” and “Previous” (or the arrow keys while focus is in the deck)
         move through the deck and start each card face down, with focus on the
-        turn button; after the last card comes the first. “Shuffle” deals the
-        same cards in a new order and “In order” takes them back. Changing the
-        side that faces up keeps the place, except to or from “Reading → word”,
-        whose deck differs.
+        turn button. The last card says it is the last, and after it comes the
+        first. “Shuffle” deals the same cards in a new order and “In order”
+        takes them back. Changing the side that faces up keeps the place, except
+        to or from “Reading → word”, whose deck differs (it leaves out the
+        kana-only words of that set).
       </li>
       <li>
         The turn button stays where it is when pressed, so keyboard focus stays
@@ -65,9 +73,21 @@
       </li>
     </ul>
     <p>
-      Nothing is saved: no score, no tally of what you knew, no progress. The
-      deck lives in the page and is gone when you leave it, and the page says
-      so.
+      Nothing is saved: no score, no tally of what you knew, no progress. Your
+      place (the card, the order and the side facing up, for each deck and set)
+      is held only in the tab's memory while you move about the site, so a
+      word's page and Back return you to it with the card face down. It is never
+      in the address, a cookie or storage, and a reload or a new tab starts at
+      the first card; the page says so.
+    </p>
+
+    <h2 id="kana">Learn the kana</h2>
+    <p>
+      The kana guide (<code>/kana</code>) sets each hiragana beside its katakana
+      with a way to remember its shape, and <code>/kana/cards</code> deals the
+      same kana as flashcards: hiragana, katakana
+      (<code>/kana/cards?script=katakana</code>) or both, with the kana or its
+      sound face up. They work as the word cards do, and keep as little.
     </p>
 
     <h2 id="kanji">Learn the kanji</h2>
@@ -121,7 +141,7 @@ import DocsBook from "../../components/DocsBook.vue";
 import JaText from "../../components/JaText.vue";
 import { JLPT_LEVELS } from "~~/shared/jlpt";
 import { andList } from "~~/shared/count";
-import { MAX_EXPLORE_LIMIT } from "~~/shared/limits";
+import { LEARN_SET_SIZE } from "~~/shared/limits";
 import { SECTION_PATHS } from "~~/shared/nav";
 import {
   KANJI_TERMS,

@@ -172,17 +172,21 @@
       again with <code>limit</code> raised by a page, up to
       {{ MAX_EXPLORE_LIMIT }} (a larger <code>limit</code> is a
       <code>400</code>), so the list (which grows by a word a day) never reaches
-      the browser whole. Different filters always narrow together. Within
-      <code>level</code>, <code>stratum</code>, <code>process</code>,
-      <code>pos</code>, <code>frequency</code> and <code>pitch</code> several
-      choices are joined by commas (<code>?process=rendaku,compound</code>), and
-      <code>match</code> says how they combine: by default a word needs
-      <em>any</em> of them, with <code>match=all</code> it needs
-      <em>every</em> process, every part of speech and every accent pattern. A
-      word has one level, one layer and one frequency group, so those always
-      read as “any”. The filters are read through
-      <code>server/utils/explore-filters.ts</code>, and the page has one form,
-      <code>WordFilters</code>.
+      the browser whole. <code>offset</code> (a whole number from 0; a negative
+      or non-numeric one is a <code>400</code>) skips that many of the sorted
+      matches first, so a long list can be read in sets (Learn deals
+      {{ LEARN_SET_SIZE }} at a time); <code>count</code> stays the total, and
+      an offset past the end lists nothing. Different filters always narrow
+      together. Within <code>level</code>, <code>stratum</code>,
+      <code>process</code>, <code>pos</code>, <code>frequency</code> and
+      <code>pitch</code> several choices are joined by commas
+      (<code>?process=rendaku,compound</code>), and <code>match</code> says how
+      they combine: by default a word needs <em>any</em> of them, with
+      <code>match=all</code> it needs <em>every</em> process, every part of
+      speech and every accent pattern. A word has one level, one layer and one
+      frequency group, so those always read as “any”. The filters are read
+      through <code>server/utils/explore-filters.ts</code>, and the page has one
+      form, <code>WordFilters</code>.
     </p>
     <p>
       The layer <code>unstated</code> picks the words with no stated layer.
@@ -359,6 +363,7 @@ import type { FrequencyGroup } from "~~/types/index";
 import { countWord } from "~~/shared/count";
 import {
   EXPLORE_PAGE_SIZE,
+  LEARN_SET_SIZE,
   MAX_EXPLORE_LIMIT,
   MAX_EXAMPLES,
   SOUND_ALIKE_GROUP_LIMIT,

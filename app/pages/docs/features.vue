@@ -232,7 +232,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Kana Reference",
     description:
-      "A hiragana/katakana chart with romaji and shape mnemonics at `/kana`, laid out as 学業守 omamori charms and ema plaques. Each kana in the main chart links to the words that use it in Explore.",
+      "A hiragana/katakana chart with romaji and shape mnemonics at `/kana`, laid out as 学業守 omamori charms and ema plaques. Each kana in the main chart links to the words that use it in Explore, and a contents bar jumps between its sections. `/kana/cards` turns the same chart into flashcards, kana or sound face up.",
     group: SEASONS,
   },
   {

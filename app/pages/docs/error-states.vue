@@ -27,7 +27,7 @@
           index="01"
           title="Word fetch failure"
           component="components/TrendingFallback.vue"
-          trigger="A page's data fetch throws (network error or a 5xx): <code>GET /api/daily-word</code>, <code>/api/parts</code>, <code>/api/part</code>, <code>/api/kanji</code>, <code>/api/kanji-detail</code>, <code>/api/explore</code> or <code>/api/patterns</code>. The home page, <code>/words/[date]</code>, <code>/parts</code>, <code>/parts/[text]</code>, <code>/kanji</code>, <code>/kanji/[char]</code>, <code>/explore</code>, <code>/patterns</code> and <code>/learn</code> each pass their own title; a 400/404 swaps the message for a specific one, such as “That day hasn't arrived yet.” or “There is no word for this day.” (or “There is no N5 word yet.” for a level). The “More like this” row has no error state: if <code>GET /api/related</code> fails the row is simply left out."
+          trigger="A page's data fetch throws (network error or a 5xx): <code>GET /api/daily-word</code>, <code>/api/parts</code>, <code>/api/part</code>, <code>/api/kanji</code>, <code>/api/kanji-detail</code>, <code>/api/explore</code> or <code>/api/patterns</code>. The home page, <code>/words/[date]</code>, <code>/parts</code>, <code>/parts/[text]</code>, <code>/kanji</code>, <code>/kanji/[char]</code>, <code>/explore</code>, <code>/patterns</code> and <code>/learn</code> each pass their own title; a 400/404 swaps the message for a specific one, such as “That day hasn't arrived yet.” or “There is no word for this day.” (or “There is no N5 word yet.” for a level). On the word, part and kanji pages a 400/404 is not a failure that retrying can mend, so the card is headed “Nothing here”, has no “Try Again” button and offers links to today's word and Explore instead; the page is still a real 404 and noindex. On those pages the card's heading is the page's <code>h1</code>. The “More like this” row has no error state: if <code>GET /api/related</code> fails the row is simply left out."
         />
         <TrendingFallback
           :error="'Failed to load the word. Please try again.'"
@@ -35,6 +35,15 @@
           title="Unable to Load Today's Word"
           detail="The page could not fetch its data. This is usually temporary."
           @retry="noop"
+        />
+      </section>
+
+      <section id="not-found-card" class="scroll-mt-24 space-y-3">
+        <TrendingFallback
+          error="That day hasn't arrived yet."
+          title="Unable to Load This Word"
+          not-found
+          :heading-level="2"
         />
       </section>
 
@@ -59,7 +68,7 @@
           index="03"
           title="Loading skeletons"
           component="pages/index.vue · pages/words/[date].vue · pages/parts/index.vue · pages/parts/[text].vue · pages/kanji/index.vue · pages/kanji/[char].vue · pages/explore.vue · pages/patterns.vue · pages/learn.vue"
-          trigger="Shown while the page's data is still being fetched in the browser: when a reader moves to another day, part or kanji, picks a level on the front page, or retries after a failure. It replaces what was on screen, so a word never sits under the wrong day or level. Explore is the exception: after a filter change its last list stays, dimmed and marked busy, with “Finding the words…” in place of the count, so the filters do not jump while the reader types; “Show more” keeps the list as it is and spins and disables its button. A first visit is rendered on the server with its data already in the HTML, so it normally shows no skeleton. The page never renders an empty frame."
+          trigger="Shown while the page's data is still being fetched in the browser: when a reader moves to another day, part or kanji, picks a level on the front page, or retries after a failure. It replaces what was on screen, so a word never sits under the wrong day or level. Explore is the exception: after a filter change its last list stays, dimmed and marked busy, with “Finding the words…” in place of the count, so the filters do not jump while the reader types; “Show more” keeps the list as it is and spins and disables its button. A first visit is rendered on the server with its data already in the HTML, so it normally shows no skeleton. The page never renders an empty frame. Each skeleton carries a visually hidden “Loading…” status, so a screen reader hears that something is on its way."
         />
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <div class="space-y-3" aria-busy="true">
@@ -175,7 +184,7 @@
           index="07"
           title="Learn with no cards"
           component="pages/learn.vue"
-          trigger="The level picked on the Learn page (or the Explore filters a link brought) has no word that has opened yet. The page says so and offers every word instead; it never fills the deck with an upcoming word. When Reading faces up and every word in the deck is spelled in kana alone, it says so instead and suggests another side or level."
+          trigger="The level picked on the Learn page (or the Explore filters a link brought) has no word that has opened yet. The page says so and offers every word instead; it never fills the deck with an upcoming word. When Reading faces up and every word in the deck is spelled in kana alone, it says so instead and suggests another side or level. A <code>?set=</code> past the last set of a deck that has words says there is no such set and links back to the first."
         />
         <div
           class="border border-stone-300 dark:border-stone-800 season-box bg-white dark:bg-stone-900 p-5 space-y-3 font-body-serif text-stone-600 dark:text-stone-400"
@@ -185,6 +194,8 @@
             every level.
           </p>
           <span class="underline">Use every word</span>
+          <p>There is no set 9: this deck has 3 sets.</p>
+          <span class="underline">Back to the first set</span>
         </div>
       </section>
     </div>
