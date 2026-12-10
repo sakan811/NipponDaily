@@ -22,6 +22,13 @@ describe("the web fonts", () => {
     expect(missingCharacters(ROOT)).toEqual([]);
   });
 
+  it("skip emoji-presentation characters so no chunk has an empty glyf table", () => {
+    const uses = corpusUses(ROOT) as Map<number, number>;
+    for (const emoji of ["🌱", "🌿", "🍃", "🌸"]) {
+      expect(uses.has(emoji.codePointAt(0)!), emoji).toBe(false);
+    }
+  });
+
   it("keep the layout append-only: one new character adds one chunk and touches no other", () => {
     const existing = committedChunks(ROOT) as number[][];
     const known = new Set(existing.flat());
