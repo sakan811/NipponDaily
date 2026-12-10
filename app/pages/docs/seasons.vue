@@ -1,8 +1,8 @@
 <template>
   <DocsBook slug="seasons">
     <template #lede>
-      The look of the site. A season sets the site's colours and shapes through
-      a
+      The seasonal palette of the site. A season sets the site's colours,
+      omamori brocade weave and ambient effects through a
       <code>data-season</code> attribute on <code>&lt;html&gt;</code>. The
       browser works the season out from the date in Japan and checks again at
       every midnight, so nothing about it is stored or fetched.
@@ -16,12 +16,14 @@
       <code>app/assets/css/tailwind.css</code> <em>and</em> its id is in both.
     </p>
     <p>
-      Christmas is the season that owns days rather than months: it covers the
-      days {{ christmasDays }} (the preset's <code>window</code>), and winter is
-      the rest of December, January and February. In Japan the Christmas
-      decorations come down on Christmas Day itself and the New Year ones go up,
-      so the season ends with that day. It is a full preset of its own, with its
-      own palette, shapes, snow and a star or two by night.
+      Two presets own day windows rather than whole months (a preset's
+      <code>window</code> wins over the month table):
+      <strong>Sakura</strong> covers peak <em>hanami</em> ({{ sakuraDays }})
+      inside spring's March to May, and <strong>Christmas</strong> covers
+      {{ christmasDays }} inside winter's December to February (in Japan the
+      Christmas decorations come down on Christmas Day itself and the New Year
+      ones go up). Each is a full palette preset of its own, with its own
+      brocade weave and ambient effects.
     </p>
     <div class="table-wrap">
       <table>
@@ -101,11 +103,12 @@
     </p>
     <p>
       <strong>Music.</strong> <code>BgmControl.vue</code> and
-      <code>useBgm.ts</code> play a looping track for each season, all encoded
-      to the same integrated loudness (−{{ Math.abs(BGM_LOUDNESS_LUFS) }} LUFS,
-      measured on the MP3s) so a season change never changes the level.
-      Christmas has its own track, like every other season. It is off on every
-      load; only the volume (<code>{{ STORAGE_KEYS.bgmVolume }}</code
+      <code>useBgm.ts</code> play a looping track for each season (spring and
+      sakura share the spring track), all encoded to the same integrated
+      loudness (−{{ Math.abs(BGM_LOUDNESS_LUFS) }} LUFS, measured on the MP3s)
+      so a season change never changes the level. Christmas has its own track,
+      like every other season. It is off on every load; only the volume (<code
+        >{{ STORAGE_KEYS.bgmVolume }}</code
       >) is remembered. Looping is gapless through a decoded audio buffer and a
       <code>GainNode</code> (iOS ignores <code>element.volume</code>); a browser
       without Web Audio falls back to a plain looping audio element, with no
@@ -137,6 +140,7 @@ import { countWord } from "~~/shared/count";
 import { STORAGE_KEYS } from "~~/shared/storage-keys";
 
 const seasons = SEASON_IDS.map((id) => SEASONS[id]);
+const sakuraDays = seasonSpanText(SEASONS.sakura);
 const christmasDays = seasonSpanText(SEASONS.christmas);
 
 const flow: Required<DiagramSpec> = {
