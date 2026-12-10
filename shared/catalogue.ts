@@ -63,7 +63,7 @@ export function percentText(n: number, total: number): string {
   return total > 0 ? `${Math.round((100 * n) / total)}%` : "";
 }
 
-export const MONTH_NAMES = [
+const MONTH_NAMES = [
   "January",
   "February",
   "March",

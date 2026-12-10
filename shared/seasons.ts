@@ -222,7 +222,7 @@ export function monthsText(months: readonly number[]): string {
 }
 
 /** "Dec 15–25": a day window. */
-export function windowText(w: DayWindow): string {
+function windowText(w: DayWindow): string {
   return `${MONTH_SHORT[w.month - 1] ?? ""} ${w.from}–${w.to}`;
 }
 

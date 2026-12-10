@@ -21,3 +21,18 @@ export const toJst = (date: Date): Date =>
 /** The calendar date in Japan at `now`, as `YYYY-MM-DD`. */
 export const jstDate = (now: Date = new Date()): string =>
   toJst(now).toISOString().slice(0, 10);
+
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** A real YYYY-MM-DD calendar date (no 2026-02-30). */
+export function isValidIsoDate(value: string): boolean {
+  const m = ISO_DATE.exec(value);
+  if (!m) return false;
+  const [, y, mo, d] = m.map(Number) as [number, number, number, number];
+  const date = new Date(Date.UTC(y, mo - 1, d));
+  return (
+    date.getUTCFullYear() === y &&
+    date.getUTCMonth() === mo - 1 &&
+    date.getUTCDate() === d
+  );
+}

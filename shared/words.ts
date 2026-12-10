@@ -556,21 +556,6 @@ export const WORD_ENTRIES: readonly WordEntry[] = MONTHS.flat().sort((a, b) =>
   a.date.localeCompare(b.date),
 );
 
-const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
-
-/** A real YYYY-MM-DD calendar date (no 2026-02-30). */
-export function isValidIsoDate(value: string): boolean {
-  const m = ISO_DATE.exec(value);
-  if (!m) return false;
-  const [, y, mo, d] = m.map(Number) as [number, number, number, number];
-  const date = new Date(Date.UTC(y, mo - 1, d));
-  return (
-    date.getUTCFullYear() === y &&
-    date.getUTCMonth() === mo - 1 &&
-    date.getUTCDate() === d
-  );
-}
-
 /** Today's date in Japan (JST) — a new word opens at midnight there,
  *  the same calendar the seasonal theme follows. */
 export function todayJst(now: Date = new Date()): string {
@@ -580,18 +565,35 @@ export function todayJst(now: Date = new Date()): string {
 /** The entries open on `today` (dated on or before it), in catalogue order. A
  *  fresh array each call: the caller may sort or filter its copy. */
 export function openWords(today: string): WordEntry[] {
-  return WORD_ENTRIES.filter((e) => e.date <= today);
+  return WORD_ENTRIES.slice(0, countOnOrBefore(WORD_ENTRIES, today));
+}
+
+const BY_DATE: ReadonlyMap<string, WordEntry> = new Map(
+  WORD_ENTRIES.map((e) => [e.date, e]),
+);
+
+/** How many of the date-sorted `entries` are dated on or before `date`
+ *  (binary search). */
+function countOnOrBefore(entries: readonly WordEntry[], date: string): number {
+  let lo = 0;
+  let hi = entries.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (entries[mid]!.date <= date) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
 }
 
 export function entryForDate(date: string): WordEntry | undefined {
-  return WORD_ENTRIES.find((e) => e.date === date);
+  return BY_DATE.get(date);
 }
 
 /** The newest entry that is open on `date` — the word a day shows while the
  *  catalogue has yet to reach it (the days before the first word are the only
  *  ones with nothing to show). */
 export function latestEntryOnOrBefore(date: string): WordEntry | undefined {
-  return [...WORD_ENTRIES].reverse().find((e) => e.date <= date);
+  return WORD_ENTRIES[countOnOrBefore(WORD_ENTRIES, date) - 1];
 }
 
 /** Whole days from `from` to `to` (both YYYY-MM-DD). */
@@ -634,10 +636,22 @@ export function levelEntryForDate(
 ): WordEntry | undefined {
   const first = WORD_ENTRIES[0];
   if (!first || date < first.date) return undefined;
-  const pool = WORD_ENTRIES.filter((e) => e.level === level && e.date <= date);
-  if (!pool.length) return undefined;
-  return pool[daysBetween(first.date, date) % pool.length];
+  const levelEntries = ENTRIES_BY_LEVEL.get(level) ?? [];
+  const size = countOnOrBefore(levelEntries, date);
+  if (!size) return undefined;
+  return levelEntries[daysBetween(first.date, date) % size];
 }
+
+/** The entries of each level, in catalogue (date) order. */
+const ENTRIES_BY_LEVEL: ReadonlyMap<JlptLevel, readonly WordEntry[]> = (() => {
+  const map = new Map<JlptLevel, WordEntry[]>();
+  for (const e of WORD_ENTRIES) {
+    const list = map.get(e.level) ?? [];
+    list.push(e);
+    map.set(e.level, list);
+  }
+  return map;
+})();
 
 /** An open word as the pages list it: enough to name it and link to its day. */
 export const refOf = (e: WordEntry): PartWordRef => ({
