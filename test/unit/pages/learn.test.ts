@@ -175,6 +175,51 @@ describe("Learn Page (/learn)", () => {
     }
   });
 
+  it("answers the same keys while nothing on the page has focus", async () => {
+    const { find } = await open();
+    (document.activeElement as HTMLElement | null)?.blur();
+    const press = async (key: string, init: KeyboardEventInit = {}) => {
+      const event = new KeyboardEvent("keydown", {
+        key,
+        bubbles: true,
+        cancelable: true,
+        ...init,
+      });
+      (document.activeElement ?? document.body).dispatchEvent(event);
+      await flushPromises();
+      return event;
+    };
+
+    expect((await press(" ")).defaultPrevented).toBe(true);
+    expect(find("learn-answer").exists()).toBe(true);
+    expect(document.activeElement).toBe(find("learn-reveal").element);
+
+    (document.activeElement as HTMLElement).blur();
+    await press("ArrowRight");
+    expect(find("learn-position").text()).toContain("Card 2 of");
+    (document.activeElement as HTMLElement).blur();
+    await press("ArrowRight", { metaKey: true });
+    expect(find("learn-position").text()).toContain("Card 2 of");
+  });
+
+  it("leaves the keys to a control that has focus", async () => {
+    const { find } = await open();
+    const link = find("learn-level-N5").element as HTMLElement;
+    link.focus();
+    for (const key of ["ArrowRight", "Enter", " "]) {
+      const event = new KeyboardEvent("keydown", {
+        key,
+        bubbles: true,
+        cancelable: true,
+      });
+      link.dispatchEvent(event);
+      await flushPromises();
+      expect(event.defaultPrevented, key).toBe(false);
+    }
+    expect(find("learn-position").text()).toContain("Card 1 of");
+    expect(find("learn-answer").exists()).toBe(false);
+  });
+
   it("leaves kana-only words out of Reading → word", async () => {
     const { find } = await open();
     const all = exploreWords({}, TODAY, LEARN_SET_SIZE).words;
@@ -439,7 +484,10 @@ describe("Learn Page (/learn)", () => {
     const { find } = await open({ level: "N5", process: "compound" });
     const { words } = exploreWords(filters, TODAY, LEARN_SET_SIZE);
 
-    expect(find("learn-filters").exists()).toBe(true);
+    // The level has its own chip, so only the rest is named.
+    expect(find("learn-filters").text()).toContain(
+      "Only words matching: Compound.",
+    );
     expect(find("learn-prompt").text()).toBe(words[0]!.term);
     expect(find("learn-position").text()).toBe(`Card 1 of ${words.length}`);
     expect(find("learn-level-N5").attributes("aria-current")).toBe("page");

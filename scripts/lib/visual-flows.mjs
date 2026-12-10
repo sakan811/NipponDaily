@@ -98,9 +98,6 @@ export const flows = {
   "explore: search, sort, clear, empty": async ({ page, open, shot }) => {
     await open("/explore");
     await visible(page.getByTestId("explore-word"), "the word list");
-    const toggle = page.getByTestId("filter-toggle");
-    if ((await toggle.getAttribute("aria-expanded")) !== "true")
-      await toggle.click();
     const input = page.getByTestId("explore-search");
     await input.fill("みず");
     await page.waitForFunction(
@@ -124,6 +121,54 @@ export const flows = {
       if (options > 1) await sort.selectOption({ index: 1 });
       await visible(page.getByTestId("explore-word"), "the list after sorting");
     }
+  },
+
+  "explore: best match, results in view, Back keeps the place": async ({
+    page,
+    open,
+    phone,
+    shot,
+  }) => {
+    await open("/explore?q=water");
+    await visible(page.getByTestId("explore-word"), "results for water");
+    const first = await page
+      .getByTestId("explore-word")
+      .first()
+      .evaluate((el) => ({
+        top: el.getBoundingClientRect().top,
+        text: el.textContent,
+      }));
+    check(first.text.includes("水"), "水 is not the best match for water");
+    check(
+      first.top < (phone ? 560 : 620),
+      `the first result starts at ${Math.round(first.top)}px, below the fold`,
+    );
+    await shot("best-match");
+
+    await open("/explore");
+    await visible(page.getByTestId("explore-word"), "the word list");
+    await page.getByTestId("explore-more").click();
+    const words = page.getByTestId("explore-word");
+    await page.waitForFunction(
+      () =>
+        document.querySelectorAll("[data-testid=explore-word]").length > 100,
+      null,
+      { timeout: 6000 },
+    );
+    const shown = await words.count();
+    await words.nth(shown - 3).scrollIntoViewIfNeeded();
+    await words.nth(shown - 3).click();
+    await page.waitForURL(/\/words\//, { timeout: 8000 });
+    await page.goBack();
+    await page.waitForFunction(
+      (n) =>
+        document.querySelectorAll("[data-testid=explore-word]").length === n,
+      shown,
+      { timeout: 8000 },
+    );
+    const y = await page.evaluate(() => window.scrollY);
+    check(y > 500, `Back landed at the top (scrollY ${y}) with ${shown} cards`);
+    await shot("after-back");
   },
 
   "season picker: every season, stored, restored": async ({
@@ -297,6 +342,120 @@ export const flows = {
     );
     await shot("error");
   },
+
+  "front page: the word, the levels and the search need no scroll": async ({
+    page,
+    open,
+    shot,
+  }) => {
+    await open("/");
+    const fold = page.viewportSize().height;
+    for (const id of ["today-word", "level-picker", "front-search"]) {
+      const box = await page.getByTestId(id).boundingBox();
+      check(
+        box && box.y + box.height <= fold,
+        `${id} ends at ${Math.round(box?.y + box?.height)}, below ${fold}`,
+      );
+    }
+    await shot("first-screen");
+    await page.getByTestId("level-N5").click();
+    await page.waitForURL(/level=N5/, { timeout: 8000 });
+    await page.getByTestId("hero-cards-cta").click();
+    await page.waitForURL(/\/learn\?level=N5/, { timeout: 8000 });
+  },
+
+  "learn: the whole card is in view, and the keys work at once": async ({
+    page,
+    open,
+    shot,
+  }) => {
+    await open("/learn");
+    const bottom = (id) =>
+      page.getByTestId(id).evaluate((el) => el.getBoundingClientRect().bottom);
+    const steps = await page
+      .getByTestId("learn-steps")
+      .evaluate((el) => el.getBoundingClientRect().top);
+    check(
+      (await bottom("learn-card")) <= steps,
+      "the card runs under the buttons",
+    );
+    await page.keyboard.press("Space");
+    await visible(page.getByTestId("learn-answer"), "the answer on Space");
+    await page.waitForTimeout(500); // the scroll to the answer
+    check(
+      (await bottom("learn-answer")) <=
+        (await page
+          .getByTestId("learn-steps")
+          .evaluate((el) => el.getBoundingClientRect().top)),
+      "the answer opened under the buttons",
+    );
+    await shot("answer");
+    await page.keyboard.press("ArrowRight");
+    check(
+      /Card 2 of/.test(
+        (await page.getByTestId("learn-position").textContent()) ?? "",
+      ),
+      "the right arrow did not move to the second card",
+    );
+  },
+
+  "header: larger text never pushes the menu off a phone": async ({
+    page,
+    open,
+    phone,
+    shot,
+  }) => {
+    if (!phone) return;
+    await open("/");
+    for (const size of [125, 150, 200]) {
+      await page.evaluate((s) => {
+        document.documentElement.style.fontSize = `${s}%`;
+      }, size);
+      const box = await page
+        .getByRole("button", { name: "Open menu" })
+        .boundingBox();
+      const wide = await page.evaluate(
+        () => document.documentElement.scrollWidth - innerWidth,
+      );
+      check(
+        box && box.x + box.width <= page.viewportSize().width && wide <= 0,
+        `at ${size}% text the menu button is off screen`,
+      );
+    }
+    await openMenu(page, phone);
+    await visible(
+      page.getByRole("button", { name: "Change season" }),
+      "the season button in the menu",
+    );
+    await shot("menu-large-text");
+  },
+
+  "kanji: 海 is found by typing, and Esc brings the index back": async ({
+    page,
+    open,
+    shot,
+  }) => {
+    await open("/kanji");
+    const box = page.getByTestId("kanji-filter");
+    await visible(box, "the kanji filter");
+    await box.fill("海");
+    await visible(page.getByTestId("kanji-link"), "the match");
+    check(
+      (await page.getByTestId("kanji-link").count()) === 1,
+      "the filter should leave one tile",
+    );
+    check(
+      /^1 of /.test(await page.getByTestId("index-count").innerText()),
+      "the count should say 1 of the total",
+    );
+    await shot("found");
+    await box.press("Escape");
+    check((await box.inputValue()) === "", "Esc should empty the box");
+    await page.getByTestId("kanji-link").nth(1).waitFor({ timeout: 6000 });
+    await page.getByTestId("show-all").last().click();
+    await box.fill("zzzz");
+    await visible(page.getByTestId("index-empty"), "the empty state");
+  },
 };
 
 /** Flows that fail on purpose in the browser console and are not held to it. */
@@ -308,6 +467,7 @@ export const NOISY_FLOWS = new Set([
 /** Flows whose result does not depend on the screen size run at desktop only. */
 export const FLOW_SIZES = {
   "phone menu opens and closes": ["phone"],
+  "header: larger text never pushes the menu off a phone": ["phone"],
   "today's word opens its page": ["desktop"],
   "front search leads to Explore": ["desktop"],
   "word page: the headword and its sections": ["desktop"],
@@ -315,5 +475,6 @@ export const FLOW_SIZES = {
   "errors: a failed API shows an error state with retry": ["desktop"],
   "errors: a future day and an unknown page are 404s": ["desktop"],
   "music: off at load, menu opens, volume reachable": ["desktop"],
+  "kanji: 海 is found by typing, and Esc brings the index back": ["phone"],
 };
 export const sizesOf = (name) => FLOW_SIZES[name] ?? ["desktop", "phone"];

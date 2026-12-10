@@ -2,7 +2,7 @@
   <section
     data-testid="learn-deck"
     aria-label="Flashcards"
-    class="mt-4 space-y-3"
+    class="mt-2 sm:mt-4 space-y-2 sm:space-y-3"
     @keydown.left.exact.prevent="move(() => $emit('step', -1))"
     @keydown.right.exact.prevent="move(() => $emit('step', 1))"
   >
@@ -44,7 +44,14 @@
         {{ revealed ? "Hide the answer" : "Show the answer" }}
       </UButton>
 
-      <div id="learn-answer" aria-live="polite" class="w-full">
+      <!-- The margin keeps the answer clear of the header above and the bar of
+           buttons that sticks below, when it is scrolled into view. -->
+      <div
+        id="learn-answer"
+        ref="answerBox"
+        aria-live="polite"
+        class="w-full scroll-mt-28 scroll-mb-28"
+      >
         <dl
           v-if="revealed"
           data-testid="learn-answer"
@@ -126,7 +133,7 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, ref } from "vue";
+import { nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 
 /**
  * A deck of flashcards on screen: the caption, the card with its turn button,
@@ -143,7 +150,7 @@ defineProps<{
   promptLang?: string;
 }>();
 
-defineEmits<{
+const emit = defineEmits<{
   (e: "step", by: 1 | -1): void;
   (e: "shuffle" | "in-order"): void;
 }>();
@@ -157,4 +164,42 @@ const move = (act: () => void) => {
   act();
   void nextTick(() => revealButton.value?.$el?.focus({ preventScroll: true }));
 };
+
+/** An answer that opens below the fold, or under the bar of buttons, is
+ *  scrolled just far enough to be read. */
+const answerBox = ref<HTMLElement | null>(null);
+watch(revealed, async (shown) => {
+  if (!shown) return;
+  await nextTick();
+  const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  answerBox.value?.scrollIntoView?.({
+    block: "nearest",
+    behavior: still ? "auto" : "smooth",
+  });
+});
+
+/** The same keys before anything on the page has focus, so the deck can be
+ *  used as soon as it is seen. A focused link, button or field keeps its own
+ *  keys: only a press that reaches the bare page is read. */
+const onPageKey = (event: KeyboardEvent) => {
+  const focused = document.activeElement;
+  if (
+    event.defaultPrevented ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.isComposing ||
+    (focused && focused !== document.body)
+  )
+    return;
+  if (event.key === "ArrowLeft") move(() => emit("step", -1));
+  else if (event.key === "ArrowRight") move(() => emit("step", 1));
+  else if ((event.key === "Enter" || event.key === " ") && !event.repeat)
+    move(() => (revealed.value = !revealed.value));
+  else return;
+  event.preventDefault();
+};
+onMounted(() => document.addEventListener("keydown", onPageKey));
+onUnmounted(() => document.removeEventListener("keydown", onPageKey));
 </script>

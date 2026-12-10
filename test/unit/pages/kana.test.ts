@@ -63,6 +63,27 @@ describe("Kana Page", () => {
     }
   });
 
+  it("offers the flashcards at the top, and a chart that jumps to each sound", () => {
+    const wrapper = mount(KanaPage);
+    expect(
+      wrapper
+        .find('[data-testid="kana-cards-top"]')
+        .element.compareDocumentPosition(
+          wrapper.find("#base-sounds-heading").element,
+        ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    const links = wrapper.findAll('[data-testid="kana-chart"] a');
+    const sounds = KANA_ROWS.flatMap((r) => r.entries);
+    expect(links.map((a) => a.attributes("href"))).toEqual(
+      sounds.map((e) => `#kana-${e.romaji}`),
+    );
+    for (const e of sounds)
+      expect(wrapper.findAll(`[id="kana-${e.romaji}"]`), e.romaji).toHaveLength(
+        1,
+      );
+  });
+
   it("links each kana to the Explore search for it, reading it as Japanese", () => {
     const wrapper = mount(KanaPage);
     const links = wrapper.findAll("a");

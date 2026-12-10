@@ -1,7 +1,7 @@
 <template>
   <AppShell>
     <div
-      class="relative z-10 container mx-auto page-gutter max-w-5xl py-16 flex-1"
+      class="relative z-10 container mx-auto page-gutter max-w-5xl pt-6 pb-16 sm:pt-12 flex-1"
     >
       <!-- Intro -->
       <PageHero kicker="The Kana Guide" title="Hiragana &amp; Katakana">
@@ -10,6 +10,40 @@
         it stick — study the pair together, then meet them in a real word each
         day.
       </PageHero>
+      <UButton
+        data-testid="kana-cards-top"
+        label="Practise with flashcards"
+        class="mt-5"
+        :to="KANA_CARDS_PATH"
+        color="primary"
+        size="lg"
+        icon="i-heroicons-rectangle-stack"
+      />
+
+      <!-- The whole chart at a glance: each sound jumps to its card below. -->
+      <nav
+        data-testid="kana-chart"
+        aria-label="Chart of the base sounds"
+        class="mt-8 mx-auto grid max-w-xl grid-cols-5 gap-1 sm:gap-1.5"
+      >
+        <a
+          v-for="entry in chart"
+          :key="entry.romaji"
+          :href="`#kana-${entry.romaji}`"
+          :style="{ gridColumnStart: entry.column }"
+          class="season-card flex min-h-11 flex-col items-center justify-center py-1 no-underline"
+        >
+          <span
+            lang="ja"
+            class="font-serif text-lg sm:text-2xl leading-tight text-stone-900 dark:text-white"
+            >{{ entry.hiragana }} {{ entry.katakana }}</span
+          >
+          <span
+            class="text-xs leading-tight text-primary-600 dark:text-primary-400"
+            >{{ entry.romaji }}</span
+          >
+        </a>
+      </nav>
 
       <!-- Why two scripts -->
       <section class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-10">
@@ -23,7 +57,7 @@
               >
             </div>
             <p
-              class="text-sm leading-relaxed text-stone-600 dark:text-stone-400"
+              class="text-sm leading-relaxed text-stone-700 dark:text-stone-300"
             >
               Used for native Japanese words, grammar particles (<span lang="ja"
                 >は, を, が</span
@@ -45,7 +79,7 @@
               >
             </div>
             <p
-              class="text-sm leading-relaxed text-stone-600 dark:text-stone-400"
+              class="text-sm leading-relaxed text-stone-700 dark:text-stone-300"
             >
               Used for loanwords borrowed from other languages (<span
                 lang="ja"
@@ -65,7 +99,7 @@
         testid="kana-contents"
       />
 
-      <div class="rule-double my-16" />
+      <div class="rule-double my-10 sm:my-14" />
 
       <!-- Gojuon table -->
       <section class="space-y-10" aria-labelledby="base-sounds-heading">
@@ -77,73 +111,59 @@
             The {{ baseSounds }} Base Sounds
           </h2>
           <div class="rule-double max-w-[120px] mx-auto" />
-          <p class="text-sm text-stone-600 dark:text-stone-400 font-sans">
+          <p class="text-sm text-stone-700 dark:text-stone-300 font-sans">
             Grouped by row (gojūon order) — the same order dictionaries and
             phone-typing use.
           </p>
         </div>
 
         <div v-for="group in kanaRows" :key="group.row" class="space-y-4">
-          <p class="kicker text-stone-600 dark:text-stone-400">
+          <p class="kicker text-stone-700 dark:text-stone-300">
             {{ group.row }}-row
           </p>
           <div class="grid grid-cols-2 lg:grid-cols-5 gap-x-3 gap-y-4">
             <OmamoriCharm
               v-for="(entry, entryIndex) in group.entries"
+              :id="`kana-${entry.romaji}`"
               :key="entry.romaji"
               :index="entryIndex"
               mark="学"
-              class="min-w-0 max-lg:last:odd:col-span-2 max-sm:[--face-pad:0.9rem_0.55rem_0.8rem]!"
+              class="below-header min-w-0 max-lg:last:odd:col-span-2 max-sm:[--face-pad:0.9rem_0.55rem_0.8rem]!"
             >
-              <div class="space-y-1 sm:space-y-3">
+              <div class="space-y-2">
                 <p
-                  class="font-serif text-sm font-bold text-primary-600 dark:text-primary-400 tracking-wide uppercase"
+                  class="font-serif text-base font-bold text-primary-600 dark:text-primary-400 tracking-wide uppercase"
                 >
                   {{ entry.romaji }}
                 </p>
-
-                <div
-                  class="flex flex-col items-start gap-1 sm:flex-row sm:gap-2"
-                >
+                <p class="flex items-center gap-3">
                   <NuxtLink
-                    :to="explorePath({ q: entry.hiragana })"
+                    v-for="kana in [entry.hiragana, entry.katakana]"
+                    :key="kana"
+                    :to="explorePath({ q: kana })"
                     lang="ja"
-                    class="tap-target touch:flex touch:items-center touch:justify-center font-serif text-3xl leading-none text-stone-900 dark:text-white shrink-0 no-underline hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
-                    >{{ entry.hiragana }}</NuxtLink
+                    class="font-serif text-5xl sm:text-6xl lg:text-5xl xl:text-6xl leading-tight text-stone-900 dark:text-white no-underline hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+                    >{{ kana }}</NuxtLink
                   >
-                  <p
-                    class="text-sm leading-snug sm:leading-relaxed wrap-anywhere text-stone-600 dark:text-stone-400"
-                  >
-                    <JaText :text="entry.hiraganaMnemonic" />
-                  </p>
-                </div>
-
-                <div
-                  class="border-t border-stone-100 dark:border-stone-800/80"
-                />
-
-                <div
-                  class="flex flex-col items-start gap-1 sm:flex-row sm:gap-2"
+                </p>
+                <p
+                  v-for="[kana, mnemonic] in [
+                    [entry.hiragana, entry.hiraganaMnemonic],
+                    [entry.katakana, entry.katakanaMnemonic],
+                  ]"
+                  :key="kana"
+                  class="text-sm leading-snug wrap-anywhere text-stone-700 dark:text-stone-300"
                 >
-                  <NuxtLink
-                    :to="explorePath({ q: entry.katakana })"
-                    lang="ja"
-                    class="tap-target touch:flex touch:items-center touch:justify-center font-serif text-3xl leading-none text-stone-900 dark:text-white shrink-0 no-underline hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
-                    >{{ entry.katakana }}</NuxtLink
-                  >
-                  <p
-                    class="text-sm leading-snug sm:leading-relaxed wrap-anywhere text-stone-600 dark:text-stone-400"
-                  >
-                    <JaText :text="entry.katakanaMnemonic" />
-                  </p>
-                </div>
+                  <span lang="ja" class="font-serif font-bold">{{ kana }}</span
+                  >{{ " " }}<JaText :text="mnemonic!" />
+                </p>
               </div>
             </OmamoriCharm>
           </div>
         </div>
       </section>
 
-      <div class="rule-double my-16" />
+      <div class="rule-double my-10 sm:my-14" />
 
       <template v-for="section in kanaSections" :key="section.title">
         <section class="space-y-6" :aria-labelledby="section.id">
@@ -155,7 +175,7 @@
               {{ section.title }}
             </h2>
             <div class="rule-double max-w-[120px] mx-auto" />
-            <p class="text-sm text-stone-600 dark:text-stone-400 font-sans">
+            <p class="text-sm text-stone-700 dark:text-stone-300 font-sans">
               {{ section.blurb }}
             </p>
           </div>
@@ -171,11 +191,11 @@
                   <JaText :text="group.title" />
                 </h3>
                 <p
-                  class="text-sm leading-relaxed text-stone-600 dark:text-stone-400"
+                  class="text-sm leading-relaxed text-stone-700 dark:text-stone-300"
                 >
                   <JaText :text="group.description" />
                 </p>
-                <p class="text-xs text-stone-600 dark:text-stone-400 italic">
+                <p class="text-xs text-stone-700 dark:text-stone-300 italic">
                   <NuxtLink
                     :to="`/words/${group.example.word.date}`"
                     class="underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
@@ -188,7 +208,7 @@
           </div>
         </section>
 
-        <div class="rule-double my-16" />
+        <div class="rule-double my-10 sm:my-14" />
       </template>
 
       <!-- CTA -->
@@ -204,7 +224,7 @@
         </h2>
         <div class="rule-double max-w-[120px] mx-auto" />
         <p
-          class="text-sm sm:text-base leading-relaxed text-stone-600 dark:text-stone-400 font-body-serif"
+          class="text-sm sm:text-base leading-relaxed text-stone-700 dark:text-stone-300 font-body-serif"
         >
           Every word on NipponDaily is written out with its kana reading, so the
           {{ baseSounds }} sounds above are the key to reading each entry's
@@ -213,7 +233,7 @@
         <div class="flex flex-wrap gap-3 justify-center pt-2">
           <UButton
             data-testid="kana-cards-cta"
-            label="Practice the Kana"
+            label="Practise the Kana"
             :to="KANA_CARDS_PATH"
             color="primary"
             variant="outline"
@@ -262,6 +282,13 @@ import {
 } from "../../data/kana-guide";
 
 const kanaRows = KANA_ROWS;
+/** The sounds of every row, each under its vowel as in a printed chart. */
+const chart = KANA_ROWS.flatMap((r) =>
+  r.entries.map((entry) => ({
+    ...entry,
+    column: Math.max(1, "aiueo".indexOf(entry.romaji.at(-1)!) + 1),
+  })),
+);
 /** 鍵（かぎ）; a word spelled in kana alone is not repeated. */
 const wordLabel = ({ term, kana }: KanaWord) =>
   term === kana ? term : `${term}（${kana}）`;

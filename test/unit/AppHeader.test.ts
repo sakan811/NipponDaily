@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { useRoute } from "#app";
+import { preloadRouteComponents, useRoute } from "#app";
 import { flushPromises, mount } from "@vue/test-utils";
 import AppHeader from "~/app/components/AppHeader.vue";
 import UHeader from "~/app/components/UHeader.vue";
@@ -71,11 +71,22 @@ describe("AppHeader", () => {
     ).toBe("false");
   });
 
-  it("keeps the wordmark for readers but hides it below 360px so the header fits 320px", () => {
+  it("keeps the wordmark for readers but hides it where the header is too narrow for it and the icons", () => {
     const wordmark = mountHeader()
       .findAll("span")
       .find((s) => s.text() === "NipponDaily");
-    expect(wordmark?.classes()).toContain("max-[359px]:sr-only");
+    expect(wordmark?.classes()).toContain("@max-[22rem]/header:sr-only");
+  });
+
+  it("loads the menu's pages as it opens, before a link is tapped", async () => {
+    vi.mocked(preloadRouteComponents).mockClear();
+    const wrapper = mountHeader();
+    expect(preloadRouteComponents).not.toHaveBeenCalled();
+    await wrapper.find('button[aria-label="Open menu"]').trigger("click");
+
+    expect(
+      vi.mocked(preloadRouteComponents).mock.calls.map(([to]) => to),
+    ).toEqual(LINKS);
   });
 
   it("closes the menu after a link is chosen", async () => {

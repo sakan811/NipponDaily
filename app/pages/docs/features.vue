@@ -90,7 +90,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Explore by How Words Are Built",
     description:
-      "`/explore` searches every word that has opened, by the word, its reading (`taberu` finds 食べる) or its meaning, and narrows by JLPT level, layer, process, part of speech, how common the word is or the pattern of its pitch accent. The filters and the order live in the URL, so a search can be shared. Upcoming words are never searched.",
+      "`/explore` searches every word that has opened, by the word, its reading (`taberu` finds 食べる) or its meaning, and narrows by JLPT level, layer, process, part of speech, how common the word is or the pattern of its pitch accent. A search lists the closest match first (the exact word or reading, then words that begin with it, then words that contain it). The filters, the order and the search live in the URL, so a search can be shared, and Back from a word returns to the same results at the same place. Upcoming words are never searched.",
     group: EXPLORING,
     see: [
       { to: "/docs/words#explore", label: "Daily words for the filters" },
@@ -232,7 +232,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Kana Reference",
     description:
-      "A hiragana/katakana chart with romaji and shape mnemonics at `/kana`, laid out as 学業守 omamori charms and ema plaques. Each kana in the main chart links to the words that use it in Explore, and a contents bar jumps between its sections. `/kana/cards` turns the same chart into flashcards, kana or sound face up.",
+      "A hiragana/katakana chart with romaji and shape mnemonics at `/kana`, laid out as 学業守 omamori charms and ema plaques. Each kana in the main chart links to the words that use it in Explore, and a chart at the top jumps to each one. `/kana/cards` turns the same chart into flashcards, kana or sound face up.",
     group: SEASONS,
   },
   {

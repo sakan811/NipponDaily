@@ -29,79 +29,93 @@
       <dl
         data-testid="word-badges"
         aria-label="At a glance"
-        class="season-box border border-stone-200 dark:border-stone-800 bg-white/60 dark:bg-stone-900/40 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm max-w-3xl"
+        class="season-box border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-4 py-3 sm:p-5 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1 sm:gap-y-3 text-sm"
       >
-        <template v-for="row in glance" :key="row.label">
+        <div v-for="row in glance" :key="row.label" class="min-w-0">
           <dt
-            class="kicker text-stone-600 dark:text-stone-400 sm:pt-0.5"
+            class="kicker leading-tight text-stone-600 dark:text-stone-400"
             :data-testid="`glance-${row.id}`"
           >
             {{ row.label }}
           </dt>
-          <dd class="flex flex-wrap gap-x-3 gap-y-1 mb-2 sm:mb-0">
+          <dd class="flex flex-wrap gap-x-3 sm:mt-0.5 sm:text-base">
             <template v-for="item in row.items" :key="item.text">
               <NuxtLink
                 v-if="item.to"
                 :to="item.to"
                 :data-testid="item.testid"
                 :data-kind="item.kind"
-                class="tap-row touch:min-w-11 justify-center underline decoration-dotted underline-offset-4 text-stone-800 dark:text-stone-200 hover:text-primary-600 dark:hover:text-primary-400"
+                class="tap-row touch:min-w-11 underline decoration-dotted underline-offset-4 text-stone-900 dark:text-stone-100 hover:text-primary-600 dark:hover:text-primary-400"
                 ><JaText :text="item.text"
               /></NuxtLink>
               <span
                 v-else
                 :data-testid="item.testid"
                 :data-kind="item.kind"
-                class="text-stone-800 dark:text-stone-200"
+                class="tap-row text-stone-900 dark:text-stone-100"
                 ><JaText :text="item.text"
               /></span>
             </template>
           </dd>
-        </template>
+        </div>
       </dl>
-      <p class="hint max-w-3xl">
-        Underlined values open Explore on every word that shares them.
+      <p
+        class="hint flex flex-wrap items-center gap-x-5 text-stone-700 dark:text-stone-300"
+      >
+        <span
+          >Underlined values open Explore on every word that shares them.</span
+        >
         <a
           href="#labels-heading"
           data-testid="word-labels-link"
           class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
           >What the labels mean</a
         >
-      </p>
-      <p class="hint max-w-3xl">
-        Flashcards at this word's level:
         <NuxtLink
           :to="learnPath({ level: [entry.level] })"
           data-testid="word-learn-link"
           class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
-          >Practice words like this one</NuxtLink
+          >Practise {{ entry.level }} words with flashcards</NuxtLink
         >
       </p>
-      <p v-if="common" data-testid="word-common-help" class="hint max-w-3xl">
-        {{ FREQUENCY_GROUPS.common.label }}:
-        {{ FREQUENCY_GROUPS.common.description }}
+      <p
+        v-if="kanjiChars.length"
+        data-testid="word-kanji"
+        class="flex flex-wrap items-center gap-2 text-sm text-stone-700 dark:text-stone-300"
+      >
+        Written with
+        <NuxtLink
+          v-for="c in kanjiChars"
+          :key="c"
+          :to="kanjiPath(c)"
+          :aria-label="`${c}: its readings, meanings and every word written with it`"
+          class="season-chip season-card inline-flex items-center justify-center tap-target px-2.5 py-0.5 font-serif text-lg text-stone-900 dark:text-white"
+          ><span lang="ja">{{ c }}</span></NuxtLink
+        >
       </p>
-      <HintList
-        v-if="notes.length"
-        testid="word-note-help"
-        class="max-w-3xl"
-        :items="notes.map((n) => ({ label: n.tag, text: n.title }))"
-      />
-      <div class="rule-double max-w-[120px]" />
       <p
         v-if="entry.headline"
         data-testid="word-headline"
-        class="text-xl sm:text-2xl font-serif italic leading-snug text-stone-800 dark:text-stone-200 max-w-3xl"
+        class="border-l-2 border-primary-500 pl-4 text-xl sm:text-2xl font-serif italic leading-snug text-stone-800 dark:text-stone-200"
       >
-        <JaText :text="entry.headline" />
+        <JaText :text="withSubscripts(entry.headline, entry)" />
       </p>
     </header>
 
     <!-- The sections, and what each holds; stays in view below the header. -->
-    <JumpNav :items="jumps" aria-label="Jump to a section" testid="word-jump" />
+    <JumpNav
+      v-if="jumps.length > 1"
+      :items="jumps"
+      aria-label="Jump to a section"
+      testid="word-jump"
+    />
 
     <!-- Pitch accent -->
-    <section class="space-y-3" aria-labelledby="pitch-heading">
+    <section
+      v-if="pitches.length || disagreement"
+      class="space-y-3"
+      aria-labelledby="pitch-heading"
+    >
       <h2 id="pitch-heading" class="section-title below-header">
         Pitch accent
       </h2>
@@ -168,15 +182,6 @@
           </li>
         </ul>
       </div>
-      <p
-        v-if="!pitches.length && !disagreement"
-        data-testid="word-no-pitch"
-        class="text-sm text-stone-600 dark:text-stone-400"
-      >
-        Pitch accent: {{ NO_DATA }} Our pitch sources don't give this word an
-        accent that more than one of them backs, so we show none rather than
-        guess.
-      </p>
       <details v-if="pitches.length" class="max-w-3xl">
         <summary
           class="cursor-pointer touch:py-3 text-sm text-stone-600 dark:text-stone-400 hover:text-primary-600 dark:hover:text-primary-400"
@@ -196,7 +201,11 @@
     </section>
 
     <!-- Taken apart -->
-    <section class="space-y-4" aria-labelledby="parts-heading">
+    <section
+      v-if="!missing.has('parts')"
+      class="space-y-4"
+      aria-labelledby="parts-heading"
+    >
       <h2 id="parts-heading" class="section-title below-header">Taken apart</h2>
       <ol
         v-if="entry.morphemes.length"
@@ -259,14 +268,6 @@
         doesn't always use every sense of its kanji.
       </p>
       <p
-        v-else-if="!entry.sources.length"
-        data-testid="word-no-parts-data"
-        class="text-stone-600 dark:text-stone-400 font-body-serif"
-      >
-        {{ NO_DATA }} Wiktionary doesn't say where this word comes from, so we
-        don't split it: a split with no source behind it would be a guess.
-      </p>
-      <p
         v-else-if="!entry.morphemes.length"
         data-testid="word-no-breakdown"
         class="text-stone-600 dark:text-stone-400 font-body-serif"
@@ -283,44 +284,18 @@
           joins to its reading, and any other split would be a guess.
         </template>
       </p>
-      <p
-        v-if="kanjiChars.length"
-        data-testid="word-kanji"
-        class="flex flex-wrap items-center gap-2 text-sm text-stone-600 dark:text-stone-400"
-      >
-        Written with
-        <NuxtLink
-          v-for="c in kanjiChars"
-          :key="c"
-          :to="kanjiPath(c)"
-          :aria-label="`${c}: its readings, meanings and every word written with it`"
-          class="season-chip season-card inline-flex items-center justify-center tap-target px-2.5 py-0.5 font-serif text-lg text-stone-900 dark:text-white"
-          ><span lang="ja">{{ c }}</span></NuxtLink
-        >
-      </p>
     </section>
 
     <!-- In a sentence -->
-    <section class="space-y-4" aria-labelledby="examples-heading">
+    <section
+      v-if="entry.examples?.length"
+      class="space-y-4"
+      aria-labelledby="examples-heading"
+    >
       <h2 id="examples-heading" class="section-title below-header">
         In a sentence
       </h2>
-      <p
-        v-if="!entry.examples?.length"
-        data-testid="word-no-examples"
-        class="text-stone-600 dark:text-stone-400 font-body-serif"
-      >
-        {{ NO_DATA }} Tatoeba has no sentence for this word that we could use.
-        <span class="block mt-1 text-xs"
-          >We take sentences from one dated Tatoeba export, and only ones with
-          an English translation that pass our checks.</span
-        >
-      </p>
-      <ul
-        v-if="entry.examples?.length"
-        data-testid="word-examples"
-        class="space-y-4 max-w-3xl"
-      >
+      <ul data-testid="word-examples" class="space-y-4">
         <li
           v-for="ex in entry.examples"
           :key="ex.id"
@@ -371,10 +346,7 @@
           </p>
         </li>
       </ul>
-      <p
-        v-if="entry.examples?.length"
-        class="text-xs text-stone-600 dark:text-stone-400 max-w-3xl"
-      >
+      <p class="text-xs text-stone-600 dark:text-stone-400 max-w-3xl">
         Sentences are from
         <a
           :href="SOURCES.tatoeba.url"
@@ -395,26 +367,15 @@
     </section>
 
     <!-- What Wiktionary says -->
-    <section class="space-y-4" aria-labelledby="sources-heading">
+    <section
+      v-if="entry.sources.length"
+      class="space-y-4"
+      aria-labelledby="sources-heading"
+    >
       <h2 id="sources-heading" class="section-title below-header">
         What Wiktionary says
       </h2>
-      <p
-        v-if="!entry.sources.length"
-        data-testid="word-no-sources"
-        class="text-stone-600 dark:text-stone-400 font-body-serif"
-      >
-        {{ NO_DATA }} Wiktionary doesn't say where this reading comes from, so
-        neither do we.
-        <span class="block mt-1 text-xs"
-          >We read one dated copy of Wiktionary, and it has no Etymology section
-          for this reading.</span
-        >
-      </p>
-      <p
-        v-if="entry.sources.length"
-        class="text-sm text-stone-600 dark:text-stone-400 max-w-3xl"
-      >
+      <p class="text-sm text-stone-600 dark:text-stone-400 max-w-3xl">
         Quoted line by line from Wiktionary's Etymology section for this
         reading, taken from one dated dump so it can't change underneath us.
         Nothing below is paraphrased.
@@ -430,11 +391,7 @@
           are marked below.
         </p>
       </div>
-      <ul
-        v-if="entry.sources.length"
-        data-testid="word-sources"
-        class="space-y-3 max-w-3xl"
-      >
+      <ul data-testid="word-sources" class="space-y-3 max-w-3xl">
         <li
           v-for="(s, i) in entry.sources"
           :key="i"
@@ -452,10 +409,7 @@
           >“<JaText :text="s.quote" />”
         </li>
       </ul>
-      <p
-        v-if="entry.sources.length"
-        class="text-xs text-stone-600 dark:text-stone-400"
-      >
+      <p class="text-xs text-stone-600 dark:text-stone-400">
         Source:
         <a
           :href="wiktionaryUrl"
@@ -511,12 +465,39 @@
       </details>
     </section>
 
+    <!-- The sections no source fills, named together rather than one by one. -->
+    <section
+      v-if="missing.size"
+      data-testid="word-no-data"
+      aria-label="Sections with no data"
+      class="border-l-2 border-stone-300 dark:border-stone-700 pl-4 space-y-1 text-sm text-stone-700 dark:text-stone-300"
+    >
+      <p>
+        We don't have the data for
+        {{ missing.size === 1 ? "this section" : "these sections" }}:
+        <strong class="font-semibold">{{
+          [...missing].map((id) => SECTIONS[id].label).join(", ")
+        }}</strong
+        >.
+      </p>
+      <details>
+        <summary
+          class="cursor-pointer touch:py-3 hover:text-primary-600 dark:hover:text-primary-400"
+        >
+          Why not
+        </summary>
+        <ul class="mt-1 space-y-2 max-w-3xl">
+          <li v-for="id in missing" :key="id" :data-testid="`word-no-${id}`">
+            <span class="font-semibold">{{ SECTIONS[id].label }}:</span>
+            {{ SECTIONS[id].none }}
+          </li>
+        </ul>
+      </details>
+    </section>
+
     <!-- What the labels mean -->
     <section class="space-y-3" aria-labelledby="labels-heading">
-      <h2
-        id="labels-heading"
-        class="below-header text-sm font-sans font-semibold uppercase tracking-wide text-stone-600 dark:text-stone-400"
-      >
+      <h2 id="labels-heading" class="section-title below-header">
         What the labels mean
       </h2>
       <p class="text-sm text-stone-600 dark:text-stone-400">
@@ -529,7 +510,7 @@
         >.
       </p>
       <dl
-        class="grid gap-x-6 gap-y-2 sm:grid-cols-2 text-sm text-stone-600 dark:text-stone-400"
+        class="grid gap-x-6 gap-y-3 sm:grid-cols-2 text-sm text-stone-700 dark:text-stone-300"
       >
         <div data-testid="word-jlpt-note">
           <dt class="font-semibold text-stone-800 dark:text-stone-200">
@@ -563,6 +544,20 @@
           </dt>
           <dd>{{ WORD_PROCESSES[p].description }}</dd>
         </div>
+        <div v-if="common" data-testid="word-common-help">
+          <dt class="font-semibold text-stone-800 dark:text-stone-200">
+            {{ FREQUENCY_GROUPS.common.label }}
+          </dt>
+          <dd>{{ FREQUENCY_GROUPS.common.description }}</dd>
+        </div>
+        <template v-if="notes.length">
+          <div v-for="n in notes" :key="n.tag" data-testid="word-note-help">
+            <dt class="font-semibold text-stone-800 dark:text-stone-200">
+              {{ n.tag }}
+            </dt>
+            <dd>{{ n.title }}</dd>
+          </div>
+        </template>
       </dl>
     </section>
   </article>
@@ -584,6 +579,7 @@ import {
   spokenPitch,
 } from "../utils/pitch";
 import { explorePath, kanjiPath, learnPath, partPath } from "../utils/seo";
+import { withSubscripts } from "../utils/subscripts";
 import { sentencePieces } from "../utils/sentence";
 import {
   FREQUENCY_GROUPS,
@@ -605,8 +601,26 @@ import type { WordEntry } from "~~/types/index";
 
 const props = defineProps<{ entry: WordEntry }>();
 
-/** What a section says when its source has nothing for this word. */
-const NO_DATA = "We don't have the data for this section.";
+/** The sections a source may have nothing for: each one's heading, and why it
+ *  can be missing. */
+const SECTIONS = {
+  pitch: {
+    label: "Pitch accent",
+    none: "Our pitch sources don't give this word an accent that more than one of them backs, so we show none rather than guess.",
+  },
+  parts: {
+    label: "Taken apart",
+    none: "Wiktionary doesn't say where this word comes from, so we don't split it: a split with no source behind it would be a guess.",
+  },
+  examples: {
+    label: "In a sentence",
+    none: "Tatoeba has no sentence for this word that we could use. We take sentences from one dated Tatoeba export, and only ones with an English translation that pass our checks.",
+  },
+  sources: {
+    label: "What Wiktionary says",
+    none: "We read one dated copy of Wiktionary, and it has no Etymology section for this reading, so it doesn't say where the word comes from and neither do we.",
+  },
+} as const;
 
 /** The distinct kanji of the term (the same range the kanji pages cover). */
 const kanjiChars = computed(() => distinctKanji(props.entry.term));
@@ -651,6 +665,24 @@ const disagreement = computed(() => {
     { source: SOURCES.kanjium.name, text: say(d.kanjium) },
     { source: SOURCES.unidic.name, text: say(d.unidic) },
   ];
+});
+
+/** The sections this word has nothing for, in reading order. They are named in
+ *  one line, so a reader is always told. */
+const missing = computed(() => {
+  const e = props.entry;
+  const none: Record<keyof typeof SECTIONS, boolean> = {
+    pitch: !pitches.value.length && !disagreement.value,
+    // With an origin but no split, the section itself says why.
+    parts: !e.morphemes.length && !e.sources.length,
+    examples: !e.examples?.length,
+    sources: !e.sources.length,
+  };
+  return new Set(
+    (Object.keys(SECTIONS) as (keyof typeof SECTIONS)[]).filter(
+      (id) => none[id],
+    ),
+  );
 });
 
 /** JMdict's register, field and dialect tags for the word, as badges. */
@@ -734,7 +766,7 @@ const glance = computed(() => {
           text: PITCH_TYPES[type].label,
           to: explorePath({ pitch: [type] }),
         }))
-      : [{ text: NO_DATA }],
+      : [{ text: "We don't have the data" }],
   });
   if (common.value)
     rows.push({
@@ -776,37 +808,31 @@ const jumps = computed(() => {
   }[] = [
     {
       href: "#pitch-heading",
-      label: "Pitch accent",
+      label: SECTIONS.pitch.label,
       count: n(pitches.value.length, "accent", "accents"),
       empty: !pitches.value.length,
     },
     {
       href: "#parts-heading",
-      label: "Taken apart",
+      label: SECTIONS.parts.label,
       count: n(e.morphemes.length, "part", "parts"),
       empty: !e.morphemes.length,
     },
     {
       href: "#examples-heading",
-      label: "In a sentence",
+      label: SECTIONS.examples.label,
       count: n(e.examples?.length ?? 0, "sentence", "sentences"),
       empty: !e.examples?.length,
     },
     {
       href: "#sources-heading",
-      label: "What Wiktionary says",
+      label: SECTIONS.sources.label,
       count: n(e.sources.length, "line", "lines"),
       empty: !e.sources.length,
     },
   ];
-  // Every word has a JLPT level, so the labels section always shows.
-  list.push({
-    href: "#labels-heading",
-    label: "What the labels mean",
-    empty: false,
-  });
-  // A section with nothing in it stays on the page, with its explanation, but
-  // is not offered as a link.
+  // A section with nothing in it is named with the others that have nothing,
+  // and is not offered as a link.
   return list.filter((j) => !j.empty);
 });
 

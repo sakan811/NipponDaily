@@ -46,9 +46,9 @@
       entry shows depends on what the sources hold: an origin only where the
       pinned dump has an Etymology section for the word's reading, a pitch
       accent only where the accent list and a second dictionary agree, and so
-      on. A section the sources have nothing for says
-      <em>we don't have the data for this section</em> instead of guessing or
-      disappearing.
+      on. The sections the sources have nothing for are named together in one
+      line, <em>we don't have the data for these sections</em>, instead of
+      guessing or disappearing.
     </p>
     <p>
       The app is about words, not grammar, and stays that way. None of its

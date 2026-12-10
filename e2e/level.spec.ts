@@ -13,7 +13,9 @@ test("an At my level link shows a word of that level and writes the URL", async 
     "aria-current",
     "page",
   );
-  await expect(page.getByTestId("today-word")).toContainText("N5");
+  await expect(
+    page.getByRole("heading", { name: /Today's word.*N5/ }),
+  ).toBeVisible();
 
   await page.getByTestId("level-All").click();
   await expect(page).not.toHaveURL(/level=/);

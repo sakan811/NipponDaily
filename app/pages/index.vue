@@ -1,31 +1,78 @@
 <template>
   <AppShell>
     <div
-      class="relative z-10 container mx-auto page-gutter max-w-6xl py-16 sm:py-24 flex-1"
+      class="relative z-10 container mx-auto page-gutter max-w-6xl pt-5 sm:pt-8 pb-16 sm:pb-24 flex-1"
     >
-      <!-- Hero -->
-      <div class="text-center max-w-3xl mx-auto space-y-6">
-        <p class="kicker text-primary-600 dark:text-primary-400">
-          Linguistic Data on JLPT Words
-        </p>
-
+      <!-- What the site is for -->
+      <div class="text-center max-w-5xl mx-auto">
         <h1
-          class="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold tracking-tight text-stone-900 dark:text-white leading-tight"
+          class="text-[min(1.75rem,11vw)] sm:text-5xl lg:whitespace-nowrap font-serif font-bold tracking-tight text-balance text-stone-900 dark:text-white leading-tight"
         >
-          The data behind{{ " " }}<br class="hidden sm:inline" />
+          The data behind{{ " " }}
           <span
-            class="text-primary-600 dark:text-primary-400 italic font-normal"
+            class="text-primary-600 dark:text-primary-400 italic font-normal whitespace-nowrap"
             >every JLPT word.</span
           >
         </h1>
+        <p
+          data-testid="hero-lede"
+          class="mt-2 max-w-3xl mx-auto text-sm sm:text-lg leading-snug text-balance text-stone-700 dark:text-stone-300 font-body-serif"
+        >
+          Japanese words for the JLPT exam: how each one is read, what it means
+          and how it is used, with a source for every fact.
+        </p>
       </div>
 
       <!-- Today's word -->
-      <section class="mt-14 max-w-3xl mx-auto" aria-labelledby="today-heading">
-        <h2 id="today-heading" class="sr-only">Today's word</h2>
+      <section
+        class="mt-4 sm:mt-6 max-w-4xl mx-auto"
+        aria-labelledby="today-heading"
+      >
+        <div
+          class="flex flex-wrap items-center justify-between gap-x-6 gap-y-1.5"
+        >
+          <h2
+            id="today-heading"
+            class="font-serif font-bold text-lg sm:text-2xl text-stone-900 dark:text-white"
+          >
+            Today's word<template v-if="payload && !loading"
+              ><span class="sr-only">, level</span
+              ><span
+                data-testid="today-level"
+                class="ml-2.5 align-middle inline-block border border-primary-500 px-2 py-0.5 font-sans text-xs font-semibold text-primary-600 dark:text-primary-400"
+                >{{ payload.entry.level }}</span
+              ></template
+            >
+          </h2>
+
+          <!-- The level is in the address, so nothing about the reader is stored. -->
+          <nav
+            data-testid="level-picker"
+            aria-label="Word of the day by JLPT level"
+            class="max-sm:w-full font-sans"
+          >
+            <div class="grid grid-cols-6 sm:flex gap-1.5">
+              <NuxtLink
+                v-for="choice in levelChoices"
+                :key="choice.label"
+                :to="choice.to"
+                :data-testid="`level-${choice.label}`"
+                :aria-current="choice.current ? 'page' : undefined"
+                :class="[
+                  'tap-row inline-flex items-center justify-center min-h-11 sm:min-w-11 px-1 sm:px-2.5 border text-sm font-medium transition-colors',
+                  choice.current
+                    ? 'border-primary-500 bg-primary-500 text-on-primary'
+                    : 'border-stone-300 dark:border-stone-700 bg-(--canvas) text-stone-700 dark:text-stone-300 hover:border-primary-500',
+                ]"
+                >{{ choice.label }}</NuxtLink
+              >
+            </div>
+          </nav>
+        </div>
 
         <TrendingFallback
           v-if="error"
+          class="mt-3"
           :error="error"
           :loading="loading"
           title="Unable to Load Today's Word"
@@ -34,102 +81,89 @@
 
         <!-- A level change keeps the old word until the new one arrives, so the
              card waits for `loading` too: a stale word never sits under the new level. -->
-        <template v-else-if="payload && !loading">
-          <NuxtLink
-            :to="`/words/${payload.entry.date}`"
-            data-testid="today-word"
-            class="group season-box block border border-stone-300 dark:border-stone-700 bg-white/80 dark:bg-stone-900/60 p-6 sm:p-8 hover:border-primary-500 transition-colors"
+        <NuxtLink
+          v-else-if="payload && !loading"
+          :to="`/words/${payload.entry.date}`"
+          data-testid="today-word"
+          class="today-card group season-box mt-3 grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 no-underline hover:border-primary-500 transition-colors"
+        >
+          <div
+            class="relative flex flex-col items-center justify-center gap-2 sm:gap-4 px-5 pt-5 pb-3 sm:p-8 text-center"
           >
-            <p class="kicker text-primary-600 dark:text-primary-400">
-              {{ payload.entry.level }}
-            </p>
-            <div class="mt-3 flex flex-wrap items-end gap-x-5 gap-y-1">
-              <span
-                data-testid="today-term"
-                lang="ja"
-                class="text-5xl sm:text-6xl font-serif font-bold text-stone-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors leading-none"
-                >{{ payload.entry.term }}</span
-              >
-              <span
-                lang="ja"
-                class="text-xl sm:text-2xl font-serif text-primary-600 dark:text-primary-400 pb-0.5"
-                >{{ payload.entry.kana }}</span
-              >
-            </div>
-            <p class="mt-2 text-stone-600 dark:text-stone-400 font-body-serif">
-              {{ payload.entry.meaning }}
+            <span
+              data-testid="today-term"
+              lang="ja"
+              :class="[
+                termSize(payload.entry.term),
+                'font-serif font-bold text-stone-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors leading-tight break-all',
+              ]"
+              >{{ payload.entry.term }}</span
+            >
+            <!-- A word spelled in kana alone is its own reading. -->
+            <span
+              v-if="payload.entry.kana !== payload.entry.term"
+              lang="ja"
+              class="text-xl sm:text-3xl font-serif text-primary-600 dark:text-primary-400 leading-tight"
+              >{{ payload.entry.kana }}</span
+            >
+          </div>
+          <div
+            class="flex flex-col justify-center gap-3 sm:gap-5 px-5 pb-5 sm:p-8 max-md:text-center md:border-l border-stone-200 dark:border-stone-800"
+          >
+            <p
+              data-testid="today-meaning"
+              class="text-xl sm:text-3xl leading-snug text-balance text-stone-900 dark:text-stone-100 font-body-serif"
+            >
+              <JaText :text="payload.entry.meaning" />
             </p>
             <p
               v-if="payload.entry.headline"
-              class="mt-4 text-lg sm:text-xl font-serif italic leading-snug text-stone-800 dark:text-stone-200"
+              class="text-base sm:text-xl font-serif italic leading-snug text-stone-700 dark:text-stone-300"
             >
-              <JaText :text="payload.entry.headline" />
+              <JaText
+                :text="withSubscripts(payload.entry.headline, payload.entry)"
+              />
+            </p>
+            <!-- What the entry records, each only where a source gives it. -->
+            <p
+              v-if="todayFacts.length"
+              data-testid="today-facts"
+              class="flex flex-wrap max-md:justify-center gap-x-4 gap-y-1 text-sm text-stone-700 dark:text-stone-300"
+            >
+              <span v-for="fact in todayFacts" :key="fact"
+                ><JaText :text="fact"
+              /></span>
             </p>
             <p
-              class="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary-600 dark:text-primary-400"
+              v-if="payload.entry.examples?.[0]"
+              data-testid="today-example"
+              class="max-md:hidden border-l-2 border-primary-500/50 pl-3 text-stone-700 dark:text-stone-300"
             >
-              Read how it's built
+              <span lang="ja" class="block font-serif text-lg">{{
+                payload.entry.examples[0].ja
+              }}</span>
+              <span class="block text-sm">{{
+                payload.entry.examples[0].en
+              }}</span>
+            </p>
+            <p
+              class="inline-flex max-md:justify-center items-center gap-1.5 text-sm font-medium text-primary-600 dark:text-primary-400"
+            >
+              Open this word
               <UIcon name="i-heroicons-arrow-right" class="w-4 h-4" />
             </p>
-          </NuxtLink>
-        </template>
-
-        <div v-else class="space-y-3" aria-busy="true">
-          <p role="status" class="sr-only">Loading…</p>
-          <USkeleton class="h-4 w-40" />
-          <USkeleton class="h-16 w-64" />
-          <USkeleton class="h-6 w-full" />
-        </div>
-
-        <!-- The level is in the address, so nothing about the reader is stored. -->
-        <nav
-          data-testid="level-picker"
-          aria-label="Word of the day by JLPT level"
-          class="mt-6 flex flex-col items-center gap-2 font-sans"
-        >
-          <span class="kicker text-stone-600 dark:text-stone-400"
-            >At my level</span
-          >
-          <div class="flex flex-nowrap justify-center gap-1.5 sm:gap-2">
-            <NuxtLink
-              v-for="choice in levelChoices"
-              :key="choice.label"
-              :to="choice.to"
-              :data-testid="`level-${choice.label}`"
-              :aria-current="choice.current ? 'page' : undefined"
-              :class="[
-                'tap-row inline-flex items-center justify-center min-h-11 min-w-11 px-2.5 sm:px-3 border text-sm font-medium transition-colors',
-                choice.current
-                  ? 'border-primary-500 bg-primary-500 text-on-primary'
-                  : 'border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300 hover:border-primary-500',
-              ]"
-              >{{ choice.label }}</NuxtLink
-            >
           </div>
-        </nav>
+        </NuxtLink>
 
         <div
-          class="flex flex-col sm:flex-row sm:flex-wrap gap-4 items-stretch sm:items-center justify-center pt-8"
+          v-else
+          class="today-card season-box mt-3 flex flex-col items-center justify-center gap-4 border border-stone-200 dark:border-stone-800 p-6"
+          aria-busy="true"
         >
-          <UButton
-            data-testid="hero-explore-cta"
-            label="Explore the Words"
-            :to="SECTION_PATHS.explore"
-            color="primary"
-            size="lg"
-            icon="i-heroicons-arrow-right"
-            trailing
-            class="px-6 py-3 font-medium tracking-wide justify-center"
-          />
-          <UButton
-            data-testid="hero-kana-cta"
-            label="Browse the Kana"
-            :to="SECTION_PATHS.kana"
-            color="gray"
-            variant="outline"
-            size="lg"
-            class="px-6 py-3 font-medium tracking-wide justify-center"
-          />
+          <p role="status" class="sr-only">Loading…</p>
+          <USkeleton class="h-16 w-48" />
+          <USkeleton class="h-6 w-28" />
+          <USkeleton class="h-6 w-full max-w-sm" />
         </div>
 
         <!-- Search asks Explore for its answer; nothing is sent or stored here. -->
@@ -137,7 +171,7 @@
           data-testid="front-search"
           role="search"
           aria-label="Search the words"
-          class="max-w-xl mx-auto pt-8 flex flex-col sm:flex-row gap-3"
+          class="max-w-2xl mx-auto mt-4 sm:mt-5 flex gap-2 sm:gap-3 [&>input]:min-w-0"
           @submit.prevent="searchWords"
         >
           <SearchField
@@ -146,23 +180,44 @@
             name="q"
             label="Search the words"
             testid="front-search-input"
-            placeholder="A word, its reading (kana or romaji) or its meaning"
+            placeholder="A word or its meaning"
           />
           <UButton
             data-testid="front-search-submit"
             type="submit"
             label="Search"
             color="primary"
-            variant="outline"
             class="min-h-11"
           />
         </form>
+        <p
+          class="mt-2 flex flex-wrap justify-center gap-x-5 text-sm text-stone-700 dark:text-stone-300"
+        >
+          <NuxtLink
+            :to="exploreLink"
+            data-testid="hero-explore-cta"
+            class="tap-row py-1 underline underline-offset-4 hover:text-primary-600 dark:hover:text-primary-400"
+            >Browse every word</NuxtLink
+          >
+          <NuxtLink
+            :to="learnPath(levelFilter)"
+            data-testid="hero-cards-cta"
+            class="tap-row py-1 underline underline-offset-4 hover:text-primary-600 dark:hover:text-primary-400"
+            >Flashcards</NuxtLink
+          >
+          <NuxtLink
+            :to="SECTION_PATHS.kana"
+            data-testid="hero-kana-cta"
+            class="tap-row py-1 underline underline-offset-4 hover:text-primary-600 dark:hover:text-primary-400"
+            >Start with the kana</NuxtLink
+          >
+        </p>
       </section>
 
       <!-- Longer explanation, below the day's word -->
       <div class="mt-14 text-center max-w-3xl mx-auto">
         <p
-          class="text-base sm:text-lg leading-relaxed text-stone-600 dark:text-stone-400 max-w-2xl mx-auto font-body-serif"
+          class="text-base sm:text-lg leading-relaxed text-stone-700 dark:text-stone-300 max-w-2xl mx-auto font-body-serif"
         >
           NipponDaily is a web app of linguistic data on the JLPT
           {{ JLPT_RANGE }} words, to browse a little each day. Every word shows
@@ -185,7 +240,7 @@
           <p class="kicker text-primary-600 dark:text-primary-400">
             {{ step.title }}
           </p>
-          <p class="text-sm text-stone-600 dark:text-stone-400">
+          <p class="text-sm text-stone-700 dark:text-stone-300">
             {{ step.text }}
           </p>
         </li>
@@ -204,7 +259,7 @@
           Find your way around
         </h2>
         <ul class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <li v-for="section in SITE_MAP_SECTIONS" :key="section.to">
+          <li v-for="section in siteMap" :key="section.to">
             <NuxtLink :to="section.to" class="block h-full no-underline">
               <UPageCard
                 class="h-full"
@@ -217,7 +272,7 @@
         </ul>
       </nav>
 
-      <div class="rule-double my-16 sm:my-24" />
+      <div class="rule-double my-12 sm:my-16" />
 
       <!-- What's in every entry -->
       <section class="space-y-10">
@@ -228,7 +283,7 @@
             Inside an Entry
           </h2>
           <div class="rule-double max-w-[120px] mx-auto" />
-          <p class="text-sm text-stone-600 dark:text-stone-400 font-sans">
+          <p class="text-sm text-stone-700 dark:text-stone-300 font-sans">
             Read one slowly — about as long as a cup of tea. Every entry has the
             basics; the rest appears where the sources record it.
           </p>
@@ -256,7 +311,7 @@
                 {{ part.title }}
               </h3>
               <p
-                class="text-xs leading-relaxed text-stone-600 dark:text-stone-400 font-sans"
+                class="text-sm leading-relaxed text-stone-700 dark:text-stone-300 font-sans"
               >
                 <JaText :text="part.description" />
               </p>
@@ -265,7 +320,7 @@
         </div>
       </section>
 
-      <div class="rule-double my-16 sm:my-24" />
+      <div class="rule-double my-12 sm:my-16" />
 
       <!-- Honesty about evidence -->
       <section class="space-y-6 max-w-2xl mx-auto text-center">
@@ -276,7 +331,7 @@
         </h2>
         <div class="rule-double max-w-[120px] mx-auto" />
         <p
-          class="text-sm sm:text-base leading-relaxed text-stone-600 dark:text-stone-400 font-body-serif"
+          class="text-sm sm:text-base leading-relaxed text-stone-700 dark:text-stone-300 font-body-serif"
         >
           Etymology is full of tidy stories that turn out to be wrong, so
           nothing about a word's origin here is written by a person or a model:
@@ -292,7 +347,7 @@
         </p>
       </section>
 
-      <div class="rule-double my-16 sm:my-24" />
+      <div class="rule-double my-12 sm:my-16" />
 
       <!-- Documentation -->
       <section id="docs" class="space-y-10">
@@ -304,7 +359,7 @@
             How NipponDaily Works
           </h2>
           <div class="rule-double max-w-[120px] mx-auto" />
-          <p class="text-sm text-stone-600 dark:text-stone-400 font-sans">
+          <p class="text-sm text-stone-700 dark:text-stone-300 font-sans">
             A short book on everything behind the front page: the idea, how the
             site is built, how every entry is made and checked, and how to work
             on it.
@@ -346,12 +401,20 @@ import TrendingFallback from "../components/TrendingFallback.vue";
 import { useRoute, useRouter } from "#app";
 import { useDailyWord } from "../composables/useDailyWord";
 import { usePageSeo } from "../composables/usePageSeo";
-import { explorePath, shareImagePath, wordTitle } from "../utils/seo";
+import { markFall, pitchMoraeOf, pitchType, PITCH_TYPES } from "../utils/pitch";
+import {
+  explorePath,
+  learnPath,
+  shareImagePath,
+  wordTitle,
+} from "../utils/seo";
+import { withSubscripts } from "../utils/subscripts";
 import JaText from "../components/JaText.vue";
 import { isJlptLevel, JLPT_LEVELS, JLPT_RANGE } from "~~/shared/jlpt";
 import { filtersFromQuery } from "~~/shared/explore-query";
 import { seasonsText as seasonsTextOf } from "~~/shared/seasons";
 import { LICENCES } from "~~/shared/sources";
+import { POS_GROUPS, WORD_STRATA, posGroupsOf } from "~~/shared/word-labels";
 import { DOC_CHAPTERS, chapterNumber, docPath } from "~~/shared/docs";
 import { SECTION_PATHS, SITE_MAP_SECTIONS } from "~~/shared/nav";
 
@@ -372,6 +435,56 @@ const levelChoices = computed(() => [
     current: level.value === l,
   })),
 ]);
+
+/** The level picked, as the Explore and Learn links carry it. */
+const levelFilter = computed(() =>
+  level.value ? { level: [level.value] } : {},
+);
+const exploreLink = computed(() =>
+  level.value ? explorePath(levelFilter.value) : SECTION_PATHS.explore,
+);
+const siteMap = computed(() =>
+  SITE_MAP_SECTIONS.map((section) => ({
+    ...section,
+    to:
+      section.to === SECTION_PATHS.explore
+        ? exploreLink.value
+        : section.to === SECTION_PATHS.learn
+          ? learnPath(levelFilter.value)
+          : section.to,
+  })),
+);
+
+/** The headword fills its side of the card: the shorter, the larger. */
+const termSize = (term: string): string => {
+  const n = [...term].length;
+  if (n <= 2) return "text-7xl md:text-9xl";
+  if (n <= 3) return "text-6xl md:text-8xl";
+  if (n <= 5) return "text-5xl md:text-6xl";
+  return "text-4xl md:text-5xl";
+};
+
+/** Today's word in a line of facts, each only where its entry records one. */
+const todayFacts = computed(() => {
+  const e = payload.value?.entry;
+  if (!e) return [];
+  const accent = e.pitch?.[0];
+  return [
+    ...posGroupsOf(e.pos)
+      .filter((g) => g !== "unstated" && g !== "other")
+      .map((g) => POS_GROUPS[g].label),
+    ...(e.stratum
+      ? [`${WORD_STRATA[e.stratum].native} ${WORD_STRATA[e.stratum].label}`]
+      : []),
+    ...(accent === undefined
+      ? []
+      : [
+          `Pitch ${markFall(e.kana, accent)} ${
+            PITCH_TYPES[pitchType(pitchMoraeOf(e.kana).length, accent)].label
+          }`,
+        ]),
+  ];
+});
 
 const router = useRouter();
 const query = ref("");

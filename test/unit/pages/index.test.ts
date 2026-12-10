@@ -108,11 +108,44 @@ describe("Index Page (Landing)", () => {
     const wrapper = mount(IndexPage);
 
     const explore = wrapper.find('[data-testid="hero-explore-cta"]');
-    expect(explore.attributes("to")).toBe("/explore");
-    expect(explore.text()).toContain("Explore the Words");
-    expect(wrapper.find('[data-testid="hero-kana-cta"]').attributes("to")).toBe(
-      "/kana",
+    expect(explore.attributes("href")).toBe("/explore");
+    expect(explore.text()).toContain("Browse every word");
+    expect(
+      wrapper.find('[data-testid="hero-kana-cta"]').attributes("href"),
+    ).toBe("/kana");
+  });
+
+  it("carries a picked level into every Explore and Learn link", () => {
+    vi.mocked(useRoute).mockReturnValue({
+      path: "/",
+      query: { level: "N4" },
+    } as any);
+    const wrapper = mount(IndexPage);
+    const href = (id: string) =>
+      wrapper.find(`[data-testid="${id}"]`).attributes("href");
+    expect(href("hero-explore-cta")).toBe("/explore?level=N4");
+    expect(href("hero-cards-cta")).toBe("/learn?level=N4");
+    const map = wrapper
+      .findAll('[data-testid="site-map"] a')
+      .map((a) => a.attributes("href"));
+    expect(map).toContain("/explore?level=N4");
+    expect(map).toContain("/learn?level=N4");
+    expect(map).toContain("/kana");
+  });
+
+  it("calls the card today's word, with its level, and promises only what it has", async () => {
+    const wrapper = mount(IndexPage);
+    await flushPromises();
+
+    const heading = wrapper.find("#today-heading");
+    expect(heading.classes()).not.toContain("sr-only");
+    expect(heading.text()).toContain("Today's word");
+    expect(wrapper.find('[data-testid="today-level"]').text()).toBe(
+      entry.level,
     );
+    const card = wrapper.find('[data-testid="today-word"]').text();
+    expect(card).toContain("Open this word");
+    expect(card).not.toContain("how it's built");
   });
 
   it("no longer advertises the game or the lesson path", () => {

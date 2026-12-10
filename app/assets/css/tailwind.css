@@ -1054,13 +1054,17 @@
     linear-gradient(to bottom, #8080800a 1px, transparent 1px);
   background-size: 24px 24px;
   opacity: 0.6;
+  mask: var(--backdrop-fade);
 }
 
 [data-season="summer"] .season-backdrop {
   background-image: none;
   background-color: var(--primary-500);
   opacity: 0.035;
-  mask: var(--motif-ripple) 0 0 / 120px 60px repeat;
+  mask:
+    var(--motif-ripple) 0 0 / 120px 60px repeat,
+    var(--backdrop-fade);
+  mask-composite: intersect;
 }
 
 [data-season="autumn"] .season-backdrop {
@@ -1480,11 +1484,13 @@ body {
   display: none;
 }
 
-/* The sticky header's height: its top row (min-h-8), its bar (h-16) and the
-   3px rule under it (UHeader.vue). Anything that sticks below the header, and
-   any jump target, sits this far down so the header never covers it. */
+/* The sticky header: its top row (--header-top) scrolls away with the page;
+   its bar (min-h-16) and the 3px rule under it stay (UHeader.vue). Anything
+   that sticks below the header, and any jump target, sits --header-height down
+   so the header never covers it. */
 :root {
-  --header-height: calc(6rem + 3px);
+  --header-top: 2rem;
+  --header-height: calc(4rem + 3px);
 }
 
 /* A short landscape screen (a phone on its side, a zoomed window) drops the
@@ -1492,6 +1498,7 @@ body {
    every offset that follows --header-height moves with it. */
 @media (max-height: 480px) and (orientation: landscape) {
   :root {
+    --header-top: 0rem;
     --header-height: calc(3rem + 3px);
   }
   .u-header .header-top {
@@ -1503,20 +1510,27 @@ body {
 }
 
 /* The header dropdowns (BgmControl, SeasonButton) open as a sheet under the
-   header on a phone, clear of the notch and the home bar. */
+   header bar on a phone, clear of the notch and the home bar; wider, they hang
+   from their own button. */
 .header-sheet {
-  position: fixed;
-  top: calc(var(--header-height) + 0.5rem);
+  position: absolute;
+  top: 100%;
   left: max(1rem, env(safe-area-inset-left));
   right: max(1rem, env(safe-area-inset-right));
   max-height: calc(
-    100dvh - var(--header-height) - 1.5rem - env(safe-area-inset-bottom)
+    100dvh - var(--header-top) - var(--header-height) - 1.5rem -
+      env(safe-area-inset-bottom)
   );
   overflow-y: auto;
 }
+@media (max-width: 39.99rem) {
+  /* Measure the sheet from the bar, not from its button. */
+  .header-controls > * {
+    position: static;
+  }
+}
 @media (min-width: 40rem) {
   .header-sheet {
-    position: absolute;
     top: auto;
     left: auto;
     right: 0;
@@ -1565,15 +1579,34 @@ body {
     @apply block font-serif font-bold text-stone-900 dark:text-white;
   }
 
-  /* A long run of chips: what is off screen is not laid out or painted.
-     Paint containment clips at the box, so the padding (offset sideways by a
-     negative margin) leaves room for a focus ring on the outer chips. */
+  /* A long run of chips. */
   .index-chips {
     @apply flex flex-wrap gap-2;
+  }
+
+  /* Each item of the long lists: what is off screen is not laid out or painted
+     (on the items, not the sections: a section's own size would be a guess).
+     Paint containment clips at the item's box, so the padding, offset by an
+     equal negative margin, leaves room for the focus ring. The sizes are the
+     first guess; the browser remembers the real one once it has drawn it. */
+  .index-item {
     content-visibility: auto;
-    contain-intrinsic-size: auto 30rem;
-    padding: 0.5rem;
-    margin-inline: -0.5rem;
+    padding: 0.25rem;
+    margin: -0.25rem;
+  }
+  .index-item-chip {
+    contain-intrinsic-size: auto 3.5rem 2.88rem;
+    @media (pointer: coarse) {
+      contain-intrinsic-size: auto 3.5rem 3.25rem;
+    }
+  }
+  .index-item-tile {
+    contain-intrinsic-size: auto 8rem 5.75rem;
+  }
+
+  /* A heading a jump link lands on sits below the sticky header and the bar. */
+  .index-anchor {
+    scroll-margin-top: calc(var(--header-height) + 3.5rem);
   }
 
   /* The heading of a section: one owner for its type. */
@@ -2172,6 +2205,49 @@ body {
   }
 }
 
+/* Forced colours (Windows High Contrast): the author's fills and shadows are
+   gone and borders are all one colour, so what marks a state has to be a
+   system colour. A pressed chip, the current link and a solid button take the
+   selection colours, which no idle control has; a focused control gets a
+   heavier ring. */
+@media (forced-colors: active) {
+  [aria-pressed="true"],
+  [aria-current="page"],
+  [aria-current="true"],
+  .is-current {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+  .u-button {
+    border: 1px solid ButtonText;
+  }
+  .u-button.shadow-sm {
+    background-color: ButtonText;
+    color: ButtonFace;
+    forced-color-adjust: none;
+  }
+  :focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+}
+
+/* More contrast asked for: the hairline borders and the grey hints become
+   solid text colour. */
+@media (prefers-contrast: more) {
+  .season-surface,
+  .season-card,
+  .season-chip,
+  .u-button {
+    border-color: currentColor;
+  }
+  .hint {
+    color: inherit;
+  }
+}
+
 /* Reduced motion: the pulse, the hover lift and scale, and the slow fades
    (animate-pulse, hover:-translate-y-px, hover:scale, transition-all). */
 @media (prefers-reduced-motion: reduce) {
@@ -2190,4 +2266,72 @@ body {
     scale: none;
     transform: none;
   }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Header controls, quiet reading areas and the front page's card
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* The header's icon buttons are equal squares, so they sit evenly. */
+.header-controls .u-button {
+  padding-inline: 0;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+[data-season] .header-controls .u-button {
+  padding-inline: 0;
+}
+
+/* Text so large that the logo and the icons cannot share a line (the header
+   measures itself in rem, so it counts the reader's text size): the music,
+   season and colour controls wait in the menu, on their own row. */
+@container header (width < 15rem) {
+  .header-bar {
+    flex-wrap: wrap;
+  }
+  .header-right {
+    display: contents;
+  }
+  .header-controls {
+    display: none;
+  }
+  [data-open] .header-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+/* The backdrop's pattern stays lively at the page's edges and fades behind the
+   column people read: an alpha mask over .season-backdrop. */
+:root {
+  --backdrop-quiet: rgb(0 0 0 / 0.3);
+  --backdrop-fade: linear-gradient(
+    to right,
+    #000 max(0px, calc(50% - 50rem)),
+    var(--backdrop-quiet) max(1.5rem, calc(50% - 34rem)),
+    var(--backdrop-quiet) min(calc(100% - 1.5rem), calc(50% + 34rem)),
+    #000 min(100%, calc(50% + 50rem))
+  );
+}
+
+/* Today's word on the front page: the season's motif, ghosted in the corner,
+   and a floor under its height so a load does not move the page. */
+.today-card {
+  position: relative;
+  min-height: 13rem;
+  box-shadow: var(--shape-card-shadow);
+}
+@media (min-width: 48rem) {
+  .today-card {
+    min-height: 20rem;
+  }
+}
+
+/* A jump link's count keeps its space when a touch screen makes the link a
+   flex row. */
+.paper-bar > a {
+  column-gap: 0.35em;
 }

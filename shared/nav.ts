@@ -28,23 +28,36 @@ export interface NavSection {
   icon: string;
 }
 
+/** In the order a learner meets them: find words, practise them, then look deeper. */
 export const NAV_SECTIONS: readonly NavSection[] = [
   {
     to: SECTION_PATHS.explore,
     label: "Explore",
-    summary: "Search and filter every word that has opened.",
+    summary: "Search and filter every word so far.",
     icon: "i-heroicons-magnifying-glass",
+  },
+  {
+    to: SECTION_PATHS.learn,
+    label: "Learn",
+    summary: "Flashcards to test yourself, at your level.",
+    icon: "i-heroicons-rectangle-stack",
+  },
+  {
+    to: SECTION_PATHS.kana,
+    label: "Kana",
+    summary: "Hiragana and katakana, the first thing to learn.",
+    icon: "i-heroicons-academic-cap",
   },
   {
     to: SECTION_PATHS.patterns,
     label: "Patterns",
-    summary: "What the words have in common, counted across them all.",
+    summary: "What the words have in common, in numbers.",
     icon: "i-heroicons-chart-bar",
   },
   {
     to: SECTION_PATHS.parts,
     label: "Parts",
-    summary: "The pieces words are built from, and the words that share them.",
+    summary: "The pieces words are built from.",
     icon: "i-heroicons-squares-2x2",
   },
   {
@@ -54,21 +67,9 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     icon: "i-heroicons-book-open",
   },
   {
-    to: SECTION_PATHS.kana,
-    label: "Kana",
-    summary: "A guide to hiragana and katakana, side by side.",
-    icon: "i-heroicons-academic-cap",
-  },
-  {
-    to: SECTION_PATHS.learn,
-    label: "Learn",
-    summary: "Flashcards of the open words, at your level.",
-    icon: "i-heroicons-rectangle-stack",
-  },
-  {
     to: SECTION_PATHS.docs,
     label: "Docs",
-    summary: "How the app works and where every claim comes from.",
+    summary: "How the app works and where its facts come from.",
     icon: "i-heroicons-document-text",
   },
 ];
