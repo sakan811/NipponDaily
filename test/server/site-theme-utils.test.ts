@@ -26,7 +26,10 @@ describe("shared/seasons.ts", () => {
     );
   });
 
-  it("gives Christmas a day window and winter December to February", () => {
+  it("gives Sakura and Christmas day windows inside spring and winter", () => {
+    expect([...SEASONS.spring.months]).toEqual([3, 4, 5]);
+    expect([...SEASONS.sakura.months]).toEqual([]);
+    expect(SEASONS.sakura.window).toEqual({ month: 4, from: 1, to: 15 });
     expect([...SEASONS.christmas.months]).toEqual([]);
     expect(SEASONS.christmas.window).toEqual({ month: 12, from: 15, to: 25 });
     expect([...SEASONS.winter.months]).toEqual([12, 1, 2]);
@@ -37,12 +40,20 @@ describe("shared/seasons.ts", () => {
     expect(monthsText([1, 2])).toBe("Jan–Feb");
     expect(monthsText([12, 1, 2])).toBe("Dec–Feb");
     expect(monthsText([12])).toBe("Dec");
+    expect(seasonSpanText(SEASONS.spring)).toBe("Mar–May");
+    expect(seasonSpanText(SEASONS.sakura)).toBe("Apr 1–15");
     expect(seasonSpanText(SEASONS.christmas)).toBe("Dec 15–25");
     expect(seasonSpanText(SEASONS.winter)).toBe("Dec–Feb");
   });
 
   it.each([
+    ["2026-03-15T00:00:00Z", "spring"],
+    ["2026-03-31T14:59:59Z", "spring"], // 23:59 on 31 March in Japan
+    ["2026-03-31T15:00:00Z", "sakura"], // 00:00 on 1 April in Japan
     ["2026-04-01T00:00:00Z", "sakura"],
+    ["2026-04-15T14:59:59Z", "sakura"], // 23:59 on 15 April in Japan
+    ["2026-04-15T15:00:00Z", "spring"], // 00:00 on 16 April in Japan
+    ["2026-05-10T00:00:00Z", "spring"],
     ["2026-07-15T00:00:00Z", "summer"],
     ["2026-09-24T00:00:00Z", "autumn"],
     ["2026-01-10T00:00:00Z", "winter"],
@@ -59,9 +70,9 @@ describe("shared/seasons.ts", () => {
 
   it("uses Japan time at month boundaries", () => {
     // 2026-02-28 20:00 UTC is already 2026-03-01 05:00 in JST → spring.
-    expect(seasonForDate(new Date("2026-02-28T20:00:00Z"))).toBe("sakura");
+    expect(seasonForDate(new Date("2026-02-28T20:00:00Z"))).toBe("spring");
     // 2026-05-31 14:00 UTC is 23:00 JST, still May → spring.
-    expect(seasonForDate(new Date("2026-05-31T14:00:00Z"))).toBe("sakura");
+    expect(seasonForDate(new Date("2026-05-31T14:00:00Z"))).toBe("spring");
   });
 
   it("keeps sakura as the default season", () => {

@@ -12,7 +12,7 @@ import { test, expect } from "./fixtures";
  */
 
 type Look = {
-  season: "sakura" | "summer" | "autumn" | "christmas" | "winter";
+  season: "spring" | "sakura" | "summer" | "autumn" | "christmas" | "winter";
   dark: boolean;
   /** The animation each particle runs. */
   motion: string;
@@ -23,6 +23,20 @@ type Look = {
 };
 
 const LOOKS: Look[] = [
+  {
+    season: "spring",
+    dark: false,
+    motion: "seasonal-fall",
+    glyph: "🍃",
+    corner: false,
+  },
+  {
+    season: "spring",
+    dark: true,
+    motion: "seasonal-fall",
+    glyph: "🍃",
+    corner: false,
+  },
   {
     season: "sakura",
     dark: false,

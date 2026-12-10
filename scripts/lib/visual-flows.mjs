@@ -178,6 +178,11 @@ export const flows = {
     seasons,
   }) => {
     await open("/");
+    check(
+      seasons.includes("spring") && seasons.includes("sakura"),
+      "spring and sakura must be separate seasons in the season menu",
+    );
+    const primaries = new Map();
     for (const id of seasons) {
       await page.getByRole("button", { name: "Change season" }).click();
       await page.locator(`[data-season-option=${id}]`).click();
@@ -189,7 +194,17 @@ export const flows = {
         (await stored(page, STORAGE_KEYS.seasonChoice)) === id,
         `${id} was not stored`,
       );
+      const primary = await page.evaluate(() =>
+        getComputedStyle(document.documentElement)
+          .getPropertyValue("--primary-500")
+          .trim(),
+      );
+      primaries.set(id, primary);
     }
+    check(
+      primaries.get("spring") !== primaries.get("sakura"),
+      `spring (${primaries.get("spring")}) and sakura (${primaries.get("sakura")}) must have distinct palettes`,
+    );
     await shot("last-season");
     await page.reload();
     await page.waitForFunction(() => !window.useNuxtApp?.().isHydrating);

@@ -596,4 +596,5 @@ export interface RelatedPayload {
  * app/assets/css/tailwind.css (see shared/seasons.ts SEASON_IDS) — a season
  * only belongs in this union once it has a matching CSS preset.
  */
-export type SeasonId = "sakura" | "summer" | "autumn" | "christmas" | "winter";
+export type SeasonId =
+  "spring" | "sakura" | "summer" | "autumn" | "christmas" | "winter";

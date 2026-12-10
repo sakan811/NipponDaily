@@ -78,7 +78,14 @@ test("a word, a kanji and a part hydrate without a Vue warning", async ({
 test("the pages hydrate in dark mode and in each season", async ({ page }) => {
   const problems = watch(page);
   await page.emulateMedia({ colorScheme: "dark" });
-  for (const season of ["sakura", "summer", "autumn", "christmas", "winter"]) {
+  for (const season of [
+    "spring",
+    "sakura",
+    "summer",
+    "autumn",
+    "christmas",
+    "winter",
+  ]) {
     await page.addInitScript(
       (s: string) => localStorage.setItem("season-choice", s),
       season,
