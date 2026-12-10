@@ -75,6 +75,7 @@
         </template>
 
         <div v-else class="space-y-3" aria-busy="true">
+          <p role="status" class="sr-only">Loading…</p>
           <USkeleton class="h-4 w-40" />
           <USkeleton class="h-16 w-64" />
           <USkeleton class="h-6 w-full" />
@@ -84,28 +85,32 @@
         <nav
           data-testid="level-picker"
           aria-label="Word of the day by JLPT level"
-          class="mt-6 flex flex-wrap items-center justify-center gap-2 font-sans"
+          class="mt-6 flex flex-col items-center gap-2 font-sans"
         >
           <span class="kicker text-stone-600 dark:text-stone-400"
             >At my level</span
           >
-          <NuxtLink
-            v-for="choice in levelChoices"
-            :key="choice.label"
-            :to="choice.to"
-            :data-testid="`level-${choice.label}`"
-            :aria-current="choice.current ? 'true' : undefined"
-            :class="[
-              'tap-row inline-flex items-center justify-center min-h-11 min-w-11 px-3 border text-sm font-medium transition-colors',
-              choice.current
-                ? 'border-primary-500 bg-primary-500 text-on-primary'
-                : 'border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300 hover:border-primary-500',
-            ]"
-            >{{ choice.label }}</NuxtLink
-          >
+          <div class="flex flex-nowrap justify-center gap-1.5 sm:gap-2">
+            <NuxtLink
+              v-for="choice in levelChoices"
+              :key="choice.label"
+              :to="choice.to"
+              :data-testid="`level-${choice.label}`"
+              :aria-current="choice.current ? 'page' : undefined"
+              :class="[
+                'tap-row inline-flex items-center justify-center min-h-11 min-w-11 px-2.5 sm:px-3 border text-sm font-medium transition-colors',
+                choice.current
+                  ? 'border-primary-500 bg-primary-500 text-on-primary'
+                  : 'border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300 hover:border-primary-500',
+              ]"
+              >{{ choice.label }}</NuxtLink
+            >
+          </div>
         </nav>
 
-        <div class="flex flex-wrap gap-4 justify-center pt-8">
+        <div
+          class="flex flex-col sm:flex-row sm:flex-wrap gap-4 items-stretch sm:items-center justify-center pt-8"
+        >
           <UButton
             data-testid="hero-explore-cta"
             label="Explore the Words"
@@ -114,7 +119,7 @@
             size="lg"
             icon="i-heroicons-arrow-right"
             trailing
-            class="px-6 py-3 font-medium tracking-wide"
+            class="px-6 py-3 font-medium tracking-wide justify-center"
           />
           <UButton
             data-testid="hero-kana-cta"
@@ -123,7 +128,7 @@
             color="gray"
             variant="outline"
             size="lg"
-            class="px-6 py-3 font-medium tracking-wide"
+            class="px-6 py-3 font-medium tracking-wide justify-center"
           />
         </div>
 

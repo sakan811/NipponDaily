@@ -11,7 +11,7 @@ import { memoByDay } from "./day-memo";
 import { SITEMAP_RECENT_DAYS } from "./limits";
 import { kanjiIndex } from "./kanji";
 import { partsIndex } from "./parts";
-import { SITE_MAP_SECTIONS } from "./nav";
+import { KANA_CARDS_PATH, SITE_MAP_SECTIONS } from "./nav";
 import { API_PREFIX, ROUTES } from "./routes";
 import { openWords, todayJst } from "./words";
 
@@ -34,7 +34,12 @@ export const SCRAPER_AGENTS = [
 /** Seconds a polite crawler is asked to wait between requests. */
 export const CRAWL_DELAY_SECONDS = 10;
 
-const STATIC_PATHS = ["/", ...SITE_MAP_SECTIONS.map((s) => s.to), ...DOC_PATHS];
+const STATIC_PATHS = [
+  "/",
+  ...SITE_MAP_SECTIONS.map((s) => s.to),
+  KANA_CARDS_PATH,
+  ...DOC_PATHS,
+];
 
 const escapeXml = (s: string): string =>
   s

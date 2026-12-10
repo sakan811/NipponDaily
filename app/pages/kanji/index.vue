@@ -60,13 +60,14 @@
                 >{{ group.items.length }} kanji</span
               >
             </h2>
-            <ul class="flex flex-wrap gap-2">
+            <ul class="index-chips">
               <li v-for="k in group.items" :key="k.char">
                 <NuxtLink
                   :to="kanjiPath(k.char)"
                   data-testid="kanji-link"
                   lang="ja"
-                  class="season-chip season-card inline-flex items-center justify-center px-3 py-1 font-serif text-xl tap-target"
+                  no-prefetch
+                  class="season-chip season-card index-chip"
                   >{{ k.char }}</NuxtLink
                 >
               </li>
@@ -78,25 +79,20 @@
           <NuxtLink
             :to="kanjiPath(k.char)"
             data-testid="kanji-link"
-            class="season-box season-card block px-3 py-3 text-center"
+            no-prefetch
+            class="season-box season-card index-tile text-center"
           >
-            <span
-              lang="ja"
-              class="block text-4xl font-serif font-bold text-stone-900 dark:text-white"
-              >{{ k.char }}</span
-            >
-            <span class="block text-xs text-stone-600 dark:text-stone-400"
-              >{{ k.count }} words</span
-            >
+            <span lang="ja" class="index-glyph text-4xl">{{ k.char }}</span>
+            <span class="hint block">{{ k.count }} words</span>
           </NuxtLink>
         </template>
 
         <template #once="{ item: k }">
           <NuxtLink
             :to="kanjiPath(k.char)"
-            data-testid="kanji-link"
             lang="ja"
-            class="season-chip season-card inline-flex items-center justify-center px-3 py-1 font-serif text-xl tap-target"
+            no-prefetch
+            class="season-chip season-card index-chip"
             >{{ k.char }}</NuxtLink
           >
         </template>

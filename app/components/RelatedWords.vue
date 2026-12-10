@@ -28,7 +28,7 @@
           }}</span>
         </p>
         <p class="text-sm text-stone-600 dark:text-stone-400">
-          {{ w.meaning }}
+          <JaText :text="w.meaning" />
         </p>
         <ul class="flex flex-wrap gap-1.5" aria-label="What it shares">
           <li v-for="part in w.shared.parts" :key="`part-${part}`">
@@ -60,6 +60,7 @@
 </template>
 
 <script setup lang="ts">
+import JaText from "./JaText.vue";
 import { explorePath, partPath } from "../utils/seo";
 import { WORD_PROCESSES, WORD_STRATA } from "~~/shared/word-labels";
 import type { RelatedWord } from "~~/types/index";

@@ -331,4 +331,24 @@ describe("one owner per fact", () => {
       ),
     ).toEqual([]);
   });
+
+  it("the list of layer keys is built only in shared/word-labels.ts", () => {
+    expect(
+      typedOutside(
+        [...sources(["app", "server", "shared"]), "nuxt.config.ts"],
+        ["shared/word-labels.ts"],
+        /\[\.\.\.\w*(?:STRATA|STRATUM_IDS)\w*[^\]]*"unstated"\]|"gairaigo",\s*"hybrid",\s*"unstated"/,
+      ),
+    ).toEqual([]);
+  });
+
+  it("the favicon swap is written only in shared/favicons.ts", () => {
+    expect(
+      typedOutside(
+        [...sources(["app", "server", "shared"]), "nuxt.config.ts"],
+        ["shared/favicons.ts"],
+        /indexOf\(['"]\/light\/['"]\)/,
+      ),
+    ).toEqual([]);
+  });
 });

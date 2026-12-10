@@ -1,10 +1,10 @@
 <template>
   <header class="u-header sticky top-0 z-40 w-full bg-(--canvas)">
-    <div v-if="$slots.top" class="mx-auto page-gutter max-w-6xl">
+    <div v-if="$slots.top" class="header-top mx-auto page-gutter max-w-6xl">
       <slot name="top" />
     </div>
     <div
-      class="mx-auto page-gutter max-w-6xl h-16 flex items-center justify-between"
+      class="header-bar mx-auto page-gutter max-w-6xl min-h-16 flex items-center justify-between max-[15rem]:flex-wrap"
     >
       <!-- Left side (Logo & Brand) -->
       <div class="flex items-center">
@@ -12,7 +12,9 @@
       </div>
 
       <!-- Right side actions & Hamburger Menu -->
-      <div class="flex items-center gap-2 md:gap-4">
+      <div
+        class="flex items-center gap-2 md:gap-4 max-[15rem]:min-w-0 max-[15rem]:flex-wrap"
+      >
         <slot name="right" />
         <button
           v-if="$slots.body"

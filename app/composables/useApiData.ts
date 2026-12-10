@@ -11,7 +11,7 @@ import type { ApiResponse } from "~~/types/index";
 
 /** A readable message for a failed fetch; `notFound` is what a 404/400 means
  *  for this particular page. */
-export function describeError(
+function describeError(
   err: unknown,
   notFound: { 400?: string; 404?: string },
   fallback: string,
@@ -70,6 +70,8 @@ export interface ApiDataOptions<T = unknown, R = T> {
   /** A supplementary read: a failure resolves to null, with no log and no
    *  `404` during server rendering, so it never turns the page into an error. */
   quiet?: boolean;
+  /** When it returns true no request is made and the data stays null. */
+  skip?: () => boolean;
   /** Reduces the payload before it is stored, so the page's server-rendered
    *  data (`__NUXT_DATA__`) carries only what the page reads. */
   transform?: (data: T) => R;
@@ -84,15 +86,19 @@ export function useApiData<T, R = T>(options: ApiDataOptions<T, R>) {
   const { data, error, status, refresh } = useAsyncData(
     options.key,
     (nuxtApp) =>
-      fetchPage<T>(
-        nuxtApp,
-        () =>
-          options.query
-            ? $fetch<ApiResponse<T>>(options.path, { query: options.query() })
-            : $fetch<ApiResponse<T>>(options.path),
-        options.label,
-        options.quiet,
-      ),
+      options.skip?.()
+        ? Promise.resolve(null)
+        : fetchPage<T>(
+            nuxtApp,
+            () =>
+              options.query
+                ? $fetch<ApiResponse<T>>(options.path, {
+                    query: options.query(),
+                  })
+                : $fetch<ApiResponse<T>>(options.path),
+            options.label,
+            options.quiet,
+          ),
     options.transform
       ? {
           transform: (value: T | null) =>
@@ -115,6 +121,13 @@ export function useApiData<T, R = T>(options: ApiDataOptions<T, R>) {
           )
         : null,
     ),
+    /** True when the failure was a 400/404: the thing asked for is not there,
+     *  so trying again cannot help. */
+    notFound: computed(() => {
+      const status = (error.value as { statusCode?: number } | null)
+        ?.statusCode;
+      return status === 400 || status === 404;
+    }),
     refresh: async (): Promise<void> => {
       await refresh();
     },

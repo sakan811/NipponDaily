@@ -1,63 +1,45 @@
 <template>
-  <AppShell>
-    <div
-      class="relative z-10 container mx-auto page-gutter max-w-4xl py-12 sm:py-16 flex-1"
-    >
-      <NuxtLink
-        :to="SECTION_PATHS.explore"
-        class="inline-flex tap-row items-center gap-1.5 text-sm text-stone-600 dark:text-stone-400 hover:text-primary-600 dark:hover:text-primary-400 mb-8"
-      >
-        <UIcon name="i-heroicons-arrow-left" class="w-4 h-4" />
-        Explore the words
-      </NuxtLink>
+  <DetailFrame
+    :back-to="SECTION_PATHS.explore"
+    back-label="Explore the words"
+    error-title="Unable to Load This Word"
+    :error="error"
+    :not-found="notFound"
+    :loading="loading"
+    :ready="!!payload"
+    @retry="refresh()"
+  >
+    <template v-if="payload">
+      <WordEntryView :entry="payload.entry" />
 
-      <TrendingFallback
-        v-if="error"
-        :error="error"
-        :loading="loading"
-        title="Unable to Load This Word"
-        @retry="refresh()"
+      <WordReferences
+        v-if="related?.antonyms?.length || related?.seeAlso?.length"
+        class="mt-10"
+        :antonyms="related.antonyms"
+        :see-also="related.seeAlso"
       />
 
-      <template v-else-if="payload">
-        <WordEntryView :entry="payload.entry" />
+      <SoundAlikes
+        v-if="related?.soundAlikes?.length"
+        class="mt-10"
+        :entry="payload.entry"
+        :words="related.soundAlikes"
+      />
 
-        <WordReferences
-          v-if="related?.antonyms?.length || related?.seeAlso?.length"
-          class="mt-10"
-          :antonyms="related.antonyms"
-          :see-also="related.seeAlso"
-        />
-
-        <SoundAlikes
-          v-if="related?.soundAlikes?.length"
-          class="mt-10"
-          :entry="payload.entry"
-          :words="related.soundAlikes"
-        />
-
-        <RelatedWords
-          v-if="related?.words?.length"
-          class="mt-10"
-          :words="related.words"
-        />
-      </template>
-
-      <div v-else class="space-y-4" aria-busy="true">
-        <USkeleton class="h-6 w-48" />
-        <USkeleton class="h-20 w-72" />
-        <USkeleton class="h-64 w-full" />
-      </div>
-    </div>
-  </AppShell>
+      <RelatedWords
+        v-if="related?.words?.length"
+        class="mt-10"
+        :words="related.words"
+      />
+    </template>
+  </DetailFrame>
 </template>
 
 <script setup lang="ts">
 import { SECTION_PATHS } from "~~/shared/nav";
-import AppShell from "../../components/AppShell.vue";
+import DetailFrame from "../../components/DetailFrame.vue";
 import { computed } from "vue";
 import { useRoute } from "#app";
-import TrendingFallback from "../../components/TrendingFallback.vue";
 import RelatedWords from "../../components/RelatedWords.vue";
 import SoundAlikes from "../../components/SoundAlikes.vue";
 import WordReferences from "../../components/WordReferences.vue";
@@ -71,7 +53,7 @@ const route = useRoute();
 // Links between words stay on this same page component, so the date follows
 // the route param and the fetch re-runs when it changes.
 const date = computed(() => String(route.params.date ?? ""));
-const { payload, loading, error, refresh } = useDailyWord(date);
+const { payload, loading, error, notFound, refresh } = useDailyWord(date);
 const { related } = useRelatedWords(date);
 
 usePageSeo({

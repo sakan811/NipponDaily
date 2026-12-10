@@ -520,9 +520,12 @@ describe("WordEntryView", () => {
     const link = (href: string) =>
       jump.find(`a[href="${href}"]`).text().replace(/\s+/g, " ");
 
-    expect(link("#pitch-heading")).toBe("Pitch accent none");
+    expect(jump.find('a[href="#pitch-heading"]').exists()).toBe(false);
     expect(link("#parts-heading")).toBe("Taken apart 2 parts");
-    expect(link("#examples-heading")).toBe("In a sentence none");
+    expect(jump.find('a[href="#examples-heading"]').exists()).toBe(false);
+    // The empty sections stay on the page, with their explanation.
+    expect(wrapper.find("#pitch-heading").exists()).toBe(true);
+    expect(wrapper.find("#examples-heading").exists()).toBe(true);
     expect(link("#sources-heading")).toBe("What Wiktionary says 2 lines");
     expect(jump.find('a[href="#labels-heading"]').exists()).toBe(true);
     expect(wrapper.find("#labels-heading").exists()).toBe(true);

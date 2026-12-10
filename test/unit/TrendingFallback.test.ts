@@ -56,4 +56,34 @@ describe("TrendingFallback Component", () => {
 
     expect(wrapper.emitted("retry")).toBeTruthy();
   });
+
+  it("heads the card with the level it is given", () => {
+    const h = (level?: 1 | 2) =>
+      mount(TrendingFallback, {
+        props: { error: "x", ...(level ? { headingLevel: level } : {}) },
+      });
+
+    expect(h().find("h2").exists()).toBe(true);
+    expect(h(1).find("h1").exists()).toBe(true);
+    expect(h(1).find("h2").exists()).toBe(false);
+  });
+
+  it("says a 400/404 is not here, with no retry and links onward", () => {
+    const wrapper = mount(TrendingFallback, {
+      props: {
+        error: "That day hasn't arrived yet.",
+        title: "Unable to Load This Word",
+        notFound: true,
+      },
+    });
+
+    expect(wrapper.text()).toContain("Nothing here");
+    expect(wrapper.text()).toContain("That day hasn't arrived yet.");
+    expect(wrapper.text()).not.toContain("Unable to Load This Word");
+    expect(wrapper.text()).not.toContain("usually temporary");
+    expect(wrapper.text()).not.toContain("Try Again");
+    expect(wrapper.find("button").exists()).toBe(false);
+    expect(wrapper.text()).toContain("Today's word");
+    expect(wrapper.text()).toContain("Explore the words");
+  });
 });

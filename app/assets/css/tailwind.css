@@ -30,6 +30,22 @@
   padding-right: max(1rem, env(safe-area-inset-right));
 }
 
+/* A sideways-scrolling box shows a soft edge where more lies beyond: the
+   shadows sit on the box and fade away once the content is scrolled to them. */
+@utility scroll-cue-x {
+  @media (max-width: 40rem) {
+    background:
+      linear-gradient(to right, var(--canvas) 30%, transparent) left / 2rem 100%
+        no-repeat local,
+      linear-gradient(to left, var(--canvas) 30%, transparent) right / 2rem 100%
+        no-repeat local,
+      linear-gradient(to right, rgb(120 113 108 / 0.35), transparent) left /
+        0.75rem 100% no-repeat scroll,
+      linear-gradient(to left, rgb(120 113 108 / 0.35), transparent) right /
+        0.75rem 100% no-repeat scroll;
+  }
+}
+
 @theme {
   --color-primary-50: var(--primary-50);
   --color-primary-100: var(--primary-100);
@@ -956,21 +972,20 @@
     0 14px 32px -16px color-mix(in srgb, var(--primary-500) 30%, #000);
 }
 
-/* Winter and Christmas cards are frosted glass over the snowy backdrop, with
+/* Winter and Christmas cards are a near-opaque frosted surface over the snowy backdrop, with
    an inner frost line like a double-ruled yukimi shoji frame. */
 [data-season="christmas"] .u-card,
 [data-season="winter"] .u-card {
-  --card-surface: rgb(255 255 255 / 0.78);
+  --card-surface: rgb(255 255 255 / 0.86);
   --shape-card-ring:
     inset 0 0 0 4px var(--card-surface),
     inset 0 0 0 5px color-mix(in srgb, var(--primary-500) 22%, transparent);
   background-color: var(--card-surface);
-  backdrop-filter: blur(10px) saturate(1.2);
 }
 
 [data-season="christmas"].dark .u-card,
 [data-season="winter"].dark .u-card {
-  --card-surface: rgb(21 26 36 / 0.72);
+  --card-surface: rgb(21 26 36 / 0.82);
 }
 
 /* Christmas adds a gift-ribbon edge along the card's top. */
@@ -1417,9 +1432,6 @@
   }
 }
 
-/* Faint washi-paper mottling — a few soft, irregularly placed tints rather
-   than a flat fill, so the background reads as textured paper instead of a
-   solid color. Cheap (no image asset) and works in both themes. */
 body {
   /* Swinging charms and the ambient particles may briefly poke past the
      viewport edge; that must never make the page scroll sideways. <main> clips
@@ -1427,31 +1439,6 @@ body {
   overflow-x: clip;
   font-family: var(--font-sans);
   background-color: var(--canvas);
-  background-image:
-    radial-gradient(circle at 18% 22%, rgba(0, 0, 0, 0.018) 0, transparent 42%),
-    radial-gradient(circle at 82% 58%, rgba(0, 0, 0, 0.014) 0, transparent 48%),
-    radial-gradient(circle at 46% 92%, rgba(0, 0, 0, 0.012) 0, transparent 38%);
-  background-attachment: fixed;
-}
-
-.dark body {
-  background-color: var(--canvas);
-  background-image:
-    radial-gradient(
-      circle at 18% 22%,
-      rgba(255, 255, 255, 0.022) 0,
-      transparent 42%
-    ),
-    radial-gradient(
-      circle at 82% 58%,
-      rgba(255, 255, 255, 0.016) 0,
-      transparent 48%
-    ),
-    radial-gradient(
-      circle at 46% 92%,
-      rgba(255, 255, 255, 0.014) 0,
-      transparent 38%
-    );
 }
 
 .font-serif {
@@ -1498,6 +1485,21 @@ body {
    any jump target, sits this far down so the header never covers it. */
 :root {
   --header-height: calc(6rem + 3px);
+}
+
+/* A short landscape screen (a phone on its side, a zoomed window) drops the
+   dateline row and trims the bar, so the sticky header stays a slim strip and
+   every offset that follows --header-height moves with it. */
+@media (max-height: 480px) and (orientation: landscape) {
+  :root {
+    --header-height: calc(3rem + 3px);
+  }
+  .u-header .header-top {
+    display: none;
+  }
+  .u-header .header-bar {
+    min-height: 3rem;
+  }
 }
 
 /* The header dropdowns (BgmControl, SeasonButton) open as a sheet under the
@@ -1547,6 +1549,31 @@ body {
 
   .season-card {
     @apply hover:border-primary-500 transition-colors;
+  }
+
+  /* The kanji and parts indexes list thousands of links: the classes they
+     share live here once, so each link's markup stays short. */
+  .index-chip {
+    @apply inline-flex items-center justify-center px-3 py-1 font-serif text-xl tap-target;
+  }
+
+  .index-tile {
+    @apply block px-3 py-3;
+  }
+
+  .index-glyph {
+    @apply block font-serif font-bold text-stone-900 dark:text-white;
+  }
+
+  /* A long run of chips: what is off screen is not laid out or painted.
+     Paint containment clips at the box, so the padding (offset sideways by a
+     negative margin) leaves room for a focus ring on the outer chips. */
+  .index-chips {
+    @apply flex flex-wrap gap-2;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 30rem;
+    padding: 0.5rem;
+    margin-inline: -0.5rem;
   }
 
   /* The heading of a section: one owner for its type. */

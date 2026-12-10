@@ -22,6 +22,11 @@ export function moraeOf(kana: string): string[] {
   return morae;
 }
 
+/** The morae a pitch number counts: a ～ that marks where a prefix or suffix
+ *  attaches is not a mora, so it is left out. */
+export const pitchMoraeOf = (kana: string): string[] =>
+  moraeOf(kana.replace(/[～〜]/g, ""));
+
 /** High (`true`) or low (`false`) for each of `count` morae. */
 export function pitchContour(count: number, accent: number): boolean[] {
   return Array.from({ length: count }, (_, i) => {
@@ -47,7 +52,7 @@ export function pitchTypesOf(
   kana: string,
   pitch: readonly number[] = [],
 ): PitchType[] {
-  const count = moraeOf(kana.replace(/[～〜]/g, "")).length;
+  const count = pitchMoraeOf(kana).length;
   return pitch.map((accent) => pitchType(count, accent));
 }
 

@@ -242,7 +242,7 @@ describe("Index Page (Landing)", () => {
     }
     expect(
       picker.find('[data-testid="level-All"]').attributes("aria-current"),
-    ).toBe("true");
+    ).toBe("page");
   });
 
   it("ignores a level that is not a JLPT level", async () => {

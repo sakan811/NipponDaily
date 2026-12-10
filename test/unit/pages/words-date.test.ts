@@ -143,8 +143,12 @@ describe("Word Page (/words/[date])", () => {
     const wrapper = mount(WordPage);
     await flushPromises();
 
-    expect(wrapper.text()).toContain("Unable to Load This Word");
+    expect(wrapper.find("h1").text()).toBe("Nothing here");
+    expect(wrapper.text()).not.toContain("Unable to Load This Word");
     expect(wrapper.text()).toContain("That day hasn't arrived yet.");
+    expect(wrapper.text()).not.toContain("Try Again");
+    expect(wrapper.find('a[href="/"]').exists()).toBe(true);
+    expect(wrapper.find('a[href="/explore"]').exists()).toBe(true);
     consoleError.mockRestore();
   });
 

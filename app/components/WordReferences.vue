@@ -39,8 +39,8 @@
               <span
                 v-if="ref.word"
                 class="ml-2 text-sm text-stone-600 dark:text-stone-400"
-                >{{ ref.word.meaning }}</span
-              >
+                ><JaText :text="ref.word.meaning"
+              /></span>
             </li>
           </ul>
         </dd>
@@ -50,6 +50,7 @@
 </template>
 
 <script setup lang="ts">
+import JaText from "./JaText.vue";
 import { computed } from "vue";
 import type { ResolvedReference } from "~~/types/index";
 

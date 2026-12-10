@@ -1,17 +1,37 @@
-import { toValue, type MaybeRefOrGetter } from "vue";
-import type { KanjiDetail, KanjiIndexPayload } from "~~/types/index";
+import { computed, toValue, type MaybeRefOrGetter } from "vue";
+import type {
+  KanjiDetail,
+  KanjiIndexPayload,
+  KanjiSummary,
+} from "~~/types/index";
 import { useApiData } from "./useApiData";
 import { ROUTES } from "~~/shared/routes";
 
+/** One kanji as the page's payload keeps it: `[char, count, grade]`, a grade
+ *  of 0 meaning none. Rows, not objects, so the server-rendered data
+ *  (`__NUXT_DATA__`) does not repeat three keys for every one of them. */
+type KanjiRow = [string, number, number];
+
 /** GET /api/kanji — every kanji an open word is written with. */
 export function useKanjiIndex() {
-  const { data, ...rest } = useApiData<KanjiIndexPayload>({
+  const { data, ...rest } = useApiData<KanjiIndexPayload, KanjiRow[]>({
     key: "kanji-index",
+    transform: ({ kanji }) =>
+      kanji.map((k): KanjiRow => [k.char, k.count, k.grade ?? 0]),
     path: ROUTES.kanji,
     label: "kanji index",
     failed: "Failed to load the kanji. Please try again.",
   });
-  return { index: data, ...rest };
+  const index = computed<KanjiIndexPayload | null>(() =>
+    data.value
+      ? {
+          kanji: data.value.map(([char, count, grade]): KanjiSummary =>
+            grade ? { char, count, grade } : { char, count },
+          ),
+        }
+      : null,
+  );
+  return { index, ...rest };
 }
 
 /** GET /api/kanji-detail?char= — one kanji and the open words written with it. */

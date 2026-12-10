@@ -247,6 +247,6 @@ describe("Kanji Detail Page (/kanji/[char])", () => {
     const wrapper = mount(KanjiDetailPage);
     await flushPromises();
 
-    expect(wrapper.text()).toContain("Unable to Load This Kanji");
+    expect(wrapper.text()).toContain("Nothing here");
   });
 });
