@@ -1,0 +1,160 @@
+<template>
+  <section
+    data-testid="learn-deck"
+    aria-label="Flashcards"
+    class="mt-4 space-y-3"
+    @keydown.left.exact.prevent="move(() => $emit('step', -1))"
+    @keydown.right.exact.prevent="move(() => $emit('step', 1))"
+  >
+    <p
+      class="text-sm text-stone-600 dark:text-stone-400"
+      data-testid="learn-caption"
+    >
+      <span data-testid="learn-position"
+        >Card {{ position + 1 }} of {{ total }}</span
+      ><span v-if="shuffled" data-testid="learn-shuffled">, shuffled</span>
+    </p>
+    <p role="status" class="sr-only" data-testid="learn-status">
+      Card {{ position + 1 }} of {{ total }}. {{ promptLabel }}
+      <span :lang="promptLang">{{ promptText }}</span>
+      <template v-if="total > 1 && position === total - 1">Last card.</template>
+    </p>
+
+    <div
+      data-testid="learn-card"
+      class="season-box season-surface px-5 py-4 sm:px-10 sm:py-5 min-h-44 flex flex-col items-center justify-center gap-3 text-center"
+    >
+      <p class="kicker text-stone-600 dark:text-stone-400">
+        {{ promptLabel }}
+      </p>
+      <slot name="prompt" />
+
+      <!-- One button that stays mounted and in place, so focus stays on it. -->
+      <UButton
+        ref="revealButton"
+        data-testid="learn-reveal"
+        class="tap-target"
+        :variant="revealed ? 'outline' : 'solid'"
+        :color="revealed ? 'neutral' : 'primary'"
+        size="md"
+        aria-controls="learn-answer"
+        :aria-expanded="revealed"
+        @click="revealed = !revealed"
+      >
+        {{ revealed ? "Hide the answer" : "Show the answer" }}
+      </UButton>
+
+      <div id="learn-answer" aria-live="polite" class="w-full">
+        <dl
+          v-if="revealed"
+          data-testid="learn-answer"
+          class="card-reveal w-full border-t border-stone-200 dark:border-stone-800 pt-3 flex flex-col sm:flex-row sm:flex-wrap items-center sm:items-start justify-center gap-2 sm:gap-x-10 text-center"
+        >
+          <slot name="answer" />
+        </dl>
+      </div>
+
+      <slot v-if="revealed" name="more" />
+    </div>
+
+    <!-- On a phone the answer can push these below the fold, so they stick
+             to the bottom of the screen, clear of the home bar. -->
+    <div
+      data-testid="learn-steps"
+      class="grid grid-cols-2 gap-3 max-sm:sticky max-sm:bottom-0 max-sm:z-20 max-sm:bg-(--canvas) max-sm:pt-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+    >
+      <UButton
+        data-testid="learn-prev"
+        class="tap-target justify-center"
+        color="neutral"
+        variant="outline"
+        icon="i-heroicons-arrow-left"
+        @click="move(() => $emit('step', -1))"
+      >
+        Previous
+      </UButton>
+      <UButton
+        data-testid="learn-next"
+        class="tap-target justify-center"
+        color="primary"
+        variant="solid"
+        icon="i-heroicons-arrow-right"
+        trailing
+        @click="move(() => $emit('step', 1))"
+      >
+        Next
+      </UButton>
+    </div>
+    <div class="flex flex-wrap items-center justify-center gap-2">
+      <UButton
+        data-testid="learn-shuffle"
+        class="tap-target"
+        color="neutral"
+        variant="outline"
+        size="sm"
+        icon="i-heroicons-arrows-right-left"
+        @click="move(() => $emit('shuffle'))"
+      >
+        Shuffle
+      </UButton>
+      <UButton
+        v-if="shuffled"
+        data-testid="learn-in-order"
+        class="tap-target"
+        color="neutral"
+        variant="outline"
+        size="sm"
+        @click="move(() => $emit('in-order'))"
+      >
+        In order
+      </UButton>
+    </div>
+
+    <p
+      v-if="total > 1 && position === total - 1"
+      data-testid="learn-end"
+      class="text-center text-sm text-stone-600 dark:text-stone-400"
+    >
+      <slot name="end"
+        >This is the last card. “Next” starts the deck again, or shuffle it for
+        a new order.</slot
+      >
+    </p>
+
+    <slot />
+  </section>
+</template>
+
+<script setup lang="ts">
+import { nextTick, ref } from "vue";
+
+/**
+ * A deck of flashcards on screen: the caption, the card with its turn button,
+ * and the buttons that move through the deck. The page supplies the card's two
+ * sides through slots, and the deck's state from `useFlashDeck`.
+ */
+defineProps<{
+  position: number;
+  total: number;
+  shuffled: boolean;
+  /** The question the front asks, and what it shows, for a screen reader. */
+  promptLabel: string;
+  promptText: string;
+  promptLang?: string;
+}>();
+
+defineEmits<{
+  (e: "step", by: 1 | -1): void;
+  (e: "shuffle" | "in-order"): void;
+}>();
+
+const revealed = defineModel<boolean>("revealed", { required: true });
+
+/** Focus goes to the turn button after a move, so Enter or Space turns the
+ *  card and the arrow keys still reach the deck. */
+const revealButton = ref<{ $el?: HTMLElement } | null>(null);
+const move = (act: () => void) => {
+  act();
+  void nextTick(() => revealButton.value?.$el?.focus({ preventScroll: true }));
+};
+</script>

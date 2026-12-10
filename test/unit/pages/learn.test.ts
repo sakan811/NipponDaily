@@ -1,11 +1,12 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { reactive } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
 import { useRoute } from "#app";
 import LearnPage from "~/app/pages/learn.vue";
 import { exploreWords } from "~~/shared/explore";
 import { filtersFromQuery } from "~~/shared/explore-query";
 import { JLPT_LEVELS } from "~~/shared/jlpt";
-import { EXPLORE_PAGE_SIZE, MAX_EXPLORE_LIMIT } from "~~/shared/limits";
+import { EXPLORE_PAGE_SIZE, LEARN_SET_SIZE } from "~~/shared/limits";
 
 const TODAY = "2012-10-09";
 
@@ -18,39 +19,56 @@ const serve = () =>
         filtersFromQuery(opts?.query ?? {}),
         TODAY,
         Number(opts?.query?.limit ?? EXPLORE_PAGE_SIZE),
+        Number(opts?.query?.offset ?? 0),
       ),
       timestamp: "2012-10-09T00:00:00Z",
     }),
   );
 
-const at = (query: Record<string, string> = {}) =>
-  vi.mocked(useRoute).mockReturnValue({
-    path: "/learn",
-    query,
-    params: {},
-  } as any);
+/** The route is reactive, so a test can move to another address the way a
+ *  link would. */
+let route = reactive({ path: "/learn", query: {} as Record<string, string> });
+const at = (query: Record<string, string> = {}) => {
+  route = reactive({ path: "/learn", query });
+  vi.mocked(useRoute).mockReturnValue(route as any);
+};
+const go = async (query: Record<string, string>) => {
+  route.query = query;
+  await flushPromises();
+};
 
+const mounted: { unmount: () => void }[] = [];
 const open = async (query: Record<string, string> = {}) => {
   at(query);
-  const wrapper = mount(LearnPage);
+  // Attached, so focus can be read.
+  const wrapper = mount(LearnPage, { attachTo: document.body });
+  mounted.push(wrapper);
   await flushPromises();
   const find = (id: string) => wrapper.find(`[data-testid="${id}"]`);
   return { wrapper, find };
 };
 
+/** The first set of the whole deck, as the page deals it. */
+const firstSet = () => exploreWords({}, TODAY, LEARN_SET_SIZE).words;
+
 describe("Learn Page (/learn)", () => {
   beforeEach(() => {
     (global as any).$fetch.mockReset();
+    // A fresh load: nothing is remembered from an earlier test.
+    (global as any).clearStates();
     serve();
   });
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.useRealTimers();
+    mounted.splice(0).forEach((w) => w.unmount());
+  });
 
-  it("draws the deck from the open words, as many as the API allows", async () => {
+  it("draws the deck from the open words, one set at a time", async () => {
     const { find } = await open();
-    const { words } = exploreWords({}, TODAY, MAX_EXPLORE_LIMIT);
+    const { words } = exploreWords({}, TODAY, LEARN_SET_SIZE);
 
     expect((global as any).$fetch).toHaveBeenLastCalledWith("/api/explore", {
-      query: { limit: String(MAX_EXPLORE_LIMIT) },
+      query: {},
     });
     expect(find("learn-position").text()).toBe(`Card 1 of ${words.length}`);
     expect(find("learn-prompt").text()).toBe(words[0]!.term);
@@ -62,7 +80,7 @@ describe("Learn Page (/learn)", () => {
     const { find } = await open({ level });
 
     expect((global as any).$fetch).toHaveBeenLastCalledWith("/api/explore", {
-      query: { level, limit: String(MAX_EXPLORE_LIMIT) },
+      query: { level },
     });
     expect(find(`learn-level-${level}`).attributes("aria-current")).toBe(
       "page",
@@ -75,7 +93,7 @@ describe("Learn Page (/learn)", () => {
 
   it("turns a card over with one button that stays put, and shows what the API gave", async () => {
     const { find } = await open();
-    const word = exploreWords({}, TODAY, MAX_EXPLORE_LIMIT).words[0]!;
+    const word = exploreWords({}, TODAY, LEARN_SET_SIZE).words[0]!;
 
     const reveal = find("learn-reveal");
     expect(reveal.text()).toBe("Show the answer");
@@ -94,7 +112,7 @@ describe("Learn Page (/learn)", () => {
 
   it("steps through the deck face down, wrapping round at either end", async () => {
     const { find } = await open();
-    const { words } = exploreWords({}, TODAY, MAX_EXPLORE_LIMIT);
+    const { words } = exploreWords({}, TODAY, LEARN_SET_SIZE);
 
     await find("learn-reveal").trigger("click");
     await find("learn-next").trigger("click");
@@ -114,7 +132,7 @@ describe("Learn Page (/learn)", () => {
 
   it("puts the meaning or the reading face up when asked", async () => {
     const { find } = await open();
-    const word = exploreWords({}, TODAY, MAX_EXPLORE_LIMIT).words[0]!;
+    const word = exploreWords({}, TODAY, LEARN_SET_SIZE).words[0]!;
 
     await find("learn-mode-meaning").trigger("click");
     expect(find("learn-mode-meaning").attributes("aria-pressed")).toBe("true");
@@ -142,7 +160,7 @@ describe("Learn Page (/learn)", () => {
 
   it("leaves the arrow keys alone while a modifier is held", async () => {
     const { find } = await open();
-    const { words } = exploreWords({}, TODAY, MAX_EXPLORE_LIMIT);
+    const { words } = exploreWords({}, TODAY, LEARN_SET_SIZE);
     for (const mod of ["altKey", "ctrlKey", "metaKey"]) {
       const event = new KeyboardEvent("keydown", {
         key: "ArrowRight",
@@ -159,7 +177,7 @@ describe("Learn Page (/learn)", () => {
 
   it("leaves kana-only words out of Reading → word", async () => {
     const { find } = await open();
-    const all = exploreWords({}, TODAY, MAX_EXPLORE_LIMIT).words;
+    const all = exploreWords({}, TODAY, LEARN_SET_SIZE).words;
     const kept = all.filter((w) => w.term !== w.kana);
     expect(kept.length).toBeLessThan(all.length);
 
@@ -174,7 +192,7 @@ describe("Learn Page (/learn)", () => {
 
   it("shuffles the same cards and starts again from the first", async () => {
     const { find, wrapper } = await open();
-    const terms = exploreWords({}, TODAY, MAX_EXPLORE_LIMIT).words.map(
+    const terms = exploreWords({}, TODAY, LEARN_SET_SIZE).words.map(
       (w) => w.term,
     );
     let n = 0;
@@ -214,6 +232,288 @@ describe("Learn Page (/learn)", () => {
     expect(find("learn-empty").exists()).toBe(true);
     expect(find("learn-empty-all").attributes("href")).toBe("/learn");
     expect(find("learn-filters").exists()).toBe(true);
+  });
+
+  it("deals a long deck in sets, asking the API for each set's words", async () => {
+    const { find } = await open({ set: "2" });
+    const { count, words } = exploreWords(
+      {},
+      TODAY,
+      LEARN_SET_SIZE,
+      LEARN_SET_SIZE,
+    );
+    const sets = Math.ceil(count / LEARN_SET_SIZE);
+
+    expect(
+      vi.mocked((global as any).$fetch).mock.lastCall![1].query.offset,
+    ).toBe(String(LEARN_SET_SIZE));
+    expect(find("learn-prompt").text()).toBe(words[0]!.term);
+    expect(find("learn-position").text()).toBe(`Card 1 of ${words.length}`);
+    expect(find("learn-set").text()).toBe(
+      `Set 2 of ${sets}, words ${LEARN_SET_SIZE + 1} to ${
+        LEARN_SET_SIZE + words.length
+      } of ${count}`,
+    );
+    // Set 1 is the plain address; the others keep the filters.
+    expect(find("learn-set-prev").attributes("href")).toBe("/learn");
+    expect(find("learn-set-next").attributes("href")).toBe("/learn?set=3");
+    // The old caption that said the deck was cut short is gone.
+    expect(find("learn-first").exists()).toBe(false);
+  });
+
+  it("has no previous link on the first set and no next link on the last", async () => {
+    const first = await open();
+    expect(first.find("learn-set").text()).toContain("Set 1 of");
+    expect(first.find("learn-set-prev").exists()).toBe(false);
+    expect(first.find("learn-set-next").attributes("href")).toBe(
+      "/learn?set=2",
+    );
+
+    const { count } = exploreWords({}, TODAY, 1);
+    const last = Math.ceil(count / LEARN_SET_SIZE);
+    await go({ set: String(last) });
+    expect(first.find("learn-set-next").exists()).toBe(false);
+    expect(first.find("learn-set-prev").exists()).toBe(true);
+  });
+
+  it("keeps the other filters in the set links, and drops the set when the level changes", async () => {
+    const level = JLPT_LEVELS[0];
+    const { find } = await open({ level, set: "2" });
+    const n = exploreWords({ level: [level!] }, TODAY, 1).count;
+    expect(n).toBeGreaterThan(LEARN_SET_SIZE * 2);
+
+    expect(find("learn-set-next").attributes("href")).toBe(
+      `/learn?level=${level}&set=3`,
+    );
+    expect(find("learn-set-prev").attributes("href")).toBe(
+      `/learn?level=${level}`,
+    );
+    expect(find(`learn-level-${JLPT_LEVELS[1]}`).attributes("href")).toBe(
+      `/learn?level=${JLPT_LEVELS[1]}`,
+    );
+    expect(find("learn-level-All").attributes("href")).toBe("/learn");
+  });
+
+  it("says how to go on at the end of a set", async () => {
+    const { find } = await open();
+    expect(find("learn-set-end").exists()).toBe(false);
+
+    await find("learn-prev").trigger("click");
+    expect(find("learn-set-end").text()).toContain("last card of this set");
+    expect(find("learn-set-end").find("a").attributes("href")).toBe(
+      "/learn?set=2",
+    );
+  });
+
+  it("shows no set line when the deck fits in one set", async () => {
+    const { find } = await open({ q: "no-such-word-anywhere" });
+    expect(find("learn-sets").exists()).toBe(false);
+
+    const word = firstSet()[0]!;
+    await go({ q: word.term });
+    const { count } = exploreWords({ q: word.term }, TODAY, 1);
+    expect(count).toBeLessThanOrEqual(LEARN_SET_SIZE);
+    expect(find("learn-sets").exists()).toBe(false);
+  });
+
+  it("leads back to the first set from a set past the last", async () => {
+    const { find } = await open({ set: "9999" });
+
+    expect(find("learn-deck").exists()).toBe(false);
+    expect(find("learn-beyond").text()).toContain("There is no set 9999");
+    expect(find("learn-empty-first").attributes("href")).toBe("/learn");
+  });
+
+  it("reads an odd set in the address as the first", async () => {
+    for (const set of ["0", "-2", "abc", "1.5"]) {
+      const { find, wrapper } = await open({ set });
+      expect(find("learn-position").text()).toContain("Card 1 of");
+      expect(find("learn-prompt").text()).toBe(firstSet()[0]!.term);
+      wrapper.unmount();
+    }
+  });
+
+  it("marks every level in the address as current, and a chip still picks one", async () => {
+    const [a, b, c] = JLPT_LEVELS;
+    const { find } = await open({ level: `${a},${b}` });
+
+    expect(find(`learn-level-${a}`).attributes("aria-current")).toBe("page");
+    expect(find(`learn-level-${b}`).attributes("aria-current")).toBe("page");
+    expect(find(`learn-level-${c}`).attributes("aria-current")).toBeUndefined();
+    expect(find("learn-level-All").attributes("aria-current")).toBeUndefined();
+    expect(find(`learn-level-${b}`).attributes("href")).toBe(
+      `/learn?level=${b}`,
+    );
+  });
+
+  it("starts over at the first card, face down, when the level or the set changes", async () => {
+    const { find } = await open();
+    await find("learn-next").trigger("click");
+    await find("learn-next").trigger("click");
+    await find("learn-reveal").trigger("click");
+    expect(find("learn-position").text()).toContain("Card 3 of");
+    expect(find("learn-answer").exists()).toBe(true);
+
+    await go({ level: JLPT_LEVELS[0]! });
+    expect(find("learn-position").text()).toContain("Card 1 of");
+    expect(find("learn-answer").exists()).toBe(false);
+
+    await find("learn-next").trigger("click");
+    await find("learn-reveal").trigger("click");
+    await go({ level: JLPT_LEVELS[0]!, set: "2" });
+    expect(find("learn-position").text()).toContain("Card 1 of");
+    expect(find("learn-answer").exists()).toBe(false);
+  });
+
+  it("keeps its place when a word's page is opened and Back is pressed", async () => {
+    const first = await open();
+    await first.find("learn-mode-meaning").trigger("click");
+    await first.find("learn-next").trigger("click");
+    await first.find("learn-next").trigger("click");
+    await first.find("learn-reveal").trigger("click");
+    first.wrapper.unmount();
+
+    // Back: the page is mounted again, in the same tab.
+    const back = await open();
+    expect(back.find("learn-position").text()).toContain("Card 3 of");
+    expect(back.find("learn-mode-meaning").attributes("aria-pressed")).toBe(
+      "true",
+    );
+    expect(back.find("learn-prompt").text()).toBe(firstSet()[2]!.meaning);
+    // Face down on return.
+    expect(back.find("learn-answer").exists()).toBe(false);
+  });
+
+  it("keeps a shuffled order and each deck's place apart when Back is pressed", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.3);
+    const first = await open();
+    await first.find("learn-shuffle").trigger("click");
+    const order = first.find("learn-prompt").text();
+    await first.find("learn-next").trigger("click");
+    const second = first.find("learn-prompt").text();
+    first.wrapper.unmount();
+
+    const back = await open();
+    expect(back.find("learn-shuffled").exists()).toBe(true);
+    expect(back.find("learn-prompt").text()).toBe(second);
+    await back.find("learn-prev").trigger("click");
+    expect(back.find("learn-prompt").text()).toBe(order);
+
+    // Another set of the deck has its own place.
+    await go({ set: "2" });
+    expect(back.find("learn-shuffled").exists()).toBe(false);
+    expect(back.find("learn-position").text()).toContain("Card 1 of");
+    vi.mocked(Math.random).mockRestore();
+  });
+
+  it("starts at the first card, face down, on a fresh load", async () => {
+    const first = await open();
+    await first.find("learn-next").trigger("click");
+    first.wrapper.unmount();
+
+    (global as any).clearStates();
+    const fresh = await open();
+    expect(fresh.find("learn-position").text()).toContain("Card 1 of");
+    expect(fresh.find("learn-mode-term").attributes("aria-pressed")).toBe(
+      "true",
+    );
+  });
+
+  it("keeps Reading → word's kana-only handling within each set", async () => {
+    const { find } = await open({ set: "2" });
+    const set = exploreWords({}, TODAY, LEARN_SET_SIZE, LEARN_SET_SIZE).words;
+    const kept = set.filter((w) => w.term !== w.kana);
+    expect(kept.length).toBeLessThan(set.length);
+
+    await find("learn-mode-reading").trigger("click");
+    expect(find("learn-position").text()).toBe(`Card 1 of ${kept.length}`);
+    expect(find("learn-prompt").text()).toBe(kept[0]!.kana);
+    // The set line still counts the words of the set, not the cards.
+    expect(find("learn-set").text()).toContain(
+      `words ${LEARN_SET_SIZE + 1} to ${LEARN_SET_SIZE + set.length}`,
+    );
+  });
+
+  it("opens a deck from Explore's filters, as the practice link there sends it", async () => {
+    const filters = { level: ["N5" as const], process: ["compound" as const] };
+    const { find } = await open({ level: "N5", process: "compound" });
+    const { words } = exploreWords(filters, TODAY, LEARN_SET_SIZE);
+
+    expect(find("learn-filters").exists()).toBe(true);
+    expect(find("learn-prompt").text()).toBe(words[0]!.term);
+    expect(find("learn-position").text()).toBe(`Card 1 of ${words.length}`);
+    expect(find("learn-level-N5").attributes("aria-current")).toBe("page");
+  });
+
+  it("stays on a one-card deck, with the answer hidden, when Next is pressed", async () => {
+    const all = firstSet();
+    const word = all.find(
+      (w) => exploreWords({ q: w.term }, TODAY, 2).count === 1,
+    )!;
+    const { find } = await open({ q: word.term });
+
+    expect(find("learn-position").text()).toBe("Card 1 of 1");
+    await find("learn-reveal").trigger("click");
+    expect(find("learn-answer").exists()).toBe(true);
+    await find("learn-next").trigger("click");
+    expect(find("learn-position").text()).toBe("Card 1 of 1");
+    expect(find("learn-answer").exists()).toBe(false);
+
+    await find("learn-prev").trigger("click");
+    expect(find("learn-position").text()).toBe("Card 1 of 1");
+  });
+
+  it("shows a skeleton while the cards load, not the old deck", async () => {
+    (global as any).$fetch.mockReturnValue(new Promise(() => {}));
+    const { wrapper, find } = await open();
+
+    expect(wrapper.find('[aria-busy="true"]').exists()).toBe(true);
+    expect(find("learn-deck").exists()).toBe(false);
+  });
+
+  it("asks again when Try Again is pressed", async () => {
+    (global as any).$fetch.mockRejectedValueOnce(new Error("down"));
+    const { wrapper, find } = await open();
+    expect(find("error-state").exists()).toBe(true);
+    const calls = (global as any).$fetch.mock.calls.length;
+
+    const retry = wrapper
+      .findAll("button")
+      .find((b) => b.text() === "Try Again")!;
+    await retry.trigger("click");
+    await flushPromises();
+
+    expect((global as any).$fetch.mock.calls.length).toBe(calls + 1);
+    expect(find("error-state").exists()).toBe(false);
+    expect(find("learn-deck").exists()).toBe(true);
+  });
+
+  it("moves focus to the turn button after Next, Previous, Shuffle and In order", async () => {
+    const { find } = await open();
+    const reveal = () => find("learn-reveal").element;
+    const from = async (control: string, then?: () => Promise<void>) => {
+      (find("learn-mode-term").element as HTMLElement).focus();
+      expect(document.activeElement).not.toBe(reveal());
+      await find(control).trigger("click");
+      await flushPromises();
+      expect(document.activeElement, control).toBe(reveal());
+      await then?.();
+    };
+
+    await from("learn-next");
+    await from("learn-prev");
+    await from("learn-shuffle");
+    await from("learn-in-order");
+  });
+
+  it("leaves focus on the side buttons when the side facing up changes", async () => {
+    const { find } = await open();
+    const button = find("learn-mode-meaning").element as HTMLElement;
+    button.focus();
+    await find("learn-mode-meaning").trigger("click");
+    await flushPromises();
+
+    expect(document.activeElement).toBe(button);
   });
 
   it("shows the error card with a retry when the words cannot load", async () => {

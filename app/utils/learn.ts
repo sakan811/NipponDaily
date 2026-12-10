@@ -1,5 +1,5 @@
 /**
- * The Learn page's card modes: which side of a flashcard faces up, and the
+ * The flashcards' modes, for the Learn page and the kana cards: which side of a flashcard faces up, and the
  * question its front asks. Written once, so the page and the Learning chapter
  * name the same modes.
  */
@@ -10,3 +10,11 @@ export const LEARN_MODES = [
 ] as const;
 
 export type LearnMode = (typeof LEARN_MODES)[number]["id"];
+
+/** The kana cards' modes. */
+export const KANA_MODES = [
+  { id: "kana", label: "Kana → sound" },
+  { id: "sound", label: "Sound → kana" },
+] as const;
+
+export type KanaMode = (typeof KANA_MODES)[number]["id"];

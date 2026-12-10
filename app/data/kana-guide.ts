@@ -1,9 +1,19 @@
 /**
  * Static content for the /kana learning page: the 46-symbol gojūon for both
- * scripts, grouped by row, each paired with a short shape mnemonic. Purely
- * editorial content (not the persisted JLPT pool) — nothing here is read by
- * the daily words.
+ * scripts, grouped by row, each paired with a short shape mnemonic. The
+ * mnemonics are editorial, but every Japanese word the page reads or glosses
+ * is a catalogue entry's, copied here because the app may not import the
+ * catalogue: test/content/kana-guide.test.ts holds each copy to its entry, and
+ * the romaji and kana pairs to wanakana.
  */
+
+/** A word the page shows as an example, as its entry at `/words/<date>` has it. */
+export interface KanaWord {
+  date: string;
+  term: string;
+  kana: string;
+  meaning: string;
+}
 
 export interface KanaEntry {
   romaji: string;
@@ -35,7 +45,7 @@ export const KANA_ROWS: KanaRow[] = [
         romaji: "i",
         hiragana: "い",
         hiraganaMnemonic:
-          'Two curved strokes standing side by side, like a pair of "ii" (good) friends leaning together.',
+          'Two curved strokes standing side by side, like a pair of "ii" (いい, good) friends leaning together.',
         katakana: "イ",
         katakanaMnemonic:
           "A stick figure standing at attention — one straight leg, one kicked back.",
@@ -110,7 +120,7 @@ export const KANA_ROWS: KanaRow[] = [
         hiraganaMnemonic:
           'Two curved rail segments laid one above the other, clacking "ko-ko".',
         katakana: "コ",
-        katakanaMnemonic: "An open box, missing its right-hand wall.",
+        katakanaMnemonic: "An open box, missing its left-hand wall.",
       },
     ],
   },
@@ -153,7 +163,8 @@ export const KANA_ROWS: KanaRow[] = [
         hiraganaMnemonic:
           'A thread zigzagging through cloth — "so" as in "sewn".',
         katakana: "ソ",
-        katakanaMnemonic: "A single raindrop caught falling at an angle.",
+        katakanaMnemonic:
+          "A short stroke, then a long one falling from the top like a slanting raindrop.",
       },
     ],
   },
@@ -209,7 +220,8 @@ export const KANA_ROWS: KanaRow[] = [
         hiragana: "な",
         hiraganaMnemonic: 'A knot, tied and pulled tight — "na" as in "knot".',
         katakana: "ナ",
-        katakanaMnemonic: "A plus sign crossed by one extra diagonal stroke.",
+        katakanaMnemonic:
+          "A plus sign whose upright bends off to the left as it falls.",
       },
       {
         romaji: "ni",
@@ -331,7 +343,7 @@ export const KANA_ROWS: KanaRow[] = [
       {
         romaji: "mo",
         hiragana: "も",
-        hiraganaMnemonic: 'Seaweed swaying on a line — 藻 (mo) means "algae".',
+        hiraganaMnemonic: "Seaweed swaying on a fishing line.",
         katakana: "モ",
         katakanaMnemonic: "A sprout pushing up through two crossbars of soil.",
       },
@@ -434,7 +446,7 @@ export const KANA_ROWS: KanaRow[] = [
           "A single trailing hook — the only kana that's a consonant with no vowel, and it can end a word.",
         katakana: "ン",
         katakanaMnemonic:
-          "Two short strokes, easy to confuse with シ/ツ — context (and which script) tells them apart.",
+          "Two short strokes, easy to confuse with ソ — here the long stroke sweeps up from the bottom, there it falls from the top.",
       },
     ],
   },
@@ -443,7 +455,8 @@ export const KANA_ROWS: KanaRow[] = [
 export interface KanaVariantGroup {
   title: string;
   description: string;
-  example: string;
+  /** The sourced word that shows it, and what to look for in it. */
+  example: { word: KanaWord; note: string };
 }
 
 export const DAKUTEN_GROUPS: KanaVariantGroup[] = [
@@ -451,14 +464,29 @@ export const DAKUTEN_GROUPS: KanaVariantGroup[] = [
     title: "Dakuten ( ゙ → か゛ = が )",
     description:
       "Two small strokes in the upper-right corner voice an unvoiced consonant: k→g, s→z, t→d, h→b. か (ka) becomes が (ga), さ (sa) becomes ざ (za), は (ha) becomes ば (ba).",
-    example:
-      'かぎ (kagi, "key") — か stays unvoiced, ぎ (gi) is き (ki) voiced.',
+    example: {
+      word: {
+        date: "2013-06-23",
+        term: "鍵",
+        kana: "かぎ",
+        meaning: "a lock; a key",
+      },
+      note: "か stays unvoiced, and ぎ (gi) is き (ki) voiced.",
+    },
   },
   {
     title: "Handakuten ( ゚ → ほ゜ = ぽ )",
     description:
       "A small circle, used only on the h-row, turns h into p instead of b: は (ha) → ぱ (pa), ひ (hi) → ぴ (pi), ふ (fu) → ぷ (pu).",
-    example: "てんぷら (tempura) — ぷ (pu) is ふ (fu) with a handakuten.",
+    example: {
+      word: {
+        date: "2010-04-09",
+        term: "鉛筆",
+        kana: "えんぴつ",
+        meaning: "pencil",
+      },
+      note: "ぴ (pi) is ひ (hi) with a handakuten.",
+    },
   },
 ];
 
@@ -467,20 +495,72 @@ export const DIGRAPH_GROUPS: KanaVariantGroup[] = [
     title: "Small ゃ/ゅ/ょ (ya/yu/yo) — palatalized sounds",
     description:
       "A full-size i-row kana followed by a small ゃ, ゅ, or ょ glides the two together into one syllable: き + small ゃ = きゃ (kya), し + small ゅ = しゅ (shu).",
-    example: 'きょう (kyou, "today") — き + small ょ, not "ki-yo-u".',
+    example: {
+      word: {
+        date: "2026-10-18",
+        term: "今日",
+        kana: "きょう",
+        meaning: "today, this day",
+      },
+      note: 'き + small ょ makes "kyo", not "ki-yo".',
+    },
   },
   {
     title: "Small っ/ッ (sokuon) — doubled consonants",
     description:
       "A small tsu inserts a brief pause that doubles the next consonant. It never has its own sound — it's a beat of silence written into the word.",
-    example:
-      'きっぷ (kippu, "ticket") vs きぷ — the small っ is what makes the "pp" stop.',
+    example: {
+      word: {
+        date: "2010-06-12",
+        term: "切符",
+        kana: "きっぷ",
+        meaning: "a ticket",
+      },
+      note: 'the small っ is what makes the "pp" stop.',
+    },
   },
   {
-    title: "Long vowel mark ー (katakana only)",
+    title: "Long vowel mark ー (mostly katakana)",
     description:
       "Katakana stretches a vowel with a dash instead of repeating a kana, which is how English loanwords keep their long vowels legible.",
-    example:
-      'コーヒー (koohii, "coffee") — each ー holds the vowel before it for an extra beat.',
+    example: {
+      word: {
+        date: "2009-08-15",
+        term: "コーヒー",
+        kana: "コーヒー",
+        meaning: "coffee",
+      },
+      note: "each ー holds the vowel before it for an extra beat.",
+    },
   },
 ];
+
+/** The loanword the katakana plaque shows. */
+export const KATAKANA_EXAMPLE: KanaWord = {
+  date: "2014-10-20",
+  term: "コンピュータ",
+  kana: "コンピュータ",
+  meaning: "computer",
+};
+
+/** The scripts a deck of kana cards can be drawn from. */
+export const KANA_SCRIPTS = ["hiragana", "katakana"] as const;
+export type KanaScript = (typeof KANA_SCRIPTS)[number];
+
+export interface KanaCard {
+  script: KanaScript;
+  kana: string;
+  romaji: string;
+  mnemonic: string;
+}
+
+/** One card a kana, in chart order: a script's, or both scripts one after the other. */
+export const kanaCards = (script?: KanaScript): KanaCard[] =>
+  (script ? [script] : KANA_SCRIPTS).flatMap((s) =>
+    KANA_ROWS.flatMap((row) => row.entries).map((e) => ({
+      script: s,
+      kana: e[s],
+      romaji: e.romaji,
+      mnemonic: e[`${s}Mnemonic`],
+    })),
+  );
