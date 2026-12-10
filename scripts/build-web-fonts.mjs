@@ -140,7 +140,12 @@ const group = (cp) =>
       ? 1
       : 2;
 
-const printable = (cp) => cp >= 0x20 && !(cp >= 0x7f && cp <= 0x9f);
+// Emoji-presentation characters render from the OS emoji font, not from
+// Japanese serif faces; cutting an emoji-only chunk leaves a zero-length
+// `glyf` table that Firefox's OTS sanitizer rejects.
+const EMOJI_PRESENTATION = /\p{Emoji_Presentation}/u;
+const printable = (cp, ch) =>
+  cp >= 0x20 && !(cp >= 0x7f && cp <= 0x9f) && !EMOJI_PRESENTATION.test(ch);
 
 /** How often each printable character occurs in the corpus (the app's own text counts more). */
 export function corpusUses(root = ROOT) {
@@ -150,7 +155,7 @@ export function corpusUses(root = ROOT) {
       walk(join(root, dir), (p) => {
         for (const c of readFileSync(p, "utf8")) {
           const cp = c.codePointAt(0);
-          if (printable(cp)) uses.set(cp, (uses.get(cp) ?? 0) + weight);
+          if (printable(cp, c)) uses.set(cp, (uses.get(cp) ?? 0) + weight);
         }
       });
   };

@@ -959,15 +959,6 @@
 @font-face {
   font-family: "Zen Old Mincho";
   font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("../fonts/zen-old-mincho-400-57.woff2") format("woff2");
-  unicode-range: U+1f331, U+1f33f, U+1f343;
-}
-
-@font-face {
-  font-family: "Zen Old Mincho";
-  font-style: normal;
   font-weight: 700;
   font-display: swap;
   src: url("../fonts/zen-old-mincho-700-0.woff2") format("woff2");
@@ -1919,15 +1910,6 @@
     U+8964, U+8a48, U+8adc, U+8ae7, U+8b00, U+8d0b, U+8ecb, U+8f1b, U+9310,
     U+945a, U+947d, U+97b3, U+97ba, U+97ed, U+9adf, U+9b2f, U+9d60, U+9ee5,
     U+9f67, U+20b9a, U+20b9f, U+2634c;
-}
-
-@font-face {
-  font-family: "Zen Old Mincho";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("../fonts/zen-old-mincho-700-57.woff2") format("woff2");
-  unicode-range: U+1f331, U+1f33f, U+1f343;
 }
 
 @font-face {
@@ -2889,15 +2871,6 @@
 @font-face {
   font-family: "Noto Serif JP";
   font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("../fonts/noto-serif-jp-400-57.woff2") format("woff2");
-  unicode-range: U+1f331, U+1f33f, U+1f343;
-}
-
-@font-face {
-  font-family: "Noto Serif JP";
-  font-style: normal;
   font-weight: 700;
   font-display: swap;
   src: url("../fonts/noto-serif-jp-700-0.woff2") format("woff2");
@@ -3849,13 +3822,4 @@
     U+8964, U+8a48, U+8adc, U+8ae7, U+8b00, U+8d0b, U+8ecb, U+8f1b, U+9310,
     U+945a, U+947d, U+97b3, U+97ba, U+97ed, U+9adf, U+9b2f, U+9d60, U+9ee5,
     U+9f67, U+20b9a, U+20b9f, U+2634c;
-}
-
-@font-face {
-  font-family: "Noto Serif JP";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("../fonts/noto-serif-jp-700-57.woff2") format("woff2");
-  unicode-range: U+1f331, U+1f33f, U+1f343;
 }
