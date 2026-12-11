@@ -95,7 +95,8 @@ pnpm dev          # http://localhost:3000</code></pre>
     </p>
     <ul>
       <li>
-        <strong><code>test/unit</code></strong> (happy-dom): components and
+        <strong><code>test/unit</code></strong> (happy-dom; the
+        <code>unit</code> project, <code>pnpm test:unit</code>): components and
         pages (a kanji page draws one frame per stroke).
         <code>test/setup.ts</code> mocks
         <code>#app</code> (<code>useRoute</code>, <code>useRouter</code>, a
@@ -104,8 +105,8 @@ pnpm dev          # http://localhost:3000</code></pre>
         when a page needs another composable.
       </li>
       <li>
-        <strong><code>test/server</code></strong> (node; no project name, so
-        scope by path: <code>pnpm exec vitest run test/server</code>): API
+        <strong><code>test/server</code></strong> (node; the
+        <code>server</code> project, <code>pnpm test:server</code>): API
         handlers, the <code>shared/</code> modules, the data scripts and the
         server utilities. The word endpoints need no mock because they read
         in-repo data; their tests freeze the clock with
@@ -155,6 +156,15 @@ pnpm dev          # http://localhost:3000</code></pre>
         browser.
       </li>
     </ul>
+    <p>
+      The slowest checks keep to a deterministic sample when run on a developer
+      machine: the cached search is compared with its plain reference on every
+      few calls of a large grid, and on every call when <code>CI</code> or
+      <code>TEST_FULL</code> is set. Run <code>pnpm metrics</code> before and
+      after a change to a test or to the test setup, and keep the change only if
+      the numbers it prints (time, memory, tests run) show a gain without losing
+      a test.
+    </p>
     <p>
       The integration test builds the app, so <code>pnpm test:run</code> passing
       does prove it builds and serves; run <code>pnpm build</code> on its own
@@ -500,6 +510,18 @@ const commands = [
   {
     cmd: "pnpm test / test:run / test:coverage",
     does: "Vitest in watch mode, once, or with coverage.",
+  },
+  {
+    cmd: "pnpm test:unit / test:server / test:content",
+    does: "One Vitest project alone (`unit`, `server`, `content`), the quick loop while working.",
+  },
+  {
+    cmd: "pnpm test:fast",
+    does: "Vitest once, but the integration test starts the build already in `.output` when it is newer than every source it came from (it builds as usual when not). Local only: CI and `pnpm test:run` always build.",
+  },
+  {
+    cmd: "pnpm metrics",
+    does: "Run each Vitest project one after another and record wall time, peak memory, test and file counts, the slowest files, source and bundle size, and (with `--visual DIR`) the summary of a `pnpm visual` run. Each run is a line in a history file outside the repo; the table shows the change since the run before. `--show` prints the history alone.",
   },
   {
     cmd: "pnpm lint / format / type-check",

@@ -22,19 +22,12 @@
  * build rebuilt first; nothing is fetched from outside it.
  */
 import { execFileSync } from "node:child_process";
-import {
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  statSync,
-  writeFileSync,
-  existsSync,
-} from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir, cpus } from "node:os";
 import { join, relative } from "node:path";
 import { chromium } from "@playwright/test";
 import { ROOT, args, flagValue } from "./lib/cli.mjs";
-import { startBuiltServer } from "./lib/built-server.mjs";
+import { buildIsFresh, startBuiltServer } from "./lib/built-server.mjs";
 import { auditPage, focusAudit, shiftProbe } from "./lib/visual-audit.mjs";
 import { flows, NOISY_FLOWS, sizesOf } from "./lib/visual-flows.mjs";
 import { STORAGE_KEYS } from "../shared/storage-keys.ts";
@@ -96,30 +89,9 @@ mkdirSync(join(OUT, "shots"), { recursive: true });
 
 // ---- the app ---------------------------------------------------------------
 
-const newest = (dir) => {
-  let t = 0;
-  const walk = (d) => {
-    for (const e of readdirSync(d, { withFileTypes: true })) {
-      if (e.name === "node_modules" || e.name.startsWith(".")) continue;
-      const p = join(d, e.name);
-      if (e.isDirectory()) walk(p);
-      else t = Math.max(t, statSync(p).mtimeMs);
-    }
-  };
-  if (existsSync(dir)) walk(dir);
-  return t;
-};
-
 const ensureBuild = () => {
   if (flagValue("--base") || has("--no-build")) return;
-  const built = join(ROOT, ".output/server/index.mjs");
-  const source = Math.max(
-    ...["app", "shared", "server", "public", "types"].map((d) =>
-      newest(join(ROOT, d)),
-    ),
-    statSync(join(ROOT, "nuxt.config.ts")).mtimeMs,
-  );
-  if (existsSync(built) && statSync(built).mtimeMs >= source) return;
+  if (buildIsFresh()) return;
   console.log("The build is missing or older than the source: building…");
   execFileSync("pnpm", ["build"], { cwd: ROOT, stdio: "ignore" });
 };
