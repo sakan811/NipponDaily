@@ -23,6 +23,7 @@ jobs:
   # Nuxt, the content tests read every entry, the rest are quick.
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
