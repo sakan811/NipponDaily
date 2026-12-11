@@ -137,6 +137,21 @@ a failing test for each bug before fixing it.
 | -------- | ------------ | ---------- | ------------------------------------------------- |
 | Bug hunt | `check-bugs` | `fix-bugs` | Architecture, API, Error states; `server-only.ts` |
 
+Two security pairs run when the scope touches `server/`, `shared/`,
+`nuxt.config.ts`, `package.json`, the docs chapters, the README or any public
+copy, and before a release. `check-docs-security` keeps every public text free
+of secrets, personal or machine details, operational specifics and any mention
+of the agents, skills, commands or tools used to build the project (those live
+in `CLAUDE.md` and `.claude/` only); `test/server/docs-private.test.ts` guards
+it. `check-security` probes the built app on a local port: input, injection,
+headers, error leaks, abuse limits, the server-only boundary, secrets and
+`pnpm audit --prod`. Run the fixers one at a time, like the others.
+
+| Check         | Checker               | Fixer               | Reads                                             |
+| ------------- | --------------------- | ------------------- | ------------------------------------------------- |
+| Docs security | `check-docs-security` | `fix-docs-security` | Development chapter, `shared/docs.ts`             |
+| Web security  | `check-security`      | `fix-security`      | Architecture, API, Error states; `server-only.ts` |
+
 Two operators do chores rather than review: `ops-merge` (Haiku) merges a green
 PR and clears superseded branches, `ops-deps` (Sonnet) batches Dependabot bumps
 and repairs the pins they break.
