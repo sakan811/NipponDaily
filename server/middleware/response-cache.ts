@@ -24,6 +24,9 @@ const header = (value: string | string[] | undefined): string | undefined =>
  * route that chose its own caching, never is.
  */
 export default defineEventHandler((event) => {
+  // On Vercel the network in front caches and compresses, and an instance is
+  // short-lived, so a copy kept here would almost never be read.
+  if (process.env.VERCEL) return;
   const { req, res } = event.node;
   if (event.method !== "GET" || "__unenv__" in req) return;
   if (!isDayCacheable(event.path.split("?")[0] ?? "")) return;

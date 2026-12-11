@@ -46,7 +46,8 @@ describe("the web fonts", () => {
     expect(after.length - before.length).toBe(Object.keys(SOURCES).length);
     // And today's data is already a fixed point.
     expect(planChunks(corpusUses(ROOT), existing)).toEqual(existing);
-  });
+    // Plans the whole corpus twice: slower than the default 5s on a modest machine.
+  }, 30_000);
 
   it("have an @font-face rule for each chunk, and no chunk without one", () => {
     const used = [...css.matchAll(/url\("\.\.\/fonts\/([^"]+)"\)/g)].map(
