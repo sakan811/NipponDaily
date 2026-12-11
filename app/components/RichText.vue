@@ -5,7 +5,7 @@
         v-if="part.href"
         :href="part.href"
         target="_blank"
-        rel="noopener"
+        rel="noopener noreferrer"
         class="underline hover:text-primary-600 dark:hover:text-primary-400"
         >{{ part.text }}</a
       ><code v-else-if="part.code">{{ part.text }}</code

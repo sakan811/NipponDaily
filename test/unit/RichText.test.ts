@@ -19,7 +19,7 @@ describe("RichText", () => {
     const a = render("see [the docs](https://example.com/x) now").find("a");
     expect(a.text()).toBe("the docs");
     expect(a.attributes("href")).toBe("https://example.com/x");
-    expect(a.attributes("rel")).toBe("noopener");
+    expect(a.attributes("rel")).toBe("noopener noreferrer");
   });
 
   it("mixes links, code and text in order", () => {

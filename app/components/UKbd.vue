@@ -18,7 +18,7 @@ const props = withDefaults(
 
 const kbdClasses = computed(() => {
   const base =
-    "u-kbd inline-flex items-center justify-center font-mono font-bold border border-stone-200/80 dark:border-stone-800 bg-stone-100/90 dark:bg-stone-900/90 text-stone-600 dark:text-stone-400 rounded shadow-[0_1.5px_0_0_rgba(0,0,0,0.1)] dark:shadow-[0_1.5px_0_0_rgba(255,255,255,0.05)] select-none";
+    "u-kbd inline-flex items-center justify-center font-mono font-bold border border-stone-200/80 dark:border-stone-800 bg-stone-100/90 dark:bg-stone-900/90 text-stone-600 dark:text-stone-400 rounded shadow-[0_1.5px_0_0_var(--kbd-shadow)] select-none";
 
   const sizes = {
     sm: "px-1 text-xs min-h-4",
