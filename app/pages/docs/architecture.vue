@@ -250,7 +250,12 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       <code>/_nuxt/**</code> files are sent
       <code>public, max-age=31536000, immutable</code> by the Node server
       itself, and the icons in <code>public/</code> keep a day
-      (<code>PUBLIC_FILE_CACHE_CONTROL</code>).
+      (<code>PUBLIC_FILE_CACHE_CONTROL</code>). On Vercel (<code>VERCEL</code>
+      set) both are switched off: its network compresses and caches in front of
+      short-lived instances, so the in-process cache and the
+      <code>.br</code> and <code>.gz</code> copies would only cost memory and
+      deploy size. The rate limiter stays; Vercel's own firewall is the place
+      for abuse limits there.
     </p>
     <p>
       <strong>Headers on every response.</strong> One Nitro plugin

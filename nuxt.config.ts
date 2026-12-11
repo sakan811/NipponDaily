@@ -46,16 +46,21 @@ const HARFBUZZ_WASM = createRequire(
 // walks the archive then costs no compute). Rendering them all takes a few
 // minutes, so only a production deploy does it: Vercel sets VERCEL, and
 // PRERENDER_PAST_DAYS=1 asks for it elsewhere (a self-hosted build).
+const ON_VERCEL = Boolean(process.env.VERCEL);
 const PRERENDER_PAST_DAYS =
   process.env.PRERENDER_PAST_DAYS === "1" ||
-  (Boolean(process.env.VERCEL) && process.env.PRERENDER_PAST_DAYS !== "0");
+  (ON_VERCEL && process.env.PRERENDER_PAST_DAYS !== "0");
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: "2026-01-14",
   devtools: { enabled: true },
   css: [...FONT_CSS, "~/assets/css/tailwind.css"],
-  modules: ["@nuxt/test-utils/module", "@nuxt/eslint", "@nuxt/hints"],
+  // The test-utils and hints modules are developer tools; a Vercel build
+  // (VERCEL set) leaves them out of the deployed app.
+  modules: ON_VERCEL
+    ? ["@nuxt/eslint"]
+    : ["@nuxt/test-utils/module", "@nuxt/eslint", "@nuxt/hints"],
   app: {
     head: {
       htmlAttrs: { lang: "en" },
@@ -125,8 +130,9 @@ export default defineNuxtConfig({
     sourceMap: false,
     // Every static file is written next to a .br and a .gz copy at build time
     // and the server hands out the one the reader accepts, so nothing is
-    // compressed while a request waits.
-    compressPublicAssets: { gzip: true, brotli: true },
+    // compressed while a request waits. Vercel compresses at its own network,
+    // so there the copies would only add to the deploy's size.
+    compressPublicAssets: ON_VERCEL ? false : { gzip: true, brotli: true },
     // The entries and fonts are files the server reads, not code it keeps in
     // memory (scripts/lib/data-files.ts).
     rollupConfig: {
