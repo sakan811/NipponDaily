@@ -157,6 +157,10 @@
 :root {
   /* The page paper: one canvas value for the shell, body and sticky bars. */
   --canvas: #fdfbf7;
+  /* Key-cap shadow, and the docs page's spine shade and corner glow. */
+  --kbd-shadow: rgb(0 0 0 / 0.1);
+  --page-edge-shade: rgb(0 0 0 / 0.07);
+  --page-glow: rgb(0 0 0 / 0.015);
   /* Outfit has no kana or kanji: the system's Japanese sans comes next, and
      the bundled Noto Serif JP last, so a machine with none never shows boxes. */
   --font-sans:
@@ -247,6 +251,9 @@
 
 .dark {
   --canvas: #0b0e14;
+  --kbd-shadow: rgb(255 255 255 / 0.05);
+  --page-edge-shade: rgb(0 0 0 / 0.35);
+  --page-glow: rgb(255 255 255 / 0.02);
   /* Complementary Dark Mode (Midnight Leaves & Evening Plum) */
   --primary-50: #e6f8f3;
   --primary-100: #c1f0e3;

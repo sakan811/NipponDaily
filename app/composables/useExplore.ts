@@ -26,8 +26,8 @@ export function useExplore<R = ExplorePayload>(
     path: ROUTES.explore,
     query: () => ({
       ...queryFromFilters(toValue(filters)),
-      // The server's default is one page, so only a longer list is asked for.
-      ...(toValue(limit) > EXPLORE_PAGE_SIZE
+      // The server's default is one page, so only another size is asked for.
+      ...(toValue(limit) !== EXPLORE_PAGE_SIZE
         ? { limit: String(toValue(limit)) }
         : {}),
       ...(toValue(offset) > 0 ? { offset: String(toValue(offset)) } : {}),

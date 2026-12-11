@@ -332,14 +332,14 @@
             <a
               :href="tatoebaSentenceUrl(ex.id)"
               target="_blank"
-              rel="noopener"
+              rel="noopener noreferrer"
               class="underline hover:text-primary-600 dark:hover:text-primary-400"
               >Tatoeba #{{ ex.id }}</a
             >,
             <a
               :href="tatoebaSentenceUrl(ex.enId)"
               target="_blank"
-              rel="noopener"
+              rel="noopener noreferrer"
               class="underline hover:text-primary-600 dark:hover:text-primary-400"
               >translation #{{ ex.enId }}</a
             >
@@ -351,14 +351,14 @@
         <a
           :href="SOURCES.tatoeba.url"
           target="_blank"
-          rel="noopener"
+          rel="noopener noreferrer"
           class="underline hover:text-primary-600 dark:hover:text-primary-400"
           >{{ SOURCES.tatoeba.name }}</a
         >
         (<a
           :href="SOURCES.tatoeba.licence.url"
           target="_blank"
-          rel="noopener"
+          rel="noopener noreferrer"
           class="underline hover:text-primary-600 dark:hover:text-primary-400"
           >{{ SOURCES.tatoeba.licence.name }}</a
         >), picked by fixed rules from a dated export and shown unchanged.
@@ -414,7 +414,7 @@
         <a
           :href="wiktionaryUrl"
           target="_blank"
-          rel="noopener"
+          rel="noopener noreferrer"
           class="underline hover:text-primary-600 dark:hover:text-primary-400"
           >Wiktionary: <span lang="ja">{{ entry.term }}</span> (dump of
           {{ entry.wiktionaryDump }})</a
@@ -422,7 +422,7 @@
         <a
           :href="SOURCES.wiktionary.licence.url"
           target="_blank"
-          rel="noopener"
+          rel="noopener noreferrer"
           class="underline hover:text-primary-600 dark:hover:text-primary-400"
           >{{ SOURCES.wiktionary.licence.name }}</a
         >. Reading, meaning and part of speech from JMdict, and kanji readings

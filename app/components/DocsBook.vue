@@ -137,8 +137,8 @@ usePageSeo({
   color: var(--color-stone-800);
   background-color: var(--paper);
   background-image:
-    linear-gradient(90deg, rgb(0 0 0 / 0.07), transparent 2.75rem),
-    radial-gradient(circle at 80% 10%, rgb(0 0 0 / 0.015), transparent 45%);
+    linear-gradient(90deg, var(--page-edge-shade), transparent 2.75rem),
+    radial-gradient(circle at 80% 10%, var(--page-glow), transparent 45%);
   border-radius: 3px 0.9rem 0.9rem 3px;
   box-shadow:
     1px 1px 0 var(--paper-edge),
@@ -418,9 +418,6 @@ h1 {
   --paper: var(--canvas);
   --paper-edge: var(--color-stone-800);
   color: var(--color-stone-200);
-  background-image:
-    linear-gradient(90deg, rgb(0 0 0 / 0.35), transparent 2.75rem),
-    radial-gradient(circle at 80% 10%, rgb(255 255 255 / 0.02), transparent 45%);
 }
 .dark .book-prose a:where(:not(.u-button, .u-card a)) {
   color: var(--primary-400);

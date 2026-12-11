@@ -14,7 +14,7 @@
         <a
           :href="SOURCES.wiktionary.url"
           target="_blank"
-          rel="noopener"
+          rel="noopener noreferrer"
           class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
           >{{ SOURCES.wiktionary.short }}</a
         >
@@ -22,7 +22,7 @@
         <a
           :href="SOURCES.wiktionary.via.url"
           target="_blank"
-          rel="noopener"
+          rel="noopener noreferrer"
           class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
           >{{ SOURCES.wiktionary.via.name }}</a
         >; meanings &amp; kanji from {{ SOURCES.edrdg.short }} ({{
