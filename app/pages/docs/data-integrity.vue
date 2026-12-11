@@ -27,14 +27,17 @@
               <a
                 :href="SOURCES['jlpt-word-list'].url"
                 target="_blank"
-                rel="noopener"
+                rel="noopener noreferrer"
                 >{{ SOURCES["jlpt-word-list"].name }}</a
               >
               (one CSV per level), cross-referenced against the JMdict and
               KANJIDIC2 files
-              <a :href="SOURCES.edrdg.url" target="_blank" rel="noopener">{{
-                SOURCES.edrdg.holderShort
-              }}</a>
+              <a
+                :href="SOURCES.edrdg.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                >{{ SOURCES.edrdg.holderShort }}</a
+              >
               publishes, pinned by size and checksum
             </td>
             <td><code>data/reference/n{5,4,3,2,1}-reference.json</code></td>
@@ -45,7 +48,7 @@
               <a
                 :href="SOURCES.wiktionary.url"
                 target="_blank"
-                rel="noopener"
+                rel="noopener noreferrer"
                 >{{ SOURCES.wiktionary.name }}</a
               >
               Etymology sections, read from one pinned, dated dump (via
@@ -56,9 +59,12 @@
           <tr>
             <td>Example sentences</td>
             <td>
-              <a :href="SOURCES.tatoeba.url" target="_blank" rel="noopener">{{
-                SOURCES.tatoeba.name
-              }}</a>
+              <a
+                :href="SOURCES.tatoeba.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                >{{ SOURCES.tatoeba.name }}</a
+              >
               sentences with an English translation that its own index lists
               under the word, read from one pinned, dated export; the readings
               over their kanji are Tatoeba's own furigana of each sentence, each
@@ -71,15 +77,19 @@
             <td>Pitch accent</td>
             <td>
               The accent list of
-              <a :href="SOURCES.kanjium.url" target="_blank" rel="noopener">{{
-                SOURCES.kanjium.name
-              }}</a
+              <a
+                :href="SOURCES.kanjium.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                >{{ SOURCES.kanjium.name }}</a
               >, read at one pinned commit: the mora after which the pitch
               falls, for a word whose exact spelling and reading are both on a
               line of it. An accent is kept only where
-              <a :href="SOURCES.unidic.url" target="_blank" rel="noopener">{{
-                SOURCES.unidic.name
-              }}</a
+              <a
+                :href="SOURCES.unidic.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                >{{ SOURCES.unidic.name }}</a
               >, which annotates its own accent types, gives the same one for
               that spelling and reading; the snapshot lists the words that lost
               one
@@ -97,9 +107,12 @@
           <tr>
             <td>Stroke order</td>
             <td>
-              <a :href="SOURCES.kanjivg.url" target="_blank" rel="noopener">{{
-                SOURCES.kanjivg.name
-              }}</a>
+              <a
+                :href="SOURCES.kanjivg.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                >{{ SOURCES.kanjivg.name }}</a
+              >
               strokes in drawing order, read from one pinned release and kept
               for a kanji only where KANJIDIC2 counts the same number of strokes
             </td>
@@ -109,9 +122,11 @@
             <td>Shapes inside a kanji</td>
             <td>
               The KRADFILE of
-              <a :href="SOURCES.edrdg.url" target="_blank" rel="noopener">{{
-                SOURCES.edrdg.holderShort
-              }}</a
+              <a
+                :href="SOURCES.edrdg.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                >{{ SOURCES.edrdg.holderShort }}</a
               >, read from one pinned archive: the radicals and other elements
               each kanji is listed as containing, in the file's own notation (a
               lookup aid, not an etymology)
@@ -182,9 +197,12 @@
         <code>parseMorphemes</code> reads
         <code>A (a, “gloss”) + B (b, “gloss”)</code> chains and keeps them only
         if the parts spell the word and join to its reading (rendaku allowed).
-        It also accepts a stem glossed through its base verb (缶詰), a dropped
-        okurigana (出る → 出口) and bare kana parts (お), and picks nothing when
-        two different splits fit.
+        It also accepts a stem glossed through its base verb (<span lang="ja"
+          >缶詰</span
+        >), a dropped okurigana (<span lang="ja">出る</span> →
+        <span lang="ja">出口</span>) and bare kana parts (<span lang="ja"
+          >お</span
+        >), and picks nothing when two different splits fit.
       </li>
       <li>
         <code>parseLiteral</code> pairs a “warm + spring” style gloss with
@@ -194,13 +212,15 @@
       <li>
         <code>parseKanji</code> is the last resort for a word written with kanji
         (and the okurigana after them) that the text doesn't split: one part per
-        kanji, with the okurigana that follow it (手続き is 手 + 続き, 言い出す
-        is 言い + 出す), KANJIDIC2's reading and a meaning the text or the
-        JMdict meaning already uses, marked
+        kanji, with the okurigana that follow it (<span lang="ja">手続き</span>
+        is <span lang="ja">手</span> + <span lang="ja">続き</span>,
+        <span lang="ja">言い出す</span> is <span lang="ja">言い</span> +
+        <span lang="ja">出す</span>), KANJIDIC2's reading and a meaning the text
+        or the JMdict meaning already uses, marked
         <code>glossSource: "kanjidic2"</code>. It is refused for ateji,
         jukujikun, an ambiguous split, kana KANJIDIC2 does not list as okurigana
-        (何でも), and a single kanji with its okurigana, which would only repeat
-        the word.
+        (<span lang="ja">何でも</span>), and a single kanji with its okurigana,
+        which would only repeat the word.
       </li>
       <li>
         <code>processesOf</code> finds keyword tags in the quoted text and adds
@@ -307,7 +327,7 @@
             <strong>verbatim</strong> (modulo whitespace and direction marks) in
             a Wiktionary Etymology section declared for the entry's
             <em>own reading</em>, from the dump the entry names (a page like
-            大人 has one section per reading);
+            <span lang="ja">大人</span> has one section per reading);
           </li>
           <li>
             every <code>otherReadings</code> quote is found verbatim in a
@@ -346,9 +366,10 @@
         a coinage made in Japan or an ateji, gikun or jukujikun spelling or
         reading carries that process; a European loan source means the borrowing
         process and the loanword layer (unless the cited text itself puts
-        Chinese forward and hedges, as for 缶). It only confirms: the JMdict
-        file pinned here gives no loan source for many loanwords (カメラ,
-        ノート), so silence from JMdict proves nothing.
+        Chinese forward and hedges, as for <span lang="ja">缶</span>). It only
+        confirms: the JMdict file pinned here gives no loan source for many
+        loanwords (<span lang="ja">カメラ</span>,
+        <span lang="ja">ノート</span>), so silence from JMdict proves nothing.
       </li>
       <li>
         <strong>Cross-references</strong> (also in
@@ -427,10 +448,11 @@
         The dump is machine-extracted, and two of its faults are known. It drops
         Wiktionary's “etymology incomplete” banners, so a word the page marks
         incomplete may not be flagged unclear. And it can attach one reading's
-        etymology to another (道 みち received the Middle Chinese section of
-        どう). The generator refuses a native reading whose section opens “From
-        Middle Chinese”, but a swap between two readings of the same kind would
-        not be caught, so read each new entry once.
+        etymology to another (<span lang="ja">道 みち</span> received the Middle
+        Chinese section of <span lang="ja">どう</span>). The generator refuses a
+        native reading whose section opens “From Middle Chinese”, but a swap
+        between two readings of the same kind would not be caught, so read each
+        new entry once.
       </p>
     </aside>
 

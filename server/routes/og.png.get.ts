@@ -67,17 +67,16 @@ function ogImage(
   return png;
 }
 
-const noImage = (date: string) =>
-  notFound(`There is no share image for ${date}.`);
+const noImage = () => notFound("There is no share image for that date.");
 
 export default defineEventHandler(async (event) => {
   const date = String(safeGetQuery(event).date ?? "");
 
   // An upcoming or unknown day is a 404 either way, so the image cannot be
   // used to learn a word before its day.
-  if (!openDateSchema.safeParse(date).success) throw noImage(date);
+  if (!openDateSchema.safeParse(date).success) throw noImage();
   const entry = entryForDate(date);
-  if (!entry) throw noImage(date);
+  if (!entry) throw noImage();
 
   const png = await ogImage(date, entry);
   setHeader(event, "content-type", "image/png");

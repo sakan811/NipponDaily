@@ -42,7 +42,10 @@
       are served only once it is open (<NuxtLink to="/docs/words"
         >Daily words</NuxtLink
       >); what each failure looks like on a page is in
-      <NuxtLink to="/docs/error-states">Error and fallback states</NuxtLink>.
+      <NuxtLink to="/docs/error-states">Error and fallback states</NuxtLink>. A
+      path under <code>/api</code> that is not in this list, including
+      <code>/api</code> itself, answers a <code>404</code> in the same
+      <code>{ success, data, timestamp }</code> shape, never the HTML page.
     </p>
 
     <h2 id="rate-limit">Rate limit</h2>

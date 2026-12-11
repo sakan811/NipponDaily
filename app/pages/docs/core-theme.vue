@@ -13,10 +13,10 @@
 
     <h2>What the app is</h2>
     <p>
-      The layers are {{ strataText }}; the processes are compounding, rendaku,
-      clipping, ateji and the like. Reading <em>across</em> the words, by
-      counting and grouping what the entries already say, shows the patterns in
-      the language itself.
+      The layers are <JaText :text="strataText" />; the processes are
+      compounding, rendaku, clipping, ateji and the like. Reading
+      <em>across</em> the words, by counting and grouping what the entries
+      already say, shows the patterns in the language itself.
     </p>
     <p>
       A wrong reading, meaning or origin is a bug, so every claim comes from a
@@ -183,8 +183,8 @@
     <aside class="note">
       <span class="note-title">The rule for AI</span>
       <p>
-        AI may pick words, draft headlines and write code. It must never supply
-        a reading, meaning, level, layer, morpheme split or etymology. See
+        AI must never supply a reading, meaning, level, layer, morpheme split or
+        etymology. See
         <NuxtLink to="/docs/data-integrity#ai">Data integrity</NuxtLink>.
       </p>
     </aside>
@@ -202,6 +202,7 @@ import { andList, countWord } from "~~/shared/count";
 import { JLPT_RANGE } from "~~/shared/jlpt";
 import { SEASON_IDS, seasonsText as seasonsTextOf } from "~~/shared/seasons";
 import { WORD_STRATA } from "~~/shared/word-labels";
+import JaText from "../../components/JaText.vue";
 
 // The counts come from GET /api/catalogue, never typed here. With no answer
 // there is no table, rather than a table of invented numbers.

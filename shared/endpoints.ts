@@ -59,14 +59,17 @@ export const AUDIO_CACHE_CONTROL = `public, max-age=${AUDIO_CACHE_DAYS * 24 * 60
  *  `public/`: a day, then the browser revalidates (the names are not hashed). */
 export const PUBLIC_FILE_CACHE_CONTROL = "public, max-age=86400";
 
-/** Sent with every response by `server/plugins/response-headers.ts`. Only
- *  `frame-ancestors` is in the policy: a full one would need the inline boot
- *  script hashed. No HSTS: the CDN in front sets it. */
+/** Sent with every response by `server/plugins/response-headers.ts`. The
+ *  policy closes framing, `<base>`, forms and plugins, and the share image
+ *  stays fetchable by crawlers. */
 export const SECURITY_HEADERS = {
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
   "x-frame-options": "DENY",
-  "content-security-policy": "frame-ancestors 'none'",
+  "content-security-policy":
+    "frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'",
+  "permissions-policy": "camera=(), microphone=(), geolocation=()",
+  "cross-origin-opener-policy": "same-origin",
 } as const;
 
 /** A day's share image never changes once the day has opened. */
@@ -106,7 +109,7 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     path: ROUTES.part,
     query: "?text=日",
     returns:
-      "One part with the open words that show it, grouped by the reading it has in each: `{ text, count, readings, alsoIn }`. Only days that have arrived count, so a part seen only in an upcoming word is a `404`. A missing or over-long `text` is a `400`.",
+      "One part with the open words that show it, grouped by the reading it has in each: `{ text, count, readings, alsoIn }`. Only days that have arrived count, so a part seen only in an upcoming word is a `404`. A missing or over-long `text` is a `400`; `text` is used as given, so one with spaces around it is not trimmed and matches no part (`404`).",
   },
   {
     method: "GET",

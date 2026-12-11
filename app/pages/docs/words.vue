@@ -115,14 +115,17 @@
     <p>
       <code>/parts</code> and <code>/parts/&lt;text&gt;</code>: the morpheme
       index. A part page groups its words by the reading the part has in each
-      (日 → び, ひ, か, にち), with rendaku shown as “from ひ”.
-      <code>alsoIn</code> lists open words whose <em>spelling</em> contains a
-      kanji part but whose breakdown doesn't name it, flagged on the page as
-      claiming nothing. Coverage is bounded by the sources and the parsers: a
-      word the dump has no Etymology section for has no parts, nor do
-      single-character words, a single kanji with its okurigana (抱く), many
-      loanwords and any word whose text gives no clean split. The sitemap lists
-      parts seen in more than one open word.
+      (<span lang="ja">日</span> → <span lang="ja">び</span>,
+      <span lang="ja">ひ</span>, <span lang="ja">か</span>,
+      <span lang="ja">にち</span>), with rendaku shown as “from
+      <span lang="ja">ひ</span>”. <code>alsoIn</code> lists open words whose
+      <em>spelling</em> contains a kanji part but whose breakdown doesn't name
+      it, flagged on the page as claiming nothing. Coverage is bounded by the
+      sources and the parsers: a word the dump has no Etymology section for has
+      no parts, nor do single-character words, a single kanji with its okurigana
+      (<span lang="ja">抱く</span>), many loanwords and any word whose text
+      gives no clean split. The sitemap lists parts seen in more than one open
+      word.
     </p>
 
     <h3 id="kanji">Kanji</h3>
@@ -234,9 +237,11 @@
       Explore with <code>match=all</code>; and a rendaku section. It lists every
       part whose recorded <code>base</code> differs from its
       <code>reading</code>, classed from the two spellings as a voiced first
-      kana (ひ → び; ち → じ and つ → ず count, being the merged voiced sounds),
-      a reading ending in っ, or other. The page says the counts describe these
-      entries (a JLPT
+      kana (<span lang="ja">ひ</span> → <span lang="ja">び</span>;
+      <span lang="ja">ち</span> → <span lang="ja">じ</span> and
+      <span lang="ja">つ</span> → <span lang="ja">ず</span> count, being the
+      merged voiced sounds), a reading ending in <span lang="ja">っ</span>, or
+      other. The page says the counts describe these entries (a JLPT
       {{ JLPT_RANGE }}
       sample, parser-derived tags), not the language. The catalogue is lopsided
       by how it was filled (the words chosen for their origin, then each list in
@@ -279,12 +284,14 @@
     <p>
       Under an entry, the other open words whose reading is the same once
       katakana is folded to hiragana (<code>readingKey</code> in
-      <code>shared/related.ts</code>) and whose spelling differs: 橋, 箸 and 端
-      are all はし. Each is shown with the pitch accents its own entry shows,
-      marked with ↓ where the pitch falls, and the entry itself comes first so
-      the accents stand side by side; a word whose entry shows none says so.
-      Only the readings are compared, so the block claims nothing about how the
-      words are related, and nothing that has not opened is listed.
+      <code>shared/related.ts</code>) and whose spelling differs:
+      <span lang="ja">橋</span>, <span lang="ja">箸</span> and
+      <span lang="ja">端</span> are all <span lang="ja">はし</span>. Each is
+      shown with the pitch accents its own entry shows, marked with ↓ where the
+      pitch falls, and the entry itself comes first so the accents stand side by
+      side; a word whose entry shows none says so. Only the readings are
+      compared, so the block claims nothing about how the words are related, and
+      nothing that has not opened is listed.
     </p>
 
     <h2 id="sharing">Sharing a word</h2>
@@ -326,27 +333,30 @@
     <p>
       A handful of words appear at more than one level with the same reading;
       <code>dedupeAcrossLevels()</code> keeps each at the lowest, and the few
-      that coincide once their corrections are applied (キロ) count as one. A
-      shared spelling with a <em>different</em> reading (開く あく and ひらく)
-      is a different word. An entry's <code>term</code>, <code>kana</code>,
+      that coincide once their corrections are applied (<span lang="ja"
+        >キロ</span
+      >) count as one. A shared spelling with a <em>different</em> reading
+      (<span lang="ja">開く あく</span> and <span lang="ja">ひらく</span>) is a
+      different word. An entry's <code>term</code>, <code>kana</code>,
       <code>level</code> and <code>meaning</code> must equal a pool word.
     </p>
     <p>
       The catalogue is the pool, one word a day. The words that were chosen for
       their origin come first and carry a headline; the rest of the pool
       follows, easiest list first, without one. Last come the words that share a
-      spelling with an earlier one (後 あと, then 後 ご), easiest list first
-      again; such a word carries a headline when the dump has an Etymology
-      section for its reading. A word shows an origin only if the pinned dump
-      has an Etymology section for its own reading, because every claim is
-      quoted from one; without it the entry has no
-      <code>sources</code>, no <code>morphemes</code>, no headline and no dump
-      date, and the page says the data is missing in those sections. Its layer
-      and processes come from KANJIDIC2 and JMdict alone. The same goes for the
-      example sentences and the pitch accent. One spelling can be several words:
-      後 あと and 後 ご are two pool words and two entries, so the plan names
-      the reading (<code>kana</code>), and the sentence and pitch snapshots are
-      keyed by spelling and reading together.
+      spelling with an earlier one (<span lang="ja">後 あと</span>, then
+      <span lang="ja">後 ご</span>), easiest list first again; such a word
+      carries a headline when the dump has an Etymology section for its reading.
+      A word shows an origin only if the pinned dump has an Etymology section
+      for its own reading, because every claim is quoted from one; without it
+      the entry has no <code>sources</code>, no <code>morphemes</code>, no
+      headline and no dump date, and the page says the data is missing in those
+      sections. Its layer and processes come from KANJIDIC2 and JMdict alone.
+      The same goes for the example sentences and the pitch accent. One spelling
+      can be several words: <span lang="ja">後 あと</span> and
+      <span lang="ja">後 ご</span> are two pool words and two entries, so the
+      plan names the reading (<code>kana</code>), and the sentence and pitch
+      snapshots are keyed by spelling and reading together.
     </p>
   </DocsBook>
 </template>

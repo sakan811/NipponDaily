@@ -72,6 +72,12 @@ describe("one owner per fact", () => {
     expect(typedOutside(sources(["app"]), [], /\bmaxlength="\d+"/)).toEqual([]);
   });
 
+  it("the client sends any limit that is not the server's default page, so set sizes need not equal it", () => {
+    const src = read("app/composables/useExplore.ts");
+    expect(src).toMatch(/toValue\(limit\) !== EXPLORE_PAGE_SIZE/);
+    expect(src).not.toMatch(/toValue\(limit\) > EXPLORE_PAGE_SIZE/);
+  });
+
   it("the audio cache rule is written only in shared/endpoints.ts", () => {
     expect(
       typedOutside(

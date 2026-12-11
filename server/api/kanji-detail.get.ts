@@ -18,7 +18,8 @@ export default defineEventHandler((event) => {
   // Only open days count, so a kanji used only by an upcoming word is a 404
   // and its existence is not revealed early.
   const detail = kanjiDetail(char, todayJst());
-  if (!detail) throw notFound(`No word written with ${char} has opened yet.`);
+  if (!detail)
+    throw notFound("No word written with that character has opened yet.");
 
   return ok(detail);
 });
