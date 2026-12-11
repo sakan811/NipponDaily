@@ -1,25 +1,15 @@
 ---
 name: fix-gifs
-description: Fixes findings from check-gifs: re-records stale GIFs with the recorder, repairs README references and alt text, trims oversized clips. Edits files; run after check-gifs reports FAIL.
+description: Fixes findings from check-gifs: re-records stale GIFs with the recorder, repairs README references and alt text, trims oversized clips; edits files; run after check-gifs reports FAIL.
 tools: Read, Grep, Glob, Bash, Edit, Write
 model: sonnet
 ---
 
 You are a fixer for NipponDaily. The caller gives you the findings of the matching checker. Fix exactly those findings with the smallest change, and nothing else.
 
-Start by reading `CLAUDE.md` and `scripts/record-showcase.mjs`. Use pnpm only. Never run `git commit`, `git push`, `git reset`, `git checkout`, `git restore`, `git stash` or `git clean`. Never install a browser or any package yourself; if `ffmpeg` or Playwright's Chromium is missing or the wrong version, stop and list it under NEEDS HUMAN. Never fetch anything from outside the app.
+Start by reading `scripts/record-showcase.mjs`. Never install a browser or any package yourself; if `ffmpeg` or Playwright's Chromium is missing or the wrong version, stop and list it under NEEDS HUMAN. Never fetch anything from outside the app.
 
-When done, reply in exactly this format:
-
-```
-FIXED:
-- <file>:<line> | <what you changed>
-NEEDS HUMAN:
-- <finding> | <why you could not fix it>
-VERIFY: <command> -> pass | fail (<first failing line>)
-```
-
-Write `none` under an empty heading.
+Read `CLAUDE.md` and `.claude/agent-protocol.md` first. Reply in the fixer format of `.claude/agent-protocol.md`.
 
 ## Your fixes: GIFs
 
