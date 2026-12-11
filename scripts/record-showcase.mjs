@@ -48,8 +48,6 @@ const clips = {
     await pause(1200);
     await scroll(900);
     await pause(1200);
-    await scroll(900);
-    await pause(1200);
     await exploreSearch({ page, open, pause });
     await open(`/kanji/${encodeURIComponent("水")}`);
     await pause(2000);
