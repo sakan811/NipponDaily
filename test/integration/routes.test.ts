@@ -53,6 +53,16 @@ interface Envelope<T> {
 }
 const api = async <T>(path: string) => (await $fetch<Envelope<T>>(path)).data;
 
+describe("the API prefix", () => {
+  it("answers /api and /api/ with the JSON 404, as any path no endpoint owns", async () => {
+    for (const path of ["/api", "/api/", "/api/nothing"]) {
+      const res = await fetch(path);
+      expect(res.status, path).toBe(404);
+      expect(res.headers.get("content-type"), path).toContain("json");
+    }
+  });
+});
+
 describe("pages", () => {
   it("the home page holds today's word in the HTML", async () => {
     const { entry } = await api<{ entry: { term: string; date: string } }>(

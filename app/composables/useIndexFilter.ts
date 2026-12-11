@@ -32,6 +32,16 @@ export function useIndexFilter<T>(
     void router.replace({ query: { ...route.query, q } });
   });
 
+  // The address leads too: a header link to the bare index, or Back, changes
+  // `?q=` without touching the box, so the box follows it.
+  watch(
+    () => route.query.q,
+    (q) => {
+      const text = typeof q === "string" ? q.slice(0, MAX_QUERY_LENGTH) : "";
+      if (text !== query.value.trim()) query.value = text;
+    },
+  );
+
   const search = computed(() => searchFor(query.value));
   const active = computed(() => search.value.text !== "");
   const filtered = computed<T[]>(() => {
