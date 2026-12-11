@@ -13,6 +13,7 @@ export default defineConfig({
       {
         extends: true,
         test: {
+          name: "unit",
           environment: "happy-dom",
           include: [
             "test/unit/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}",
@@ -54,6 +55,7 @@ export default defineConfig({
       {
         extends: true,
         test: {
+          name: "server",
           environment: "node",
           include: [
             "test/server/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}",

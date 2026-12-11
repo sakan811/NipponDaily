@@ -302,8 +302,16 @@ const FILTERS: ExploreFilters[] = [
   { sort: "easiest", level: ["N5"] },
 ];
 
+// The grid is days x queries x filters x limits, about two thousand calls each
+// checked against a reference that rebuilds every pool: most of this suite's
+// time. A run takes every STRIDE-th call, the same ones each time, which still
+// reaches every query and every filter; CI and `TEST_FULL=1` take them all.
+const FULL = Boolean(process.env.CI || process.env.TEST_FULL);
+const STRIDE = FULL ? 1 : 5;
+
 describe("exploreWords matches the uncached reference byte for byte", () => {
   it("across a spread of queries, filters, days and limits", () => {
+    let call = 0;
     for (const today of [TODAY, SECOND, FIRST, LAST]) {
       const entries = open(today);
       for (const q of QUERIES) {
@@ -314,6 +322,7 @@ describe("exploreWords matches the uncached reference byte for byte", () => {
           const limits =
             today === TODAY || today === LAST ? [Infinity, 5] : [Infinity];
           for (const limit of limits) {
+            if (call++ % STRIDE !== 0) continue;
             same(
               exploreWords(filters, today, limit),
               referenceExplore(entries, filters, limit),
