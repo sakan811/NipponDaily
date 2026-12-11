@@ -23,16 +23,19 @@
               <NuxtLink
                 v-if="ref.word"
                 :to="`/words/${ref.word.date}`"
+                lang="ja"
                 class="font-serif text-lg font-bold text-stone-900 dark:text-white hover:text-primary-600 dark:hover:text-primary-400"
                 >{{ ref.word.term }}</NuxtLink
               >
               <span
                 v-else
+                lang="ja"
                 class="font-serif text-lg font-bold text-stone-900 dark:text-white"
                 >{{ ref.term }}</span
               >
               <span
                 v-if="ref.kana || ref.word"
+                lang="ja"
                 class="ml-2 text-primary-600 dark:text-primary-400"
                 >{{ ref.word?.kana ?? ref.kana }}</span
               >
