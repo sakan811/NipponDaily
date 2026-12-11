@@ -46,7 +46,7 @@
     <h2>Layout</h2>
     <pre><code>app/        pages/, components/, composables/, utils/, data/, assets/css/tailwind.css
 shared/     code imported by both app/ and server/ (the ~~/shared alias); not auto-imported
-server/     api/ (handlers), routes/ (sitemap, robots, share images), middleware/ (rate limit, response cache), plugins/ (caching), utils/, assets/og/ (share-image fonts)
+server/     api/ (handlers), routes/ (sitemap, robots, share images), middleware/ (bot and query guards, rate limit, response cache), plugins/ (caching), utils/, assets/og/ (share-image fonts)
 scripts/    data builders run with node: reference snapshots, etymology pins, example sentences, pitch accents, kanji records, strokes, kanji shapes, entry generator
 data/       word-plan/ (hand-written), words/ (generated), reference/ (generated evidence)
 types/      shared TypeScript shapes (index.ts)
@@ -250,12 +250,38 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       <code>/_nuxt/**</code> files are sent
       <code>public, max-age=31536000, immutable</code> by the Node server
       itself, and the icons in <code>public/</code> keep a day
-      (<code>PUBLIC_FILE_CACHE_CONTROL</code>). On Vercel (<code>VERCEL</code>
-      set) both are switched off: its network compresses and caches in front of
-      short-lived instances, so the in-process cache and the
-      <code>.br</code> and <code>.gz</code> copies would only cost memory and
-      deploy size. The rate limiter stays; Vercel's own firewall is the place
-      for abuse limits there.
+      (<code>PUBLIC_FILE_CACHE_CONTROL</code>). On a serverless host (it
+      announces itself, or <code>SERVERLESS=1</code>; see
+      <code>shared/host.ts</code>) both are switched off: its network compresses
+      and caches in front of short-lived instances, so the in-process cache and
+      the <code>.br</code> and <code>.gz</code> copies would only cost memory
+      and deploy size.
+    </p>
+    <p id="crawlers">
+      <strong>Crawlers and the free tier.</strong> A serverless host's free plan
+      is measured in CPU time, so the app is built to answer a crawler without
+      rendering. Past days are written as static files at build time and the CDN
+      keeps every other page until midnight in Japan, so only the first request
+      for a URL is rendered. Four guards stop a crawler from making a URL new
+      each time. <code>robots.txt</code> turns away the bulk scrapers and asks
+      the rest to wait, to stay off the API and to skip query strings (the share
+      image stays allowed). The same scraper list is enforced by
+      <code>server/middleware/bot-guard.ts</code>, which answers
+      <code>403</code> to one that ignores the file. A page request with a
+      trailing slash, or a query parameter its path does not read, is sent with
+      a <code>301</code> to the clean address by
+      <code>server/middleware/query-guard.ts</code> (the names each path reads
+      are <code>PAGE_QUERY_KEYS</code>), so <code>?x=1</code>,
+      <code>?x=2</code>, … is one cached page and one cheap redirect each, not a
+      render each. A <code>404</code> page is kept by a CDN until midnight too,
+      so made-up paths cost one render each a day. The share-image route draws
+      at most a fixed number of new images a minute per instance
+      (<code>OG_RENDERS_PER_MINUTE</code>) and answers <code>429</code> beyond
+      it. The rate limiter keeps its count in one instance's memory, so on a
+      serverless host it only softens a burst; the host's firewall (or a free
+      CDN proxy in front, with the address header trusted as described under
+      <NuxtLink to="/docs/development#environment">Environment</NuxtLink>) is
+      the place for a hard limit.
     </p>
     <p>
       <strong>Headers on every response.</strong> One Nitro plugin
@@ -308,9 +334,9 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       still a <code>404</code>. The related lists on a prerendered page are as
       of the build, so a deploy at least weekly keeps them current. The same
       responses carry <code>CDN-Cache-Control</code>, the header a CDN such as
-      Cloudflare reads, and <code>robots.txt</code> turns bulk AI scrapers away
-      and the sitemap lists only the newest days, so a crawler does not walk
-      every date route.
+      Cloudflare reads, and <code>robots.txt</code> turns bulk scrapers away, AI
+      and SEO crawlers alike and the sitemap lists only the newest days, so a
+      crawler does not walk every date route.
     </p>
     <p>
       This saves invocations, not computation: with every entry in memory a
@@ -553,7 +579,7 @@ const sharedModules = [
   },
   {
     file: "sitemap.ts",
-    role: "`sitemapXml()` and `robotsTxt()`: only open days, the newest of them, and a robots.txt that turns bulk AI scrapers away.",
+    role: "`sitemapXml()` and `robotsTxt()`: only open days, the newest of them, and a robots.txt that turns bulk scrapers away, AI and SEO crawlers alike.",
   },
   {
     file: "og-card.ts",
@@ -580,6 +606,10 @@ const sharedModules = [
     role: "The seasonal presets: `SEASONS`, `SEASON_IDS`, `DEFAULT_SEASON`, `seasonForDate()`.",
   },
   { file: "sources.ts", role: "Data sources, licences and credit lines." },
+  {
+    file: "host.ts",
+    role: "`onServerlessHost()`: whether the app runs where a CDN fronts short-lived instances, read by the build and the response cache.",
+  },
   {
     file: "routes.ts",
     role: "`ROUTES` and `API_PREFIX`: every path the server answers, for the composables, the rate limiter, the cache rule and `robots.txt`.",
@@ -623,7 +653,7 @@ const sharedModules = [
   },
   {
     file: "limits.ts",
-    role: "The numbers the rules turn on: `MAX_PART_LENGTH`, `MAX_QUERY_LENGTH`, the Explore page size and maximum, the related-words limit, weight and minimum score, `MAX_EXAMPLES`, `STROKE_SQUARE`, the Patterns combination sizes and example limit, and the response cache's bounds.",
+    role: "The numbers the rules turn on: `MAX_PART_LENGTH`, `MAX_QUERY_LENGTH`, the Explore page size and maximum, the related-words limit, weight and minimum score, `MAX_EXAMPLES`, `STROKE_SQUARE`, the Patterns combination sizes and example limit, the response cache's bounds, and the share-image render budget (`OG_RENDERS_PER_MINUTE`).",
   },
   {
     file: "jst.ts",
