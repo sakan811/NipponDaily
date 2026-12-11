@@ -58,7 +58,13 @@ pnpm dev          # http://localhost:3000</code></pre>
       <code>pnpm build</code> and <code>pnpm start</code>. If the tunnel reaches
       the app directly, set <code>NUXT_TRUST_CF_CONNECTING_IP</code> too; a
       proxy in between that puts the visitor's address in
-      <code>X-Forwarded-For</code> needs no setting.
+      <code>X-Forwarded-For</code> needs no setting. Do not also open the app
+      directly on a private or loopback address: a client there can send its own
+      <code>X-Forwarded-For</code> and so choose which address the rate limiter
+      counts. Set <code>NUXT_PUBLIC_SITE_URL</code>, so canonical and
+      share-image links never follow a made-up <code>Host</code> header.
+      Strict-Transport-Security is left to the host or proxy that holds the
+      certificate.
     </p>
 
     <h2>Commands</h2>
@@ -157,18 +163,27 @@ pnpm dev          # http://localhost:3000</code></pre>
       </li>
     </ul>
     <p>
-      The slowest checks keep to a deterministic sample when run on a developer
-      machine: the cached search is compared with its plain reference on every
-      few calls of a large grid, and on every call when <code>CI</code> or
-      <code>TEST_FULL</code> is set. Run <code>pnpm metrics</code> before and
-      after a change to a test or to the test setup, and keep the change only if
-      the numbers it prints (time, memory, tests run) show a gain without losing
-      a test. The server and content projects share one worker between files
-      (<code>isolate: false</code> in <code>vitest.config.ts</code>), because
-      they mock nothing global; the unit project keeps files isolated, since its
-      <code>vi.mock</code> calls would leak. Pass <code>--visual DIR</code> to
-      <code>pnpm metrics</code> to record the duration and counts of a
+      The slowest checks keep to a fixed sample, the same calls each time, when
+      run on a developer machine: the cached search is compared with its plain
+      reference on that sample of a large grid (see
+      <code>test/server/shared-explore-cache.test.ts</code>, which reads
+      <code>CI</code> and <code>TEST_FULL</code>), and on every call when either
+      is set.
+    </p>
+    <p>
+      Run <code>pnpm metrics</code> before and after a change to a test or to
+      the test setup, and keep the change only if the numbers it prints (time,
+      memory, tests run) show a gain without losing a test. Pass
+      <code>--visual DIR</code> to record the duration and counts of a
       <code>pnpm visual</code> run beside the vitest stages.
+    </p>
+    <p>
+      The server and content projects share one worker between files (<code
+        >isolate: false</code
+      >
+      in <code>vitest.config.ts</code>), because they mock nothing global; the
+      unit project keeps files isolated, since its <code>vi.mock</code> calls
+      would leak.
     </p>
     <p>
       The integration test builds the app, so <code>pnpm test:run</code> passing
@@ -547,7 +562,7 @@ const commands = [
   },
   {
     cmd: "pnpm visual",
-    does: "See and play the built app in Playwright's Chromium: screenshots of every page at phone, narrow and desktop widths in light and dark, scripted playtests of the main flows, and measured checks (overflow, stacked or overlapping controls, contrast, touch size, focus, layout shift, console errors, requests that leave the app). Writes `report.md`, contact sheets and shots to `--out` and exits 1 on an error. `--quick` for the key pages, `--full` for a tablet and every season, `--compare DIR` to diff against an earlier run, `--only TEXT` to narrow. Rebuilds a stale build first. Run it before calling a visual change done; the `check-visual` agent reads its sheets.",
+    does: "See and play the built app in Playwright's Chromium: screenshots of every page at phone, narrow and desktop widths in light and dark, scripted playtests of the main flows, and measured checks (overflow, stacked or overlapping controls, contrast, touch size, focus, layout shift, console errors, requests that leave the app). Writes `report.md`, contact sheets and shots to `--out` and exits 1 on an error. `--quick` for the key pages, `--full` for a tablet and every season, `--compare DIR` to diff against an earlier run, `--only TEXT` to narrow. Rebuilds a stale build first. Run it before calling a visual change done, then read the contact sheets it lists.",
   },
   {
     cmd: "pnpm assets:showcase",

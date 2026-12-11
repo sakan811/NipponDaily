@@ -10,7 +10,7 @@ export default defineEventHandler((event) => {
   const { date } = parseQuery(event, relatedQuerySchema);
 
   const entry = entryForDate(date);
-  if (!entry) throw notFound(`There is no word for ${date}.`);
+  if (!entry) throw notFound("There is no word for that date.");
 
   const today = todayJst();
   return ok({

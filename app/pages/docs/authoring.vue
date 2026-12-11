@@ -130,25 +130,25 @@
         <code>data/word-plan/YYYY-MM.json</code>: one
         <code>{ "date", "term" }</code> per day,
         <strong>every day of the month</strong>. Add <code>"kana"</code> only
-        when a spelling has several pool words (明日, 梅雨). Add a
-        <code>"headline"</code> only to a word that has an Etymology section:
-        one sentence that earns the click and keeps to what the quoted evidence
-        says, which may be the entry's own section or a section of another
-        reading that the entry shows beside it. A word with a headline promises
-        an origin, so the generator refuses it if the dump has no section for
-        its reading; a word without one is built with whatever the sources hold.
-        A new month continues directly after the last day, with no gap; any day
-        already past opens at once.
+        when a spelling has several pool words (<span lang="ja">明日</span>,
+        <span lang="ja">梅雨</span>). Add a <code>"headline"</code> only to a
+        word that has an Etymology section: one sentence that earns the click
+        and keeps to what the quoted evidence says, which may be the entry's own
+        section or a section of another reading that the entry shows beside it.
+        A word with a headline promises an origin, so the generator refuses it
+        if the dump has no section for its reading; a word without one is built
+        with whatever the sources hold. A new month continues directly after the
+        last day, with no gap; any day already past opens at once.
       </li>
       <li>
         <strong>Pin the evidence</strong>: <code>pnpm data:etymology</code>, and
         <code>pnpm data:sentences</code> for the example sentences and
         <code>pnpm data:pitch</code> for the pitch accent (a word with none of
         either is fine). Every term in the plans is included; add
-        <code>--terms 電話,友達,…</code> for words with no plan yet. Most pool
-        words have no usable Etymology section, so pin a batch with
-        <code>--skip-missing</code>: a word without one is skipped and its entry
-        says the origin is missing.
+        <code>--terms <span lang="ja">電話,友達</span>,…</code> for words with
+        no plan yet. Most pool words have no usable Etymology section, so pin a
+        batch with <code>--skip-missing</code>: a word without one is skipped
+        and its entry says the origin is missing.
       </li>
       <li>
         <strong>Generate</strong>: <code>pnpm data:words</code>, then

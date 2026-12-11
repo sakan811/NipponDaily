@@ -257,13 +257,26 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       (<code>server/plugins/response-headers.ts</code>) sets
       <code>X-Content-Type-Options: nosniff</code>,
       <code>Referrer-Policy: strict-origin-when-cross-origin</code>,
-      <code>X-Frame-Options: DENY</code> and
-      <code>Content-Security-Policy: frame-ancestors 'none'</code> (the list is
+      <code>X-Frame-Options: DENY</code>,
+      <code>Permissions-Policy: camera=(), microphone=(), geolocation=()</code>,
+      <code>Cross-Origin-Opener-Policy: same-origin</code> and
+      <code>Content-Security-Policy</code> (the list is
       <code>SECURITY_HEADERS</code>) on pages, answers, errors, files and the
       cache's hits alike, and removes <code>X-Powered-By</code>. The policy
-      names only <code>frame-ancestors</code>: a full one would need the inline
-      boot script hashed. There is no HSTS; the CDN in front sets it. The same
-      plugin turns a long public <code>cache-control</code> that
+      closes framing, <code>&lt;base&gt;</code>, forms and plugins, and the
+      share image stays fetchable by crawlers. Scripts are closed too, by a
+      <code>&lt;meta&gt;</code> policy on each page
+      (<code>server/plugins/script-policy.ts</code>): only files from this
+      origin and the page's own inline scripts, hashed from the HTML as it is
+      rendered, so no hash is copied by hand and none can drift. Any method
+      other than <code>GET</code> or <code>HEAD</code> on a page or file is a
+      <code>405</code> with
+      <code>Allow: GET, HEAD</code>
+      (<code>server/middleware/method-guard.ts</code>); <code>/api</code> keeps
+      its own <code>404</code>. An error on <code>/api</code>, the share image,
+      <code>robots.txt</code> or the sitemap is short JSON without the request's
+      URL (<code>server/plugins/error-body.ts</code>). The same plugin turns a
+      long public <code>cache-control</code> that
       <code>nuxt.config.ts</code> gives <code>/audio</code>,
       <code>/light</code> and <code>/dark</code> into <code>no-store</code> on
       an error, so a proxy never keeps a missing file.

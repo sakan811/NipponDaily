@@ -10,7 +10,7 @@ describe("any other /api path", () => {
       thrown = e;
     }
     expect(thrown.statusCode).toBe(404);
-    expect(thrown.data.error).toContain("/api/nope");
+    expect(thrown.data.error).not.toContain("/api/nope");
     expect(thrown.data.error).not.toContain("x=1");
   });
 });

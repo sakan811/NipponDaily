@@ -16,7 +16,8 @@ export default defineEventHandler((event) => {
   // Only open days count, so a part seen only in an upcoming word is a 404
   // — its existence is not revealed early.
   const detail = partDetail(text, todayJst());
-  if (!detail) throw notFound(`No word has been taken apart into ${text} yet.`);
+  if (!detail)
+    throw notFound("No word has been taken apart into that part yet.");
 
   return ok(detail);
 });

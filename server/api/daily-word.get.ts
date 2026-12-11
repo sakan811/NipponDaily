@@ -37,7 +37,7 @@ export default defineEventHandler((event) => {
       throw badRequest("Use either date or level, not both");
     }
     const entry = levelEntryForDate(level, today);
-    if (!entry) throw notFound(`There is no ${level} word yet.`);
+    if (!entry) throw notFound("There is no word at that level yet.");
     return ok(payloadFor(entry));
   }
 
@@ -49,7 +49,7 @@ export default defineEventHandler((event) => {
   if (!entry) {
     throw notFound(
       requestedDate
-        ? `There is no word for ${requestedDate}.`
+        ? "There is no word for that date."
         : "The first word has not opened yet.",
     );
   }

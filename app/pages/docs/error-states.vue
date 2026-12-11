@@ -262,7 +262,7 @@ const notFoundSample = JSON.stringify(
   {
     statusCode: 404,
     statusMessage: "Not Found",
-    data: { error: "There is no word for 2018-10-07." },
+    data: { error: "There is no word for that date." },
   },
   null,
   2,

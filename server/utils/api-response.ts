@@ -23,3 +23,24 @@ export const badRequest = (message: string, details?: unknown) =>
     data:
       details === undefined ? { error: message } : { error: message, details },
   });
+
+/** The JSON body of an error on `/api` and the other non-page routes: the
+ *  fields Nitro's own error body has, without `url` (so no request value is
+ *  echoed) and without the stack. An unhandled error shows no message. */
+export const errorBody = (error: {
+  statusCode?: number;
+  statusMessage?: string;
+  message?: string;
+  data?: unknown;
+  unhandled?: boolean;
+  fatal?: boolean;
+}) => {
+  const hidden = Boolean(error.unhandled || error.fatal);
+  return {
+    error: true,
+    statusCode: error.statusCode || 500,
+    statusMessage: error.statusMessage || "Server Error",
+    message: hidden ? "Server Error" : error.message,
+    data: hidden ? undefined : error.data,
+  };
+};
