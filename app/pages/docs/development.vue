@@ -163,7 +163,12 @@ pnpm dev          # http://localhost:3000</code></pre>
       <code>TEST_FULL</code> is set. Run <code>pnpm metrics</code> before and
       after a change to a test or to the test setup, and keep the change only if
       the numbers it prints (time, memory, tests run) show a gain without losing
-      a test.
+      a test. The server and content projects share one worker between files
+      (<code>isolate: false</code> in <code>vitest.config.ts</code>), because
+      they mock nothing global; the unit project keeps files isolated, since its
+      <code>vi.mock</code> calls would leak. Pass <code>--visual DIR</code> to
+      <code>pnpm metrics</code> to record the duration and counts of a
+      <code>pnpm visual</code> run beside the vitest stages.
     </p>
     <p>
       The integration test builds the app, so <code>pnpm test:run</code> passing

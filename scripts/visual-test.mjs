@@ -624,6 +624,7 @@ const writeReport = (sheets, changed, seconds) => {
     JSON.stringify(
       {
         ok: !errors.length,
+        wallMs: Date.now() - started0,
         errors,
         warns,
         flows: results.flows,
