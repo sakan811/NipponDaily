@@ -16,6 +16,12 @@ const PATTERNS: { name: string; re: RegExp; exempt?: string[] }[] = [
     re: /\b(?:check|fix|ops)-(?!qa\b)[a-z]{2,}/i,
     exempt: ["app/data/icons.ts"],
   },
+  {
+    name: "hosting vendor",
+    re: /\bvercel\b/i,
+    // the host announces itself with a variable of its own
+    exempt: ["shared/host.ts"],
+  },
   { name: "subagent", re: /sub[- ]?agents?\b/i },
   {
     name: "slash command",

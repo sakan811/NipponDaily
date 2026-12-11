@@ -260,17 +260,50 @@ describe("response headers", () => {
 
   it("a cached copy carries them on the miss and on the hit", async () => {
     const asked = { headers: { "accept-encoding": "br" } };
-    const first = await fetch("/patterns?q=headers", asked);
+    const first = await fetch("/explore?q=headers", asked);
     guarded(first, "miss");
     await first.arrayBuffer();
     let hit = first;
     for (let i = 0; i < 50 && hit.headers.get("x-cache") !== "hit"; i++) {
       await new Promise((r) => setTimeout(r, 100));
-      hit = await fetch("/patterns?q=headers", asked);
+      hit = await fetch("/explore?q=headers", asked);
       await hit.arrayBuffer();
     }
     expect(hit.headers.get("x-cache")).toBe("hit");
     guarded(hit, "hit");
+  });
+
+  it("a page URL with a trailing slash or an unread parameter is redirected to the clean one", async () => {
+    const cases: [string, string][] = [
+      ["/explore/", "/explore"],
+      ["/explore?x=1&level=N5", "/explore?level=N5"],
+      ["/patterns?q=1", "/patterns"],
+      ["/sitemap.xml?n=3", "/sitemap.xml"],
+    ];
+    for (const [path, to] of cases) {
+      const res = await fetch(path, { redirect: "manual" });
+      expect(res.status, path).toBe(301);
+      expect(res.headers.get("location"), path).toBe(to);
+      await res.body?.cancel();
+    }
+    for (const path of ["/explore?level=N5", "/api/explore?x=1"]) {
+      const res = await fetch(path, { redirect: "manual" });
+      expect(res.status, path).toBe(200);
+      await res.body?.cancel();
+    }
+  });
+
+  it("a scraper robots.txt turns away is refused everywhere but robots.txt", async () => {
+    const asked = { headers: { "user-agent": "Mozilla/5.0 GPTBot/1.2" } };
+    for (const path of ["/", "/explore", "/api/explore"]) {
+      const res = await fetch(path, asked);
+      expect(res.status, path).toBe(403);
+      expect(res.headers.get("cache-control"), path).toBe("no-store");
+      await res.body?.cancel();
+    }
+    const robots = await fetch("/robots.txt", asked);
+    expect(robots.status).toBe(200);
+    await robots.body?.cancel();
   });
 
   it("a missing file under a long-cached path is not cached", async () => {

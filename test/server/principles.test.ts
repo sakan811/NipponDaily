@@ -127,17 +127,20 @@ describe("No reader data", () => {
     ).toEqual([]);
   });
 
-  it("never reads the reader's address or headers except to count or cache requests", () => {
+  it("never reads the reader's address or headers except to count, cache or refuse listed scrapers", () => {
     // The rate limiter is the one place a client address is read; it holds it
     // in memory for one window, until a later request sweeps it, and writes
     // it nowhere. The response cache reads the headers that pick a copy (the
-    // host and the encodings), never an address.
+    // host and the encodings), never an address. The bot guard reads only the
+    // User-Agent, to refuse the scrapers listed in `SCRAPER_AGENTS`; it keeps
+    // and logs nothing.
     const readers = SERVER.filter((f) =>
       /getRequestIP|getRequestHeaders?\(|x-forwarded-for|remoteAddress|req\.headers/i.test(
         code(f),
       ),
     );
     expect(readers).toEqual([
+      "server/middleware/bot-guard.ts",
       "server/middleware/rate-limit.ts",
       "server/middleware/response-cache.ts",
     ]);

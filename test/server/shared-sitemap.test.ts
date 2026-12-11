@@ -78,7 +78,7 @@ describe("sitemap", () => {
     for (const agent of SCRAPER_AGENTS) {
       expect(robots).toContain(`User-agent: ${agent}\n`);
     }
-    expect(robots).toMatch(/User-agent: PerplexityBot\nDisallow: \/\n/);
+    expect(robots).toMatch(/User-agent: SemrushBot\nDisallow: \/\n/);
     expect(robots).toContain(
       `User-agent: *\nCrawl-delay: ${CRAWL_DELAY_SECONDS}\nDisallow: /api/`,
     );

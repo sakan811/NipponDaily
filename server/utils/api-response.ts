@@ -1,3 +1,4 @@
+import type { H3Event } from "h3";
 import type { ApiResponse } from "~~/types/index";
 
 /** The envelope every JSON answer is wrapped in: `{ success, data, timestamp }`. */
@@ -14,6 +15,22 @@ export const notFound = (message: string) =>
     statusMessage: "Not Found",
     data: { error: message },
   });
+
+/** The `429` the rate limiter and the share-image budget answer with: when to
+ *  ask again, and never cached. Throw what it returns. */
+export const tooManyRequests = (
+  event: H3Event,
+  retryAfter: number,
+  message: string,
+) => {
+  setResponseHeader(event, "retry-after", retryAfter);
+  setResponseHeader(event, "cache-control", "no-store");
+  return createError({
+    statusCode: 429,
+    statusMessage: "Too Many Requests",
+    data: { error: message },
+  });
+};
 
 /** The `400` every endpoint answers with when the request itself is wrong. */
 export const badRequest = (message: string, details?: unknown) =>
