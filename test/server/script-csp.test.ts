@@ -15,6 +15,7 @@ describe("inline script policy", () => {
     `<script>window.__NUXT__={}</script>`,
     `<script type="module" src="/_nuxt/a.js" crossorigin></script>`,
     `<script type="application/json" id="d">[1]</script>`,
+    `<script>spaced()</script >`,
     `<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>`,
   ].join("");
 
@@ -23,6 +24,7 @@ describe("inline script policy", () => {
       hash(`{"imports":{}}`),
       hash("boot()"),
       hash("window.__NUXT__={}"),
+      hash("spaced()"),
     ]);
   });
 
