@@ -184,6 +184,13 @@ describe("one owner per fact", () => {
     expect(typedOutside(handlers, [], /statusMessage:\s*"Not Found"/)).toEqual(
       [],
     );
+    expect(
+      typedOutside(
+        [...handlers, ...sources(["server/middleware"], [".ts"])],
+        [],
+        /statusMessage:\s*"Too Many Requests"/,
+      ),
+    ).toEqual([]);
   });
 
   it("the kanji range and the katakana fold are written only in shared/japanese.ts", () => {

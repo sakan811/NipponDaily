@@ -1,9 +1,13 @@
-import { notFound } from "../utils/api-response";
+import { notFound, tooManyRequests } from "../utils/api-response";
 import { dropOldest } from "../utils/bounded-map";
 import { openDateSchema, safeGetQuery } from "../utils/http-query";
+import { createRateLimiter } from "../utils/rate-limit";
 import { renderOgImage, type OgAssets } from "../utils/og-image";
 import { OG_CACHE_CONTROL } from "~~/shared/endpoints";
-import { OG_IMAGE_CACHE_MAX_ENTRIES } from "~~/shared/limits";
+import {
+  OG_IMAGE_CACHE_MAX_ENTRIES,
+  OG_RENDERS_PER_MINUTE,
+} from "~~/shared/limits";
 import { entryForDate } from "~~/shared/words";
 
 const ASSET_KEYS = {
@@ -67,6 +71,9 @@ function ogImage(
   return png;
 }
 
+/** Draws the instance has started this minute (one shared key). */
+const renders = createRateLimiter(OG_RENDERS_PER_MINUTE, 60_000, 1);
+
 const noImage = () => notFound("There is no share image for that date.");
 
 export default defineEventHandler(async (event) => {
@@ -78,6 +85,16 @@ export default defineEventHandler(async (event) => {
   const entry = entryForDate(date);
   if (!entry) throw noImage();
 
+  if (!images.has(date)) {
+    const { allowed, retryAfter } = renders.hit("render");
+    if (!allowed) {
+      throw tooManyRequests(
+        event,
+        retryAfter,
+        "Too many images drawn just now. Try again shortly.",
+      );
+    }
+  }
   const png = await ogImage(date, entry);
   setHeader(event, "content-type", "image/png");
   setHeader(event, "cache-control", OG_CACHE_CONTROL);

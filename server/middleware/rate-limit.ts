@@ -1,3 +1,4 @@
+import { tooManyRequests } from "../utils/api-response";
 import { clientAddress, rateLimitKey } from "../utils/client-ip";
 import { createRateLimiter, isRateLimited } from "../utils/rate-limit";
 
@@ -27,11 +28,9 @@ export default defineEventHandler((event) => {
   const { allowed, retryAfter } = limiter.hit(rateLimitKey(ip));
   if (allowed) return;
 
-  setResponseHeader(event, "retry-after", retryAfter);
-  setResponseHeader(event, "cache-control", "no-store");
-  throw createError({
-    statusCode: 429,
-    statusMessage: "Too Many Requests",
-    data: { error: "Too many requests. Try again shortly." },
-  });
+  throw tooManyRequests(
+    event,
+    retryAfter,
+    "Too many requests. Try again shortly.",
+  );
 });

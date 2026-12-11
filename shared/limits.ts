@@ -91,6 +91,13 @@ export const RESPONSE_CACHE_MIN_COMPRESS_BYTES = 1024;
  *  day's image never changes once the day has opened, so it needs no expiry. */
 export const OG_IMAGE_CACHE_MAX_ENTRIES = 10;
 
+/** How many share images one server instance draws a minute. Drawing one costs
+ *  some four hundred milliseconds of CPU, and a CDN keeps each for a week, so a
+ *  crawler asking for every day in turn would otherwise spend the host's CPU
+ *  quota. Past it the route answers `429` with `Retry-After`; a link preview
+ *  asks again. */
+export const OG_RENDERS_PER_MINUTE = 12;
+
 /** The newspaper-frequency ranks KANJIDIC2 gives a kanji run from 1 to this
  *  (scripts/lib/jmdict.mjs reads them as they come), so a page says "No. n of
  *  this". 2500 is KANJIDIC2's documented range; data/reference/kanji.json

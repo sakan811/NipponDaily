@@ -181,11 +181,19 @@ describe("the day-cache Nitro plugin", () => {
     );
   });
 
-  it("never marks an error, so a 400 or a 404 is not kept", async () => {
+  it("never marks an API error or a server error, so they are not kept", async () => {
     await run(ok("/api/daily-word", "GET", 400));
-    await run(ok("/words/2099-01-01", "GET", 404));
+    await run(ok("/api/explore", "GET", 404));
     await run(ok("/api/explore", "GET", 500));
+    await run(ok("/words/2020-01-01", "GET", 500));
     expect(headers.size).toBe(0);
+  });
+
+  it("lets a CDN keep a 404 page until midnight, but not the response cache", async () => {
+    const event = ok("/words/2099-01-01", "GET", 404);
+    await run(event);
+    expect(headers.get("cache-control")).toMatch(/s-maxage=\d+/);
+    expect(event.context.dayCacheMarked).toBeUndefined();
   });
 
   it("leaves other methods and uncacheable paths alone", async () => {

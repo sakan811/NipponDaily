@@ -13,6 +13,7 @@ import type {
 import { PITCH_TYPES } from "../app/utils/pitch";
 import type { PitchType } from "../app/utils/pitch";
 import { JLPT_LEVELS } from "./jlpt";
+import { ROUTES } from "./routes";
 import { MAX_PART_LENGTH, MAX_QUERY_LENGTH } from "./limits";
 import {
   defaultSortFor,
@@ -29,6 +30,33 @@ export const PITCH_KEY_IDS: PitchKey[] = [
   ...(Object.keys(PITCH_TYPES) as PitchType[]),
   "unstated",
 ];
+
+/** The Explore filters as query parameters. */
+export const EXPLORE_QUERY_KEYS = [
+  "q",
+  "level",
+  "stratum",
+  "process",
+  "pos",
+  "frequency",
+  "pitch",
+  "part",
+  "match",
+  "sort",
+] as const;
+
+/** The query parameters each path reads, by path. Anything else in the URL
+ *  changes nothing, so the server drops it (`server/utils/page-query.ts`) and a
+ *  path not listed takes none. The share image reads `date`. */
+export const PAGE_QUERY_KEYS: Readonly<Record<string, readonly string[]>> = {
+  "/": ["level"],
+  "/explore": EXPLORE_QUERY_KEYS,
+  "/learn": [...EXPLORE_QUERY_KEYS, "set"],
+  "/kanji": ["q", "by"],
+  "/parts": ["q"],
+  "/kana/cards": ["script"],
+  [ROUTES.shareImage]: ["date"],
+};
 
 /** "a,b" (or ["a,b", "c"]) as a list; blanks and repeats dropped. */
 export function splitList(value: unknown): string[] {

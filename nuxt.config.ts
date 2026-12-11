@@ -7,6 +7,7 @@ import {
   AUDIO_CACHE_CONTROL,
   PUBLIC_FILE_CACHE_CONTROL,
 } from "./shared/endpoints";
+import { onServerlessHost } from "./shared/host";
 import { seasonBootScript } from "./shared/seasons";
 import { FAVICON_SWAP_GLOBAL, faviconSwapScript } from "./shared/favicons";
 import { STORAGE_KEYS } from "./shared/storage-keys";
@@ -44,21 +45,22 @@ const HARFBUZZ_WASM = createRequire(
 // A past day's word cannot change, so the build writes its page once as a
 // static file and the host serves it without running the app (a crawler that
 // walks the archive then costs no compute). Rendering them all takes a few
-// minutes, so only a production deploy does it: Vercel sets VERCEL, and
-// PRERENDER_PAST_DAYS=1 asks for it elsewhere (a self-hosted build).
-const ON_VERCEL = Boolean(process.env.VERCEL);
+// minutes, so only a production deploy does it: a serverless host announces
+// itself (shared/host.ts), and PRERENDER_PAST_DAYS=1 asks for it elsewhere (a
+// self-hosted build).
+const SERVERLESS = onServerlessHost();
 const PRERENDER_PAST_DAYS =
   process.env.PRERENDER_PAST_DAYS === "1" ||
-  (ON_VERCEL && process.env.PRERENDER_PAST_DAYS !== "0");
+  (SERVERLESS && process.env.PRERENDER_PAST_DAYS !== "0");
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: "2026-01-14",
   devtools: { enabled: true },
   css: [...FONT_CSS, "~/assets/css/tailwind.css"],
-  // The test-utils and hints modules are developer tools; a Vercel build
-  // (VERCEL set) leaves them out of the deployed app.
-  modules: ON_VERCEL
+  // The test-utils and hints modules are developer tools; a serverless build
+  // leaves them out of the deployed app.
+  modules: SERVERLESS
     ? ["@nuxt/eslint"]
     : ["@nuxt/test-utils/module", "@nuxt/eslint", "@nuxt/hints"],
   app: {
@@ -130,9 +132,9 @@ export default defineNuxtConfig({
     sourceMap: false,
     // Every static file is written next to a .br and a .gz copy at build time
     // and the server hands out the one the reader accepts, so nothing is
-    // compressed while a request waits. Vercel compresses at its own network,
+    // compressed while a request waits. A serverless host compresses at its own network,
     // so there the copies would only add to the deploy's size.
-    compressPublicAssets: ON_VERCEL ? false : { gzip: true, brotli: true },
+    compressPublicAssets: SERVERLESS ? false : { gzip: true, brotli: true },
     // The entries and fonts are files the server reads, not code it keeps in
     // memory (scripts/lib/data-files.ts).
     rollupConfig: {

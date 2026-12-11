@@ -15,20 +15,29 @@ import { KANA_CARDS_PATH, SITE_MAP_SECTIONS } from "./nav";
 import { API_PREFIX, ROUTES } from "./routes";
 import { openWords, todayJst } from "./words";
 
-/** Bulk scrapers that gather pages to train or feed AI models. They fetch every
- *  page of the archive and send nobody back, so robots.txt turns them away. */
+/** Bulk scrapers that gather pages to train or feed AI models, or to sell
+ *  search-engine data. They fetch every page of the archive and send nobody
+ *  back, so robots.txt turns them away and the server refuses the ones that
+ *  ignore it (`server/middleware/bot-guard.ts`). */
 export const SCRAPER_AGENTS = [
+  "AhrefsBot",
   "Amazonbot",
   "anthropic-ai",
   "Bytespider",
+  "BLEXBot",
   "CCBot",
   "ClaudeBot",
+  "DataForSeoBot",
   "Diffbot",
+  "DotBot",
   "GPTBot",
   "ImagesiftBot",
   "meta-externalagent",
+  "MJ12bot",
   "Omgilibot",
   "PerplexityBot",
+  "PetalBot",
+  "SemrushBot",
 ] as const;
 
 /** Seconds a polite crawler is asked to wait between requests. */
@@ -80,7 +89,7 @@ export function robotsTxt(origin: string): string {
   return (
     [
       `${scrapers}\nDisallow: /`,
-      `User-agent: *\nCrawl-delay: ${CRAWL_DELAY_SECONDS}\nDisallow: ${API_PREFIX}`,
+      `User-agent: *\nCrawl-delay: ${CRAWL_DELAY_SECONDS}\nDisallow: ${API_PREFIX}\nDisallow: /*?\nAllow: ${ROUTES.shareImage}`,
       `Sitemap: ${origin}${ROUTES.sitemap}`,
     ].join("\n\n") + "\n"
   );
