@@ -44,7 +44,7 @@
     "docs:check": "node --experimental-strip-types --no-warnings scripts/sync-docs.mjs --check"
   },
   "dependencies": {
-    "@fontsource/noto-serif-jp": "^5.3.1",
+    "@fontsource/noto-serif-jp": "^5.3.2",
     "@fontsource/zen-old-mincho": "^5.3.1",
     "@resvg/resvg-js": "^2.6.2",
     "nuxt": "^4.7.1",
