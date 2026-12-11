@@ -15,6 +15,9 @@ export default defineConfig({
         test: {
           name: "unit",
           environment: "happy-dom",
+          // Threads start faster than forks; files stay isolated because they
+          // use vi.mock, which leaks between files without isolation.
+          pool: "threads",
           include: [
             "test/unit/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}",
           ],
@@ -29,6 +32,9 @@ export default defineConfig({
         test: {
           name: "content",
           environment: "node",
+          // Read-only checks of committed data: no mocks to leak, so files
+          // share a worker and skip the per-file startup (measured: 29s to 22s).
+          isolate: false,
           include: ["test/content/**/*.test.ts"],
           testTimeout: 30000,
         },
@@ -57,6 +63,9 @@ export default defineConfig({
         test: {
           name: "server",
           environment: "node",
+          // Same reason as content (measured: 45s to 25s). A test that needs
+          // a clean module registry calls vi.resetModules() itself.
+          isolate: false,
           include: [
             "test/server/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}",
           ],

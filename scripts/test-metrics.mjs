@@ -128,6 +128,9 @@ const visualFacts = (dir) => {
   const flows = r.flows ?? [];
   return {
     ok: r.ok,
+    wallMs: r.wallMs ?? null,
+    slowestPageMs: Math.max(0, ...(r.pages ?? []).map((p) => p.ms ?? 0)),
+    slowestFlowMs: Math.max(0, ...flows.map((f) => f.ms ?? 0)),
     pages: r.pages?.length ?? 0,
     errors: r.errors?.length ?? 0,
     warns: r.warns?.length ?? 0,
