@@ -247,7 +247,8 @@ pnpm dev          # http://localhost:3000</code></pre>
         leaves the app (no other origin, script, frame, download, beacon or
         server write) and no reader data (no cookie, no storage but the named
         <code>localStorage</code> keys, no address read but by the rate limiter,
-        and no other request header but by the response cache).
+        and no other request header but by the response cache and the bot
+        guard's User-Agent check).
       </li>
       <li>
         <code>server-only-modules</code>: the import rule's list in
@@ -517,8 +518,12 @@ const env = [
     use: "Set `true` only when the server is reachable through Cloudflare alone: the rate limiter then counts by `CF-Connecting-IP`. Off by default, because the header can be forged on any other route; without it, Cloudflare's public edge addresses stand in for visitors, so many share one count.",
   },
   {
+    name: "SERVERLESS",
+    use: "`1` runs the app as on a serverless host: no in-process response cache, past days written as static files at build time, and no pre-compressed `.br` or `.gz` copies or developer modules in the build. `0` turns that off where a host would switch it on. A host that announces itself needs neither.",
+  },
+  {
     name: "PRERENDER_PAST_DAYS",
-    use: "Build time only. `1` writes the page of every past day as a static file; `0` turns that off. Unset, it is off (a local build skips the minutes of rendering). Set `PRERENDER_PAST_DAYS=1` for a production build you serve yourself, so a crawler walking the archive is answered from files; a Vercel build (`VERCEL` set) turns it on by itself.",
+    use: "Build time only. `1` writes the page of every past day as a static file; `0` turns that off. Unset, it is off (a local build skips the minutes of rendering). Set `PRERENDER_PAST_DAYS=1` for a production build you serve yourself, so a crawler walking the archive is answered from files; a serverless build turns it on by itself.",
   },
 ];
 

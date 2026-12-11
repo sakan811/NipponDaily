@@ -59,6 +59,19 @@
       {{ RATE_LIMIT.maxKeys }} addresses are held (the oldest go first).
     </p>
     <p>
+      The share image has a budget of its own: an image not already in memory is
+      drawn only {{ OG_RENDERS_PER_MINUTE }} times a minute per server instance,
+      and beyond that the route answers <code>429</code> with
+      <code>Retry-After</code>. A user agent listed in
+      <code>SCRAPER_AGENTS</code> gets a <code>403</code> on every path but
+      <code>/robots.txt</code>, and a page asked with an unread query parameter
+      or a trailing slash gets a <code>301</code> to the clean address. The
+      reasons are in
+      <NuxtLink to="/docs/architecture#crawlers"
+        >Crawlers and the free tier</NuxtLink
+      >.
+    </p>
+    <p>
       The address is the one that opened the connection, and an IPv6 address
       counts by its first half (its /64 prefix), since one client holds the
       whole range. Only when the peer is on this host or network (a proxy) is
@@ -79,6 +92,7 @@
 import DocsBook from "../../components/DocsBook.vue";
 import RichText from "../../components/RichText.vue";
 import { API_ENDPOINTS, RATE_LIMIT } from "~~/shared/endpoints";
+import { OG_RENDERS_PER_MINUTE } from "~~/shared/limits";
 
 const example = `{
   "success": true,
