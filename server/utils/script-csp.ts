@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-const INLINE_SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+const INLINE_SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi;
 
 /**
  * The `sha256-…` source of every inline script that runs (not one with a
