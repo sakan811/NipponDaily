@@ -2,6 +2,7 @@ import { rm } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, it, expect } from "vitest";
 import { $fetch, fetch, setup } from "@nuxt/test-utils/e2e";
+import { buildIsFresh } from "../../scripts/lib/built-server.mjs";
 import { DOC_CHAPTERS, docPath } from "~~/shared/docs";
 import {
   AUDIO_CACHE_CONTROL,
@@ -25,11 +26,21 @@ const buildDir = fileURLToPath(
 );
 afterAll(() => rm(buildDir, { recursive: true, force: true }));
 
+// `TEST_REUSE_BUILD=1` (pnpm test:fast) starts the build already in `.output`
+// when it is newer than every source it came from, and builds as usual when it
+// is not. Left off, as in CI and `pnpm test:run`, the test builds the app, so a
+// pass still proves the app builds.
+const rootDir = fileURLToPath(new URL("../..", import.meta.url));
+const reuse = process.env.TEST_REUSE_BUILD === "1" && buildIsFresh();
 await setup({
-  rootDir: fileURLToPath(new URL("../..", import.meta.url)),
+  rootDir,
   buildDir,
   server: true,
   browser: false,
+  build: !reuse,
+  ...(reuse && {
+    nuxtConfig: { nitro: { output: { dir: `${rootDir}.output` } } },
+  }),
 });
 
 const html = (path: string) => $fetch<string>(path, { responseType: "text" });
