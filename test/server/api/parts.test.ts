@@ -85,6 +85,14 @@ describe("GET /api/part", () => {
     expect(thrownBy(() => handler({} as any)).statusCode).toBe(400);
   });
 
+  it("does not trim: a padded text is not the part", async () => {
+    const handler = await getPart();
+    for (const text of ["日 ", " 日"]) {
+      (global as any).getQuery.mockReturnValue({ text });
+      expect(thrownBy(() => handler({} as any)).statusCode).toBe(404);
+    }
+  });
+
   it("404s a part that no open word shows", async () => {
     const handler = await getPart();
     (global as any).getQuery.mockReturnValue({ text: "存在しない" });
