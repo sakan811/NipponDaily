@@ -5,3 +5,7 @@ allowBuilds:
 overrides:
   # satori pins fflate 0.7.3 exactly; 0.7.5 fixes the ZIP64 infinite loop
   fflate: 0.7.5
+  # transitive via nitropack, js-beautify and eslint; patched releases
+  tar: ^8.0.0
+  glob@<14.0.6: ^14.0.6
+  minimatch@<11.0.1: ^11.0.1
