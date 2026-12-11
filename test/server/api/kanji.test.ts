@@ -59,6 +59,14 @@ describe("GET /api/kanji-detail", () => {
     expect(thrownBy(() => handler({} as any)).statusCode).toBe(400);
   });
 
+  it("does not trim: a padded character is not the character", async () => {
+    const handler = await getDetail();
+    for (const char of ["日 ", " 日"]) {
+      (global as any).getQuery.mockReturnValue({ char });
+      expect(thrownBy(() => handler({} as any)).statusCode).toBe(400);
+    }
+  });
+
   it("404s a character no open word is written with", async () => {
     const handler = await getDetail();
     (global as any).getQuery.mockReturnValue({ char: "あ" });

@@ -6,7 +6,8 @@ import { partDetail } from "~~/shared/parts";
 import { todayJst } from "~~/shared/words";
 
 const partQuerySchema = z.object({
-  text: z.string().trim().min(1).max(MAX_PART_LENGTH),
+  // Not trimmed: a padded address is not the part's address.
+  text: z.string().min(1).max(MAX_PART_LENGTH),
 });
 
 export default defineEventHandler((event) => {

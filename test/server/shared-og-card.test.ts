@@ -29,6 +29,10 @@ describe("the share card", () => {
     expect(root.height).toBe(630);
   });
 
+  it("sizes the root with its border and padding inside 1200 by 630", () => {
+    expect(ogCard(entry).props.style!.boxSizing).toBe("border-box");
+  });
+
   it("shows the word's own fields and nothing else", () => {
     const text = textOf(ogCard(entry));
     expect(text).toEqual(

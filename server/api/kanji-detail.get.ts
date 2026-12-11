@@ -6,9 +6,9 @@ import { todayJst } from "~~/shared/words";
 
 const kanjiQuerySchema = z.object({
   // One character; a kanji outside the first plane is two UTF-16 units.
+  // Not trimmed: a padded address is not the kanji's address.
   char: z
     .string()
-    .trim()
     .refine((s) => [...s].length === 1, "must be a single character"),
 });
 

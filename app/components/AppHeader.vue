@@ -134,7 +134,9 @@ watch(menuOpen, (open) => {
 const dateline = ref("");
 
 onMounted(() => {
+  // Japan's date, like the word, the season and the footer year.
   dateline.value = new Date().toLocaleDateString("en-US", {
+    timeZone: "Asia/Tokyo",
     weekday: "long",
     year: "numeric",
     month: "long",

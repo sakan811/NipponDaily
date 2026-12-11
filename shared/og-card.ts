@@ -90,6 +90,7 @@ export function ogCard(
       color: INK,
       fontFamily: LATIN,
       fontWeight: 700,
+      boxSizing: "border-box",
       flexDirection: "column",
       justifyContent: "space-between",
       padding: "44px 64px 48px 64px",

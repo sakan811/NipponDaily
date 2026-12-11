@@ -59,6 +59,19 @@ describe("AppHeader", () => {
     expect(links).toEqual(LINKS);
   });
 
+  it("writes the dateline in Japan's date, whatever the reader's clock says", async () => {
+    vi.useFakeTimers();
+    try {
+      // 20:00 on 11 December in New York is 10:00 on 12 December in Japan.
+      vi.setSystemTime(new Date("2026-12-12T01:00:00Z"));
+      const wrapper = mountHeader();
+      await flushPromises();
+      expect(wrapper.text()).toContain("Saturday, December 12, 2026");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("closes the menu on Esc", async () => {
     const wrapper = mountHeader();
     await wrapper.find('button[aria-label="Open menu"]').trigger("click");

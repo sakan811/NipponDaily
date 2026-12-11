@@ -1,4 +1,13 @@
 import { describe, it, expect } from "vitest";
+import satori from "satori";
+import { Resvg } from "@resvg/resvg-js";
+import {
+  OG_HEIGHT,
+  OG_JAPANESE_FONT,
+  OG_LATIN_FONT,
+  OG_WIDTH,
+  ogCard,
+} from "~~/shared/og-card";
 import { renderOgImage } from "~/server/utils/og-image";
 import { WORD_ENTRIES } from "~~/shared/words";
 
@@ -11,7 +20,54 @@ const size = (png: Uint8Array) => {
   return { w: v.getUint32(16), h: v.getUint32(20) };
 };
 
+/** The card as RGBA pixels, drawn exactly as `renderOgImage` draws it. */
+async function pixels(entry: (typeof WORD_ENTRIES)[number]) {
+  const svg = await satori(
+    ogCard(entry, ogAssets.glyphs) as unknown as Parameters<typeof satori>[0],
+    {
+      width: OG_WIDTH,
+      height: OG_HEIGHT,
+      fonts: [
+        {
+          name: OG_JAPANESE_FONT,
+          data: ogAssets.japanese as unknown as ArrayBuffer,
+          weight: 700,
+          style: "normal",
+        },
+        ...ogAssets.latin.map((data) => ({
+          name: OG_LATIN_FONT,
+          data: data as unknown as ArrayBuffer,
+          weight: 700 as const,
+          style: "normal" as const,
+        })),
+      ],
+    },
+  );
+  return new Resvg(svg).render().pixels;
+}
+
 describe("renderOgImage", () => {
+  it.each(["2026-12-11", "2022-02-23", "2012-02-27"])(
+    "keeps the bottom border and the level pill inside the canvas (%s)",
+    async (date) => {
+      const entry = WORD_ENTRIES.find((e) => e.date === date)!;
+      const px = await pixels(entry);
+      const at = (x: number, y: number) =>
+        [
+          ...px.slice((y * OG_WIDTH + x) * 4, (y * OG_WIDTH + x) * 4 + 4),
+        ].join();
+      const paper = at(600, 300);
+      // The 10px bottom border is drawn on the last row.
+      expect(at(600, OG_HEIGHT - 1)).not.toBe(paper);
+      // The level pill sits at the top right, inside the right padding.
+      let inked = 0;
+      for (let y = 30; y < 110; y++)
+        for (let x = OG_WIDTH - 200; x < OG_WIDTH - 60; x++)
+          if (at(x, y) !== paper) inked++;
+      expect(inked).toBeGreaterThan(500);
+    },
+  );
+
   it("draws a 1200 by 630 PNG for a word", async () => {
     const png = await renderOgImage(
       WORD_ENTRIES.find((e) => e.date === "2026-10-01")!,
