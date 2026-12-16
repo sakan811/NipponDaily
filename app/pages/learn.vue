@@ -64,7 +64,7 @@
 
       <!-- A level change waits for its own words, so no card from the old
            level sits under the new one. -->
-      <PageSkeleton v-else-if="!result || loading" />
+      <PageSkeleton v-else-if="!result || loading" deck />
 
       <div
         v-else-if="!order.length"

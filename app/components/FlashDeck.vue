@@ -68,7 +68,7 @@
              to the bottom of the screen, clear of the home bar. -->
     <div
       data-testid="learn-steps"
-      class="grid grid-cols-2 gap-3 max-sm:sticky max-sm:bottom-0 max-sm:z-20 max-sm:bg-(--canvas) max-sm:pt-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+      class="grid grid-cols-2 gap-3 max-sm:sticky max-sm:bottom-0 max-sm:z-20 max-sm:bg-(--canvas) max-sm:border-t max-sm:border-stone-200/80 dark:max-sm:border-stone-800/80 max-sm:pt-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]"
     >
       <UButton
         data-testid="learn-prev"

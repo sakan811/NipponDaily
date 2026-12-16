@@ -85,7 +85,7 @@
           v-else-if="payload && !loading"
           :to="`/words/${payload.entry.date}`"
           data-testid="today-word"
-          class="today-card omamori-panel group season-box mt-3 grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 no-underline hover:border-primary-500 transition-colors"
+          class="today-card omamori-panel group season-box mt-3 grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 no-underline hover:border-primary-500 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 transition-all"
         >
           <div
             class="relative flex flex-col items-center justify-center gap-2 sm:gap-4 px-5 pt-5 pb-3 sm:p-8 text-center"

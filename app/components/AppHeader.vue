@@ -85,8 +85,11 @@
           v-for="link in NAV_SECTIONS"
           :key="link.to"
           :to="link.to"
-          :class="inSection(route.path, link.to) && ACTIVE_CLASS"
-          class="group flex items-start gap-3 py-2.5 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+          :class="
+            inSection(route.path, link.to) &&
+            'text-primary-600 dark:text-primary-400 bg-primary-500/8'
+          "
+          class="group flex items-start gap-3 px-2 py-2.5 rounded-md hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
           @click="menuOpen = false"
         >
           <UIcon
