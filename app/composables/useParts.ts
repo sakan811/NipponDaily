@@ -51,7 +51,10 @@ export function usePart(text: MaybeRefOrGetter<string>) {
     query: () => ({ text: toValue(text) }),
     label: "part",
     failed: "Failed to load this part. Please try again.",
-    errors: { 404: "No word has been taken apart into this part yet." },
+    errors: {
+      400: "No word has been taken apart into this part yet.",
+      404: "No word has been taken apart into this part yet.",
+    },
   });
   return { part: data, ...rest };
 }

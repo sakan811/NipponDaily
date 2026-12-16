@@ -304,5 +304,20 @@ describe("Kanji Detail Page (/kanji/[char])", () => {
     await flushPromises();
 
     expect(wrapper.text()).toContain("Nothing here");
+    expect(wrapper.text()).toContain(
+      "No word written with this kanji has opened yet.",
+    );
+  });
+
+  it("explains a 400 (non-single-character kanji)", async () => {
+    (global as any).$fetch.mockRejectedValue({ statusCode: 400 });
+    const wrapper = mount(KanjiDetailPage);
+    await flushPromises();
+
+    expect(wrapper.text()).toContain("Nothing here");
+    expect(wrapper.text()).toContain(
+      "No word written with this kanji has opened yet.",
+    );
+    expect(wrapper.text()).not.toContain("Please try again.");
   });
 });
