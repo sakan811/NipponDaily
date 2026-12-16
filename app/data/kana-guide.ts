@@ -13,6 +13,8 @@ export interface KanaWord {
   term: string;
   kana: string;
   meaning: string;
+  /** The mora after which the pitch falls, as the entry has it. */
+  pitch?: number[];
 }
 
 export interface KanaEntry {
@@ -470,6 +472,7 @@ export const DAKUTEN_GROUPS: KanaVariantGroup[] = [
         term: "鍵",
         kana: "かぎ",
         meaning: "a lock; a key",
+        pitch: [2],
       },
       note: "か stays unvoiced, and ぎ (gi) is き (ki) voiced.",
     },
@@ -484,6 +487,7 @@ export const DAKUTEN_GROUPS: KanaVariantGroup[] = [
         term: "鉛筆",
         kana: "えんぴつ",
         meaning: "pencil",
+        pitch: [0],
       },
       note: "ぴ (pi) is ひ (hi) with a handakuten.",
     },
@@ -501,6 +505,7 @@ export const DIGRAPH_GROUPS: KanaVariantGroup[] = [
         term: "今日",
         kana: "きょう",
         meaning: "today, this day",
+        pitch: [1],
       },
       note: 'き + small ょ makes "kyo", not "ki-yo".',
     },
@@ -515,6 +520,7 @@ export const DIGRAPH_GROUPS: KanaVariantGroup[] = [
         term: "切符",
         kana: "きっぷ",
         meaning: "a ticket",
+        pitch: [0],
       },
       note: 'the small っ is what makes the "pp" stop.',
     },
@@ -529,6 +535,7 @@ export const DIGRAPH_GROUPS: KanaVariantGroup[] = [
         term: "コーヒー",
         kana: "コーヒー",
         meaning: "coffee",
+        pitch: [3],
       },
       note: "each ー holds the vowel before it for an extra beat.",
     },

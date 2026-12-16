@@ -198,8 +198,8 @@ export const SOURCES = {
     url: KANJIVG_URL,
     licence: LICENCES.ccBySa3,
     holder: "Ulrich Apel",
-    use: "Stroke order of the kanji",
-    credit: `Stroke order is from ${link("KanjiVG", KANJIVG_URL)}, copyright Ulrich Apel, under ${link(LICENCES.ccBySa3.name, LICENCES.ccBySa3.url)}. A kanji is drawn only where KanjiVG and KANJIDIC2 count the same number of strokes.`,
+    use: "Stroke order of the kanji and of the kana in the Kana Guide",
+    credit: `Stroke order is from ${link("KanjiVG", KANJIVG_URL)}, copyright Ulrich Apel, under ${link(LICENCES.ccBySa3.name, LICENCES.ccBySa3.url)}. A kanji is drawn only where KanjiVG and KANJIDIC2 count the same number of strokes; a kana is drawn as KanjiVG numbers its strokes.`,
   },
   "og-fonts": {
     id: "og-fonts",

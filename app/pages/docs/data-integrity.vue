@@ -126,6 +126,23 @@
             <td><code>data/reference/strokes.json</code></td>
           </tr>
           <tr>
+            <td>Stroke order of the kana</td>
+            <td>
+              The same
+              <a
+                :href="SOURCES.kanjivg.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="tap-row"
+                >{{ SOURCES.kanjivg.name }}</a
+              >
+              release, for the hiragana and katakana of the Kana Guide's chart.
+              KANJIDIC2 has no kana to count against, so the only check is that
+              the release numbers each kana's strokes one after another
+            </td>
+            <td><code>data/reference/kana-strokes.json</code></td>
+          </tr>
+          <tr>
             <td>Shapes inside a kanji</td>
             <td>
               The KRADFILE of
@@ -317,6 +334,8 @@
         <strong>The kana guide</strong> (<code>kana-guide.test.ts</code>): each
         example word and each word a mnemonic glosses equals an entry, and the
         romaji and the hiragana and katakana pairs are the ones wanakana gives.
+        An example word's pitch accent is the entry's, so it carries the same
+        two-source check as any word's.
       </li>
       <li>
         <strong>Every entry</strong> (<code>words.test.ts</code>):
@@ -426,6 +445,11 @@
         snapshot names its source, licence and release, holds only kanji of
         <code>kanji.json</code>, each with as many strokes as KANJIDIC2 counts,
         and covers nearly every kanji the entries use.
+      </li>
+      <li>
+        <strong>Kana stroke order</strong> (<code>kana-strokes.test.ts</code>):
+        the snapshot names its source, licence and release, and holds strokes
+        for every kana of the Kana Guide's chart and nothing else.
       </li>
       <li>
         <strong>Every word-list word, at every level</strong>

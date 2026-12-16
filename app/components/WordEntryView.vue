@@ -134,28 +134,11 @@
           :key="p.accent"
           class="flex flex-wrap items-center gap-x-3 gap-y-1"
         >
-          <span
-            role="img"
-            :aria-label="p.spoken"
-            data-testid="word-pitch-diagram"
-            lang="ja"
-            class="flex"
-          >
-            <span
-              v-for="(mora, i) in p.morae"
-              :key="i"
-              class="border-t-2 px-0.5"
-              :class="
-                p.contour[i] ? 'border-primary-500' : 'border-transparent'
-              "
-              >{{ mora
-              }}<span
-                v-if="i + 1 === p.accent"
-                class="text-primary-600 dark:text-primary-400"
-                >↓</span
-              ></span
-            >
-          </span>
+          <PitchDiagram
+            :kana="entry.kana"
+            :accent="p.accent"
+            testid="word-pitch-diagram"
+          />
           <span class="text-xs font-sans text-stone-600 dark:text-stone-400"
             ><JaText :text="p.description"
           /></span>
@@ -566,6 +549,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import HintList from "./HintList.vue";
+import PitchDiagram from "./PitchDiagram.vue";
 import JumpNav from "./JumpNav.vue";
 import JaText from "./JaText.vue";
 import { JLPT_NOTE } from "~~/shared/jlpt";
@@ -574,9 +558,7 @@ import {
   PITCH_TYPES,
   fallText,
   pitchMoraeOf,
-  pitchContour,
   pitchType,
-  spokenPitch,
 } from "../utils/pitch";
 import { explorePath, kanjiPath, learnPath, partPath } from "../utils/seo";
 import { withSubscripts } from "../utils/subscripts";
@@ -635,14 +617,11 @@ const pitches = computed(() => {
     return {
       accent,
       type,
-      morae,
-      contour: pitchContour(morae.length, accent),
       hint: PITCH_TYPES[type].hint,
       description:
         accent === 0
           ? PITCH_TYPES[type].label
           : `${PITCH_TYPES[type].label}: ${fallText(morae, accent)}`,
-      spoken: spokenPitch(morae, pitchContour(morae.length, accent), accent),
     };
   });
 });

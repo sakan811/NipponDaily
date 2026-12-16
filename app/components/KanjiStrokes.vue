@@ -1,7 +1,12 @@
 <template>
   <ol
     data-testid="kanji-strokes"
-    class="grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-3"
+    class="grid gap-3"
+    :class="
+      compact
+        ? 'grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))] gap-2'
+        : 'grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))]'
+    "
   >
     <li
       v-for="(_, i) in strokes"
@@ -49,7 +54,7 @@
 import { computed } from "vue";
 import { STROKE_VIEWBOX, strokeStart } from "../utils/strokes";
 
-const props = defineProps<{ strokes: string[] }>();
+const props = defineProps<{ strokes: string[]; compact?: boolean }>();
 
 /** Where each stroke begins, for its number. */
 const starts = computed(() => props.strokes.map(strokeStart));

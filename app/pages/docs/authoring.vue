@@ -262,16 +262,20 @@
         release, size and checksum in <code>PITCH_SOURCE</code>,
         <code>UNIDIC_ACCENT_SOURCE</code> or <code>STROKES_SOURCE</code>, run
         <code>pnpm data:pitch</code> and <code>pnpm data:words</code>, or
-        <code>pnpm data:strokes</code>, and review the diff. For KRADFILE,
-        change the size and checksum in <code>COMPONENTS_SOURCE</code> and run
+        <code>pnpm data:strokes</code> and <code>pnpm data:kana</code>, and
+        review the diff. For KRADFILE, change the size and checksum in
+        <code>COMPONENTS_SOURCE</code> and run
         <code>pnpm data:components</code>.
       </li>
       <li>
         Dropped a word? <code>pnpm data:etymology --prune</code> removes pins
         nothing uses, and <code>pnpm data:sentences</code>,
         <code>pnpm data:pitch</code>, <code>pnpm data:kanji</code>,
-        <code>pnpm data:strokes</code> and <code>pnpm data:components</code>
-        drop what the word alone used.
+        <code>pnpm data:strokes</code> and
+        <code>pnpm data:components</code> drop what the word alone used (<code
+          >pnpm data:kana</code
+        >
+        does not: the kana come from the guide's chart, not from a word).
       </li>
       <li><code>pnpm test:run</code>: new gaps show up as failing entries.</li>
     </ol>
@@ -363,6 +367,10 @@ const commands = [
   {
     cmd: "pnpm data:strokes",
     does: "Copies KanjiVG's strokes for every kanji in `data/reference/kanji.json` into `data/reference/strokes.json`, keeping those whose count matches KANJIDIC2's (`--file <path>` names the release, `--check` fails if the snapshot is out of date).",
+  },
+  {
+    cmd: "pnpm data:kana",
+    does: "Copies KanjiVG's strokes for every hiragana and katakana of the Kana Guide's chart into `data/reference/kana-strokes.json`, from the same pinned release as `data:strokes` (`--file <path>` names the release, `--check` fails if the snapshot is out of date).",
   },
   {
     cmd: "pnpm assets:web-fonts",

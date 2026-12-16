@@ -47,7 +47,7 @@
     <pre><code>app/        pages/, components/, composables/, utils/, data/, assets/css/tailwind.css
 shared/     code imported by both app/ and server/ (the ~~/shared alias); not auto-imported
 server/     api/ (handlers), routes/ (sitemap, robots, share images), middleware/ (bot and query guards, rate limit, response cache), plugins/ (caching), utils/, assets/og/ (share-image fonts)
-scripts/    data builders run with node: reference snapshots, etymology pins, example sentences, pitch accents, kanji records, strokes, kanji shapes, entry generator
+scripts/    data builders run with node: reference snapshots, etymology pins, example sentences, pitch accents, kanji records, strokes, kana strokes, kanji shapes, entry generator
 data/       word-plan/ (hand-written), words/ (generated), reference/ (generated evidence)
 types/      shared TypeScript shapes (index.ts)
 test/       the Vitest projects (see Development)
@@ -138,8 +138,10 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       </li>
       <li>
         <strong>Components:</strong> <code>WordEntryView</code> (one entry, with
-        its pitch accent), <code>KanjiStrokes</code> (a kanji's strokes, one
-        frame each), <code>RelatedWords</code>, <code>WordReferences</code> (the
+        its pitch accent), <code>PitchDiagram</code> (a reading with its accent
+        drawn over it), <code>KanjiStrokes</code> (a kanji's strokes, one frame
+        each), <code>KanaStrokes</code> (a kana's strokes, loaded when a reader
+        opens them), <code>RelatedWords</code>, <code>WordReferences</code> (the
         words JMdict points a sense at), <code>SoundAlikes</code> (the words
         read alike, with their accents), <code>WordFilters</code> (the filter
         form of Explore), <code>SearchField</code> (the search box of the front
