@@ -53,7 +53,7 @@ export function snapshotMeta() {
 }
 
 /** The release's text, downloaded to the cache if need be and verified. */
-async function releaseText(path) {
+export async function releaseText(path) {
   const data = await pinnedFile({
     path,
     cacheFile: join(CACHE_DIR, STROKES_SOURCE.file),

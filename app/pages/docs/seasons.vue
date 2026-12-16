@@ -118,7 +118,14 @@
       hidden. To make the switch easy to find, the music button gives off a
       slow, quiet ring a few times while the music is off and the panel has not
       been opened this visit, and the switch reads "Play … music"; the ring
-      never starts sound and is off for reduced motion.
+      never starts sound and is off for reduced motion. While the music plays,
+      <code>useBgm</code> sets <code>{{ BGM_ROOT_ATTRIBUTE }}="on"</code> on
+      <code>&lt;html&gt;</code> and the scene answers it in CSS: every drifting
+      particle takes a soft glow in the season's colour, the emoji ones swell
+      and settle, the corner accent glows brighter and the music button keeps a
+      steady glow. It is a gentle reward for switching the music on, adds
+      nothing over the text and goes with the rest of the scene for reduced
+      motion.
     </p>
 
     <p>
@@ -138,7 +145,11 @@ import {
   SEASON_IDS,
   SEASONS,
 } from "~~/shared/seasons";
-import { BGM_CROSSFADE_MS, BGM_LOUDNESS_LUFS } from "~~/shared/audio";
+import {
+  BGM_CROSSFADE_MS,
+  BGM_LOUDNESS_LUFS,
+  BGM_ROOT_ATTRIBUTE,
+} from "~~/shared/audio";
 import { countWord } from "~~/shared/count";
 import { STORAGE_KEYS } from "~~/shared/storage-keys";
 

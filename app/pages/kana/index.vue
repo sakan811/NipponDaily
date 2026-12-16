@@ -7,8 +7,8 @@
       <PageHero kicker="The Kana Guide" title="Hiragana &amp; Katakana">
         Two scripts, one sound system. Every kana below is grouped with its
         same-sounding partner in the other script, plus a shape mnemonic to make
-        it stick — study the pair together, then meet them in a real word each
-        day.
+        it stick — study the pair together, see how each is drawn, then meet
+        them in a real word each day.
       </PageHero>
       <UButton
         data-testid="kana-cards-top"
@@ -161,6 +161,11 @@
                   <span lang="ja" class="font-serif font-bold">{{ kana }}</span
                   >{{ " " }}<JaText :text="mnemonic!" />
                 </p>
+                <KanaStrokes
+                  v-for="kana in [entry.hiragana, entry.katakana]"
+                  :key="`strokes-${kana}`"
+                  :kana="kana"
+                />
               </div>
             </OmamoriCharm>
           </div>
@@ -207,6 +212,28 @@
                     “{{ group.example.word.meaning }}”</NuxtLink
                   >: <JaText :text="group.example.note" />
                 </p>
+                <div
+                  v-for="accent in group.example.word.pitch ?? []"
+                  :key="accent"
+                  data-testid="kana-example-pitch"
+                  class="flex flex-wrap items-center gap-x-2 text-base font-serif text-stone-800 dark:text-stone-200"
+                >
+                  <PitchDiagram
+                    :kana="group.example.word.kana"
+                    :accent="accent"
+                  />
+                  <span
+                    class="text-xs font-sans text-stone-600 dark:text-stone-400"
+                    >{{
+                      PITCH_TYPES[
+                        pitchType(
+                          pitchMoraeOf(group.example.word.kana).length,
+                          accent,
+                        )
+                      ].label
+                    }}</span
+                  >
+                </div>
               </div>
             </EmaPlaque>
           </div>
@@ -277,6 +304,9 @@ import EmaPlaque from "../../components/EmaPlaque.vue";
 import OmamoriCharm from "../../components/OmamoriCharm.vue";
 import JaText from "../../components/JaText.vue";
 import JumpNav from "../../components/JumpNav.vue";
+import KanaStrokes from "../../components/KanaStrokes.vue";
+import PitchDiagram from "../../components/PitchDiagram.vue";
+import { PITCH_TYPES, pitchMoraeOf, pitchType } from "../../utils/pitch";
 import {
   KANA_ROWS,
   DAKUTEN_GROUPS,

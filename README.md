@@ -86,7 +86,7 @@ It is then checked against a second analyser, [Lindera](https://github.com/linde
 
 Pitch accents are from the accent list of [Kanjium](https://github.com/mifunetoshiro/kanjium), under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), which credits its accent data to Uros O.'s free database. A word is shown an accent only where the list gives that exact spelling and reading and [UniDic](https://clrd.ninjal.ac.jp/unidic/) gives the same accent.
 
-Stroke order is from [KanjiVG](https://kanjivg.tagaini.net), copyright Ulrich Apel, under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). A kanji is drawn only where KanjiVG and KANJIDIC2 count the same number of strokes.
+Stroke order is from [KanjiVG](https://kanjivg.tagaini.net), copyright Ulrich Apel, under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). A kanji is drawn only where KanjiVG and KANJIDIC2 count the same number of strokes; a kana is drawn as KanjiVG numbers its strokes.
 
 The site is set in [Zen Old Mincho](https://github.com/google/fonts/tree/main/ofl/zenoldmincho), [Outfit](https://github.com/google/fonts/tree/main/ofl/outfit) and [Noto Serif JP](https://github.com/google/fonts/tree/main/ofl/notoserifjp), served from the app (Outfit by way of the `@fontsource` package, the other two as subsets cut at build time from the upstream fonts), and the share images are drawn in the first two; all are under the [SIL Open Font License 1.1](https://openfontlicense.org/). The licences ship beside the font files in `app/assets/fonts/` and `server/assets/og/`.
 <!-- docs:end attribution -->

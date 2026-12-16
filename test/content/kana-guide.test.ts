@@ -24,6 +24,16 @@ describe("the kana guide's facts", () => {
 
   const entries = KANA_ROWS.flatMap((row) => row.entries);
 
+  it("shows the pitch accent only as its entry has it", () => {
+    const withPitch = examples.filter((w) => w.pitch);
+    expect(withPitch.length).toBeGreaterThan(0);
+    for (const w of withPitch) {
+      expect(WORD_ENTRIES.find((e) => e.date === w.date)?.pitch).toEqual(
+        w.pitch,
+      );
+    }
+  });
+
   it.each(entries)("pairs and romanizes $hiragana and $katakana", (e) => {
     expect(toRomaji(e.hiragana)).toBe(e.romaji);
     expect(toHiragana(e.katakana)).toBe(e.hiragana);

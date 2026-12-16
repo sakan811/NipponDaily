@@ -92,7 +92,9 @@
     <p>
       The kana guide (<code>/kana</code>) sets each hiragana beside its katakana
       with a way to remember its shape, under a chart whose every sound jumps to
-      its own card, and <code>/kana/cards</code> deals the same kana as
+      its own card, with each kana's stroke order one tap away (drawn a stroke
+      at a time, from KanjiVG) and the pitch accent of the example words in the
+      sections below, and <code>/kana/cards</code> deals the same kana as
       flashcards: hiragana, katakana (<code>/kana/cards?script=katakana</code>)
       or both, with the kana or its sound face up. They work as the word cards
       do, and keep as little.
