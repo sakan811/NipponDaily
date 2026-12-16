@@ -2278,3 +2278,25 @@ body {
 .paper-bar > a {
   column-gap: 0.35em;
 }
+
+/* Music invitation: a slow, quiet ring on the music button while it is off. */
+@keyframes bgm-invite {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0
+      color-mix(in srgb, var(--color-primary-500) 35%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px
+      color-mix(in srgb, var(--color-primary-500) 0%, transparent);
+  }
+}
+.bgm-invite {
+  border-radius: 9999px;
+  animation: bgm-invite 3s ease-in-out 3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bgm-invite {
+    animation: none;
+  }
+}
