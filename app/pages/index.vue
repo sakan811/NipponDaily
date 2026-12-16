@@ -51,7 +51,7 @@
             aria-label="Word of the day by JLPT level"
             class="max-sm:w-full font-sans"
           >
-            <div class="grid grid-cols-6 sm:flex gap-1.5">
+            <div class="grid grid-cols-6 sm:flex gap-1 sm:gap-1.5">
               <NuxtLink
                 v-for="choice in levelChoices"
                 :key="choice.label"
