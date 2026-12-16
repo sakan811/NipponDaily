@@ -70,7 +70,11 @@
         <EmaPlaque>
           <div class="space-y-2">
             <div class="flex items-center gap-2">
-              <UBadge color="secondary" variant="soft" size="sm"
+              <UBadge
+                color="secondary"
+                variant="soft"
+                size="sm"
+                class="text-secondary-700! dark:text-secondary-300!"
                 >Katakana</UBadge
               >
               <span

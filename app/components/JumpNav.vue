@@ -2,7 +2,7 @@
   <nav
     :data-testid="testid"
     :aria-label="ariaLabel"
-    class="paper-bar flex flex-wrap gap-x-5 gap-y-1 text-sm text-stone-600 dark:text-stone-400"
+    class="paper-bar flex flex-wrap max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:whitespace-nowrap scroll-cue-x gap-x-5 gap-y-1 text-sm text-stone-600 dark:text-stone-400"
   >
     <a
       v-for="j in items"
