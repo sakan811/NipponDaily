@@ -28,6 +28,7 @@
                 :href="SOURCES['jlpt-word-list'].url"
                 target="_blank"
                 rel="noopener noreferrer"
+                class="tap-row"
                 >{{ SOURCES["jlpt-word-list"].name }}</a
               >
               (one CSV per level), cross-referenced against the JMdict and
@@ -36,6 +37,7 @@
                 :href="SOURCES.edrdg.url"
                 target="_blank"
                 rel="noopener noreferrer"
+                class="tap-row"
                 >{{ SOURCES.edrdg.holderShort }}</a
               >
               publishes, pinned by size and checksum
@@ -49,6 +51,7 @@
                 :href="SOURCES.wiktionary.url"
                 target="_blank"
                 rel="noopener noreferrer"
+                class="tap-row"
                 >{{ SOURCES.wiktionary.name }}</a
               >
               Etymology sections, read from one pinned, dated dump (via
@@ -63,6 +66,7 @@
                 :href="SOURCES.tatoeba.url"
                 target="_blank"
                 rel="noopener noreferrer"
+                class="tap-row"
                 >{{ SOURCES.tatoeba.name }}</a
               >
               sentences with an English translation that its own index lists
@@ -81,6 +85,7 @@
                 :href="SOURCES.kanjium.url"
                 target="_blank"
                 rel="noopener noreferrer"
+                class="tap-row"
                 >{{ SOURCES.kanjium.name }}</a
               >, read at one pinned commit: the mora after which the pitch
               falls, for a word whose exact spelling and reading are both on a
@@ -89,6 +94,7 @@
                 :href="SOURCES.unidic.url"
                 target="_blank"
                 rel="noopener noreferrer"
+                class="tap-row tap-target justify-center"
                 >{{ SOURCES.unidic.name }}</a
               >, which annotates its own accent types, gives the same one for
               that spelling and reading; the snapshot lists the words that lost
@@ -111,6 +117,7 @@
                 :href="SOURCES.kanjivg.url"
                 target="_blank"
                 rel="noopener noreferrer"
+                class="tap-row"
                 >{{ SOURCES.kanjivg.name }}</a
               >
               strokes in drawing order, read from one pinned release and kept
@@ -126,6 +133,7 @@
                 :href="SOURCES.edrdg.url"
                 target="_blank"
                 rel="noopener noreferrer"
+                class="tap-row"
                 >{{ SOURCES.edrdg.holderShort }}</a
               >, read from one pinned archive: the radicals and other elements
               each kanji is listed as containing, in the file's own notation (a

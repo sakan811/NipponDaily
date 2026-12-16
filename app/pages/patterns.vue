@@ -470,20 +470,13 @@
               </span>
               <span
                 class="mt-1 flex h-4 bg-stone-200/70 dark:bg-stone-800"
-                role="group"
+                role="img"
                 :aria-label="pitchBreakdown(row)"
               >
-                <NuxtLink
+                <span
                   v-for="p in PITCH_IDS.filter((id) => row.accents[id] > 0)"
                   :key="p"
-                  :to="explorePath({ pitch: [p] })"
-                  :aria-label="pitchPart(row, p)"
-                  aria-hidden="true"
-                  tabindex="-1"
-                  :class="[
-                    'block h-full touch:pointer-events-none',
-                    PITCH_DOT[p],
-                  ]"
+                  :class="['h-full', PITCH_DOT[p]]"
                   :style="{ width: pitchWidth(row, p) }"
                 />
               </span>
@@ -542,7 +535,7 @@
                   <th scope="row" class="px-4 py-3 text-left font-semibold">
                     <NuxtLink
                       :to="explorePath({ level: [row.value] })"
-                      class="tap-target touch:justify-center underline hover:text-primary-600 dark:hover:text-primary-400"
+                      class="tap-target touch:inline-flex touch:items-center touch:justify-center underline hover:text-primary-600 dark:hover:text-primary-400"
                       >{{ row.value }}</NuxtLink
                     >
                   </th>
@@ -873,9 +866,6 @@ const pitchTotal = (row: PitchByLayer): number =>
 
 const pitchWidth = (row: PitchByLayer, id: PitchType): string =>
   `${(row.accents[id] / (pitchTotal(row) || 1)) * 100}%`;
-
-const pitchPart = (row: PitchByLayer, id: PitchType): string =>
-  sharePart(PITCH_TYPES[id].label, row.accents[id], pitchTotal(row));
 
 const pitchBreakdown = (row: PitchByLayer): string =>
   shareList(

@@ -6,7 +6,7 @@
         <h1
           data-testid="word-term"
           lang="ja"
-          class="text-6xl sm:text-7xl term-title leading-none"
+          class="text-6xl sm:text-7xl term-title leading-none break-all min-w-0"
         >
           {{ entry.term }}
         </h1>

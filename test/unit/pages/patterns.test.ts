@@ -179,22 +179,16 @@ describe("Patterns Page (/patterns)", () => {
     );
   });
 
-  it("links every pitch row's bar into Explore with that pitch", async () => {
+  it("labels every pitch row's bar with its breakdown", async () => {
     const wrapper = mount(PatternsPage);
     await flushPromises();
 
     const rows = wrapper.find('[data-testid="pattern-pitch"]').findAll("li");
     expect(rows.length).toBeGreaterThan(0);
     for (const row of rows) {
-      const links = row.findAll('a[href^="/explore?pitch="]');
-      expect(links.length).toBeGreaterThan(0);
-      for (const a of links) {
-        expect(a.attributes("href")).toMatch(
-          /^\/explore\?pitch=(heiban|atamadaka|nakadaka|odaka)$/,
-        );
-        // The bar's segment for one pitch names its label and count.
-        expect(a.attributes("aria-label")).toMatch(/ \d+ \(\d+%\)$/);
-      }
+      const bar = row.find('[role="img"]');
+      expect(bar.exists()).toBe(true);
+      expect(bar.attributes("aria-label")).toMatch(/\d+ \(\d+%\)/);
     }
   });
 
