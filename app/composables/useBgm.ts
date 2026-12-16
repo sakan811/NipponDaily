@@ -1,6 +1,9 @@
 import { computed, effectScope, ref, watch } from "vue";
 import type { SeasonId } from "~~/types/index";
-import { BGM_CROSSFADE_MS as CROSSFADE_MS } from "~~/shared/audio";
+import {
+  BGM_CROSSFADE_MS as CROSSFADE_MS,
+  BGM_ROOT_ATTRIBUTE,
+} from "~~/shared/audio";
 import { STORAGE_KEYS } from "~~/shared/storage-keys";
 import { useSiteTheme } from "./useSiteTheme";
 
@@ -328,6 +331,17 @@ export function useBgm() {
           else stop();
         },
         { flush: "post" },
+      );
+      // The scene answers the music: its falling petals and corner accent glow
+      // while it plays (CSS keys off this attribute, so no JS runs per frame).
+      watch(
+        [enabled, tabHidden],
+        ([on, hidden]) => {
+          const root = document.documentElement;
+          if (on && !hidden) root.setAttribute(BGM_ROOT_ATTRIBUTE, "on");
+          else root.removeAttribute(BGM_ROOT_ATTRIBUTE);
+        },
+        { flush: "post", immediate: true },
       );
       watch(volume, (v) => {
         writeVolume(v);
