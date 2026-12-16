@@ -1,9 +1,11 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, it, expect } from "vitest";
-import { KANA_ROWS } from "~/app/data/kana-guide";
 import { STROKES_SOURCE } from "../../scripts/build-strokes-reference.mjs";
-import { snapshotMeta } from "../../scripts/build-kana-strokes-reference.mjs";
+import {
+  chartKana,
+  snapshotMeta,
+} from "../../scripts/build-kana-strokes-reference.mjs";
 
 /**
  * The stroke order of the Kana Guide (data/reference/kana-strokes.json, from
@@ -22,10 +24,7 @@ const snapshot = JSON.parse(
   strokes: Record<string, string[]>;
 };
 
-const chart = KANA_ROWS.flatMap((row) => row.entries).flatMap((e) => [
-  e.hiragana,
-  e.katakana,
-]);
+const chart: string[] = chartKana();
 
 describe("data/reference/kana-strokes.json", () => {
   it("records its source, licence and the release it was read from", () => {

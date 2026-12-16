@@ -406,7 +406,7 @@ import TrendingFallback from "../components/TrendingFallback.vue";
 import { useRoute, useRouter } from "#app";
 import { useDailyWord } from "../composables/useDailyWord";
 import { usePageSeo } from "../composables/usePageSeo";
-import { markFall, pitchMoraeOf, pitchType, PITCH_TYPES } from "../utils/pitch";
+import { markFall, pitchLabelOf } from "../utils/pitch";
 import {
   explorePath,
   learnPath,
@@ -483,11 +483,7 @@ const todayFacts = computed(() => {
       : []),
     ...(accent === undefined
       ? []
-      : [
-          `Pitch ${markFall(e.kana, accent)} ${
-            PITCH_TYPES[pitchType(pitchMoraeOf(e.kana).length, accent)].label
-          }`,
-        ]),
+      : [`Pitch ${markFall(e.kana, accent)} ${pitchLabelOf(e.kana, accent)}`]),
   ];
 });
 
