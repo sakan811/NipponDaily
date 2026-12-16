@@ -42,7 +42,10 @@ export function useKanji(char: MaybeRefOrGetter<string>) {
     query: () => ({ char: toValue(char) }),
     label: "kanji",
     failed: "Failed to load this kanji. Please try again.",
-    errors: { 404: "No word written with this kanji has opened yet." },
+    errors: {
+      400: "No word written with this kanji has opened yet.",
+      404: "No word written with this kanji has opened yet.",
+    },
   });
   return { kanji: data, ...rest };
 }

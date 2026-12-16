@@ -197,4 +197,20 @@ describe("Part Page (/parts/[text])", () => {
     );
     consoleError.mockRestore();
   });
+
+  it("explains a 400 (invalid or overlong part)", async () => {
+    (global as any).$fetch.mockRejectedValue({ statusCode: 400 });
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+    const wrapper = mount(PartPage);
+    await flushPromises();
+
+    expect(wrapper.text()).toContain("Nothing here");
+    expect(wrapper.text()).toContain(
+      "No word has been taken apart into this part yet.",
+    );
+    expect(wrapper.text()).not.toContain("Please try again.");
+    consoleError.mockRestore();
+  });
 });
