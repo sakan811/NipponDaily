@@ -1,0 +1,17 @@
+# Generated / large data
+data/words/
+data/reference/
+data/word-plan/
+
+# Binary / font / audio assets
+public/audio/
+app/assets/fonts/
+server/assets/
+
+# Lockfile & build outputs
+pnpm-lock.yaml
+.nuxt/
+.output/
+coverage/
+playwright-report/
+test-results/
