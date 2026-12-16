@@ -18,12 +18,14 @@ const isDark = ref(false);
 
 const toggleColorMode = () => {
   isDark.value = !isDark.value;
-  if (isDark.value) {
-    document.documentElement.classList.add("dark");
-    localStorage.setItem(STORAGE_KEYS.colorTheme, "dark");
-  } else {
-    document.documentElement.classList.remove("dark");
-    localStorage.setItem(STORAGE_KEYS.colorTheme, "light");
+  document.documentElement.classList.toggle("dark", isDark.value);
+  try {
+    localStorage.setItem(
+      STORAGE_KEYS.colorTheme,
+      isDark.value ? "dark" : "light",
+    );
+  } catch {
+    // Storage can throw SecurityError or QuotaExceededError when blocked/full.
   }
 };
 
