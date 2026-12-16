@@ -82,6 +82,11 @@ export const PITCH_TYPES: Record<PitchType, { label: string; hint: string }> = {
   },
 };
 
+/** The name of the pattern an accent gives a reading, as a reader sees it
+ *  ("flat (heiban)"). */
+export const pitchLabelOf = (kana: string, accent: number): string =>
+  PITCH_TYPES[pitchType(pitchMoraeOf(kana).length, accent)].label;
+
 /** What a mora is, in the terms `moraeOf` counts by. */
 export const MORA_NOTE =
   "A mora is one beat of the word, the unit pitch is counted in. Most kana are one beat each; a small ゃ, ゅ, ょ or ぁ joins the kana before it (きゃ is one beat), while ん, っ and the long-vowel mark ー each count as a beat of their own.";

@@ -436,6 +436,16 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         derives (<NuxtLink to="/docs/data-integrity">Data integrity</NuxtLink>).
       </li>
       <li>
+        <strong>Citations.</strong> A page that shows data from a source also
+        shows that source's credit line, read from
+        <code>shared/sources.ts</code>, never retyped: the kanji page and the
+        kana guide credit KanjiVG, the word page credits Tatoeba and Wiktionary.
+        A snapshot's <code>meta</code> names the exact release, size and
+        checksum it was read from, and a test fails if the two drift. When a
+        source is added or a page starts using one, the credit goes on that page
+        in the same change.
+      </li>
+      <li>
         <strong>Facts the pages state</strong> are read from code or data, as
         the table below shows; the rule for the docs is in
         <NuxtLink to="/docs/development#docs">Development</NuxtLink>.
@@ -676,6 +686,24 @@ const sources = [
     fact: "Data sources, licences, credit lines, the revision permalink",
     file: "shared/sources.ts",
     readers: "The footer, each entry's citation, Data integrity, the README",
+  },
+  {
+    fact: "Where a stroke order or an accent comes from: the release or commit, its size and checksum",
+    file: "`scripts/build-strokes-reference.mjs`, `scripts/build-pitch-reference.mjs`",
+    readers:
+      "The snapshots' `meta` (the kana snapshot reuses the kanji one), the tests that hold each snapshot to its source",
+  },
+  {
+    fact: "The name of a pitch pattern and how a reading is drawn with its accent",
+    file: "app/utils/pitch.ts",
+    readers:
+      "The word page, the front page, the kana guide, Explore's filters and the pitch builder",
+  },
+  {
+    fact: "The attribute that tells the scene the music is playing",
+    file: "shared/audio.ts",
+    readers:
+      "`useBgm`, the stylesheet (a test keeps the two in step) and Seasons",
   },
   {
     fact: "HTTP routes: the paths",

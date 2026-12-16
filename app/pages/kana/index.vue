@@ -224,14 +224,7 @@
                   />
                   <span
                     class="text-xs font-sans text-stone-600 dark:text-stone-400"
-                    >{{
-                      PITCH_TYPES[
-                        pitchType(
-                          pitchMoraeOf(group.example.word.kana).length,
-                          accent,
-                        )
-                      ].label
-                    }}</span
+                    >{{ pitchLabelOf(group.example.word.kana, accent) }}</span
                   >
                 </div>
               </div>
@@ -241,6 +234,17 @@
 
         <div class="rule-double my-10 sm:my-14" />
       </template>
+
+      <!-- Where the strokes and the accents come from -->
+      <p
+        data-testid="kana-credits"
+        class="mx-auto max-w-2xl space-y-2 text-xs text-stone-600 dark:text-stone-400"
+      >
+        <RichText :text="SOURCES.kanjivg.credit" />
+        <RichText :text="SOURCES.kanjium.credit" />
+      </p>
+
+      <div class="rule-double my-10 sm:my-14" />
 
       <!-- CTA -->
       <section
@@ -306,7 +310,9 @@ import JaText from "../../components/JaText.vue";
 import JumpNav from "../../components/JumpNav.vue";
 import KanaStrokes from "../../components/KanaStrokes.vue";
 import PitchDiagram from "../../components/PitchDiagram.vue";
-import { PITCH_TYPES, pitchMoraeOf, pitchType } from "../../utils/pitch";
+import { pitchLabelOf } from "../../utils/pitch";
+import RichText from "../../components/RichText.vue";
+import { SOURCES } from "~~/shared/sources";
 import {
   KANA_ROWS,
   DAKUTEN_GROUPS,

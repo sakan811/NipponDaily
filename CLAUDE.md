@@ -12,10 +12,11 @@ restate it here or in code comments. Agent roster and pipeline: `.claude/README.
 4. **Server-only boundary.** Nothing under `app/` imports a module listed in `shared/server-only.ts` or `data/words`.
 5. **Facts live in code.** Never type a number, version, count, size or list of names into `app/` or the README. Read it from its owner (`shared/limits.ts`, `stack.ts`, `audio.ts`, `sources.ts`, `endpoints.ts`, `package.json`, `countWord()` in `shared/count.ts`); else generate it into the README with `pnpm docs:sync` (never edit between `<!-- docs:begin … -->` markers); else type it once and add a case to `test/server/docs-claims.test.ts`. Wrap commands and paths in `<code>` (backticks in table strings).
 6. **One implementation (DRY).** Reuse before writing a second copy: `ok`/`notFound`/`parseQuery` (`server/utils/`), `useApiData`, `AppShell`, `scripts/lib/`. A constant the rules turn on lives in its `shared/` module; add a case to `test/server/single-source.test.ts` when you centralize one.
-7. **Keep docs in step.** One owner chapter per topic; update it in the same change (`test/server/docs-sync.test.ts` catches drift). A chapter is `app/pages/docs/<slug>.vue` around `<DocsBook slug="…">`, listed in `shared/docs.ts`.
-8. **Nothing leaves the app.** No export, download, analytics, form, or third-party script, font or embed.
-9. **AI never supplies** a reading, meaning, level, layer, morpheme split or etymology. It may pick words, draft headlines and write code. Hand such a fix to a human.
-10. **Public text never mentions the AI tooling** (agents, skills, commands, `.claude`). README, in-app docs and app copy stay clean (`test/server/docs-private.test.ts`); only `CLAUDE.md` and `.claude/` may name them.
+7. **Cite what you show.** A page that shows a source's data shows its credit line from `shared/sources.ts`, never retyped; add it in the same change.
+8. **Keep docs in step.** One owner chapter per topic; update it in the same change (`test/server/docs-sync.test.ts` catches drift). A chapter is `app/pages/docs/<slug>.vue` around `<DocsBook slug="…">`, listed in `shared/docs.ts`.
+9. **Nothing leaves the app.** No export, download, analytics, form, or third-party script, font or embed.
+10. **AI never supplies** a reading, meaning, level, layer, morpheme split or etymology. It may pick words, draft headlines and write code. Hand such a fix to a human.
+11. **Public text never mentions the AI tooling** (agents, skills, commands, `.claude`). README, in-app docs and app copy stay clean (`test/server/docs-private.test.ts`); only `CLAUDE.md` and `.claude/` may name them.
 
 ## Memory (size every heavy job to the machine you are on)
 

@@ -434,6 +434,17 @@ pnpm dev          # http://localhost:3000</code></pre>
         by arrows, drawn as inline SVG in the season's colours.
       </li>
       <li>
+        <strong>Accuracy.</strong> A change that touches data, a source, a
+        command or a number updates the chapter that owns it and the credit line
+        on every page that shows it, in the same change. The tests that read the
+        docs (<code>docs-sync</code>, <code>docs-claims</code>) fail when a
+        chapter and the code disagree. A fact is never typed twice: it is read
+        from its owner, generated into the README, or typed once and given a
+        test (<NuxtLink to="/docs/architecture#single-sources"
+          >Architecture</NuxtLink
+        >).
+      </li>
+      <li>
         <strong>One owner per topic.</strong> A chapter either owns a topic or
         links to the one that does:
         <NuxtLink to="/docs/core-theme">Core theme</NuxtLink> owns the

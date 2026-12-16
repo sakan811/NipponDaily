@@ -4,7 +4,7 @@ Agent setup for this repo. Not auto-loaded: read it when running reviews or
 chores. Project rules are in `/CLAUDE.md`; every checker and fixer follows
 `agent-protocol.md` (verdict and fix formats, read-only and git rules).
 
-Naming rules: root rule 10.
+Naming rules: root rule 11.
 
 ## Pipeline
 
@@ -34,7 +34,7 @@ crosses them.
 | repo           | root files, `.github/`, `.claude/`, dependencies, secrets | `CLAUDE.md`                  | `check-repo`, `ops-merge`, `ops-deps`                                        |
 | shared, server | facts, API, server-only boundary                          | `shared/CLAUDE.md`           | `check-code`, `check-dry`, `check-security`, `check-perf`                    |
 | app            | pages, components, styles                                 | `CLAUDE.md` (theme, seasons) | `check-ux`, `check-viewport`, `check-visual`, `check-theme`, `check-feature` |
-| docs           | chapters, README, demo GIFs                               | `CLAUDE.md` rules 5, 10      | `check-docs`, `check-docs-security`, `check-docs-quality`, `check-gifs`      |
+| docs           | chapters, README, demo GIFs                               | `CLAUDE.md` rules 5, 11      | `check-docs`, `check-docs-security`, `check-docs-quality`, `check-gifs`      |
 | data           | generated words and references, sources                   | `data/CLAUDE.md`             | `check-data`, `check-bugs`                                                   |
 
 Every `check-*` has a `fix-*` of the same suffix.
