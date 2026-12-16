@@ -8,7 +8,7 @@
         rel="noopener noreferrer"
         class="underline hover:text-primary-600 dark:hover:text-primary-400"
         >{{ part.text }}</a
-      ><code v-else-if="part.code">{{ part.text }}</code
+      ><code v-else-if="part.code"><JaText :text="part.text" /></code
       ><JaText v-else :text="part.text" /></template
   ></span>
 </template>

@@ -24,10 +24,8 @@
                   ><template
                     v-for="(part, i) in endpoint.query.split(/(?=&)/)"
                     :key="i"
-                    ><wbr v-if="i" />{{ part }}</template
-                  ></code
-                ></template
-              >
+                    ><wbr v-if="i" /><JaText :text="part" /></template></code
+              ></template>
             </td>
             <td><RichText :text="endpoint.returns" /></td>
           </tr>
@@ -84,7 +82,7 @@
 
     <h2>Example</h2>
     <p><code>GET /api/daily-word?date=2013-05-04</code>, abridged</p>
-    <pre><code>{{ example }}</code></pre>
+    <pre><code><JaText :text="example" /></code></pre>
   </DocsBook>
 </template>
 
