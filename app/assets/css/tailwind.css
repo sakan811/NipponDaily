@@ -1,5 +1,38 @@
 @import "tailwindcss";
 
+/* Metric-matched fallbacks for the bundled webfonts so font-display: swap
+   does not shift line wraps or line-box heights on initial load. */
+@font-face {
+  font-family: "Outfit Fallback";
+  src:
+    local("Arial"), local("Helvetica Neue"), local("Liberation Sans"),
+    local("DejaVu Sans");
+  size-adjust: 98.4%;
+  ascent-override: 96%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Zen Old Mincho Fallback";
+  src:
+    local("Georgia"), local("Times New Roman"), local("Liberation Serif"),
+    local("DejaVu Serif");
+  size-adjust: 98.2%;
+  ascent-override: 96%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Noto Serif JP Fallback";
+  src:
+    local("Georgia"), local("Times New Roman"), local("Liberation Serif"),
+    local("DejaVu Serif");
+  size-adjust: 109.1%;
+  ascent-override: 94%;
+  descent-override: 27%;
+  line-gap-override: 0%;
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* A touch screen: where a finger, not a pointer, hits the target. */
@@ -164,10 +197,13 @@
   /* Outfit has no kana or kanji: the system's Japanese sans comes next, and
      the bundled Noto Serif JP last, so a machine with none never shows boxes. */
   --font-sans:
-    "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Hiragino Sans", "Yu Gothic", "Noto Sans JP", "Noto Serif JP", sans-serif;
-  --font-serif: "Zen Old Mincho", "Noto Serif JP", serif;
-  --font-body-serif: "Noto Serif JP", "Zen Old Mincho", Georgia, serif;
+    "Outfit", "Outfit Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Hiragino Sans", "Yu Gothic", "Noto Sans JP", "Noto Serif JP",
+    sans-serif;
+  --font-serif:
+    "Zen Old Mincho", "Zen Old Mincho Fallback", "Noto Serif JP", serif;
+  --font-body-serif:
+    "Noto Serif JP", "Noto Serif JP Fallback", "Zen Old Mincho", Georgia, serif;
 
   /* Classic Soft Sakura day theme values */
   --primary-50: #fff5f6;
