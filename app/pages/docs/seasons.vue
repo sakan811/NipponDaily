@@ -115,7 +115,10 @@
       crossfade. When the season changes mid-song the old track keeps playing
       until the new one has loaded, then the two crossfade over
       {{ BGM_CROSSFADE_MS / 1000 }} seconds. The music pauses while the tab is
-      hidden.
+      hidden. To make the switch easy to find, the music button gives off a
+      slow, quiet ring a few times while the music is off and the panel has not
+      been opened this visit, and the switch reads "Play … music"; the ring
+      never starts sound and is off for reduced motion.
     </p>
 
     <p>
