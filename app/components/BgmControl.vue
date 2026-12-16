@@ -6,6 +6,7 @@
       :class="[
         'bgm-button-trigger tap-target max-[359px]:px-2',
         invite && 'bgm-invite',
+        enabled && 'bgm-playing',
       ]"
       :aria-label="`${seasonLabel} music`"
       aria-haspopup="true"

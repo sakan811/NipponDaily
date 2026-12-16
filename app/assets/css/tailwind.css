@@ -1418,6 +1418,43 @@
   }
 }
 
+/* While the music plays, the scene answers it: every particle takes a soft
+   glow in the season's colour and the emoji ones swell and settle, and the
+   corner accent glows brighter. It is the reward for switching the music on,
+   so it stays gentle: no overlay over the text, nothing that moves faster. The
+   attribute is set by useBgm (BGM_ROOT_ATTRIBUTE in shared/audio.ts). */
+@keyframes seasonal-music-swell {
+  0%,
+  100% {
+    scale: 1;
+  }
+  50% {
+    scale: 1.22;
+  }
+}
+
+[data-music="on"] .seasonal-effects .seasonal-particle {
+  filter: blur(var(--seasonal-blur, 0px))
+    drop-shadow(0 0 6px color-mix(in srgb, var(--primary-400) 75%, transparent));
+}
+
+[data-music="on"] .seasonal-effects .seasonal-particle::before {
+  display: inline-block;
+  animation: seasonal-music-swell 3.2s ease-in-out infinite;
+}
+
+[data-music="on"] .seasonal-effects .seasonal-corner-glyph {
+  filter: drop-shadow(
+    0 0 40px color-mix(in srgb, var(--primary-400) 80%, transparent)
+  );
+}
+
+/* The music button shows it is playing: a steady glow, no motion. */
+.bgm-playing {
+  box-shadow: 0 0 10px 1px
+    color-mix(in srgb, var(--color-primary-500) 45%, transparent);
+}
+
 /* Falling particles and the corner glyph are a decorative flourish, not
    content — respect users who've asked for less motion instead of forcing
    it on them. */
