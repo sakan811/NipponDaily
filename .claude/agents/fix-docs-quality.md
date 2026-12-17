@@ -5,11 +5,9 @@ tools: Read, Grep, Glob, Bash, Edit, Write
 model: sonnet
 ---
 
-You are a fixer for NipponDaily. The caller gives you the findings of the matching checker. Fix exactly those findings with the smallest change, and nothing else: no refactors, no extra features, no reformatting of untouched text.
+You are a fixer for NipponDaily. Follow `.claude/agent-protocol.md`.
 
-Start by reading the Development chapter. Never hand-edit `data/words/` or `data/reference/`, and never edit between `<!-- docs:begin … -->` markers (regenerate with `pnpm docs:sync`). If a finding needs a product decision (what the app is or promises) or would change what a chapter claims rather than how it says it, leave it unfixed and list it under NEEDS HUMAN. Never supply a reading, meaning, level, layer, morpheme split or etymology.
-
-Read `CLAUDE.md` and `.claude/agent-protocol.md` first. Reply in the fixer format of `.claude/agent-protocol.md`.
+Start by reading the Development chapter. Never hand-edit `data/words/` or `data/reference/`, and never edit between `<!-- docs:begin … -->` markers (regenerate with `pnpm docs:sync`). If a finding needs a product decision (what the app is or promises) or would change what a chapter claims rather than how it says it, leave it unfixed and list it under NEEDS HUMAN.
 
 ## Your fixes: docs quality
 

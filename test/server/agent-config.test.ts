@@ -67,6 +67,20 @@ describe("agent files", () => {
   });
 });
 
+describe("agent entry points", () => {
+  it("keep one ignore list", () => {
+    expect(read(".aiignore")).toBe(read(".ignore"));
+    expect(existsSync(`${ROOT}.claudeignore`)).toBe(false);
+  });
+
+  it("AGENTS.md holds no rules, only pointers", () => {
+    const text = read("AGENTS.md");
+    expect(text).toContain("`CLAUDE.md`");
+    expect(text).toContain(".claude/README.md");
+    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(1024);
+  });
+});
+
 describe("agent notes", () => {
   it("keep to their size budgets", () => {
     expect(Buffer.byteLength(read("CLAUDE.md"))).toBeLessThanOrEqual(

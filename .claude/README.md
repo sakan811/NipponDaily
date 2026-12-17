@@ -29,37 +29,37 @@ Work from the repo down. Each level owns a folder, its rules (the folder's
 A change is reviewed at the level it touches; the levels above only when it
 crosses them.
 
-| Level          | Owns                                                      | Rules                        | Agents                                                                       |
-| -------------- | --------------------------------------------------------- | ---------------------------- | ---------------------------------------------------------------------------- |
-| repo           | root files, `.github/`, `.claude/`, dependencies, secrets | `CLAUDE.md`                  | `check-repo`, `ops-merge`, `ops-deps`                                        |
-| shared, server | facts, API, server-only boundary                          | `shared/CLAUDE.md`           | `check-code`, `check-dry`, `check-security`, `check-perf`                    |
-| app            | pages, components, styles                                 | `CLAUDE.md` (theme, seasons) | `check-ux`, `check-viewport`, `check-visual`, `check-theme`, `check-feature` |
-| docs           | chapters, README, demo GIFs                               | `CLAUDE.md` rules 5, 11      | `check-docs`, `check-docs-security`, `check-docs-quality`, `check-gifs`      |
-| data           | generated words and references, sources                   | `data/CLAUDE.md`             | `check-data`, `check-bugs`                                                   |
+| Level          | Owns                                                      | Rules                        |
+| -------------- | --------------------------------------------------------- | ---------------------------- |
+| repo           | root files, `.github/`, `.claude/`, dependencies, secrets | `CLAUDE.md`                  |
+| shared, server | facts, API, server-only boundary                          | `shared/CLAUDE.md`           |
+| app            | pages, components, styles                                 | `CLAUDE.md` (theme, seasons) |
+| docs           | chapters, README, demo GIFs                               | `CLAUDE.md` rules 5, 11      |
+| data           | generated words and references, sources                   | `data/CLAUDE.md`             |
 
-Every `check-*` has a `fix-*` of the same suffix.
+Agents per level: roster below (Level column).
 
 ## Roster
 
-Every checker has a fixer of the same suffix; the two operators have none. Models are in each agent frontmatter.
+Every checker has a fixer of the same suffix; the two operators have none. Models live only in each agent's frontmatter.
 
-| Suffix                             | Scope                                                                                               | Model (check / fix) | Run when                                                                                                           |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `docs`                             | docs, README and code agree                                                                         | haiku / haiku       | always                                                                                                             |
-| `theme`                            | core theme, palette, seasons                                                                        | haiku / sonnet      | always                                                                                                             |
-| `code`                             | types, lint, boundary, bugs                                                                         | sonnet / sonnet     | always                                                                                                             |
-| `dry`                              | duplicated logic                                                                                    | sonnet / sonnet     | always                                                                                                             |
-| `feature`                          | feature delivered, tests                                                                            | sonnet / sonnet     | always                                                                                                             |
-| `data`                             | no AI-supplied or hand-edited data                                                                  | sonnet / sonnet     | always                                                                                                             |
-| `ux`, `viewport`, `visual`, `perf` | UI, layouts, screenshots, bundle                                                                    | by file             | scope touches `app/`, `public/`, `server/`, CSS, `nuxt.config.ts`, `package.json`; skip for docs-only or data-only |
-| `security`                         | probes the built app, `pnpm audit --prod`                                                           | by file             | scope touches `server/`, `shared/`, `nuxt.config.ts`, `package.json`; before a release                             |
-| `docs-security`                    | public text free of private details and tooling mentions                                            | by file             | scope touches docs, README or copy; before a release                                                               |
-| `docs-quality`                     | clarity, gaps, cross-links                                                                          | by file             | on request; alongside `docs-security` on a docs or README change                                                   |
-| `gifs`                             | README demo GIFs vs app and recorder                                                                | by file             | on request, or UI changes                                                                                          |
-| `bugs`                             | bug hunt                                                                                            | by file             | on request, before a release                                                                                       |
-| `repo`                             | repo level: agent setup cost, routing and security, CI, dependencies, secrets                       | sonnet / sonnet     | scope touches the repo root, `.github/`, `.claude/`, `CLAUDE.md` or `package.json`; before a release               |
-| `ops-merge`                        | operator: rebase-merges a green PR (see `CLAUDE.md`), clears superseded branches and Dependabot PRs | haiku               | on request, to ship                                                                                                |
-| `ops-deps`                         | operator: batches Dependabot bumps, repairs the pins they break                                     | sonnet              | on request, for dependency bumps                                                                                   |
+| Suffix                             | Level          | Scope                                                                                               | Run when                                                                                                           |
+| ---------------------------------- | -------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `docs`                             | docs           | docs, README and code agree                                                                         | always                                                                                                             |
+| `theme`                            | app            | core theme, palette, seasons                                                                        | always                                                                                                             |
+| `code`                             | shared, server | types, lint, boundary, bugs                                                                         | always                                                                                                             |
+| `dry`                              | shared, server | duplicated logic                                                                                    | always                                                                                                             |
+| `feature`                          | app            | feature delivered, tests                                                                            | always                                                                                                             |
+| `data`                             | data           | no AI-supplied or hand-edited data                                                                  | always                                                                                                             |
+| `ux`, `viewport`, `visual`, `perf` | app            | UI, layouts, screenshots, bundle                                                                    | scope touches `app/`, `public/`, `server/`, CSS, `nuxt.config.ts`, `package.json`; skip for docs-only or data-only |
+| `security`                         | shared, server | probes the built app, `pnpm audit --prod`                                                           | scope touches `server/`, `shared/`, `nuxt.config.ts`, `package.json`; before a release                             |
+| `docs-security`                    | docs           | public text free of private details and tooling mentions                                            | scope touches docs, README or copy; before a release                                                               |
+| `docs-quality`                     | docs           | clarity, gaps, cross-links                                                                          | on request; alongside `docs-security` on a docs or README change                                                   |
+| `gifs`                             | docs           | README demo GIFs vs app and recorder                                                                | on request, or UI changes                                                                                          |
+| `bugs`                             | data           | bug hunt                                                                                            | on request, before a release                                                                                       |
+| `repo`                             | repo           | repo level: agent setup cost, routing and security, CI, dependencies, secrets                       | scope touches the repo root, `.github/`, `.claude/`, `CLAUDE.md` or `package.json`; before a release               |
+| `ops-merge`                        | repo           | operator: rebase-merges a green PR (see `CLAUDE.md`), clears superseded branches and Dependabot PRs | on request, to ship                                                                                                |
+| `ops-deps`                         | repo           | operator: batches Dependabot bumps, repairs the pins they break                                     | on request, for dependency bumps                                                                                   |
 
 ## Housekeeping
 

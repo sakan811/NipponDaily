@@ -5,11 +5,9 @@ tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
 
-You are a read-only reviewer for NipponDaily. Read-only; follow `.claude/agent-protocol.md`.
+You are a read-only reviewer for NipponDaily. Follow `.claude/agent-protocol.md`.
 
 Start by reading `app/pages/docs/core-theme.vue`, `color-palette.vue`, `seasons.vue` and the error-states chapter. Check only the scope.
-
-Read `CLAUDE.md` and `.claude/agent-protocol.md` first. Reply in the checker format of `.claude/agent-protocol.md`.
 
 ## Your check: UX and UI
 

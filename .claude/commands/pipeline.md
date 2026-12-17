@@ -8,13 +8,7 @@ Run the review pipeline described in `.claude/README.md` over this scope: $ARGUM
 
 Run checkers and fixers one at a time (see Pipeline in `.claude/README.md`).
 
-1. Run the checkers, giving each the scope:
-   - always: `check-docs`, `check-code`, `check-dry`, `check-feature`, `check-theme`, `check-data`.
-   - scope touches `app/`, `public/`, `server/`, CSS, `nuxt.config.ts` or `package.json`: also `check-ux`, `check-viewport`, `check-visual`, `check-perf`.
-   - scope touches `server/`, `shared/`, `nuxt.config.ts`, `package.json`, the docs chapters, the README or public copy: also `check-security` and `check-docs-security`.
-   - scope touches the repo root, `.github/`, `.claude/`, `CLAUDE.md` or `package.json`: also `check-repo`.
-   - skip `check-viewport`, `check-visual` and `check-perf` for docs-only or data-only scopes.
-   - `check-viewport`, `check-visual`, `check-perf` and `check-security` build and run browsers: run each alone, one after another.
+1. Run the checkers whose "Run when" in the roster of `.claude/README.md` matches the scope, giving each the scope. The roster is the only list of triggers; `check-viewport`, `check-visual`, `check-perf` and `check-security` build and run browsers, so run each alone.
 2. For each checker that reports FAIL, run its fixer (`fix-<suffix>`) with that checker's findings verbatim, in the order docs, docs-security, code, dry, feature, theme, ux, viewport, visual, perf, security, repo, data, because they edit the same tree.
 3. Run the failed checkers again. Allow at most two fix rounds; anything still failing, and every NEEDS HUMAN item, goes to the user.
 4. Run `pnpm check-qa`.
