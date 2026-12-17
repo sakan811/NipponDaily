@@ -254,13 +254,21 @@ describe("figures typed in a chapter that code could not generate", () => {
     ).toBe(countWord(n));
   });
 
-  it("the principles are as many as Core theme says", () => {
+  it("the principles are grouped as Core theme lists them", () => {
     const page = read(`${DOCS_DIR}/core-theme.vue`);
-    const list = page.slice(page.indexOf("<h2>Principles</h2>"));
-    const items = list.slice(0, list.indexOf("</ol>")).match(/<li>/g)!.length;
-    expect(prose(page)).toMatch(
-      new RegExp(`checked against these ${countWord(items)}\\.`),
-    );
+    const block = page.slice(page.indexOf('data-testid="principles"'));
+    const groups = [...block.matchAll(/<h3>([^<]+)<\/h3>/g)].map((m) => m[1]);
+    expect(groups).toEqual([
+      "Features",
+      "Visual",
+      "Device compatibility",
+      "Data",
+      "Accuracy of the data",
+      "Citation of the data",
+      "Privacy",
+    ]);
+    for (const part of block.split("<h3>").slice(1))
+      expect(part, part.slice(0, 30)).toContain("<li>");
   });
 
   it("no kanji in the reference ranks beyond the range the kanji page states", () => {

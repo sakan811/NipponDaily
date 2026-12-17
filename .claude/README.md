@@ -34,7 +34,7 @@ crosses them.
 | repo           | root files, `.github/`, `.claude/`, dependencies, secrets | `CLAUDE.md`                  |
 | shared, server | facts, API, server-only boundary                          | `shared/CLAUDE.md`           |
 | app            | pages, components, styles                                 | `CLAUDE.md` (theme, seasons) |
-| docs           | chapters, README, demo GIFs                               | `CLAUDE.md` rules 5, 11      |
+| docs           | chapters, README, demo GIFs                               | `CLAUDE.md` rules 4, 11      |
 | data           | generated words and references, sources                   | `data/CLAUDE.md`             |
 
 Agents per level: roster below (Level column).
