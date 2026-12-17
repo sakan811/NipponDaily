@@ -2,6 +2,9 @@ import { computed, effectScope, ref, watch } from "vue";
 import type { SeasonId } from "~~/types/index";
 import {
   BGM_CROSSFADE_MS as CROSSFADE_MS,
+  BGM_LEVEL_HZ,
+  BGM_LEVEL_PROPERTY,
+  BGM_LIVE_ATTRIBUTE,
   BGM_ROOT_ATTRIBUTE,
 } from "~~/shared/audio";
 import { STORAGE_KEYS } from "~~/shared/storage-keys";
@@ -61,6 +64,9 @@ const tabHidden = ref(false);
 let audio: HTMLAudioElement | null = null;
 let ctx: AudioContext | null = null;
 let gain: GainNode | null = null;
+/** Listens to the mix before the volume, so the scene follows the track and
+ *  not where the slider sits. */
+let analyser: AnalyserNode | null = null;
 /** Every voice still sounding: the current one, plus any fading out. */
 const voices = new Set<Voice>();
 /** The voice the reader should be hearing (the others are on their way out). */
@@ -122,6 +128,15 @@ function ensureContext(): AudioContext | null {
   } catch {
     ctx = null;
     gain = null;
+    return ctx;
+  }
+  try {
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 256;
+    analyser.smoothingTimeConstant = 0.6;
+  } catch {
+    // No analyser: the music plays, and the scene keeps its steady glow.
+    analyser = null;
   }
   return ctx;
 }
@@ -206,6 +221,7 @@ function startVoice(src: string, buf: AudioBuffer): void {
   voiceGain.gain.value = 0;
   node.connect(voiceGain);
   voiceGain.connect(gain);
+  if (analyser) voiceGain.connect(analyser);
   // Resume where this track last stopped (the start of the sound at first).
   const saved = resumeAt.get(src);
   const from =
@@ -295,6 +311,51 @@ function stop(): void {
   }, FADE_MS + 100);
 }
 
+/** The low end of the spectrum, where a track's beat and body sit. */
+const LEVEL_BINS = 8;
+let levelTimer: ReturnType<typeof setInterval> | undefined;
+
+/**
+ * Reads the track's loudness a few times a second, smooths it (it rises
+ * quickly and falls slowly, so nothing flickers), centres it on the
+ * track's own running average and writes it to `BGM_LEVEL_PROPERTY` on `<html>`.
+ * Skipped without Web Audio or for reduced motion; the scene then keeps its
+ * steady glow.
+ */
+function followLevel(on: boolean): void {
+  const root = document.documentElement;
+  clearInterval(levelTimer);
+  levelTimer = undefined;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!on || !analyser || reduced) {
+    root.style.removeProperty(BGM_LEVEL_PROPERTY);
+    root.removeAttribute(BGM_LIVE_ATTRIBUTE);
+    return;
+  }
+  const bins = new Uint8Array(analyser.frequencyBinCount);
+  let mean = -1;
+  let spread = 0.02;
+  let level = 0.5;
+  root.setAttribute(BGM_LIVE_ATTRIBUTE, "");
+  levelTimer = setInterval(() => {
+    if (!analyser) return;
+    analyser.getByteFrequencyData(bins);
+    let sum = 0;
+    for (let i = 0; i < LEVEL_BINS; i++) sum += bins[i]!;
+    const energy = sum / (LEVEL_BINS * 255);
+    if (mean < 0) mean = energy;
+    mean += (energy - mean) * 0.03;
+    spread += (Math.abs(energy - mean) - spread) * 0.03;
+    const z = (energy - mean) / Math.max(spread, 0.01);
+    const target = Math.min(1, Math.max(0, 0.5 + 0.3 * z));
+    level += (target - level) * (target > level ? 0.4 : 0.12);
+    root.style.setProperty(
+      BGM_LEVEL_PROPERTY,
+      (Math.round(level * 50) / 50).toString(),
+    );
+  }, 1000 / BGM_LEVEL_HZ);
+}
+
 /**
  * Per-season background music: an on/off switch and a volume level. Music
  * plays the active season's track and starts only when the reader switches it
@@ -333,13 +394,15 @@ export function useBgm() {
         { flush: "post" },
       );
       // The scene answers the music: its falling petals and corner accent glow
-      // while it plays (CSS keys off this attribute, so no JS runs per frame).
+      // while it plays (CSS keys off this attribute and the level property).
       watch(
         [enabled, tabHidden],
         ([on, hidden]) => {
           const root = document.documentElement;
-          if (on && !hidden) root.setAttribute(BGM_ROOT_ATTRIBUTE, "on");
+          const live = on && !hidden;
+          if (live) root.setAttribute(BGM_ROOT_ATTRIBUTE, "on");
           else root.removeAttribute(BGM_ROOT_ATTRIBUTE);
+          followLevel(live);
         },
         { flush: "post", immediate: true },
       );

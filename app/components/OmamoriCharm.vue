@@ -4,12 +4,11 @@
     :class="[`omamori--${size}`, { 'omamori--idle': idle }]"
     :style="index !== undefined ? { '--charm-i': index } : undefined"
     @mouseenter="swing"
-    @focusin="swing"
   >
     <div
       class="omamori__swing"
       :class="{ 'is-swinging': swinging }"
-      @animationend.self="swinging = false"
+      @animationend.self="settle"
     >
       <!-- Hanging loop + agemaki knot, drawn in the season's cord colour -->
       <svg class="omamori__cord" viewBox="0 0 24 30" aria-hidden="true">
@@ -44,13 +43,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { useCharmSwing } from "../composables/useCharmSwing";
 
 // An omamori (御守) — specifically the 学業成就 (gakugyō-jōju) academic-success
 // charm students carry into exams. The brocade, cord colour and weave pattern
 // all come from the season's --charm-* tokens (see "Education charms" in
 // tailwind.css), so the charm re-dresses itself with the rest of the theme.
-withDefaults(
+const props = withDefaults(
   defineProps<{
     /** Faint embroidered kanji in the charm's corner, e.g. 学 or 守. */
     mark?: string;
@@ -59,16 +58,14 @@ withDefaults(
     index?: number;
     /** Sway continuously (for a lone, featured charm) instead of on hover. */
     idle?: boolean;
+    /** Never swing: for a charm that holds controls the reader is using. */
+    still?: boolean;
   }>(),
-  { mark: undefined, size: "md", index: undefined, idle: false },
+  { mark: undefined, size: "md", index: undefined, idle: false, still: false },
 );
 
-// Hover/focus plays one damped swing; the class is dropped on animationend
-// so the next hover can replay it (and leaving mid-swing doesn't snap).
-const swinging = ref(false);
-function swing(): void {
-  swinging.value = true;
-}
+// Hovering plays one damped swing (see useCharmSwing for when it does not).
+const { swinging, swing, settle } = useCharmSwing(() => props.still);
 
 defineOptions({ name: "OmamoriCharm" });
 </script>

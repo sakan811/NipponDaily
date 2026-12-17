@@ -261,6 +261,48 @@ export const flows = {
     await shot("music-menu");
   },
 
+  "docs: the page text clears the printed frame on a phone": async ({
+    page,
+    open,
+    shot,
+  }) => {
+    await open("/docs/core-theme");
+    await visible(page.locator(".book-prose"), "the chapter text");
+    const gap = await page.evaluate(() => {
+      const frame = getComputedStyle(
+        document.querySelector(".book-page"),
+        "::after",
+      );
+      const page = document.querySelector(".book-page");
+      const text = document.querySelector(".book-prose p");
+      const left =
+        text.getBoundingClientRect().left - page.getBoundingClientRect().left;
+      return left - parseFloat(frame.left);
+    });
+    check(
+      gap >= 8,
+      `the text starts ${gap}px from the frame line, not clear of it`,
+    );
+    await shot("docs-frame");
+  },
+
+  "kana: a charm holding the stroke order stays still": async ({
+    page,
+    open,
+    shot,
+  }) => {
+    await open("/kana");
+    const summary = page
+      .locator("[data-testid^=kana-strokes-] summary")
+      .first();
+    await visible(summary, "a stroke-order control");
+    await summary.hover();
+    await summary.click();
+    const swinging = await page.locator(".omamori__swing.is-swinging").count();
+    check(swinging === 0, "a charm swung while its stroke order was opened");
+    await shot("kana-strokes");
+  },
+
   "word page: the headword and its sections": async ({ page, open, shot }) => {
     await open("/words/2009-10-27");
     await visible(page.getByTestId("word-term"), "the headword");
@@ -490,6 +532,7 @@ export const FLOW_SIZES = {
   "errors: a failed API shows an error state with retry": ["desktop"],
   "errors: a future day and an unknown page are 404s": ["desktop"],
   "music: off at load, menu opens, volume reachable": ["desktop"],
+  "docs: the page text clears the printed frame on a phone": ["phone"],
   "kanji: 海 is found by typing, and Esc brings the index back": ["phone"],
 };
 export const sizesOf = (name) => FLOW_SIZES[name] ?? ["desktop", "phone"];

@@ -172,7 +172,9 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <code>BgmControl</code>, <code>SeasonalEffects</code>,
         <code>TrendingFallback</code> (the generic fetch-error card),
         <code>OmamoriCharm</code> and <code>EmaPlaque</code> (the charms of
-        <code>/kana</code>), the book's own parts (<code>DocsContents</code>,
+        <code>/kana</code>, which swing through <code>useCharmSwing</code>: on a
+        mouse arriving, never on focus or touch, never for a charm that holds
+        controls), the book's own parts (<code>DocsContents</code>,
         <code>CatalogueRange</code>, <code>RichText</code> for the light markup
         in tables, <code>ColorSwatchBadge</code> and
         <code>ErrorStateHeading</code>), and small local
@@ -661,7 +663,7 @@ const sharedModules = [
   },
   {
     file: "audio.ts",
-    role: "The music's loudness and crossfade: `BGM_LOUDNESS_LUFS`, `BGM_CROSSFADE_MS`.",
+    role: "The music's loudness and crossfade (`BGM_LOUDNESS_LUFS`, `BGM_CROSSFADE_MS`) and how the scene follows it (`BGM_LEVEL_PROPERTY`, `BGM_LEVEL_HZ`).",
   },
   {
     file: "limits.ts",
@@ -700,7 +702,7 @@ const sources = [
       "The word page, the front page, the kana guide, Explore's filters and the pitch builder",
   },
   {
-    fact: "The attribute that tells the scene the music is playing",
+    fact: "The attributes and the level property that tell the scene the music is playing and how loud",
     file: "shared/audio.ts",
     readers:
       "`useBgm`, the stylesheet (a test keeps the two in step) and Seasons",

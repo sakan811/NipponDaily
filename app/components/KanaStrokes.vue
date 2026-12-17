@@ -5,7 +5,7 @@
     @toggle="onToggle"
   >
     <summary
-      class="cursor-pointer touch:py-2 text-xs text-stone-600 dark:text-stone-400 hover:text-primary-600 dark:hover:text-primary-400"
+      class="cursor-pointer touch:py-3.5 text-xs text-stone-600 dark:text-stone-400 hover:text-primary-600 dark:hover:text-primary-400"
     >
       Stroke order of <span lang="ja" class="font-serif">{{ kana }}</span>
     </summary>
