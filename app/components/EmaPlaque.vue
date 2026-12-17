@@ -4,12 +4,11 @@
     :class="{ 'ema--shake': shake }"
     :style="index !== undefined ? { '--charm-i': index } : undefined"
     @mouseenter="swing"
-    @focusin="swing"
   >
     <div
       class="ema__swing"
       :class="{ 'is-swinging': swinging }"
-      @animationend.self="swinging = false"
+      @animationend.self="settle"
     >
       <!-- Cord from the shrine rail down to the plaque's hanging hole -->
       <svg class="ema__cord" viewBox="0 0 40 22" aria-hidden="true">
@@ -33,25 +32,24 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { useCharmSwing } from "../composables/useCharmSwing";
 
 // An ema (絵馬) — the wooden prayer plaque students hang at Tenmangu shrines
 // (dedicated to Tenjin, the kami of learning) asking to pass their exams.
 // Roof paint, cord and grain follow the season's --ema-*/--charm-* tokens.
-withDefaults(
+const props = withDefaults(
   defineProps<{
     /** Stagger slot for the hang-in entrance animation. */
     index?: number;
     /** Rattle on its cord. */
     shake?: boolean;
+    /** Never swing: for a plaque that holds controls the reader is using. */
+    still?: boolean;
   }>(),
-  { index: undefined, shake: false },
+  { index: undefined, shake: false, still: false },
 );
 
-const swinging = ref(false);
-function swing(): void {
-  swinging.value = true;
-}
+const { swinging, swing, settle } = useCharmSwing(() => props.still);
 
 defineOptions({ name: "EmaPlaque" });
 </script>

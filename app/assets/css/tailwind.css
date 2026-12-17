@@ -1418,11 +1418,14 @@
   }
 }
 
-/* While the music plays, the scene answers it: every particle takes a soft
-   glow in the season's colour and the emoji ones swell and settle, and the
-   corner accent glows brighter. It is the reward for switching the music on,
-   so it stays gentle: no overlay over the text, nothing that moves faster. The
-   attribute is set by useBgm (BGM_ROOT_ATTRIBUTE in shared/audio.ts). */
+/* While the music plays, the scene breathes with it: useBgm writes how loud
+   the track is right now (0..1, smoothed) to --music-level, and every particle
+   takes a glow in the season's colour that widens and swells with it, the
+   corner accent glows brighter on the louder passages and the music button
+   pulses with them. It stays gentle: no overlay over the text, nothing faster
+   than the smoothing allows, and no flashing. Without Web Audio (no
+   data-music-live) the particles keep a slow steady swell instead. The
+   attributes and the property are BGM_* in shared/audio.ts. */
 @keyframes seasonal-music-swell {
   0%,
   100% {
@@ -1434,24 +1437,45 @@
 }
 
 [data-music="on"] .seasonal-effects .seasonal-particle {
+  --lv: var(--music-level, 0.4);
   filter: blur(var(--seasonal-blur, 0px))
-    drop-shadow(0 0 6px color-mix(in srgb, var(--primary-400) 75%, transparent));
+    drop-shadow(
+      0 0 calc(4px + 9px * var(--lv))
+        color-mix(
+          in srgb,
+          var(--primary-400) calc(45% + 40% * var(--lv)),
+          transparent
+        )
+    );
 }
 
 [data-music="on"] .seasonal-effects .seasonal-particle::before {
   display: inline-block;
+}
+
+[data-music="on"][data-music-live]
+  .seasonal-effects
+  .seasonal-particle::before {
+  scale: calc(1 + 0.22 * var(--music-level, 0));
+  transition: scale 0.25s ease-out;
+}
+
+[data-music="on"]:not([data-music-live])
+  .seasonal-effects
+  .seasonal-particle::before {
   animation: seasonal-music-swell 3.2s ease-in-out infinite;
 }
 
 [data-music="on"] .seasonal-effects .seasonal-corner-glyph {
   filter: drop-shadow(
-    0 0 40px color-mix(in srgb, var(--primary-400) 80%, transparent)
+    0 0 calc(30px + 24px * var(--music-level, 0.4))
+      color-mix(in srgb, var(--primary-400) 80%, transparent)
   );
 }
 
-/* The music button shows it is playing: a steady glow, no motion. */
+/* The music button shows it is playing: a glow that follows the music. */
 .bgm-playing {
-  box-shadow: 0 0 10px 1px
+  box-shadow: 0 0 calc(6px + 8px * var(--music-level, 0.4)) 1px
     color-mix(in srgb, var(--color-primary-500) 45%, transparent);
 }
 

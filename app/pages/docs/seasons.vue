@@ -120,12 +120,18 @@
       been opened this visit, and the switch reads "Play … music"; the ring
       never starts sound and is off for reduced motion. While the music plays,
       <code>useBgm</code> sets <code>{{ BGM_ROOT_ATTRIBUTE }}="on"</code> on
-      <code>&lt;html&gt;</code> and the scene answers it in CSS: every drifting
-      particle takes a soft glow in the season's colour, the emoji ones swell
-      and settle, the corner accent glows brighter and the music button keeps a
-      steady glow. It is a gentle reward for switching the music on, adds
-      nothing over the text and goes with the rest of the scene for reduced
-      motion.
+      <code>&lt;html&gt;</code> and the scene answers it in CSS. A few times a
+      second ({{ BGM_LEVEL_HZ }}) it also reads how loud the track is, smooths
+      it (quick to rise, slow to fall) and writes it, 0 to 1, to
+      <code>{{ BGM_LEVEL_PROPERTY }}</code
+      >, so the scene breathes with the music: every drifting particle takes a
+      glow in the season's colour that widens and swells on the louder passages,
+      the corner accent glows brighter and the music button pulses with them. It
+      follows the track, not the volume slider. Without Web Audio the particles
+      keep a slow steady swell (<code>{{ BGM_LIVE_ATTRIBUTE }}</code> is then
+      absent). It is a gentle reward for switching the music on, adds nothing
+      over the text, never flashes, and for reduced motion the level is not read
+      and the scene stays still.
     </p>
 
     <p>
@@ -148,6 +154,9 @@ import {
 import {
   BGM_CROSSFADE_MS,
   BGM_LOUDNESS_LUFS,
+  BGM_LEVEL_HZ,
+  BGM_LEVEL_PROPERTY,
+  BGM_LIVE_ATTRIBUTE,
   BGM_ROOT_ATTRIBUTE,
 } from "~~/shared/audio";
 import { countWord } from "~~/shared/count";

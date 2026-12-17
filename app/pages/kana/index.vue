@@ -132,6 +132,7 @@
               :key="entry.romaji"
               :index="entryIndex"
               mark="学"
+              still
               class="below-header min-w-0 max-lg:last:odd:col-span-2 max-sm:[--face-pad:0.9rem_0.55rem_0.8rem]!"
             >
               <div class="space-y-2">

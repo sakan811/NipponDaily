@@ -34,13 +34,25 @@ describe("OmamoriCharm", () => {
   });
 });
 
+describe("a still OmamoriCharm", () => {
+  it("does not swing on hover", async () => {
+    const wrapper = mount(OmamoriCharm, { props: { still: true } });
+    await wrapper.trigger("mouseenter");
+    expect(wrapper.find(".omamori__swing").classes()).not.toContain(
+      "is-swinging",
+    );
+  });
+});
+
 describe("EmaPlaque", () => {
-  it("swings on focus and settles after the animation ends", async () => {
+  it("swings on hover, never on focus, and settles after the animation ends", async () => {
     const wrapper = mount(EmaPlaque, { props: { shake: true } });
     const swing = wrapper.find(".ema__swing");
 
     expect(wrapper.classes()).toContain("ema--shake");
     await wrapper.trigger("focusin");
+    expect(swing.classes()).not.toContain("is-swinging");
+    await wrapper.trigger("mouseenter");
     expect(swing.classes()).toContain("is-swinging");
 
     await swing.trigger("animationend");

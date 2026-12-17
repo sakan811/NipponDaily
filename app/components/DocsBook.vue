@@ -131,9 +131,21 @@ usePageSeo({
 .book-page {
   --paper: var(--canvas);
   --paper-edge: var(--color-stone-200);
+  /* The printed frame (::after) and the text both start from these insets, so
+     the text always clears the frame's left line, even on a phone. */
+  --frame-left: 1.4rem;
+  --frame-right: 0.7rem;
   position: relative;
   min-width: 0;
   padding: 2.25rem clamp(1.25rem, 5vw, 4.25rem) 1.75rem;
+  padding-left: max(
+    calc(var(--frame-left) + 0.9rem),
+    clamp(1.25rem, 5vw, 4.25rem)
+  );
+  padding-right: max(
+    calc(var(--frame-right) + 0.9rem),
+    clamp(1.25rem, 5vw, 4.25rem)
+  );
   color: var(--color-stone-800);
   background-color: var(--paper);
   background-image:
@@ -151,7 +163,7 @@ usePageSeo({
 .book-page::after {
   content: "";
   position: absolute;
-  inset: 0.7rem 0.7rem 0.7rem 1.4rem;
+  inset: 0.7rem var(--frame-right) 0.7rem var(--frame-left);
   border: 1px solid color-mix(in srgb, var(--primary-500) 16%, transparent);
   border-radius: 2px 0.5rem 0.5rem 2px;
   pointer-events: none;
