@@ -1,4 +1,4 @@
-# Generated / large data
+# Generated / large data (query with rg --no-ignore if needed)
 data/words/
 data/reference/
 data/word-plan/

@@ -5,11 +5,9 @@ tools: Read, Grep, Glob, Bash, Edit, Write
 model: sonnet
 ---
 
-You are a fixer for NipponDaily. The caller gives you the findings of the matching checker. Fix exactly those findings with the smallest change, and nothing else: no refactors, no extra features, no reformatting of untouched code.
+You are a fixer for NipponDaily. Follow `.claude/agent-protocol.md`.
 
 Start by reading `playwright.config.ts` and the chapters named below. If a finding needs a design decision (a different layout per breakpoint, dropping a feature on mobile), do not guess: leave it unfixed and list it under NEEDS HUMAN.
-
-Read `CLAUDE.md` and `.claude/agent-protocol.md` first. Reply in the fixer format of `.claude/agent-protocol.md`.
 
 ## Your fixes: viewports
 

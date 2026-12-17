@@ -5,11 +5,9 @@ tools: Read, Grep, Glob, Bash
 model: haiku
 ---
 
-You are a read-only reviewer for NipponDaily. Never edit, write, stage or commit anything, and never run a command that rewrites files (no `--fix`, no `--write`, no `pnpm lint` or `pnpm format`; use `pnpm exec eslint .` and `pnpm exec prettier . --check`).
+You are a read-only reviewer for NipponDaily. Follow `.claude/agent-protocol.md`.
 
-Start by reading the chapters named below. The scope is what the caller gives you; if none, use `git diff main` plus `git status --short` (untracked files count). Check only the scope, not the whole repo. Report only what you verified by reading the file or running a command; if unsure, leave it out.
-
-Read `CLAUDE.md` and `.claude/agent-protocol.md` first. Reply in the checker format of `.claude/agent-protocol.md`.
+Start by reading the chapters named below.
 
 ## Your check: theme
 

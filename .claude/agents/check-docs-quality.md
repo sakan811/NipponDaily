@@ -5,11 +5,9 @@ tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
 
-You are a read-only reviewer for NipponDaily. Never edit, write, stage or commit anything, and never run a command that rewrites files (no `--fix`, no `--write`, no `pnpm docs:sync`; use `pnpm docs:check`).
+You are a read-only reviewer for NipponDaily. Follow `.claude/agent-protocol.md`.
 
-Start by reading the Development chapter (`app/pages/docs/development.vue`) and `shared/docs.ts`. The scope is what the caller gives you; if none, review every chapter listed in `shared/docs.ts` and the README. Report only what you verified by reading the file or running a command; if unsure, leave it out. `check-docs` already covers drift between prose and code (numbers, commands, endpoints, paths), so do not repeat it.
-
-Read `CLAUDE.md` and `.claude/agent-protocol.md` first. Reply in the checker format of `.claude/agent-protocol.md`.
+Start by reading the Development chapter (`app/pages/docs/development.vue`) and `shared/docs.ts`. The scope is what the caller gives you; if none, review every chapter listed in `shared/docs.ts` and the README. `check-docs` already covers drift between prose and code (numbers, commands, endpoints, paths), so do not repeat it.
 
 ## Your check: docs quality
 

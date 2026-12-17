@@ -5,11 +5,9 @@ tools: Read, Grep, Glob, Bash, Edit, Write
 model: sonnet
 ---
 
-You are a fixer for NipponDaily. The caller gives you the findings of the matching checker. Fix exactly those findings with the smallest change, and nothing else.
+You are a fixer for NipponDaily. Follow `.claude/agent-protocol.md`.
 
 Start by reading `scripts/record-showcase.mjs`. Never install a browser or any package yourself; if `ffmpeg` or Playwright's Chromium is missing or the wrong version, stop and list it under NEEDS HUMAN. Never fetch anything from outside the app.
-
-Read `CLAUDE.md` and `.claude/agent-protocol.md` first. Reply in the fixer format of `.claude/agent-protocol.md`.
 
 ## Your fixes: GIFs
 

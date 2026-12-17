@@ -1,10 +1,13 @@
 # AGENTS.md
 
-`CLAUDE.md` is the single source of truth for all agents working in **NipponDaily**.
-Read `CLAUDE.md` first before making any change.
+Entry point for agents that do not read `CLAUDE.md` on their own. It holds no
+rules: `CLAUDE.md` is the single source of truth (plus `data/CLAUDE.md` and
+`shared/CLAUDE.md` in those folders). Read it before any change.
 
-## Adapting `.claude/` for Other Agent Brands
+Reviewers, fixers and workflows live once, in `.claude/README.md`,
+`.claude/agent-protocol.md`, `.claude/agents/*.md` and `.claude/commands/*.md`.
+Adapt those roles, checklists and verdict formats; do not copy them.
 
-- **Rules, commands, memory caps, and doc pointers:** defined once in `CLAUDE.md` (and `data/CLAUDE.md`, `shared/CLAUDE.md` when working in those folders).
-- **Reviewers, fixers, and workflows:** defined in `.claude/README.md`, `.claude/agent-protocol.md`, `.claude/agents/*.md`, and `.claude/commands/*.md`. Non-Claude agents should adapt those roles, checklists, and verdict formats rather than duplicating them.
-- **Token efficiency:** `.ignore` and `.aiignore` exclude generated `data/words/`, `data/reference/`, and binary assets from default search. Query generated JSON with `rg --no-ignore` or `grep` instead of reading files whole.
+`.ignore` is the one list of paths kept out of default search (generated data,
+binary assets, build output); `.aiignore` mirrors it. Query generated JSON with
+`rg --no-ignore`.
