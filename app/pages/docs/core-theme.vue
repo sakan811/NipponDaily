@@ -128,66 +128,138 @@
     </p>
 
     <h2>Principles</h2>
-    <p>Every new feature is checked against these seven.</p>
-    <ol>
-      <li>
-        <strong>No reader data.</strong> No accounts, no progress, no streaks.
-        Nothing about a reader is stored by the app: only a colour mode, a
-        season pick and a music volume stay, in the reader's own browser. The
-        server sees a request only to answer it (a page, a day, a search) and
-        records nothing of it; the rate limiter's count per address is kept in
-        memory and written nowhere (<NuxtLink to="/docs/api">API</NuxtLink>).
-        The site is the same for everyone.
-      </li>
-      <li>
-        <strong>Fits whenever a reader comes.</strong> Daily is ideal but never
-        required. Every page stands alone, nothing assumes yesterday was read,
-        and the front page always shows a word (a level a reader picks is the
-        one exception: it shows a word only once that level has an open word).
-      </li>
-      <li>
-        <strong>The page is never empty.</strong> The front page always has a
-        word to show (see
-        <NuxtLink to="/docs/words#when-a-day-opens">When a day opens</NuxtLink
-        >).
-      </li>
-      <li>
-        <strong>Derive, don't claim.</strong> Data pages and labels read what
-        the entries already say. They add no new fact about a word.
-      </li>
-      <li>
-        <strong>Only what has arrived.</strong> A word is shown only once its
-        day has come.
-      </li>
-      <li>
-        <strong>Fits every device.</strong> The app is built to fit every
-        device, from a narrow phone to a wide desktop screen. Pages are laid out
-        mobile-first and flow to the width they are given, wide figures and
-        tables scroll inside their own box instead of widening the page, and
-        nothing important hides behind hover, so touch, keyboard and
-        screen-reader readers get the same pages.
-      </li>
-      <li>
-        <strong>Nothing leaves the app.</strong> Everything the app offers is
-        read in the app. It exports nothing (no download, no file for another
-        tool), sends nothing about a reader to anyone (no analytics, no sign-in,
-        no form that collects anything; the search box only asks the app for its
-        answer), loads no third-party script, font or embed, and keeps the data
-        it shows committed beside the code. The server keeps nothing outside its
-        own process. A link to a source is a citation the reader may follow, not
-        something the app sends. A page that other sites preview is still served
-        by the app, and no one is told who read it.
-      </li>
-    </ol>
+    <p>
+      Every new feature is checked against these principles. They are grouped by
+      what they protect; each group says it once and the chapter that owns the
+      detail carries the rest.
+    </p>
 
-    <aside class="note">
-      <span class="note-title">The rule for AI</span>
-      <p>
-        AI must never supply a reading, meaning, level, layer, morpheme split or
-        etymology. See
-        <NuxtLink to="/docs/data-integrity#ai">Data integrity</NuxtLink>.
-      </p>
-    </aside>
+    <div data-testid="principles">
+      <h3>Features</h3>
+      <ul>
+        <li>
+          <strong>Fits whenever a reader comes.</strong> Daily is ideal but
+          never required. Every page stands alone, nothing assumes yesterday was
+          read, and the front page always shows a word (a level a reader picks
+          is the one exception: it shows a word only once that level has an open
+          word).
+        </li>
+        <li>
+          <strong>The page is never empty.</strong> The front page always has a
+          word to show (see
+          <NuxtLink to="/docs/words#when-a-day-opens">When a day opens</NuxtLink
+          >).
+        </li>
+        <li>
+          <strong>Only what has arrived.</strong> A word is shown only once its
+          day has come.
+        </li>
+        <li>
+          <strong>Words, not grammar.</strong> A feature is added only where a
+          source can back what it says.
+        </li>
+      </ul>
+
+      <h3>Visual</h3>
+      <ul>
+        <li>
+          <strong>The words are the theme.</strong> The look follows the date in
+          Japan and dresses the site; it never covers, replaces or competes with
+          the words (<NuxtLink to="/docs/seasons">Seasons</NuxtLink>,
+          <NuxtLink to="/docs/color-palette">Colour and shape</NuxtLink>).
+        </li>
+        <li>
+          <strong>Motion is a flourish, never content.</strong> Falling petals,
+          the glow that follows the music and a swinging charm are decoration:
+          gentle, never flashing, never needed to read or act, and off for
+          readers who ask for less motion.
+        </li>
+      </ul>
+
+      <h3>Device compatibility</h3>
+      <ul>
+        <li>
+          <strong>Fits every device.</strong> The app is built to fit every
+          device, from a narrow phone to a wide desktop screen. Pages are laid
+          out mobile-first and flow to the width they are given, wide figures
+          and tables scroll inside their own box instead of widening the page,
+          and nothing important hides behind hover, so touch, keyboard and
+          screen-reader readers get the same pages.
+        </li>
+      </ul>
+
+      <h3>Data</h3>
+      <ul>
+        <li>
+          <strong>The vocabulary is the JLPT lists, on purpose.</strong> No word
+          comes from anywhere else.
+        </li>
+        <li>
+          <strong>An entry shows what its sources hold.</strong> A section a
+          source has nothing for is named as having no data, not guessed and not
+          hidden.
+        </li>
+        <li>
+          <strong>Generated, never hand-edited.</strong> The data is built by
+          scripts from the pinned sources and kept committed beside the code
+          (<NuxtLink to="/docs/data-integrity">Data integrity</NuxtLink>).
+        </li>
+      </ul>
+
+      <h3>Accuracy of the data</h3>
+      <ul>
+        <li>
+          <strong>A wrong reading, meaning or origin is a bug.</strong> It is
+          fixed at its source or parser and regenerated, and tests verify what
+          the scripts build.
+        </li>
+        <li>
+          <strong>AI never supplies word data.</strong> It must never supply a
+          reading, meaning, level, layer, morpheme split or etymology; a fix of
+          that kind goes to a person (<NuxtLink to="/docs/data-integrity#ai"
+            >Data integrity</NuxtLink
+          >).
+        </li>
+      </ul>
+
+      <h3>Citation of the data</h3>
+      <ul>
+        <li>
+          <strong>Cite what you show.</strong> Every claim about a word names
+          where it came from, and a page that shows a source's data shows that
+          source's credit line.
+        </li>
+        <li>
+          <strong>Derive, don't claim.</strong> Data pages and labels read what
+          the entries already say. They add no new fact about a word.
+        </li>
+      </ul>
+
+      <h3>Privacy</h3>
+      <ul>
+        <li>
+          <strong>No reader data.</strong> No accounts, no progress, no streaks.
+          Nothing about a reader is stored by the app: only a colour mode, a
+          season pick and a music volume stay, in the reader's own browser. The
+          server sees a request only to answer it (a page, a day, a search) and
+          records nothing of it; the rate limiter's count per address is kept in
+          memory and written nowhere (<NuxtLink to="/docs/api">API</NuxtLink>).
+          The site is the same for everyone.
+        </li>
+        <li>
+          <strong>Nothing leaves the app.</strong> Everything the app offers is
+          read in the app. It exports nothing (no download, no file for another
+          tool), sends nothing about a reader to anyone (no analytics, no
+          sign-in, no form that collects anything; the search box only asks the
+          app for its answer), loads no third-party script, font or embed, and
+          keeps the data it shows committed beside the code. The server keeps
+          nothing outside its own process. A link to a source is a citation the
+          reader may follow, not something the app sends. A page that other
+          sites preview is still served by the app, and no one is told who read
+          it.
+        </li>
+      </ul>
+    </div>
   </DocsBook>
 </template>
 

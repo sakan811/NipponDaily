@@ -118,9 +118,12 @@ describe("the contents", () => {
 });
 
 describe("the chapters' content", () => {
-  it("core theme states the seven principles", async () => {
+  it("core theme states its principles in groups", async () => {
     const wrapper = await render("core-theme");
-    expect(wrapper.findAll(".book-prose ol > li")).toHaveLength(7);
+    const box = wrapper.find('[data-testid="principles"]');
+    expect(box.findAll("h3").length).toBeGreaterThan(0);
+    for (const h of box.findAll("h3"))
+      expect(h.element.nextElementSibling?.tagName).toBe("UL");
     expect(wrapper.text()).toContain("Only what has arrived.");
     expect(wrapper.text()).toContain("Nothing leaves the app.");
     expect(wrapper.find("figure svg").exists()).toBe(true);
