@@ -9,8 +9,6 @@ import { read, ROOT, walk } from "../helpers/repo";
 
 const ROOT_BUDGET = 5 * 1024;
 const AGENT_BUDGET = 4200;
-// Known larger agent files; shrink them, do not raise the budget.
-const AGENT_EXCEPTIONS: Record<string, number> = { "check-security": 6000 };
 const FOLDER_LINES = 15;
 const MODELS = ["haiku", "sonnet", "opus"];
 const OPERATORS = ["ops-merge", "ops-deps"];
@@ -47,9 +45,7 @@ describe("agent files", () => {
       expect(tools).not.toContain("Write");
     }
     expect(text).toContain(".claude/agent-protocol.md");
-    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(
-      AGENT_EXCEPTIONS[name] ?? AGENT_BUDGET,
-    );
+    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(AGENT_BUDGET);
   });
 
   it.each(names)("%s is in the README roster", (name) => {
