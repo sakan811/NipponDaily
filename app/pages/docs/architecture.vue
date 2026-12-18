@@ -298,7 +298,8 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       <code>Content-Security-Policy</code> (the list is
       <code>SECURITY_HEADERS</code>) on pages, answers, errors, files and the
       cache's hits alike, and removes <code>X-Powered-By</code>. The policy
-      closes framing, <code>&lt;base&gt;</code>, forms and plugins, and the
+      closes framing, <code>&lt;base&gt;</code>, forms and plugins, and lets a
+      page load connections, images, fonts and sound only from this origin. The
       share image stays fetchable by crawlers. Scripts are closed too, by a
       <code>&lt;meta&gt;</code> policy on each page
       (<code>server/plugins/script-policy.ts</code>): only files from this
