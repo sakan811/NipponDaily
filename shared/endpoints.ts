@@ -60,14 +60,16 @@ export const AUDIO_CACHE_CONTROL = `public, max-age=${AUDIO_CACHE_DAYS * 24 * 60
 export const PUBLIC_FILE_CACHE_CONTROL = "public, max-age=86400";
 
 /** Sent with every response by `server/plugins/response-headers.ts`. The
- *  policy closes framing, `<base>`, forms and plugins, and the share image
- *  stays fetchable by crawlers. */
+ *  policy closes framing, `<base>`, forms and plugins, and lets a page load
+ *  connections, images, fonts and sound only from this origin; scripts are
+ *  closed by the page's own `<meta>` policy. The share image stays fetchable
+ *  by crawlers. */
 export const SECURITY_HEADERS = {
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
   "x-frame-options": "DENY",
   "content-security-policy":
-    "frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'",
+    "frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; manifest-src 'self'; worker-src 'none'; frame-src 'none'",
   "permissions-policy": "camera=(), microphone=(), geolocation=()",
   "cross-origin-opener-policy": "same-origin",
 } as const;
