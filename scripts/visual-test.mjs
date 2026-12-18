@@ -303,11 +303,12 @@ const sweepLane = async (browser, routes, vpName, mode, season) => {
         });
       await settle(page);
       tick("settle");
+      // Read before the audit scrolls and tabs: this is the shift of loading.
+      const cls = await page.evaluate(() => window.__cls ?? 0);
       found.push(...(await page.evaluate(auditPage, { phone: vp.phone })));
       tick("audit");
       if (!vp.phone && !season) found.push(...(await focusAudit(page, 10)));
       tick("focus");
-      const cls = await page.evaluate(() => window.__cls ?? 0);
       if (cls > 0.1)
         found.push({
           id: "layout-shift",
