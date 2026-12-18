@@ -96,6 +96,59 @@ export const flows = {
     await shot("results");
   },
 
+  "reduced motion: no hover lift or transition": async ({ page, open }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open("/");
+    const btn = page.locator(".u-button").first();
+    await visible(btn, "a button");
+    await btn.hover();
+    const moved = await btn.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return {
+        translate: s.translate,
+        duration: parseFloat(s.transitionDuration) * 1000,
+      };
+    });
+    check(
+      moved.translate === "none" || moved.translate === "0px",
+      `a button still lifts on hover (${moved.translate})`,
+    );
+    check(
+      moved.duration <= 1,
+      "a button still transitions under reduced motion",
+    );
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+  },
+
+  "explore: the shown count is announced": async ({ page, open }) => {
+    await open("/explore");
+    await visible(page.getByTestId("explore-word"), "the word list");
+    const shown = page.getByTestId("explore-shown");
+    if (await shown.count()) {
+      check(
+        (await shown.getAttribute("role")) === "status",
+        "the shown count is not a status region",
+      );
+    }
+  },
+
+  "explore: focus stays on the page after Show more": async ({
+    page,
+    open,
+  }) => {
+    await open("/explore");
+    await visible(page.getByTestId("explore-word"), "the word list");
+    const more = page.getByTestId("explore-more");
+    if (!(await more.count())) return;
+    await more.focus();
+    await more.click();
+    await page.waitForTimeout(800);
+    const onBody = await page.evaluate(
+      () => document.activeElement === document.body,
+    );
+    check(!onBody, "focus fell to the body after Show more");
+  },
+
   "explore: search, sort, clear, empty": async ({ page, open, shot }) => {
     await open("/explore");
     await visible(page.getByTestId("explore-word"), "the word list");

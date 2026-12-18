@@ -153,6 +153,24 @@ describe("Explore Page (/explore)", () => {
     expect(wrapper.find('[data-testid="explore-more"]').exists()).toBe(false);
   });
 
+  it("moves focus to the shown count when Show more leaves the page", async () => {
+    window.history.replaceState(null, "");
+    const wrapper = mount(ExplorePage, { attachTo: document.body });
+    await flushPromises();
+    for (let i = 0; i < 20; i++) {
+      const more = wrapper.find('[data-testid="explore-more"]');
+      if (!more.exists()) break;
+      (more.element as HTMLElement).focus();
+      await more.trigger("click");
+      await flushPromises();
+    }
+    expect(wrapper.find('[data-testid="explore-more"]').exists()).toBe(false);
+    expect(document.activeElement).toBe(
+      wrapper.find('[data-testid="explore-shown"]').element,
+    );
+    wrapper.unmount();
+  });
+
   it("hides Show more when every match is listed", async () => {
     vi.mocked(useRoute).mockReturnValue({
       path: "/explore",

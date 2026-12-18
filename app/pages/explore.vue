@@ -159,13 +159,17 @@
             color="neutral"
             variant="outline"
             :loading="loading"
-            @click="
-              limit = Math.min(limit + EXPLORE_PAGE_SIZE, MAX_EXPLORE_LIMIT)
-            "
+            @click="showMore"
           >
             Show more
           </UButton>
-          <span class="text-xs text-stone-600 dark:text-stone-400">
+          <span
+            ref="shownNote"
+            role="status"
+            tabindex="-1"
+            data-testid="explore-shown"
+            class="text-xs text-stone-600 dark:text-stone-400"
+          >
             Showing the first {{ shown.words.length }}
           </span>
           <p
@@ -366,6 +370,23 @@ const restoreScroll = (): void => {
   );
 };
 watch([shown, loading], restoreScroll);
+
+/** Show more can leave the page (cap reached) or disable itself while it
+ *  loads, so focus moves to the count instead of dropping to the body. */
+const shownNote = ref<HTMLElement | null>(null);
+let focusAfterMore = false;
+const showMore = (): void => {
+  focusAfterMore = true;
+  limit.value = Math.min(limit.value + EXPLORE_PAGE_SIZE, MAX_EXPLORE_LIMIT);
+};
+watch([shown, loading], async () => {
+  if (loading.value || !focusAfterMore) return;
+  focusAfterMore = false;
+  await nextTick();
+  const active = document.activeElement as HTMLButtonElement | null;
+  if (!active || active === document.body || active.disabled)
+    shownNote.value?.focus({ preventScroll: true });
+});
 onMounted(() => {
   const place = savedPlace();
   if (!place) return;
