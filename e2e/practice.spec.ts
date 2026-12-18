@@ -101,4 +101,6 @@ test("an Explore starting point applies its filters", async ({ page }) => {
   await page.getByTestId("explore-start").first().click();
   await expect(page).toHaveURL(/level=N5/);
   await expect(page.getByTestId("explore-starts")).toHaveCount(0);
+  // The shortcut row is gone; focus must not fall back to the document body.
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
 });
