@@ -417,10 +417,38 @@ export const flows = {
       "the sentence, or the line saying there is none",
     );
     await shot("sentence");
-    await page.getByTestId("learn-set-jump").fill("2");
+    check(
+      await page.evaluate(
+        () =>
+          !!document.activeElement?.closest('[data-testid="learn-sentence"]'),
+      ),
+      "focus was lost when the sentence button went",
+    );
+    const jump = page.getByTestId("learn-set-jump");
+    await jump.fill("2");
+    const position = page.getByTestId("learn-position");
+    const before = await position.textContent();
+    await page.keyboard.press("ArrowLeft");
+    check(
+      (await position.textContent()) === before,
+      "an arrow key in the set box turned the card",
+    );
+    await jump.fill("0");
+    await page.getByTestId("learn-set-go").click();
+    await visible(page.getByTestId("learn-set-note"), "the note on a bad set");
+    await jump.fill("2");
     await page.getByTestId("learn-set-go").click();
     await page.waitForURL(/[?&]set=2/, { timeout: 8000 });
     await visible(page.getByTestId("learn-card"), "the card of set 2");
+    await page
+      .waitForFunction(
+        () =>
+          document.activeElement?.getAttribute("data-testid") ===
+          "learn-caption",
+        null,
+        { timeout: 4000 },
+      )
+      .catch(() => check(false, "focus did not reach the new set's caption"));
   },
 
   "kanji and parts: an index opens a detail": async ({ page, open, shot }) => {

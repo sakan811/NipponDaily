@@ -349,18 +349,89 @@ describe("Learn Page (/learn)", () => {
     expect(find("learn-sentence").text()).toContain("Tatoeba");
   });
 
+  it("forgets the request for a sentence when the answer is hidden", async () => {
+    const { find } = await open({ level: "N5" });
+    const fetchMock = (global as any).$fetch;
+    const explore = fetchMock.getMockImplementation();
+    fetchMock.mockImplementation(async (url: string, opts: any) =>
+      url === "/api/daily-word"
+        ? {
+            success: true,
+            data: { entry: {} },
+            timestamp: "2012-10-09T00:00:00Z",
+          }
+        : explore(url, opts),
+    );
+    await find("learn-reveal").trigger("click");
+    await find("learn-sentence-show").trigger("click");
+    await flushPromises();
+    expect(find("learn-sentence").exists()).toBe(true);
+
+    await find("learn-reveal").trigger("click");
+    await find("learn-reveal").trigger("click");
+    await flushPromises();
+
+    expect(find("learn-sentence").exists()).toBe(false);
+    expect(find("learn-sentence-show").exists()).toBe(true);
+  });
+
+  it("offers another try when a card's sentence fails to load", async () => {
+    const { find } = await open({ level: "N5" });
+    const fetchMock = (global as any).$fetch;
+    const explore = fetchMock.getMockImplementation();
+    fetchMock.mockImplementation(async (url: string, opts: any) => {
+      if (url === "/api/daily-word") throw { statusCode: 500 };
+      return explore(url, opts);
+    });
+    await find("learn-reveal").trigger("click");
+    await find("learn-sentence-show").trigger("click");
+    await flushPromises();
+
+    expect(find("learn-sentence").text()).toContain("could not be loaded");
+    expect(find("learn-sentence-retry").exists()).toBe(true);
+  });
+
   it("opens a set by its number, the last when the number is past it", async () => {
     const { find } = await open();
     const { count } = exploreWords({}, TODAY, 1);
     const last = Math.ceil(count / LEARN_SET_SIZE);
 
     await find("learn-set-jump").setValue("3");
-    await find("learn-set-go").trigger("click");
+    await find("learn-set-jump")
+      .element.closest("form")!
+      .dispatchEvent(new Event("submit", { cancelable: true }));
+    await flushPromises();
     expect(navigateTo).toHaveBeenLastCalledWith("/learn?set=3");
 
     await find("learn-set-jump").setValue(String(last + 50));
-    await find("learn-set-go").trigger("click");
+    await find("learn-set-jump")
+      .element.closest("form")!
+      .dispatchEvent(new Event("submit", { cancelable: true }));
+    await flushPromises();
     expect(navigateTo).toHaveBeenLastCalledWith(`/learn?set=${last}`);
+  });
+
+  it("says so when the set number is not a whole number from 1, and leaves the arrows to the box", async () => {
+    const { find } = await open();
+    const submit = async () => {
+      find("learn-set-jump")
+        .element.closest("form")!
+        .dispatchEvent(new Event("submit", { cancelable: true }));
+      await flushPromises();
+    };
+    vi.mocked(navigateTo).mockClear();
+    for (const bad of ["", "0", "-1", "1.5"]) {
+      await find("learn-set-jump").setValue(bad);
+      await submit();
+      expect(find("learn-set-note").text()).toContain("whole number from 1 to");
+      expect(find("learn-set-jump").attributes("aria-invalid")).toBe("true");
+    }
+    expect(navigateTo).not.toHaveBeenCalled();
+
+    const before = find("learn-position").text();
+    (find("learn-set-jump").element as HTMLElement).focus();
+    await find("learn-set-jump").trigger("keydown", { key: "ArrowLeft" });
+    expect(find("learn-position").text()).toBe(before);
   });
 
   it("has no previous link on the first set and no next link on the last", async () => {

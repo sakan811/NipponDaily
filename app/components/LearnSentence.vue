@@ -1,5 +1,10 @@
 <template>
-  <div data-testid="learn-sentence" class="w-full space-y-2 text-left">
+  <div
+    ref="box"
+    data-testid="learn-sentence"
+    tabindex="-1"
+    class="w-full space-y-2 text-left scroll-mb-28"
+  >
     <p
       v-if="loading && !payload"
       role="status"
@@ -13,6 +18,14 @@
       class="text-sm text-stone-600 dark:text-stone-400 text-center"
     >
       The sentence could not be loaded.
+      <button
+        type="button"
+        data-testid="learn-sentence-retry"
+        class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
+        @click="refresh()"
+      >
+        Try again
+      </button>
     </p>
     <p
       v-else-if="!payload?.entry.examples?.length"
@@ -26,6 +39,7 @@
 </template>
 
 <script setup lang="ts">
+import { onMounted, ref } from "vue";
 import ExampleList from "./ExampleList.vue";
 import { useDailyWord } from "../composables/useDailyWord";
 
@@ -35,5 +49,9 @@ import { useDailyWord } from "../composables/useDailyWord";
  * request per word. It is the word page's own sentence, with its credit line.
  */
 const props = defineProps<{ date: string }>();
-const { payload, loading, error } = useDailyWord(() => props.date);
+/** Focus moves here when the button that asked for the sentence goes, so a
+ *  keyboard reader is not dropped to the top of the page. */
+const box = ref<HTMLElement | null>(null);
+onMounted(() => box.value?.focus());
+const { payload, loading, error, refresh } = useDailyWord(() => props.date);
 </script>
