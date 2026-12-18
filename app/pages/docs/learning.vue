@@ -2,8 +2,9 @@
   <DocsBook slug="learning">
     <template #lede>
       How to learn with NipponDaily: pick a level, find words to start with,
-      check yourself with flashcards, and read the pitch accent. The app keeps
-      nothing about you while you do it. What each term means is in
+      check yourself with flashcards, and read the pitch accent (where the voice
+      rises and falls). The app keeps nothing about you while you do it. What
+      each term means is in
       <NuxtLink to="/docs/reading">Reading a word page</NuxtLink>.
     </template>
 
@@ -32,29 +33,44 @@
     </p>
 
     <h2 id="flashcards">Flashcards</h2>
+    <h3 id="flashcards-deck">Where the deck comes from</h3>
     <p>
       The Learn page (<code>{{ learnPath }}</code
       >) turns the words that have opened into a deck of flashcards. Pick a
       level ({{ levelLinks }}); like the front page's level, it is kept in the
       address (<code>{{ learnPath }}?level={{ firstLevel }}</code
-      >) and nowhere else. A word page links to the cards at its own level
-      (“Practise N5 words with flashcards”, or whichever its level is), and
-      Explore offers its matches as a deck (“Practise these words as
-      flashcards”), carrying its filters in the same address. A deck is dealt in
-      sets of {{ LEARN_SET_SIZE }} words, the order Explore would list them in,
-      so no word is out of reach: the set is in the address too (<code
-        >{{ learnPath }}?set=2</code
-      >; the first set is the plain address). A deck of more than one set says
-      which it is (“Set 2 of 8, words 101 to 200 of 717”) and links to the
-      previous and next set, keeping the filters, and a “Go to set” box that
-      opens any set by its number (past the last, the last; anything that is not
-      a whole number from 1 says so, and a jump moves focus to the new set's
-      caption); at the last card of a set it says that “Next” starts the set
-      again and points to the next set. A set past the last says so and leads
-      back to the first. Choosing another level starts at its first set, and
-      every level an Explore link carried counts as picked. Any other filter an
+      >) and nowhere else.
+    </p>
+    <p>
+      A word page links to the cards at its own level (“Practise N5 words with
+      flashcards”, or whichever its level is), and Explore offers its matches as
+      a deck (“Practise these words as flashcards”), carrying its filters in the
+      same address. Choosing another level starts at its first set, and every
+      level an Explore link carried counts as picked. Any other filter an
       Explore link carried is named in a line above the card.
     </p>
+    <h3 id="flashcards-sets">Sets and jumping</h3>
+    <p>
+      A deck is dealt in sets of {{ LEARN_SET_SIZE }} words, the order Explore
+      would list them in, so no word is out of reach: the set is in the address
+      too (<code>{{ learnPath }}?set=2</code>; the first set is the plain
+      address). A deck of more than one set says which it is (“Set 2 of 8, words
+      101 to 200 of 717”) and links to the previous and next set, keeping the
+      filters.
+    </p>
+    <ul>
+      <li>
+        A “Go to set” box opens any set by its number (past the last, the last;
+        anything that is not a whole number from 1 says so, and a jump moves
+        focus to the new set's caption).
+      </li>
+      <li>A set past the last says so and leads back to the first.</li>
+      <li>
+        At the last card of a set it says that “Next” starts the set again and
+        points to the next set.
+      </li>
+    </ul>
+    <h3 id="flashcards-cards">Using the cards</h3>
     <ul>
       <li>
         Choose which side faces up: {{ modesText }}. Say the answer to yourself,
@@ -152,6 +168,11 @@
       sources do not agree on an accent, the page shows only what they share and
       says what each gave; the rules are in
       <NuxtLink to="/docs/words">Daily words</NuxtLink>.
+    </p>
+
+    <p>
+      Next, <NuxtLink to="/docs/reading">Reading a word page</NuxtLink> explains
+      each part of a word's page.
     </p>
   </DocsBook>
 </template>

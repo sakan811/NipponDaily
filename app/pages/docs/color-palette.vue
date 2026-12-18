@@ -136,6 +136,11 @@
       <code>prefers-reduced-motion</code>. How a season is chosen is in
       <NuxtLink to="/docs/seasons">Seasons</NuxtLink>.
     </p>
+    <p>
+      Next,
+      <NuxtLink to="/docs/error-states">Error and fallback states</NuxtLink>
+      shows what the UI renders when something is missing or fails.
+    </p>
   </DocsBook>
 </template>
 

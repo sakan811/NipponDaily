@@ -1,9 +1,9 @@
 <template>
   <DocsBook slug="development">
     <template #lede>
-      Everything for working on the code: setup, environment, hosting behind
-      Cloudflare, commands, tests, releases and the rules that keep these docs
-      true. Use <strong>pnpm</strong> only.
+      Everything for working on the code: setup, environment, commands, tests,
+      releases, hosting behind Cloudflare or a serverless host, and the rules
+      that keep these docs true. Use <strong>pnpm</strong> only.
     </template>
 
     <h2>Setup</h2>
@@ -43,39 +43,6 @@ pnpm dev          # http://localhost:3000</code></pre>
         </tbody>
       </table>
     </div>
-
-    <h2>Hosting behind Cloudflare</h2>
-    <p>
-      Whichever host runs the app, a free Cloudflare zone in front of it keeps
-      crawlers off the compute. Proxy the hostname (orange cloud), then add a
-      Cache Rule that caches <code>/words/*</code>, <code>/api/*</code> and
-      <code>/og.png</code> and uses the origin's lifetime
-      (<code>CDN-Cache-Control</code>, <code>s-maxage</code>), a Rate Limiting
-      rule on <code>/api/*</code> and <code>/og.png</code>, and turn on Bot
-      Fight Mode. A self-hosted build runs behind a Cloudflare Tunnel, with
-      <code>PRERENDER_PAST_DAYS</code> set (see
-      <NuxtLink to="/docs/development#environment">Environment</NuxtLink>), then
-      <code>pnpm build</code> and <code>pnpm start</code>. If the tunnel reaches
-      the app directly, set <code>NUXT_TRUST_CF_CONNECTING_IP</code> too; a
-      proxy in between that puts the visitor's address in
-      <code>X-Forwarded-For</code> needs no setting. Do not also open the app
-      directly on a private or loopback address: a client there can send its own
-      <code>X-Forwarded-For</code> and so choose which address the rate limiter
-      counts. Set <code>NUXT_PUBLIC_SITE_URL</code>, so canonical and
-      share-image links never follow a made-up <code>Host</code> header.
-      Strict-Transport-Security is left to the host or proxy that holds the
-      certificate.
-    </p>
-
-    <h2>Hosting on a serverless host</h2>
-    <p>
-      The build leaves the past days to the host's CDN, which keeps each page
-      after its first request, so a deploy stores no archive. Build only the
-      main branch, so previews do not pile up. The in-process rate limiter
-      counts per instance and so cannot hold there: add the host's own rate
-      limit rule on <code>/api/*</code> and <code>/og.png</code>, turn on its
-      bot protection, and set a short deployment retention.
-    </p>
 
     <h2>Commands</h2>
     <div class="table-wrap">
@@ -150,28 +117,65 @@ pnpm dev          # http://localhost:3000</code></pre>
       <li>
         <strong><code>e2e</code></strong> (Playwright; the desktop browsers and
         phones <code>playwright.config.ts</code> lists):
-        <code>pnpm test:e2e</code> builds the app, starts it on its own port and
-        drives every page and the main flows in each browser, checking for
-        uncaught and console errors and sideways scrolling. The specs are in
-        <code>e2e/</code>. Playwright needs its browsers (<code
-          >pnpm exec playwright install chromium firefox webkit</code
-        >) and the system libraries behind them. It is not part of
-        <code>pnpm check-qa</code>. The API is rate limited per address and
-        every test comes from one, so keep the tests few.
+        <ul>
+          <li>
+            <code>pnpm test:e2e</code> builds the app, starts it on its own port
+            and drives every page and the main flows in each browser, checking
+            for uncaught and console errors and sideways scrolling. The specs
+            are in <code>e2e/</code>.
+          </li>
+          <li>
+            Playwright needs its browsers (<code
+              >pnpm exec playwright install chromium firefox webkit</code
+            >) and the system libraries behind them.
+          </li>
+          <li>
+            It is not part of <code>pnpm check-qa</code>. The API is rate
+            limited per address and every test comes from one, so keep the tests
+            few.
+          </li>
+        </ul>
       </li>
       <li>
         <strong><code>e2e-dev</code></strong> (Playwright, Chromium):
-        <code>pnpm test:e2e:dev</code> starts <code>nuxt dev</code> and visits
-        every page, a word, a kanji and a part, and each season in dark mode,
-        failing on any Vue warning, hydration mismatch, console error or
-        uncaught exception. A production build prints none of these, so this is
-        where a template naming something its script never defines is found. The
-        <code>hints:hydration</code> notes from <code>@nuxt/hints</code> are not
-        counted: they also flag what the app changes on purpose once mounted.
-        The unit test for the docs chapters makes the same check without a
-        browser.
+        <ul>
+          <li>
+            <code>pnpm test:e2e:dev</code> starts <code>nuxt dev</code> and
+            visits every page, a word, a kanji and a part, and each season in
+            dark mode, failing on any Vue warning, hydration mismatch, console
+            error or uncaught exception.
+          </li>
+          <li>
+            A production build prints none of these, so this is where a template
+            naming something its script never defines is found. The unit test
+            for the docs chapters makes the same check without a browser.
+          </li>
+          <li>
+            The <code>hints:hydration</code> notes from
+            <code>@nuxt/hints</code> are not counted: they also flag what the
+            app changes on purpose once mounted.
+          </li>
+        </ul>
       </li>
     </ul>
+    <p>
+      The integration test builds the app, so <code>pnpm test:run</code> passing
+      does prove it builds and serves; run <code>pnpm build</code> on its own
+      only to see the build's output. CI
+      (<code>.github/workflows/webpage-test.yml</code>; every job sets up
+      through <code>.github/actions/setup</code>, which names the pnpm version
+      once and takes Node's from <code>engines</code> in
+      <code>package.json</code>) runs <code>pnpm exec vitest run</code> over
+      each of its folders in parallel jobs, the browser tests as one job per
+      Playwright project (<code
+        >pnpm build && pnpm exec playwright test --project</code
+      >
+      with that project's name) and <code>pnpm test:e2e:dev</code>, the browser
+      jobs inside the Playwright Docker image (its tag is the Playwright version
+      in the lockfile), on pushes to <code>main</code> and on pull requests
+      targeting it. A new push to a pull request cancels the run it supersedes.
+    </p>
+    <h3 id="test-speed">Test speed</h3>
     <p>
       The slowest checks keep to a fixed sample, the same calls each time, when
       run on a developer machine: the cached search is compared with its plain
@@ -195,24 +199,7 @@ pnpm dev          # http://localhost:3000</code></pre>
       unit project keeps files isolated, since its <code>vi.mock</code> calls
       would leak.
     </p>
-    <p>
-      The integration test builds the app, so <code>pnpm test:run</code> passing
-      does prove it builds and serves; run <code>pnpm build</code> on its own
-      only to see the build's output. CI
-      (<code>.github/workflows/webpage-test.yml</code>; every job sets up
-      through <code>.github/actions/setup</code>, which names the pnpm version
-      once and takes Node's from <code>engines</code> in
-      <code>package.json</code>) runs <code>pnpm exec vitest run</code> over
-      each of its folders in parallel jobs, the browser tests as one job per
-      Playwright project (<code
-        >pnpm build && pnpm exec playwright test --project</code
-      >
-      with that project's name) and <code>pnpm test:e2e:dev</code>, the browser
-      jobs inside the Playwright Docker image (its tag is the Playwright version
-      in the lockfile), on pushes to <code>main</code> and on pull requests
-      targeting it. A new push to a pull request cancels the run it supersedes.
-    </p>
-    <p>Tests that guard against drift:</p>
+    <h3 id="test-drift">Tests that guard against drift</h3>
     <ul>
       <li>
         <code>no-future-leak</code>: nothing under <code>app/</code> imports the
@@ -426,6 +413,39 @@ pnpm dev          # http://localhost:3000</code></pre>
       </li>
       <li>Run <code>pnpm check-qa</code> on the commit being tagged.</li>
     </ul>
+
+    <h2 id="hosting-cloudflare">Hosting behind Cloudflare</h2>
+    <p>
+      Whichever host runs the app, a free Cloudflare zone in front of it keeps
+      crawlers off the compute. Proxy the hostname (orange cloud), then add a
+      Cache Rule that caches <code>/words/*</code>, <code>/api/*</code> and
+      <code>/og.png</code> and uses the origin's lifetime
+      (<code>CDN-Cache-Control</code>, <code>s-maxage</code>), a Rate Limiting
+      rule on <code>/api/*</code> and <code>/og.png</code>, and turn on Bot
+      Fight Mode. A self-hosted build runs behind a Cloudflare Tunnel, with
+      <code>PRERENDER_PAST_DAYS</code> set (see
+      <NuxtLink to="/docs/development#environment">Environment</NuxtLink>), then
+      <code>pnpm build</code> and <code>pnpm start</code>. If the tunnel reaches
+      the app directly, set <code>NUXT_TRUST_CF_CONNECTING_IP</code> too; a
+      proxy in between that puts the visitor's address in
+      <code>X-Forwarded-For</code> needs no setting. Do not also open the app
+      directly on a private or loopback address: a client there can send its own
+      <code>X-Forwarded-For</code> and so choose which address the rate limiter
+      counts. Set <code>NUXT_PUBLIC_SITE_URL</code>, so canonical and
+      share-image links never follow a made-up <code>Host</code> header.
+      Strict-Transport-Security is left to the host or proxy that holds the
+      certificate.
+    </p>
+
+    <h2 id="hosting-serverless">Hosting on a serverless host</h2>
+    <p>
+      The build leaves the past days to the host's CDN, which keeps each page
+      after its first request, so a deploy stores no archive. Build only the
+      main branch, so previews do not pile up. The in-process rate limiter
+      counts per instance and so cannot hold there: add the host's own rate
+      limit rule on <code>/api/*</code> and <code>/og.png</code>, turn on its
+      bot protection, and set a short deployment retention.
+    </p>
 
     <h2 id="docs">Keeping the docs true</h2>
     <p>
