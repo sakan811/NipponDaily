@@ -42,16 +42,14 @@ const HARFBUZZ_WASM = createRequire(
   createRequire(import.meta.url).resolve("satori"),
 ).resolve("harfbuzzjs/hb.wasm");
 
-// A past day's word cannot change, so the build writes its page once as a
-// static file and the host serves it without running the app (a crawler that
-// walks the archive then costs no compute). Rendering them all takes a few
-// minutes, so only a production deploy does it: a serverless host announces
-// itself (shared/host.ts), and PRERENDER_PAST_DAYS=1 asks for it elsewhere (a
-// self-hosted build).
+// A past day's word cannot change, so a self-hosted build may write its page
+// once as a static file (a crawler that walks the archive then costs no
+// compute): PRERENDER_PAST_DAYS=1 asks for it. A serverless host never does
+// it by default: thousands of files would be stored again with every
+// deployment, previews included, while its CDN already keeps each past day's
+// page for PAST_DAY_CACHE_DAYS after the first request (server/utils/day-cache.ts).
 const SERVERLESS = onServerlessHost();
-const PRERENDER_PAST_DAYS =
-  process.env.PRERENDER_PAST_DAYS === "1" ||
-  (SERVERLESS && process.env.PRERENDER_PAST_DAYS !== "0");
+const PRERENDER_PAST_DAYS = process.env.PRERENDER_PAST_DAYS === "1";
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({

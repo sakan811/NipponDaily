@@ -4,7 +4,8 @@ import { SECURITY_HEADERS } from "~~/shared/endpoints";
  * Headers for every response, whatever route or file made it, including
  * errors, the in-process response cache's hits and the build's files: the
  * security headers, no `x-powered-by`, and no long public `cache-control` on
- * an error. `nuxt.config.ts` gives `/audio`, `/light`
+ * an error, except the day-cached `404` of a page, which the day-cache plugin
+ * marks with `CDN-Cache-Control` so a CDN keeps it. `nuxt.config.ts` gives `/audio`, `/light`
  * and `/dark` a long one before the file is looked up, so a missing file
  * would otherwise be kept by a proxy for as long as a real one.
  */
@@ -17,6 +18,7 @@ export default defineNitroPlugin((nitroApp) => {
     const status = res.statusCode;
     if (
       (status < 200 || status >= 400) &&
+      !(status === 404 && res.getHeader("cdn-cache-control")) &&
       /public/i.test(String(res.getHeader("cache-control") ?? ""))
     )
       res.setHeader("cache-control", "no-store");

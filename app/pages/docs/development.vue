@@ -67,6 +67,16 @@ pnpm dev          # http://localhost:3000</code></pre>
       certificate.
     </p>
 
+    <h2>Hosting on a serverless host</h2>
+    <p>
+      The build leaves the past days to the host's CDN, which keeps each page
+      after its first request, so a deploy stores no archive. Build only the
+      main branch, so previews do not pile up. The in-process rate limiter
+      counts per instance and so cannot hold there: add the host's own rate
+      limit rule on <code>/api/*</code> and <code>/og.png</code>, turn on its
+      bot protection, and set a short deployment retention.
+    </p>
+
     <h2>Commands</h2>
     <div class="table-wrap">
       <table>
@@ -530,11 +540,11 @@ const env = [
   },
   {
     name: "SERVERLESS",
-    use: "`1` runs the app as on a serverless host: no in-process response cache, past days written as static files at build time, and no pre-compressed `.br` or `.gz` copies or developer modules in the build. `0` turns that off where a host would switch it on. A host that announces itself needs neither.",
+    use: "`1` runs the app as on a serverless host: no in-process response cache and no pre-compressed `.br` or `.gz` copies or developer modules in the build. `0` turns that off where a host would switch it on. A host that announces itself needs neither.",
   },
   {
     name: "PRERENDER_PAST_DAYS",
-    use: "Build time only. `1` writes the page of every past day as a static file; `0` turns that off. Unset, it is off (a local build skips the minutes of rendering). Set `PRERENDER_PAST_DAYS=1` for a production build you serve yourself, so a crawler walking the archive is answered from files; a serverless build turns it on by itself.",
+    use: "Build time only. `1` writes the page of every past day as a static file; `0` turns that off. Unset, it is off (a local build skips the minutes of rendering). Set `PRERENDER_PAST_DAYS=1` for a production build you serve yourself, so a crawler walking the archive is answered from files. A serverless build leaves it off: thousands of files would count against the deploy's storage every time, and the host's CDN keeps each past day's page after its first request.",
   },
 ];
 

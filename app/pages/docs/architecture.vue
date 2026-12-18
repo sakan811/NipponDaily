@@ -326,9 +326,9 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       has just opened.
     </p>
     <p>
-      A production deploy goes further and writes those pages to disk. The build
-      prerenders <code>/words/&lt;date&gt;</code> for every day before today
-      (<code>scripts/lib/past-day-routes.ts</code>, read by
+      A build you serve yourself can go further and write those pages to disk.
+      The build prerenders <code>/words/&lt;date&gt;</code> for every day before
+      today (<code>scripts/lib/past-day-routes.ts</code>, read by
       <code>nuxt.config.ts</code>) when <code>PRERENDER_PAST_DAYS</code> asks
       for it (<NuxtLink to="/docs/development#environment"
         >Development</NuxtLink
