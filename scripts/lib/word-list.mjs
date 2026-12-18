@@ -238,6 +238,15 @@ const VOCAB_READING_OVERRIDES = {
  * commit), so dropping the old per-row tag filter doesn't change N5's
  * output at all.
  */
+/** The list's own HTML spaces (`&nbsp;`) read as plain spaces, the runs
+ *  collapsed. Only the spacing changes, never a word of the gloss;
+ *  `listMeaning` keeps the source as it was. */
+const plainText = (text) =>
+  text
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
 function parseJlptCsv(text, level) {
   const rows = parseCsv(text);
   const [header, ...dataRows] = rows;
@@ -254,7 +263,8 @@ function parseJlptCsv(text, level) {
     const rawMeaning = (row[idx.meaning] ?? "").trim();
     const overrideKey = `${expression} ${rawReading}`;
     const reading = VOCAB_READING_OVERRIDES[overrideKey] ?? rawReading;
-    const meaning = VOCAB_MEANING_OVERRIDES[overrideKey] ?? rawMeaning;
+    const meaning =
+      VOCAB_MEANING_OVERRIDES[overrideKey] ?? plainText(rawMeaning);
     if (!expression || !reading || !meaning) continue;
 
     entries.push({
