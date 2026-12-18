@@ -404,6 +404,25 @@ export const flows = {
     await shot("meaning-up");
   },
 
+  "learn: a card's sentence on request, and a set by its number": async ({
+    page,
+    open,
+    shot,
+  }) => {
+    await open("/learn?level=N5");
+    await page.getByTestId("learn-reveal").click();
+    await page.getByTestId("learn-sentence-show").click();
+    await visible(
+      page.getByTestId("learn-sentence"),
+      "the sentence, or the line saying there is none",
+    );
+    await shot("sentence");
+    await page.getByTestId("learn-set-jump").fill("2");
+    await page.getByTestId("learn-set-go").click();
+    await page.waitForURL(/[?&]set=2/, { timeout: 8000 });
+    await visible(page.getByTestId("learn-card"), "the card of set 2");
+  },
+
   "kanji and parts: an index opens a detail": async ({ page, open, shot }) => {
     await open("/kanji");
     await page.getByTestId("kanji-link").first().click();

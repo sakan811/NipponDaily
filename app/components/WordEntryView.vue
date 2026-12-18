@@ -278,75 +278,7 @@
       <h2 id="examples-heading" class="section-title below-header">
         In a sentence
       </h2>
-      <ul data-testid="word-examples" class="space-y-4">
-        <li
-          v-for="ex in entry.examples"
-          :key="ex.id"
-          data-testid="word-example"
-          class="border-l-2 border-primary-500/50 pl-3 space-y-1"
-        >
-          <p
-            class="text-xl font-serif text-stone-900 dark:text-white [&_rt]:text-[0.6em] [&_rt]:text-stone-700 dark:[&_rt]:text-stone-300"
-            :class="ex.furigana ? 'leading-loose' : ''"
-            lang="ja"
-          >
-            <template
-              v-for="(piece, i) in sentencePieces(ex.ja, ex.form, ex.furigana)"
-              :key="i"
-              ><component
-                :is="piece.hit ? 'mark' : 'span'"
-                :class="
-                  piece.hit ? 'bg-primary-500/15 text-inherit px-0.5' : ''
-                "
-                ><ruby v-if="piece.reading"
-                  >{{ piece.text }}<rp>(</rp><rt>{{ piece.reading }}</rt
-                  ><rp>)</rp></ruby
-                ><template v-else>{{ piece.text }}</template></component
-              ></template
-            >
-          </p>
-          <p
-            data-testid="word-example-en"
-            class="text-base text-stone-700 dark:text-stone-300 font-body-serif"
-          >
-            {{ ex.en }}
-          </p>
-          <p class="text-xs text-stone-600 dark:text-stone-400">
-            <a
-              :href="tatoebaSentenceUrl(ex.id)"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="underline hover:text-primary-600 dark:hover:text-primary-400"
-              >Tatoeba #{{ ex.id }}</a
-            >,
-            <a
-              :href="tatoebaSentenceUrl(ex.enId)"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="underline hover:text-primary-600 dark:hover:text-primary-400"
-              >translation #{{ ex.enId }}</a
-            >
-          </p>
-        </li>
-      </ul>
-      <p class="text-xs text-stone-600 dark:text-stone-400 max-w-3xl">
-        Sentences are from
-        <a
-          :href="SOURCES.tatoeba.url"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="underline hover:text-primary-600 dark:hover:text-primary-400"
-          >{{ SOURCES.tatoeba.name }}</a
-        >
-        (<a
-          :href="SOURCES.tatoeba.licence.url"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="underline hover:text-primary-600 dark:hover:text-primary-400"
-          >{{ SOURCES.tatoeba.licence.name }}</a
-        >), picked by fixed rules from a dated export and shown unchanged.
-        Nobody has reviewed them one by one.
-      </p>
+      <ExampleList :examples="entry.examples" />
     </section>
 
     <!-- What Wiktionary says -->
@@ -551,6 +483,7 @@ import { computed } from "vue";
 import HintList from "./HintList.vue";
 import PitchDiagram from "./PitchDiagram.vue";
 import JumpNav from "./JumpNav.vue";
+import ExampleList from "./ExampleList.vue";
 import JaText from "./JaText.vue";
 import { JLPT_NOTE } from "~~/shared/jlpt";
 import {
@@ -562,7 +495,6 @@ import {
 } from "../utils/pitch";
 import { explorePath, kanjiPath, learnPath, partPath } from "../utils/seo";
 import { withSubscripts } from "../utils/subscripts";
-import { sentencePieces } from "../utils/sentence";
 import {
   FREQUENCY_GROUPS,
   POS_GROUPS,
@@ -573,11 +505,7 @@ import {
   isHedged,
   posGroupsOf,
 } from "~~/shared/word-labels";
-import {
-  SOURCES,
-  tatoebaSentenceUrl,
-  wiktionaryPageUrl,
-} from "~~/shared/sources";
+import { SOURCES, wiktionaryPageUrl } from "~~/shared/sources";
 import { distinctKanji } from "~~/shared/japanese";
 import type { WordEntry } from "~~/types/index";
 

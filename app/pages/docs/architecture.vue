@@ -165,21 +165,23 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         around a word, part or kanji page), <code>FlashDeck</code>,
         <code>FaceUpPicker</code> and <code>FlashHelp</code> (the flashcards of
         <code>/learn</code> and <code>/kana/cards</code>, whose state is
-        <code>useFlashDeck</code>), <code>AppHeader</code>,
-        <code>AppFooter</code>, <code>AppShell</code> (the header, backdrop and
-        footer every page sits in), <code>DocsBook</code> (a docs page),
-        <code>DocDiagram</code>, <code>SeasonButton</code>,
-        <code>BgmControl</code>, <code>SeasonalEffects</code>,
-        <code>TrendingFallback</code> (the generic fetch-error card),
-        <code>OmamoriCharm</code> and <code>EmaPlaque</code> (the charms of
-        <code>/kana</code>, which swing through <code>useCharmSwing</code>: on a
-        mouse arriving, never on focus or touch, never for a charm that holds
-        controls), the book's own parts (<code>DocsContents</code>,
-        <code>CatalogueRange</code>, <code>RichText</code> for the light markup
-        in tables, <code>ColorSwatchBadge</code> and
-        <code>ErrorStateHeading</code>), and small local
-        <code>U*.vue</code> primitives that mimic the <code>@nuxt/ui</code> API
-        (the project does not depend on it).
+        <code>useFlashDeck</code>), <code>ExampleList</code> (a word's example
+        sentences with their credit, on its page and on a card),
+        <code>LearnSentence</code> (a card's first sentence, read only when
+        asked for), <code>AppHeader</code>, <code>AppFooter</code>,
+        <code>AppShell</code> (the header, backdrop and footer every page sits
+        in), <code>DocsBook</code> (a docs page), <code>DocDiagram</code>,
+        <code>SeasonButton</code>, <code>BgmControl</code>,
+        <code>SeasonalEffects</code>, <code>TrendingFallback</code> (the generic
+        fetch-error card), <code>OmamoriCharm</code> and
+        <code>EmaPlaque</code> (the charms of <code>/kana</code>, which swing
+        through <code>useCharmSwing</code>: on a mouse arriving, never on focus
+        or touch, never for a charm that holds controls), the book's own parts
+        (<code>DocsContents</code>, <code>CatalogueRange</code>,
+        <code>RichText</code> for the light markup in tables,
+        <code>ColorSwatchBadge</code> and <code>ErrorStateHeading</code>), and
+        small local <code>U*.vue</code> primitives that mimic the
+        <code>@nuxt/ui</code> API (the project does not depend on it).
       </li>
       <li>
         <strong>SEO:</strong> the pages call <code>usePageSeo</code> (title,
