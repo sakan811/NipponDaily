@@ -78,8 +78,9 @@ export const OG_CACHE_CONTROL =
 
 /** How long a shared cache keeps the page or answer of a day that has already
  *  passed. Its word cannot change; only the words listed beside it (related
- *  words) can, when a new one opens, so it may be a few days behind. */
-export const PAST_DAY_CACHE_DAYS = 7;
+ *  words) can, when a new one opens, so it may be a few weeks behind. A crawl of
+ *  the whole archive then re-renders each page at most once a month. */
+export const PAST_DAY_CACHE_DAYS = 30;
 
 export interface ApiEndpoint {
   /** Always GET today. */
