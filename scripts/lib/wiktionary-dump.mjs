@@ -14,10 +14,10 @@
  * you need to rebuild. Bump the pin deliberately, then re-run
  * `pnpm data:etymology` and review every diff.
  */
-import { createHash } from "node:crypto";
 import { createReadStream, statSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { toHiragana } from "wanakana";
+import { assertChecksum } from "./pinned-file.mjs";
 
 export const WIKTIONARY_DUMP = {
   file: "kaikki.org-dictionary-Japanese.jsonl",
@@ -32,18 +32,12 @@ export const WIKTIONARY_DUMP = {
 
 /** Throws unless the file at `path` is exactly the pinned dump. */
 export async function verifyDump(path) {
-  const { bytes, sha256, file } = WIKTIONARY_DUMP;
+  const { bytes, file } = WIKTIONARY_DUMP;
   if (statSync(path).size !== bytes)
     throw new Error(
       `${path} is not the pinned ${file} (expected ${bytes} bytes, got ${statSync(path).size}). Download it from ${WIKTIONARY_DUMP.url} or bump the pin in scripts/lib/wiktionary-dump.mjs.`,
     );
-  const hash = createHash("sha256");
-  for await (const chunk of createReadStream(path)) hash.update(chunk);
-  const got = hash.digest("hex");
-  if (got !== sha256)
-    throw new Error(
-      `${path}: checksum mismatch, expected ${sha256}, got ${got}`,
-    );
+  await assertChecksum(path, WIKTIONARY_DUMP);
 }
 
 /** The readings a record's headword templates declare, as hiragana, deduplicated.

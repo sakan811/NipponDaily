@@ -15,7 +15,7 @@
  * its size and checksum, and its `sys.dic` kept in the cache; the build is
  * otherwise offline and deterministic.
  */
-import { createHash } from "node:crypto";
+import { sha256Hex } from "./pinned-file.mjs";
 import {
   closeSync,
   existsSync,
@@ -108,7 +108,7 @@ export function readZipEntry(file, name) {
  *  verified. */
 export async function loadUnidicDictionary(cacheDir, path) {
   const check = (data, where) => {
-    const digest = createHash("sha256").update(data).digest("hex");
+    const digest = sha256Hex(data);
     if (
       data.length !== UNIDIC_ACCENT_SOURCE.dicBytes ||
       digest !== UNIDIC_ACCENT_SOURCE.dicSha256
@@ -132,7 +132,7 @@ export async function loadUnidicDictionary(cacheDir, path) {
       throw new Error(`GET ${UNIDIC_ACCENT_SOURCE.url} → ${res.status}`);
     writeFileSync(zip, Buffer.from(await res.arrayBuffer()));
   }
-  const digest = createHash("sha256").update(readFileSync(zip)).digest("hex");
+  const digest = sha256Hex(readFileSync(zip));
   if (
     statSync(zip).size !== UNIDIC_ACCENT_SOURCE.bytes ||
     digest !== UNIDIC_ACCENT_SOURCE.sha256

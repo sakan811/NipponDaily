@@ -10,16 +10,18 @@
  * snapshots, not the files, are what CI checks. Bump the pin deliberately, then
  * re-run every `data:` script and review each diff.
  */
-import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
+import { sha256Hex } from "./pinned-file.mjs";
 import {
   hasKanji,
   KANJI_CHARS,
   katakanaToHiragana,
 } from "../../shared/japanese.ts";
 
+// The URLs are http: ftp.edrdg.org serves https with a certificate for another
+// host name, so the pinned size and checksum are what vouch for the bytes.
 export const JMDICT_SOURCE = {
   jmdict: {
     file: "JMdict_e.gz",
@@ -48,7 +50,7 @@ async function ensureFile(root, pin) {
     writeFileSync(path, Buffer.from(await res.arrayBuffer()));
   }
   const data = readFileSync(path);
-  const sha = createHash("sha256").update(data).digest("hex");
+  const sha = sha256Hex(data);
   if (statSync(path).size !== pin.bytes || sha !== pin.sha256)
     throw new Error(
       `${path} is not the pinned ${pin.file} (expected ${pin.bytes} bytes and sha256 ${pin.sha256}, got ${statSync(path).size} and ${sha}). EDRDG overwrites it daily: restore the pinned copy, or bump the pin in scripts/lib/jmdict.mjs and re-run every data: script.`,

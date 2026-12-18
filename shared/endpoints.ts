@@ -72,7 +72,15 @@ export const SECURITY_HEADERS = {
     "frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; manifest-src 'self'; worker-src 'none'; frame-src 'none'",
   "permissions-policy": "camera=(), microphone=(), geolocation=()",
   "cross-origin-opener-policy": "same-origin",
+  "cross-origin-resource-policy": "same-origin",
 } as const;
+
+/** The share image is the one file other sites may embed. */
+export const SHARE_IMAGE_RESOURCE_POLICY = "cross-origin";
+
+/** Sent only on an HTTPS request, so a plain-HTTP dev or preview server never
+ *  pins a browser to HTTPS. A year, subdomains included. */
+export const HSTS_HEADER = "max-age=31536000; includeSubDomains";
 
 /** A day's share image never changes once the day has opened. */
 export const OG_CACHE_CONTROL =

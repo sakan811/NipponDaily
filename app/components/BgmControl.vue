@@ -63,8 +63,8 @@
         />
         <input
           type="range"
-          min="0"
-          max="100"
+          :min="BGM_VOLUME_MIN"
+          :max="BGM_VOLUME_MAX"
           step="1"
           :value="volume"
           data-bgm-volume
@@ -89,6 +89,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
+import { BGM_VOLUME_MAX, BGM_VOLUME_MIN } from "~~/shared/audio";
 import { seasonName } from "~~/shared/seasons";
 import { useBgm } from "../composables/useBgm";
 import { useDropdown } from "../composables/useDropdown";

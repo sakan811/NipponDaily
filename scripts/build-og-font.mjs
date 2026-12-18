@@ -24,7 +24,6 @@
  *
  *   node scripts/build-og-font.mjs [--font <path to ZenOldMincho-Bold.ttf>]
  */
-import { createHash } from "node:crypto";
 import {
   copyFileSync,
   existsSync,
@@ -37,6 +36,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import subsetFont from "subset-font";
+import { assertPinned } from "./lib/pinned-file.mjs";
 
 const opentype = createRequire(import.meta.url)("opentype.js");
 
@@ -92,11 +92,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       `No font at ${path}. Download ${OG_FONT.url} (or pass --font <path>).`,
     );
   const source = readFileSync(path);
-  const sha256 = createHash("sha256").update(source).digest("hex");
-  if (source.length !== OG_FONT.bytes || sha256 !== OG_FONT.sha256)
-    throw new Error(
-      `${path} is not the pinned ${OG_FONT.file} (expected sha256 ${OG_FONT.sha256}, got ${sha256}). Bump the pin in scripts/build-og-font.mjs deliberately.`,
-    );
+  assertPinned(source, OG_FONT, OG_FONT.file, path);
 
   const text = cardCharacters();
   const subset = await subsetFont(source, text, { targetFormat: "sfnt" });

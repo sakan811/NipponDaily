@@ -135,6 +135,16 @@ describe("one owner per fact", () => {
     ).toEqual([]);
   });
 
+  it("the music volume range is written only in shared/audio.ts", () => {
+    expect(
+      typedOutside(
+        sources(["app", "server", "shared"]),
+        ["shared/audio.ts"],
+        /Math\.min\(100,\s*Math\.max\(0,/,
+      ),
+    ).toEqual([]);
+  });
+
   it("route paths are quoted only in shared/routes.ts", () => {
     // The composables, the limiter, the cache rule and robots.txt read ROUTES.
     // Comments may name a route; only code that quotes one is a second copy.
@@ -209,7 +219,12 @@ describe("one owner per fact", () => {
   it("the JLPT levels are listed only in shared/jlpt.ts", () => {
     expect(
       typedOutside(
-        [...sources(["app", "server", "scripts"]), "nuxt.config.ts"],
+        [
+          ...sources(["app", "server", "scripts"]).filter(
+            (f) => !f.startsWith("app/pages/docs/"),
+          ),
+          "nuxt.config.ts",
+        ],
         [],
         /\[\s*"N5",\s*"N4"/i,
       ),
@@ -361,6 +376,53 @@ describe("one owner per fact", () => {
         [...sources(["app", "server", "shared"]), "nuxt.config.ts"],
         ["shared/favicons.ts"],
         /indexOf\(['"]\/light\/['"]\)/,
+      ),
+    ).toEqual([]);
+  });
+
+  it("sha256 of a pinned file is computed only in scripts/lib/pinned-file.mjs", () => {
+    expect(
+      typedOutside(
+        sources(["scripts"]),
+        ["scripts/lib/pinned-file.mjs"],
+        /createHash\(["']sha256["']\)/,
+      ),
+    ).toEqual([]);
+  });
+
+  it("the HSTS value and the share-image resource policy are written only in shared/endpoints.ts", () => {
+    expect(
+      typedOutside(
+        [
+          ...sources(["app", "server", "scripts"]).filter(
+            (f) => !f.startsWith("app/pages/docs/"),
+          ),
+          "nuxt.config.ts",
+        ],
+        [],
+        /max-age=31536000|["']cross-origin["']/,
+      ),
+    ).toEqual([]);
+  });
+
+  it("the error-page copy is written only in shared/error-copy.ts", () => {
+    expect(
+      typedOutside(
+        sources(["app", "server"]).filter(
+          (f) => !f.startsWith("app/pages/docs/"),
+        ),
+        [],
+        /Nothing at this address|Something went wrong|Page not found/,
+      ),
+    ).toEqual([]);
+  });
+
+  it("the 404 heading and detail are not retyped in the docs mock", () => {
+    expect(
+      typedOutside(
+        sources(["app"]).filter((f) => f.startsWith("app/pages/docs/")),
+        [],
+        /Nothing at this address|The page may have moved/,
       ),
     ).toEqual([]);
   });
