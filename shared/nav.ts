@@ -17,6 +17,9 @@ export const SECTION_PATHS = {
   docs: "/docs",
 } as const;
 
+/** The front page: today's word. */
+export const HOME_PATH = "/";
+
 /** The kana flashcards, a page under the kana guide. */
 export const KANA_CARDS_PATH = `${SECTION_PATHS.kana}/cards`;
 
