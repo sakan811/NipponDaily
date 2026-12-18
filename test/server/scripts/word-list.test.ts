@@ -71,6 +71,15 @@ describe("parseJlptCsv", () => {
     "食べる,たべる,to eat,JLPT JLPT_N5\n" +
     '踏む,ふむ,"to step on, to tread on",JLPT JLPT_N4\n';
 
+  it("reads the list's HTML spaces as plain spaces and keeps the source text beside it", () => {
+    const [row] = parseJlptCsv(
+      'expression,reading,meaning,tags\n庇う,かばう,"to protect someone, to&nbsp;&nbsp;cover up",JLPT\n',
+      "N1",
+    );
+    expect(row.meaning).toBe("to protect someone, to cover up");
+    expect(row.listMeaning).toContain("&nbsp;");
+  });
+
   it("tags every row with the given level regardless of its own tags column", () => {
     const n5 = parseJlptCsv(csv, "N5");
     const n4 = parseJlptCsv(csv, "N4");
