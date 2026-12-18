@@ -177,6 +177,18 @@
               >Open the word's page</NuxtLink
             >
           </div>
+          <UButton
+            v-if="sentenceFor !== card.date"
+            data-testid="learn-sentence-show"
+            class="tap-target"
+            color="neutral"
+            variant="outline"
+            size="sm"
+            @click="sentenceFor = card.date"
+          >
+            Show a sentence
+          </UButton>
+          <LearnSentence v-else :key="card.date" :date="card.date" />
         </template>
         <template v-if="sets > 1" #end>
           <span data-testid="learn-set-end"
@@ -202,6 +214,31 @@
           <p data-testid="learn-set">
             Set {{ setNo }} of {{ sets }}, words {{ firstWord }} to
             {{ lastWord }} of {{ result.count }}
+          </p>
+          <p class="flex flex-wrap items-center justify-center gap-x-3">
+            <label for="learn-set-jump">Go to set</label>
+            <input
+              id="learn-set-jump"
+              v-model="jumpTo"
+              data-testid="learn-set-jump"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              :max="sets"
+              class="tap-target w-20 rounded-md px-2 text-center"
+              :class="FIELD_CLASS"
+              @keydown.enter.prevent="jump"
+            />
+            <UButton
+              data-testid="learn-set-go"
+              class="tap-target"
+              color="neutral"
+              variant="outline"
+              size="sm"
+              @click="jump"
+            >
+              Go
+            </UButton>
           </p>
           <p class="flex flex-wrap items-center justify-center gap-x-6">
             <NuxtLink
@@ -241,20 +278,21 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
-import { useRoute } from "#app";
+import { computed, ref } from "vue";
+import { navigateTo, useRoute } from "#app";
 import AppShell from "../components/AppShell.vue";
 import FaceUpPicker from "../components/FaceUpPicker.vue";
 import FlashDeck from "../components/FlashDeck.vue";
 import FlashHelp from "../components/FlashHelp.vue";
 import JaText from "../components/JaText.vue";
+import LearnSentence from "../components/LearnSentence.vue";
 import PageHero from "../components/PageHero.vue";
 import PageSkeleton from "../components/PageSkeleton.vue";
 import TrendingFallback from "../components/TrendingFallback.vue";
 import { useExplore } from "../composables/useExplore";
 import { useFlashDeck } from "../composables/useFlashDeck";
 import { usePageSeo } from "../composables/usePageSeo";
-import { CHIP, CHIP_OFF, CHIP_ON } from "../utils/chip";
+import { CHIP, CHIP_OFF, CHIP_ON, FIELD_CLASS } from "../utils/chip";
 import { filterSummary } from "../utils/filter-summary";
 import { LEARN_MODES, type LearnMode } from "../utils/learn";
 import { explorePath, learnPath } from "../utils/seo";
@@ -320,6 +358,18 @@ const { result, loading, error, refresh } = useExplore(
   }),
   () => (setNo.value - 1) * LEARN_SET_SIZE,
 );
+
+/** The card whose sentence the reader asked for; turning to another card hides it. */
+const sentenceFor = ref("");
+
+/** The set number typed into "Go to set": nothing is kept, it only builds the
+ *  address of that set (the first or last when out of range). */
+const jumpTo = ref<number | string>("");
+const jump = () => {
+  const n = Math.trunc(Number(jumpTo.value));
+  if (!Number.isFinite(n) || n < 1) return;
+  return navigateTo(setLink(Math.min(n, sets.value)));
+};
 
 const words = computed(() => result.value?.words ?? []);
 /** The cards in play: a word spelled in kana alone has no reading to ask for,

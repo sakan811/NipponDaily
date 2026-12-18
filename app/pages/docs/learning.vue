@@ -46,21 +46,23 @@
         >{{ learnPath }}?set=2</code
       >; the first set is the plain address). A deck of more than one set says
       which it is (“Set 2 of 8, words 101 to 200 of 717”) and links to the
-      previous and next set, keeping the filters; at the last card of a set it
-      says that “Next” starts the set again and points to the next set. A set
-      past the last says so and leads back to the first. Choosing another level
-      starts at its first set, and every level an Explore link carried counts as
-      picked. Any other filter an Explore link carried is named in a line above
-      the card.
+      previous and next set, keeping the filters, and a “Go to set” box that
+      opens any set by its number (past the last, the last); at the last card of
+      a set it says that “Next” starts the set again and points to the next set.
+      A set past the last says so and leads back to the first. Choosing another
+      level starts at its first set, and every level an Explore link carried
+      counts as picked. Any other filter an Explore link carried is named in a
+      line above the card.
     </p>
     <ul>
       <li>
         Choose which side faces up: {{ modesText }}. Say the answer to yourself,
         then tap “Show the answer” for the rest of the card (the side that faced
-        up is not repeated), its level, and a link to the word's own page. A
-        word spelled in kana alone is left out of “Reading → word”, since its
-        reading would give the answer away. The cards show only what the word's
-        entry already says.
+        up is not repeated), its level, a link to the word's own page and a
+        “Show a sentence” button, which asks for that word's first example
+        sentence only when pressed, with its Tatoeba credit. A word spelled in
+        kana alone is left out of “Reading → word”, since its reading would give
+        the answer away. The cards show only what the word's entry already says.
       </li>
       <li>
         “Next” and “Previous” (or the arrow keys, with focus in the deck or
