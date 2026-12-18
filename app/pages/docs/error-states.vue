@@ -207,6 +207,22 @@
           <span class="underline">Back to the first set</span>
         </div>
       </section>
+
+      <!-- 8. A card's sentence that did not load -->
+      <section id="learn-sentence" class="scroll-mt-24 space-y-3">
+        <ErrorStateHeading
+          index="08"
+          title="A card's sentence that did not load"
+          component="components/LearnSentence.vue"
+          trigger="The reader pressed “Show a sentence” and the request for that word failed. The card keeps its answer and says the sentence could not be loaded, with a “Try again” button; a word with no qualifying sentence says so instead."
+        />
+        <div
+          class="border border-stone-300 dark:border-stone-800 season-box bg-white dark:bg-stone-900 p-5 space-y-3 font-body-serif text-stone-600 dark:text-stone-400"
+        >
+          <p>The sentence could not be loaded.</p>
+          <span class="underline">Try again</span>
+        </div>
+      </section>
     </div>
   </DocsBook>
 </template>
@@ -253,6 +269,7 @@ const sections = [
   { id: "api-errors", label: "05 API errors" },
   { id: "explore-empty", label: "06 Explore empty" },
   { id: "learn-empty", label: "07 Learn empty" },
+  { id: "learn-sentence", label: "08 Card sentence" },
 ];
 
 const badRequestSample = JSON.stringify(
