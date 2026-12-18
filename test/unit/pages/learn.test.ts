@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { reactive } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
-import { useRoute } from "#app";
+import { navigateTo, useRoute } from "#app";
 import LearnPage from "~/app/pages/learn.vue";
 import { exploreWords } from "~~/shared/explore";
 import { filtersFromQuery } from "~~/shared/explore-query";
@@ -304,6 +304,63 @@ describe("Learn Page (/learn)", () => {
     expect(find("learn-set-next").attributes("href")).toBe("/learn?set=3");
     // The old caption that said the deck was cut short is gone.
     expect(find("learn-first").exists()).toBe(false);
+  });
+
+  it("asks for a card's sentence only when the reader presses the button", async () => {
+    const { find } = await open({ level: "N5" });
+    const word = exploreWords({ level: ["N5"] }, TODAY, 1).words[0]!;
+    const fetchMock = (global as any).$fetch;
+    const asked = () =>
+      fetchMock.mock.calls.filter(
+        ([url]: [string]) => url === "/api/daily-word",
+      );
+    const explore = fetchMock.getMockImplementation();
+    fetchMock.mockImplementation(async (url: string, opts: any) =>
+      url === "/api/daily-word"
+        ? {
+            success: true,
+            data: {
+              entry: {
+                date: word.date,
+                examples: [
+                  {
+                    id: 1,
+                    ja: "水を飲む。",
+                    en: "I drink water.",
+                    enId: 2,
+                    form: "水",
+                  },
+                ],
+              },
+            },
+            timestamp: "2012-10-09T00:00:00Z",
+          }
+        : explore(url, opts),
+    );
+
+    await find("learn-reveal").trigger("click");
+    expect(asked()).toHaveLength(0);
+    await find("learn-sentence-show").trigger("click");
+    await flushPromises();
+
+    expect(asked()).toHaveLength(1);
+    expect(asked()[0][1].query.date).toBe(word.date);
+    expect(find("learn-sentence").text()).toContain("I drink water.");
+    expect(find("learn-sentence").text()).toContain("Tatoeba");
+  });
+
+  it("opens a set by its number, the last when the number is past it", async () => {
+    const { find } = await open();
+    const { count } = exploreWords({}, TODAY, 1);
+    const last = Math.ceil(count / LEARN_SET_SIZE);
+
+    await find("learn-set-jump").setValue("3");
+    await find("learn-set-go").trigger("click");
+    expect(navigateTo).toHaveBeenLastCalledWith("/learn?set=3");
+
+    await find("learn-set-jump").setValue(String(last + 50));
+    await find("learn-set-go").trigger("click");
+    expect(navigateTo).toHaveBeenLastCalledWith(`/learn?set=${last}`);
   });
 
   it("has no previous link on the first set and no next link on the last", async () => {
