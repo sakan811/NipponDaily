@@ -76,6 +76,11 @@
       <NuxtLink to="/docs/data-integrity">Data integrity</NuxtLink> for how the
       sources are checked.
     </p>
+    <p>
+      Next, <NuxtLink to="/docs/learning">Learning</NuxtLink> turns these pages
+      into study, and <NuxtLink to="/docs/architecture">Architecture</NuxtLink>
+      shows how the app is built.
+    </p>
   </DocsBook>
 </template>
 

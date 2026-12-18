@@ -93,6 +93,13 @@
           component="pages/[...slug].vue"
           trigger="Any unmatched route. Full-page layout with the shared header/footer and two actions, “Today's word” and “Explore the words”. The server answers a real 404 and the page is noindex."
         />
+        <p class="text-xs text-stone-600 dark:text-stone-400 m-0 max-w-2xl">
+          Any other error that reaches the page (a failed render, a 5xx) is
+          caught by <code>error.vue</code>: the same shell, the real status
+          above the heading, calm copy, “Try again” and “Today's word” (a 404
+          offers no “Try again”, as retrying would draw the same address). The
+          error's message and stack are never shown.
+        </p>
         <div
           class="border border-stone-300 dark:border-stone-800 season-box bg-(--canvas) px-4 py-12 text-center"
         >
@@ -101,14 +108,13 @@
           >
             404
           </p>
-          <p class="text-2xl font-bold mb-3">Nothing at this address</p>
+          <p class="text-2xl font-bold mb-3">{{ NOT_FOUND_COPY.heading }}</p>
           <p class="text-stone-600 dark:text-stone-400 !mb-6 max-w-md !mx-auto">
-            The page may have moved, or the address may have a typo. Today's
-            word and Explore are good places to look.
+            {{ NOT_FOUND_COPY.detail }}
           </p>
           <div class="flex flex-wrap items-center justify-center gap-3">
             <UButton
-              to="/"
+              :to="HOME_PATH"
               label="Today's word"
               color="primary"
               icon="i-heroicons-home"
@@ -224,12 +230,17 @@
         </div>
       </section>
     </div>
+    <p>
+      Next, <NuxtLink to="/docs/data-integrity">Data integrity</NuxtLink> says
+      where every claim comes from.
+    </p>
   </DocsBook>
 </template>
 
 <script setup lang="ts">
 import DocsBook from "../../components/DocsBook.vue";
-import { SECTION_PATHS } from "~~/shared/nav";
+import { HOME_PATH, SECTION_PATHS } from "~~/shared/nav";
+import { NOT_FOUND_COPY } from "~~/shared/error-copy";
 import ClearFiltersButton from "../../components/ClearFiltersButton.vue";
 import ErrorStateHeading from "../../components/ErrorStateHeading.vue";
 import TrendingFallback from "../../components/TrendingFallback.vue";

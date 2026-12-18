@@ -179,9 +179,10 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         or touch, never for a charm that holds controls), the book's own parts
         (<code>DocsContents</code>, <code>CatalogueRange</code>,
         <code>RichText</code> for the light markup in tables,
-        <code>ColorSwatchBadge</code> and <code>ErrorStateHeading</code>), and
-        small local <code>U*.vue</code> primitives that mimic the
-        <code>@nuxt/ui</code> API (the project does not depend on it).
+        <code>ColorSwatchBadge</code> and <code>ErrorStateHeading</code>), the
+        shared <code>ErrorBody</code> of the two error pages, and small local
+        <code>U*.vue</code> primitives that mimic the <code>@nuxt/ui</code> API
+        (the project does not depend on it).
       </li>
       <li>
         <strong>SEO:</strong> the pages call <code>usePageSeo</code> (title,
@@ -296,14 +297,18 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       <code>Referrer-Policy: strict-origin-when-cross-origin</code>,
       <code>X-Frame-Options: DENY</code>,
       <code>Permissions-Policy: camera=(), microphone=(), geolocation=()</code>,
-      <code>Cross-Origin-Opener-Policy: same-origin</code> and
-      <code>Content-Security-Policy</code> (the list is
-      <code>SECURITY_HEADERS</code>) on pages, answers, errors, files and the
-      cache's hits alike, and removes <code>X-Powered-By</code>. The policy
-      closes framing, <code>&lt;base&gt;</code>, forms and plugins, and lets a
-      page load connections, images, fonts and sound only from this origin. The
-      share image stays fetchable by crawlers. Scripts are closed too, by a
-      <code>&lt;meta&gt;</code> policy on each page
+      <code>Cross-Origin-Opener-Policy: same-origin</code>,
+      <code>Cross-Origin-Resource-Policy: same-origin</code> (the share image is
+      <code>cross-origin</code>) and <code>Content-Security-Policy</code> (the
+      list is <code>SECURITY_HEADERS</code>) on pages, answers, errors, files
+      and the cache's hits alike, and removes <code>X-Powered-By</code>. On an
+      HTTPS request (a TLS socket, or <code>X-Forwarded-Proto: https</code> from
+      the proxy) it also sends
+      <code>Strict-Transport-Security</code> (<code>HSTS_HEADER</code>). The
+      policy closes framing, <code>&lt;base&gt;</code>, forms and plugins, and
+      lets a page load connections, images, fonts and sound only from this
+      origin. The share image stays fetchable by crawlers. Scripts are closed
+      too, by a <code>&lt;meta&gt;</code> policy on each page
       (<code>server/plugins/script-policy.ts</code>): only files from this
       origin and the page's own inline scripts, hashed from the HTML as it is
       rendered, so no hash is copied by hand and none can drift. Any method
@@ -636,6 +641,10 @@ const sharedModules = [
     role: "What each route returns, the rate limit and the CDN cache rules.",
   },
   { file: "docs.ts", role: "The chapters of this book." },
+  {
+    file: "error-copy.ts",
+    role: "The words of the error pages: the 404 page and `error.vue` read them.",
+  },
   {
     file: "nav.ts",
     role: "`NAV_SECTIONS` (the header's links, their summaries and icons) and `SITE_MAP_SECTIONS` (the front page's map and the sitemap's paths).",
