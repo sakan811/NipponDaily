@@ -1,5 +1,6 @@
 import { onServerlessHost } from "~~/shared/host";
 import { isDayCacheable } from "../utils/day-cache";
+import { headerValue } from "../utils/header-value";
 import {
   buildCachedResponse,
   createResponseCache,
@@ -11,9 +12,6 @@ import {
 import { RESPONSE_CACHE_MAX_ENTRY_BYTES } from "~~/shared/limits";
 
 const cache = createResponseCache();
-
-const header = (value: string | string[] | undefined): string | undefined =>
-  Array.isArray(value) ? value.join(", ") : value;
 
 /**
  * Serves a page or answer from memory when the same one was rendered earlier
@@ -40,15 +38,15 @@ export default defineEventHandler((event) => {
   );
   const request: CacheRequest = {
     path: event.path,
-    host: fixedOrigin ? undefined : header(req.headers.host),
+    host: fixedOrigin ? undefined : headerValue(req.headers.host),
     forwardedHost: fixedOrigin
       ? undefined
-      : header(req.headers["x-forwarded-host"]),
+      : headerValue(req.headers["x-forwarded-host"]),
     forwardedProto: fixedOrigin
       ? undefined
-      : header(req.headers["x-forwarded-proto"]),
-    acceptEncoding: header(req.headers["accept-encoding"]),
-    ifNoneMatch: header(req.headers["if-none-match"]),
+      : headerValue(req.headers["x-forwarded-proto"]),
+    acceptEncoding: headerValue(req.headers["accept-encoding"]),
+    ifNoneMatch: headerValue(req.headers["if-none-match"]),
   };
   const key = responseCacheKey(request);
   if (!key) return;

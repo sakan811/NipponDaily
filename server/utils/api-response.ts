@@ -8,13 +8,20 @@ export const ok = <T>(data: T): ApiResponse<T> => ({
   timestamp: new Date().toISOString(),
 });
 
+const httpError = (statusCode: number, statusMessage: string, error: string) =>
+  createError({ statusCode, statusMessage, data: { error } });
+
 /** The `404` every endpoint answers with when what was asked for is not there. */
 export const notFound = (message: string) =>
-  createError({
-    statusCode: 404,
-    statusMessage: "Not Found",
-    data: { error: message },
-  });
+  httpError(404, "Not Found", message);
+
+/** The `403` a refused client gets. */
+export const forbidden = (message: string) =>
+  httpError(403, "Forbidden", message);
+
+/** The `405` a method the route does not serve gets. */
+export const methodNotAllowed = (message: string) =>
+  httpError(405, "Method Not Allowed", message);
 
 /** The `429` the rate limiter and the share-image budget answer with: when to
  *  ask again, and never cached. Throw what it returns. */

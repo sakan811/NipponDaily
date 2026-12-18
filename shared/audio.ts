@@ -4,6 +4,10 @@
  * Data-free and import-free.
  */
 
+/** The background music volume slider's range, in percent. */
+export const BGM_VOLUME_MIN = 0;
+export const BGM_VOLUME_MAX = 100;
+
 /** The integrated loudness every track is mastered to (`public/audio/*.mp3`). */
 export const BGM_LOUDNESS_LUFS = -16;
 

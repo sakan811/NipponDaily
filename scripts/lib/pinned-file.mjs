@@ -4,11 +4,33 @@
  * data builds are otherwise offline and deterministic.
  */
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname } from "node:path";
 
 export const sha256Hex = (data) =>
   createHash("sha256").update(data).digest("hex");
+
+/** The sha256 of the file at `path`, streamed (for files too big to read whole). */
+export async function sha256Stream(path) {
+  const hash = createHash("sha256");
+  for await (const chunk of createReadStream(path)) hash.update(chunk);
+  return hash.digest("hex");
+}
+
+/** Throws unless the file at `path` has the pinned checksum `pin.sha256`. */
+export async function assertChecksum(path, pin) {
+  const got = await sha256Stream(path);
+  if (got !== pin.sha256)
+    throw new Error(
+      `${path}: checksum mismatch, expected ${pin.sha256}, got ${got}`,
+    );
+}
 
 /** Throws unless `data` is the pinned file `what` (`{ bytes, sha256 }`). */
 export function assertPinned(data, pin, what, where = what) {
