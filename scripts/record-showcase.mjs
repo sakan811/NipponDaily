@@ -94,6 +94,12 @@ const clips = {
     await pause(1200);
     await page.getByTestId("learn-reveal").click();
     await pause(1800);
+    await page.getByTestId("learn-sentence-show").click();
+    await pause(2200);
+    await page.getByTestId("learn-set-jump").fill("2");
+    await pause(800);
+    await page.getByTestId("learn-set-go").click();
+    await pause(1800);
   },
   kanji: async ({ open, pause }) => {
     await open("/kanji");
