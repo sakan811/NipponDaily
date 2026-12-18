@@ -223,7 +223,8 @@
       each. Each facet's counts are taken over the words the
       <em>other</em> filters leave, so an option never promises a count it can't
       deliver. Filters live in the URL; an unknown value in a hand-edited URL is
-      dropped, while the API answers <code>400</code>.
+      dropped and the page says which filter was left out, while the API answers
+      <code>400</code>.
     </p>
 
     <h3 id="patterns">Patterns</h3>

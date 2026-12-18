@@ -11,6 +11,7 @@
  */
 import { NAV_SECTIONS } from "../../shared/nav.ts";
 import { STORAGE_KEYS } from "../../shared/storage-keys.ts";
+import { EXPLORE_SORT_IDS } from "../../shared/word-labels.ts";
 
 const check = (ok, msg) => {
   if (!ok) throw new Error(msg);
@@ -171,6 +172,42 @@ export const flows = {
     await shot("after-back");
   },
 
+  "explore: Back keeps the level, the sort and the place": async ({
+    page,
+    open,
+  }) => {
+    // A sort other than the default one (and not best match, which needs a
+    // search): the address must carry it back.
+    const sortId = EXPLORE_SORT_IDS.find(
+      (id) => id !== "newest" && id !== "relevance",
+    );
+    await open(`/explore?level=N3&sort=${sortId}`);
+    await visible(page.getByTestId("explore-word"), "the N3 list");
+    const words = page.getByTestId("explore-word");
+    const shown = await words.count();
+    await words.nth(shown - 3).scrollIntoViewIfNeeded();
+    await words.nth(shown - 3).click();
+    await page.waitForURL(/\/words\//, { timeout: 8000 });
+    await page.goBack();
+    await page.waitForFunction(
+      (n) =>
+        document.querySelectorAll("[data-testid=explore-word]").length === n,
+      shown,
+      { timeout: 8000 },
+    );
+    const url = page.url();
+    check(
+      url.includes("level=N3") && url.includes(`sort=${sortId}`),
+      `Back lost a filter: ${url}`,
+    );
+    const y = await page.evaluate(() => window.scrollY);
+    check(y > 300, `Back landed at the top (scrollY ${y})`);
+    const pressed = await page
+      .getByTestId("explore-sort")
+      .evaluate((el) => el.value);
+    check(pressed === sortId, `the sort control shows "${pressed}"`);
+  },
+
   "season picker: every season, stored, restored": async ({
     page,
     open,
@@ -245,7 +282,9 @@ export const flows = {
     shot,
   }) => {
     await open("/");
-    const button = page.getByRole("button", { name: /music$/i }).first();
+    const button = page
+      .getByRole("button", { name: /music, (off|playing)$/i })
+      .first();
     if (!(await button.count())) return; // no track for this season: the control hides
     const playing = await page.evaluate(() =>
       [...document.querySelectorAll("audio")].some((a) => !a.paused),
@@ -309,6 +348,24 @@ export const flows = {
     await visible(page.getByTestId("word-meaning"), "the meaning");
     await page.mouse.wheel(0, 900);
     await shot("scrolled");
+  },
+
+  "word page: the section links keep their own room on a phone": async ({
+    page,
+    open,
+  }) => {
+    await open("/words/2026-12-19");
+    const links = page.getByTestId("word-jump").getByRole("link");
+    await visible(links.first(), "the section links");
+    const squeezed = await links.evaluateAll((els) =>
+      els
+        .filter((el) => el.scrollWidth > el.clientWidth + 1)
+        .map((el) => el.textContent.trim()),
+    );
+    check(
+      squeezed.length === 0,
+      `section links are narrower than their text and overlap: ${squeezed.join(" | ")}`,
+    );
   },
 
   "learn: a word's level, turn a card, step, shuffle": async ({
@@ -528,6 +585,7 @@ export const FLOW_SIZES = {
   "today's word opens its page": ["desktop"],
   "front search leads to Explore": ["desktop"],
   "word page: the headword and its sections": ["desktop"],
+  "word page: the section links keep their own room on a phone": ["phone"],
   "kanji and parts: an index opens a detail": ["desktop"],
   "errors: a failed API shows an error state with retry": ["desktop"],
   "errors: a future day and an unknown page are 404s": ["desktop"],

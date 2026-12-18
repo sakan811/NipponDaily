@@ -6,6 +6,8 @@
       <header class="max-w-2xl space-y-1.5" data-testid="explore-intro">
         <p class="kicker text-primary-600 dark:text-primary-400">Explore</p>
         <h1
+          ref="heading"
+          tabindex="-1"
           class="text-3xl sm:text-4xl font-serif font-bold tracking-tight text-stone-900 dark:text-white leading-tight"
         >
           Find words by how they're built
@@ -26,6 +28,16 @@
         :facets="result?.facets"
         @update:model-value="apply"
       />
+
+      <p
+        v-if="ignoredFilters.length"
+        role="status"
+        data-testid="explore-ignored"
+        class="mt-3 text-sm text-stone-700 dark:text-stone-300"
+      >
+        Left out of this link, because the page has no such choice:
+        {{ ignoredFilters.join(", ") }}.
+      </p>
 
       <div
         v-if="!anyActive"
@@ -99,6 +111,7 @@
             <NuxtLink
               :to="`/words/${w.date}`"
               data-testid="explore-word"
+              :aria-label="`${w.term}, ${w.kana}, ${w.meaning}, JLPT ${w.level}`"
               class="season-box season-card block h-full px-4 py-3"
             >
               <span class="flex items-baseline justify-between gap-3">
@@ -220,6 +233,7 @@ import { usePageSeo } from "../composables/usePageSeo";
 import { STRATUM_DOT } from "../utils/stratum";
 import { explorePath, learnPath } from "../utils/seo";
 import {
+  EXPLORE_QUERY_KEYS,
   activeFilterKeys,
   filtersFromQuery,
   queryFromFilters,
@@ -228,6 +242,7 @@ import { wordNoun } from "~~/shared/count";
 import { EXPLORE_PAGE_SIZE, MAX_EXPLORE_LIMIT } from "~~/shared/limits";
 import { JLPT_LEVELS } from "~~/shared/jlpt";
 import {
+  EXPLORE_SORT_IDS,
   FREQUENCY_GROUPS,
   POS_GROUPS,
   WORD_PROCESSES,
@@ -250,6 +265,21 @@ const filters = ref<ExploreFilters>(filtersFromQuery(route.query));
  *  server render already leaves out the intro and the starting points, and
  *  nothing shifts after hydration. */
 const anyActive = computed(() => activeFilterKeys(filters.value).length > 0);
+/** What the address asked for that the page could not use (a level that does
+ *  not exist, say), as `key=value`, so a hand-edited or stale link says what
+ *  was left out instead of silently showing something else. */
+const ignoredFilters = computed(() => {
+  const used = queryFromFilters(filters.value);
+  return EXPLORE_QUERY_KEYS.filter((key) => {
+    const asked = route.query[key];
+    if (asked === undefined || asked === "") return false;
+    // A sort the page does not offer; a valid one may match the default and so
+    // not be written back, which is not a drop.
+    if (key === "sort")
+      return !EXPLORE_SORT_IDS.some((id) => id === String(asked));
+    return key !== "match" && used[key] === undefined;
+  }).map((key) => `${key}=${[route.query[key]].flat().join(",")}`);
+});
 const filtersPanel = ref<InstanceType<typeof WordFilters> | null>(null);
 
 /** How many matches are listed; "Show more" raises it, a new filter resets it. */
@@ -409,9 +439,14 @@ watch(
   },
 );
 
-const startWith = (next: ExploreFilters): Promise<void> => {
+/** The shortcut row leaves the page once a filter is on, so focus moves to
+ *  the heading instead of dropping to the document body. */
+const heading = ref<HTMLElement | null>(null);
+const startWith = async (next: ExploreFilters): Promise<void> => {
   filters.value = next;
-  return apply(next);
+  await apply(next);
+  await nextTick();
+  heading.value?.focus({ preventScroll: true });
 };
 
 /** Keeps the filters in the URL, so a search can be shared. */

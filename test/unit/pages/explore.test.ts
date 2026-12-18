@@ -69,6 +69,29 @@ describe("Explore Page (/explore)", () => {
     expect(first.attributes("href")).toBe("/words/2012-10-09");
   });
 
+  it("says so when the address names a filter value that does not exist", async () => {
+    vi.mocked(useRoute).mockReturnValue({
+      path: "/explore",
+      query: { level: "N9", sort: "zzz", q: "water" },
+      params: {},
+    } as any);
+    const wrapper = mount(ExplorePage);
+    await flushPromises();
+    const note = wrapper.find('[data-testid="explore-ignored"]').text();
+    expect(note).toContain("level=N9");
+    expect(note).toContain("sort=zzz");
+    expect(note).not.toContain("q=");
+
+    vi.mocked(useRoute).mockReturnValue({
+      path: "/explore",
+      query: { level: "N5" },
+      params: {},
+    } as any);
+    const clean = mount(ExplorePage);
+    await flushPromises();
+    expect(clean.find('[data-testid="explore-ignored"]').exists()).toBe(false);
+  });
+
   it("offers places to start, applies one on click, and hides them once a filter is active", async () => {
     const wrapper = mount(ExplorePage);
     await flushPromises();
