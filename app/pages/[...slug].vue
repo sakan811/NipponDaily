@@ -8,23 +8,33 @@
       >
         404
       </h1>
-      <h2 class="text-2xl font-bold mb-3">Page Not Found</h2>
+      <h2 class="text-2xl font-bold mb-3">Nothing at this address</h2>
       <p class="text-stone-600 dark:text-stone-400 mb-6">
-        The page or resource you are looking for does not exist or has been
-        moved.
+        The page may have moved, or the address may have a typo. Today's word
+        and Explore are good places to look.
       </p>
-      <UButton
-        to="/"
-        label="Return to Home"
-        color="primary"
-        icon="i-heroicons-home"
-      />
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <UButton
+          to="/"
+          label="Today's word"
+          color="primary"
+          icon="i-heroicons-home"
+        />
+        <UButton
+          :to="SECTION_PATHS.explore"
+          label="Explore the words"
+          color="gray"
+          variant="outline"
+          icon="i-heroicons-magnifying-glass"
+        />
+      </div>
     </div>
   </AppShell>
 </template>
 
 <script setup lang="ts">
 import AppShell from "../components/AppShell.vue";
+import { SECTION_PATHS } from "~~/shared/nav";
 import { setResponseStatus, useRequestEvent, useSeoMeta } from "#app";
 
 definePageMeta({
