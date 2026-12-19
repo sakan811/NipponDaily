@@ -209,7 +209,7 @@
             every level.
           </p>
           <span class="underline">Use every word</span>
-          <p>There is no set 9: this deck has 3 sets.</p>
+          <p>There is no set N: this deck has M sets.</p>
           <span class="underline">Back to the first set</span>
         </div>
       </section>

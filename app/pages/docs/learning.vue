@@ -54,8 +54,8 @@
       A deck is dealt in sets of {{ LEARN_SET_SIZE }} words, the order Explore
       would list them in, so no word is out of reach: the set is in the address
       too (<code>{{ learnPath }}?set=2</code>; the first set is the plain
-      address). A deck of more than one set says which it is (“Set 2 of 8, words
-      101 to 200 of 717”) and links to the previous and next set, keeping the
+      address). A deck of more than one set says which it is (“Set 2 of N, words
+      101 to 200 of …”) and links to the previous and next set, keeping the
       filters.
     </p>
     <ul>

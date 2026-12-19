@@ -91,9 +91,10 @@ pnpm dev          # http://localhost:3000</code></pre>
         <strong><code>test/server</code></strong> (node; the
         <code>server</code> project, <code>pnpm test:server</code>): API
         handlers, the <code>shared/</code> modules, the data scripts and the
-        server utilities. The word endpoints need no mock because they read
-        in-repo data; their tests freeze the clock with
-        <code>vi.useFakeTimers()</code>.
+        server utilities, and every route fuzzed with hostile input
+        (<code>test/server/api/hostile-input.test.ts</code>). The word endpoints
+        need no mock because they read in-repo data; their tests freeze the
+        clock with <code>vi.useFakeTimers()</code>.
       </li>
       <li>
         <strong><code>test/content</code></strong> (fully offline): every entry
@@ -417,24 +418,66 @@ pnpm dev          # http://localhost:3000</code></pre>
     <h2 id="hosting-cloudflare">Hosting behind Cloudflare</h2>
     <p>
       Whichever host runs the app, a free Cloudflare zone in front of it keeps
-      crawlers off the compute. Proxy the hostname (orange cloud), then add a
-      Cache Rule that caches <code>/words/*</code>, <code>/api/*</code> and
-      <code>/og.png</code> and uses the origin's lifetime
-      (<code>CDN-Cache-Control</code>, <code>s-maxage</code>), a Rate Limiting
-      rule on <code>/api/*</code> and <code>/og.png</code>, and turn on Bot
-      Fight Mode. A self-hosted build runs behind a Cloudflare Tunnel, with
-      <code>PRERENDER_PAST_DAYS</code> set (see
-      <NuxtLink to="/docs/development#environment">Environment</NuxtLink>), then
-      <code>pnpm build</code> and <code>pnpm start</code>. If the tunnel reaches
-      the app directly, set <code>NUXT_TRUST_CF_CONNECTING_IP</code> too; a
-      proxy in between that puts the visitor's address in
-      <code>X-Forwarded-For</code> needs no setting. Do not also open the app
-      directly on a private or loopback address: a client there can send its own
-      <code>X-Forwarded-For</code> and so choose which address the rate limiter
-      counts. Set <code>NUXT_PUBLIC_SITE_URL</code>, so canonical and
-      share-image links never follow a made-up <code>Host</code> header.
-      Strict-Transport-Security is left to the host or proxy that holds the
-      certificate.
+      crawlers off the compute. In order:
+    </p>
+    <ol>
+      <li>Proxy the hostname (orange cloud).</li>
+      <li>
+        Cache Rule: cache <code>/words/*</code>, <code>/api/*</code> and
+        <code>/og.png</code>, using the origin's lifetime
+        (<code>CDN-Cache-Control</code>, <code>s-maxage</code>).
+      </li>
+      <li>
+        Rate Limiting rule on <code>/api/*</code> and <code>/og.png</code>.
+      </li>
+      <li>Turn on Bot Fight Mode.</li>
+      <li>
+        Self-hosted: run behind a Cloudflare Tunnel with
+        <code>PRERENDER_PAST_DAYS</code> set (see
+        <NuxtLink to="/docs/development#environment">Environment</NuxtLink>),
+        then <code>pnpm build</code> and <code>pnpm start</code>.
+      </li>
+      <li>
+        Set <code>NUXT_PUBLIC_SITE_URL</code>, so canonical and share-image
+        links never follow a made-up <code>Host</code> header.
+      </li>
+    </ol>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Setup</th>
+            <th>Setting</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>The tunnel reaches the app directly</td>
+            <td><code>NUXT_TRUST_CF_CONNECTING_IP</code></td>
+          </tr>
+          <tr>
+            <td>
+              A proxy in between puts the visitor's address in
+              <code>X-Forwarded-For</code>
+            </td>
+            <td>none</td>
+          </tr>
+          <tr>
+            <td>
+              The app is also open on a private or loopback address (do not): a
+              client there sends its own <code>X-Forwarded-For</code> and so
+              chooses the address the rate limiter counts
+            </td>
+            <td>close that address</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      The app sends <code>Strict-Transport-Security</code> itself on HTTPS
+      requests (see
+      <NuxtLink to="/docs/architecture#caching">Architecture</NuxtLink>); a
+      proxy that rewrites headers must keep it.
     </p>
 
     <h2 id="hosting-serverless">Hosting on a serverless host</h2>
@@ -476,25 +519,87 @@ pnpm dev          # http://localhost:3000</code></pre>
       </li>
       <li>
         <strong>One owner per topic.</strong> A chapter either owns a topic or
-        links to the one that does:
-        <NuxtLink to="/docs/core-theme">Core theme</NuxtLink> owns the
-        principles; <NuxtLink to="/docs/architecture">Architecture</NuxtLink>
-        the layout, the import rule and the single sources of truth;
-        <NuxtLink to="/docs/words">Daily words</NuxtLink> the entry, dates and
-        derived pages; <NuxtLink to="/docs/api">API</NuxtLink> the endpoints;
-        <NuxtLink to="/docs/data-integrity">Data integrity</NuxtLink> the
-        evidence and checks;
-        <NuxtLink to="/docs/reading">Reading a word page</NuxtLink> the terms a
-        word page uses; <NuxtLink to="/docs/learning">Learning</NuxtLink> what a
-        learner can do with the app;
-        <NuxtLink to="/docs/authoring">Adding and fixing words</NuxtLink> the
-        procedures; <NuxtLink to="/docs/seasons">Seasons</NuxtLink> the dates
-        and controls of each season;
-        <NuxtLink to="/docs/color-palette">Colour and shape</NuxtLink> the
-        palettes; <NuxtLink to="/docs/error-states">Error states</NuxtLink>
-        every empty or failed state;
-        <NuxtLink to="/docs/features">Core features</NuxtLink> what a reader
-        gets; this chapter setup, commands and tests.
+        links to the one that does.
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Chapter</th>
+                <th>Owns</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><NuxtLink to="/docs/core-theme">Core theme</NuxtLink></td>
+                <td>the principles</td>
+              </tr>
+              <tr>
+                <td>
+                  <NuxtLink to="/docs/architecture">Architecture</NuxtLink>
+                </td>
+                <td>
+                  the layout, the import rule, the single sources of truth
+                </td>
+              </tr>
+              <tr>
+                <td><NuxtLink to="/docs/words">Daily words</NuxtLink></td>
+                <td>the entry, dates, derived pages</td>
+              </tr>
+              <tr>
+                <td><NuxtLink to="/docs/api">API</NuxtLink></td>
+                <td>the endpoints</td>
+              </tr>
+              <tr>
+                <td>
+                  <NuxtLink to="/docs/data-integrity">Data integrity</NuxtLink>
+                </td>
+                <td>the evidence and checks</td>
+              </tr>
+              <tr>
+                <td>
+                  <NuxtLink to="/docs/reading">Reading a word page</NuxtLink>
+                </td>
+                <td>the terms a word page uses</td>
+              </tr>
+              <tr>
+                <td><NuxtLink to="/docs/learning">Learning</NuxtLink></td>
+                <td>what a learner can do with the app</td>
+              </tr>
+              <tr>
+                <td>
+                  <NuxtLink to="/docs/authoring"
+                    >Adding and fixing words</NuxtLink
+                  >
+                </td>
+                <td>the procedures</td>
+              </tr>
+              <tr>
+                <td><NuxtLink to="/docs/seasons">Seasons</NuxtLink></td>
+                <td>the dates and controls of each season</td>
+              </tr>
+              <tr>
+                <td>
+                  <NuxtLink to="/docs/color-palette">Colour and shape</NuxtLink>
+                </td>
+                <td>the palettes</td>
+              </tr>
+              <tr>
+                <td>
+                  <NuxtLink to="/docs/error-states">Error states</NuxtLink>
+                </td>
+                <td>every empty or failed state</td>
+              </tr>
+              <tr>
+                <td><NuxtLink to="/docs/features">Core features</NuxtLink></td>
+                <td>what a reader gets</td>
+              </tr>
+              <tr>
+                <td>Development (this chapter)</td>
+                <td>setup, commands, tests</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </li>
       <li>
         <strong>Facts live in code.</strong> Attribution is
