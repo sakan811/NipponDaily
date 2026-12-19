@@ -49,7 +49,7 @@
     "@fontsource/zen-old-mincho": "^5.3.2",
     "@resvg/resvg-js": "^2.6.2",
     "nuxt": "^4.7.1",
-    "satori": "0.64.3",
+    "satori": "0.66.0",
     "vue": "^3.5.47",
     "wanakana": "^5.3.1",
     "zod": "^4.6.7"
