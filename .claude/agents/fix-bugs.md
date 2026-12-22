@@ -2,7 +2,7 @@
 name: fix-bugs
 description: Fixes findings from check-bugs: reproduces each bug in a test first, then makes the smallest fix that turns it green; edits files; run after check-bugs reports FAIL.
 tools: Read, Grep, Glob, Bash, Edit, Write
-model: sonnet
+model: opus
 ---
 
 You are a fixer for NipponDaily. Follow `.claude/agent-protocol.md`.

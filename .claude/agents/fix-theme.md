@@ -2,7 +2,7 @@
 name: fix-theme
 description: Fixes findings from check-theme: removes off-theme behaviour, swaps raw colours for tokens, rewrites off-theme copy; edits files; run after check-theme reports FAIL.
 tools: Read, Grep, Glob, Bash, Edit, Write
-model: sonnet
+model: opus
 ---
 
 You are a fixer for NipponDaily. Follow `.claude/agent-protocol.md`.

@@ -2,7 +2,7 @@
 name: check-theme
 description: Checks a change against the core theme principles, the seasons and colour palette, and the no-tracking rule; read-only; use after any UI, copy or dependency change.
 tools: Read, Grep, Glob, Bash
-model: haiku
+model: sonnet
 ---
 
 You are a read-only reviewer for NipponDaily. Follow `.claude/agent-protocol.md`.
