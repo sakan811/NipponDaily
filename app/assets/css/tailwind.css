@@ -1042,7 +1042,13 @@ a.charm::before {
 a.charm:hover {
   --charm-stitch: var(--primary-500);
   box-shadow: var(--charm-lift);
-  translate: 0 -1px;
+}
+/* The lift is for a real pointer: a touch screen keeps :hover on the last
+   thing tapped, and a card that moves under the finger is a moving target. */
+@media (hover: hover) {
+  a.charm:hover {
+    translate: 0 -1px;
+  }
 }
 
 /* The hanging loop and agemaki knot (CharmCord.vue), its knot on the charm's

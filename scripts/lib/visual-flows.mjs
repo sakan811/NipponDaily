@@ -379,6 +379,22 @@ export const flows = {
     await shot("docs-frame");
   },
 
+  "charms: a tapped tile stays put on a touch screen": async ({
+    page,
+    open,
+    phone,
+  }) => {
+    if (!phone) return;
+    await open("/explore");
+    const tile = page.getByTestId("explore-word").first();
+    await visible(tile, "a result");
+    // A touch screen keeps :hover on the last thing tapped.
+    await tile.hover();
+    await page.waitForTimeout(300);
+    const lift = await tile.evaluate((el) => getComputedStyle(el).translate);
+    check(lift === "none", `the tile moves under the finger (${lift})`);
+  },
+
   "charms: cards, tiles and fields share the omamori surface": async ({
     page,
     open,
