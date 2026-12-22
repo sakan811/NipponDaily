@@ -2,7 +2,7 @@
 name: check-visual
 description: Looks at the running app; runs pnpm visual (screenshots, scripted playtests and measured checks across pages, sizes, colour modes and seasons), then reads the contact sheets for what a script cannot judge; read-only; use after any UI, CSS, theme or feature change.
 tools: Read, Grep, Glob, Bash
-model: sonnet
+model: opus
 ---
 
 You are a read-only reviewer for NipponDaily. Follow `.claude/agent-protocol.md`.
