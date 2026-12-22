@@ -83,34 +83,27 @@
         <ErrorStateHeading
           index="04"
           title="404 — page not found"
-          component="pages/[...slug].vue"
+          component="pages/[...slug].vue · components/ErrorPage.vue"
           trigger="Any unmatched route. Full-page layout with the shared header/footer and a single 'Return to Home' action. The server answers a real 404 and the page is noindex."
         />
-        <div class="charm charm--featured mt-8! px-4 py-12 text-center">
-          <CharmCord />
-          <p
-            class="text-6xl font-serif font-bold text-primary-600 dark:text-primary-400 mb-4"
-          >
-            404
-          </p>
-          <p class="text-2xl font-bold mb-3">Page Not Found</p>
-          <p class="text-stone-600 dark:text-stone-400 !mb-6 max-w-md !mx-auto">
-            The page or resource you are looking for does not exist or has been
-            moved.
-          </p>
-          <UButton
-            to="/"
-            label="Return to Home"
-            color="primary"
-            icon="i-heroicons-home"
-          />
-        </div>
+        <ErrorCard class="mt-8!" :status="404" sample />
       </section>
 
-      <!-- 5. API error responses -->
-      <section id="api-errors" class="scroll-mt-24 space-y-3">
+      <!-- 5. A page that cannot be rendered -->
+      <section id="page-error" class="scroll-mt-24 space-y-3">
         <ErrorStateHeading
           index="05"
+          title="Page that cannot be rendered"
+          component="app/error.vue"
+          trigger="An error outside any one page's data: the server fails while making a page, refuses the address, or a page breaks in the browser. Nuxt then replaces the whole app with this page, so it brings its own header, season check and footer; the season and the colour mode are set before it paints, and it still reads in the default palette if they are not. It shows the status and a fixed sentence, never the error's own message, data or stack, answers with the real status and is noindex. A <code>404</code> that ends here reads as the one above. “Return to Home” loads the site afresh, since the app that was running may be what failed. A scraper or another refused request can get Nuxt's bare error page instead."
+        />
+        <ErrorCard class="mt-8!" :status="500" sample />
+      </section>
+
+      <!-- 6. API error responses -->
+      <section id="api-errors" class="scroll-mt-24 space-y-3">
+        <ErrorStateHeading
+          index="06"
           title="API error responses"
           component="server/api/daily-word.get.ts · part · kanji-detail · explore · related"
           trigger="Not a rendered UI — the JSON the data endpoints return on failure. The pages map these onto the fetch-failure state above."
@@ -147,10 +140,10 @@
         </div>
       </section>
 
-      <!-- 6. Explore with no match -->
+      <!-- 7. Explore with no match -->
       <section id="explore-empty" class="scroll-mt-24 space-y-3">
         <ErrorStateHeading
-          index="06"
+          index="07"
           title="Explore with no match"
           component="pages/explore.vue"
           trigger="No opened word matches the filters or the search. The page says so and offers “Clear filters”, which resets the search and every filter, and keeps the order."
@@ -164,10 +157,10 @@
         </div>
       </section>
 
-      <!-- 7. Learn with no cards -->
+      <!-- 8. Learn with no cards -->
       <section id="learn-empty" class="scroll-mt-24 space-y-3">
         <ErrorStateHeading
-          index="07"
+          index="08"
           title="Learn with no cards"
           component="pages/learn.vue"
           trigger="The level picked on the Learn page (or the Explore filters a link brought) has no word that has opened yet. The page says so and offers every word instead; it never fills the deck with an upcoming word. When Reading faces up and every word in the deck is spelled in kana alone, it says so instead and suggests another side or level. A <code>?set=</code> past the last set of a deck that has words says there is no such set and links back to the first."
@@ -190,8 +183,8 @@
 
 <script setup lang="ts">
 import DocsBook from "../../components/DocsBook.vue";
-import CharmCord from "../../components/CharmCord.vue";
 import ClearFiltersButton from "../../components/ClearFiltersButton.vue";
+import ErrorCard from "../../components/ErrorCard.vue";
 import ErrorStateHeading from "../../components/ErrorStateHeading.vue";
 import PageSkeleton from "../../components/PageSkeleton.vue";
 import TrendingFallback from "../../components/TrendingFallback.vue";
@@ -228,9 +221,10 @@ const sections = [
   { id: "unsettled", label: "02 Unsettled origin" },
   { id: "loading", label: "03 Loading skeletons" },
   { id: "not-found", label: "04 404" },
-  { id: "api-errors", label: "05 API errors" },
-  { id: "explore-empty", label: "06 Explore empty" },
-  { id: "learn-empty", label: "07 Learn empty" },
+  { id: "page-error", label: "05 Page error" },
+  { id: "api-errors", label: "06 API errors" },
+  { id: "explore-empty", label: "07 Explore empty" },
+  { id: "learn-empty", label: "08 Learn empty" },
 ];
 
 const badRequestSample = JSON.stringify(

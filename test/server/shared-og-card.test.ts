@@ -9,6 +9,9 @@ import {
   termFontSize,
   type CardNode,
 } from "~~/shared/og-card";
+import { CHARM_CORD, CHARM_GOLD, CHARM_SILK } from "~~/shared/charm";
+import { SEASONS } from "~~/shared/seasons";
+import { SOURCES } from "~~/shared/sources";
 import { WORD_ENTRIES } from "~~/shared/words";
 
 const textOf = (n: CardNode | string | undefined): string[] => {
@@ -19,6 +22,14 @@ const textOf = (n: CardNode | string | undefined): string[] => {
 };
 
 const entry = WORD_ENTRIES.find((e) => e.term === "電話")!;
+
+/** The picture behind the text, as the SVG it was written from. */
+const artOf = (e: typeof entry): string => {
+  const image = String(ogCard(e).props.style!.backgroundImage);
+  return decodeURIComponent(
+    image.replace(/^url\("data:image\/svg\+xml;utf8,|"\)$/g, ""),
+  );
+};
 
 describe("the share card", () => {
   it("is 1200 by 630", () => {
@@ -49,6 +60,15 @@ describe("the share card", () => {
     expect(text).toContain("漢語 Sino-Japanese");
   });
 
+  it("credits the sources of what it shows, as shared/sources.ts names them", () => {
+    const credit = textOf(ogCard(entry)).at(-1);
+    for (const { short, licence } of [SOURCES.edrdg, SOURCES.wiktionary]) {
+      expect(credit).toContain(short);
+      expect(credit).toContain(licence.name);
+    }
+    expect(credit).toContain(SOURCES["jlpt-word-list"].origin.name);
+  });
+
   it("leaves the layer out when the entry states none", () => {
     const text = textOf(ogCard({ ...entry, stratum: undefined }));
     expect(
@@ -63,8 +83,37 @@ describe("the share card", () => {
     expect(cardSeason("2025-12-01").id).toBe("winter");
     expect(cardSeason("2025-12-15").id).toBe("christmas");
     expect(cardSeason("2025-03-01").id).toBe("spring");
-    const style = ogCard({ ...entry, date: "2026-10-01" }).props.style!;
-    expect(String(style.borderLeft)).toContain("#d26b38");
+    const art = artOf({ ...entry, date: "2026-10-01" });
+    expect(art).toContain(SEASONS.autumn.palette.light.primary.hex);
+  });
+
+  it("is a charm: a silk face in a woven rim, stitched and hung from the cord", () => {
+    const art = artOf(entry);
+    expect(art).toContain(`fill="${CHARM_SILK}"`);
+    expect(art).toContain("url(#weave)");
+    expect(art).toContain("stroke-dasharray");
+    for (const d of [CHARM_CORD.loop.d, CHARM_CORD.knot, CHARM_CORD.tails.d])
+      expect(art).toContain(d);
+  });
+
+  it("weaves and hangs each season's charm in its own way", () => {
+    const days = ["04-20", "04-05", "07-31", "10-01", "12-15", "01-10"];
+    const arts = days.map((d) => artOf({ ...entry, date: `2025-${d}` }));
+    expect(new Set(arts).size).toBe(days.length);
+    // Sakura keeps the gold cord; the others dye it.
+    expect(arts.map((a) => a.includes(CHARM_GOLD))).toEqual([
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it("draws the charm without fetching anything", () => {
+    const refs = artOf(entry).match(/(?:href|src|url)[=(]"?[^")]*/g) ?? [];
+    expect(refs.every((r) => r.startsWith("url(#"))).toBe(true);
   });
 
   it("leaves out a headline the fonts cannot draw, and keeps the rest of the card", () => {
@@ -87,13 +136,13 @@ describe("the share card", () => {
   });
 
   it("shrinks long words to fit and never below a readable size", () => {
-    expect(termFontSize("手")).toBe(250);
-    expect(termFontSize("電話")).toBe(250);
+    expect(termFontSize("手")).toBe(178);
+    expect(termFontSize("電話")).toBe(178);
     expect(termFontSize("スーパーマーケット")).toBeLessThan(150);
-    expect(termFontSize("あ".repeat(40))).toBe(84);
+    expect(termFontSize("あ".repeat(40))).toBe(80);
     for (const e of WORD_ENTRIES)
       expect(termFontSize(e.term) * [...e.term].length).toBeLessThanOrEqual(
-        1050 + 84,
+        1050,
       );
   });
 });

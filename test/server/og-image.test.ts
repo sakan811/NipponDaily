@@ -48,7 +48,7 @@ async function pixels(entry: (typeof WORD_ENTRIES)[number]) {
 
 describe("renderOgImage", () => {
   it.each(["2026-12-11", "2022-02-23", "2012-02-27"])(
-    "keeps the bottom border and the level pill inside the canvas (%s)",
+    "keeps the charm's rim, face and level pill inside the canvas (%s)",
     async (date) => {
       const entry = WORD_ENTRIES.find((e) => e.date === date)!;
       const px = await pixels(entry);
@@ -57,8 +57,16 @@ describe("renderOgImage", () => {
           ...px.slice((y * OG_WIDTH + x) * 4, (y * OG_WIDTH + x) * 4 + 4),
         ].join();
       const paper = at(600, 300);
-      // The 10px bottom border is drawn on the last row.
-      expect(at(600, OG_HEIGHT - 1)).not.toBe(paper);
+      // Down the middle of the foot: silk, then the woven rim, then canvas.
+      const canvas = at(600, OG_HEIGHT - 1);
+      expect(canvas).not.toBe(paper);
+      expect(at(4, 300)).toBe(canvas);
+      const rim = at(600, OG_HEIGHT - 41);
+      expect(rim).not.toBe(paper);
+      expect(rim).not.toBe(canvas);
+      // Nothing is written between the last line of text and the rim.
+      for (let x = 60; x < OG_WIDTH - 60; x++)
+        expect(at(x, OG_HEIGHT - 52), `x ${x}`).toBe(paper);
       // The level pill sits at the top right, inside the right padding.
       let inked = 0;
       for (let y = 30; y < 110; y++)

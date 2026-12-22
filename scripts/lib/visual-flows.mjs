@@ -527,6 +527,31 @@ export const flows = {
     await shot("error");
   },
 
+  "errors: a page that breaks gives way to a charm with a way home": async ({
+    page,
+    open,
+    shot,
+  }) => {
+    await open("/kana");
+    // No address makes the app fail on purpose, so the failure is handed to it.
+    const secret = "/srv/app/secret.mjs";
+    await page.evaluate((stack) => {
+      window.useNuxtApp().payload.error = {
+        statusCode: 500,
+        message: stack,
+        stack,
+      };
+    }, secret);
+    await visible(page.getByRole("heading", { name: "500" }), "the error page");
+    check(
+      !(await page.locator("body").innerText()).includes(secret),
+      "the error's own message is shown",
+    );
+    await shot("page-error");
+    await page.getByRole("link", { name: "Return to Home" }).click();
+    await visible(page.getByTestId("today-word"), "the front page");
+  },
+
   "front page: the word, the levels and the search need no scroll": async ({
     page,
     open,
@@ -646,6 +671,7 @@ export const flows = {
 export const NOISY_FLOWS = new Set([
   "errors: a failed API shows an error state with retry",
   "errors: a future day and an unknown page are 404s",
+  "errors: a page that breaks gives way to a charm with a way home",
 ]);
 
 /** Flows whose result does not depend on the screen size run at desktop only. */

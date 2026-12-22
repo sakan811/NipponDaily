@@ -76,13 +76,13 @@
       </li>
       <li>
         <strong>The daily check.</strong> Once the page is up,
-        <code>useSiteTheme()</code> (started from <code>app.vue</code>) applies
-        the season again, then checks at the next midnight in Japan and at every
-        midnight after, and whenever the tab becomes visible again. A page left
-        open past the turn of a season (Christmas included) therefore changes
-        season without a reload, and a hidden tab, whose timers sleep, catches
-        up the moment it returns. The check does nothing while the reader has
-        picked a season.
+        <code>useSiteTheme()</code> (started by <code>useAppStart()</code>)
+        applies the season again, then checks at the next midnight in Japan and
+        at every midnight after, and whenever the tab becomes visible again. A
+        page left open past the turn of a season (Christmas included) therefore
+        changes season without a reload, and a hidden tab, whose timers sleep,
+        catches up the moment it returns. The check does nothing while the
+        reader has picked a season.
       </li>
     </ul>
 
