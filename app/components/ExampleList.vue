@@ -4,7 +4,7 @@
       v-for="ex in examples"
       :key="ex.id"
       data-testid="word-example"
-      class="border-l-2 border-primary-500/50 pl-3 space-y-1"
+      class="charm charm--tile px-4 py-3 space-y-1"
     >
       <p
         class="text-xl font-serif text-stone-900 dark:text-white [&_rt]:text-[0.6em] [&_rt]:text-stone-700 dark:[&_rt]:text-stone-300"

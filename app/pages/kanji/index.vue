@@ -55,7 +55,7 @@
             :to="kanjiPath(k.char)"
             data-testid="kanji-link"
             no-prefetch
-            class="season-box season-card index-tile text-center"
+            class="charm charm--tile index-tile text-center"
           >
             <span lang="ja" class="index-glyph text-4xl">{{ k.char }}</span>
             <span class="hint block">{{ k.count }} words</span>

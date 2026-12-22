@@ -112,7 +112,7 @@
               :to="`/words/${w.date}`"
               data-testid="explore-word"
               :aria-label="`${w.term}, ${w.kana}, ${w.meaning}, JLPT ${w.level}`"
-              class="season-box season-card block h-full px-4 py-3"
+              class="charm charm--tile block h-full px-4 py-3"
             >
               <span class="flex items-baseline justify-between gap-3">
                 <span
@@ -184,7 +184,7 @@
         <p
           v-else-if="!shown.words.length"
           data-testid="explore-empty"
-          class="text-stone-600 dark:text-stone-400 font-body-serif"
+          class="charm p-5 text-stone-600 dark:text-stone-400 font-body-serif"
         >
           <template v-if="textOnly">
             No open word matches “{{ shown.filters.q }}”. Try its reading in

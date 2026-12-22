@@ -9,6 +9,7 @@
  * renamed control fails here and there together. The seasons are read from the
  * season menu itself, the sections from `shared/nav.ts`.
  */
+import { ERROR_COPY } from "../../shared/error-copy.ts";
 import { NAV_SECTIONS } from "../../shared/nav.ts";
 import { STORAGE_KEYS } from "../../shared/storage-keys.ts";
 import { EXPLORE_SORT_IDS } from "../../shared/word-labels.ts";
@@ -353,7 +354,7 @@ export const flows = {
     await shot("music-menu");
   },
 
-  "docs: the page text clears the printed frame on a phone": async ({
+  "docs: the page text clears the stitched line on a phone": async ({
     page,
     open,
     shot,
@@ -363,7 +364,7 @@ export const flows = {
     const gap = await page.evaluate(() => {
       const frame = getComputedStyle(
         document.querySelector(".book-page"),
-        "::after",
+        "::before",
       );
       const page = document.querySelector(".book-page");
       const text = document.querySelector(".book-prose p");
@@ -373,9 +374,152 @@ export const flows = {
     });
     check(
       gap >= 8,
-      `the text starts ${gap}px from the frame line, not clear of it`,
+      `the text starts ${gap}px from the stitch, not clear of it`,
     );
     await shot("docs-frame");
+  },
+
+  "charms: a tapped tile stays put on a touch screen": async ({
+    page,
+    open,
+    phone,
+  }) => {
+    if (!phone) return;
+    await open("/explore");
+    const tile = page.getByTestId("explore-word").first();
+    await visible(tile, "a result");
+    // A touch screen keeps :hover on the last thing tapped.
+    await tile.hover();
+    await page.waitForTimeout(300);
+    const lift = await tile.evaluate((el) => getComputedStyle(el).translate);
+    check(lift === "none", `the tile moves under the finger (${lift})`);
+  },
+
+  "charms: cards, tiles and fields share the omamori surface": async ({
+    page,
+    open,
+    shot,
+  }) => {
+    /** The rim, the paper and anything that would cut a focus ring off. */
+    const look = (loc) =>
+      loc.first().evaluate((el) => {
+        const s = getComputedStyle(el);
+        return {
+          charm: el.classList.contains("charm"),
+          rim: parseFloat(s.borderTopWidth),
+          woven: s.backgroundImage.includes("gradient"),
+          clipped: s.clipPath !== "none" || s.overflow !== "visible",
+          radius: parseFloat(s.borderTopLeftRadius),
+          cord: el.querySelector(":scope > .charm-cord") !== null,
+        };
+      });
+    const wide = () =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 1,
+      );
+    const isCharm = (got, what, minRim) => {
+      check(got.charm && got.woven, `${what} is not an omamori charm`);
+      check(got.rim >= minRim, `${what} has a ${got.rim}px rim`);
+      check(!got.clipped, `${what} would cut its focus ring off`);
+    };
+
+    await open("/");
+    await visible(page.getByTestId("today-term"), "today's word");
+    const today = await look(page.getByTestId("today-word"));
+    isCharm(today, "today's word", 6);
+    check(today.cord, "today's word does not hang from its cord");
+    // The cord hangs in the gap: it never covers the level picker above.
+    const [cordTop, pickerBottom] = await page.evaluate(() => [
+      document
+        .querySelector("[data-testid=today-word] > .charm-cord")
+        .getBoundingClientRect().top,
+      document
+        .querySelector("[data-testid=level-picker]")
+        .getBoundingClientRect().bottom,
+    ]);
+    check(cordTop >= pickerBottom, "the cord overlaps the level picker");
+    isCharm(
+      await look(page.getByTestId("site-map").locator(".u-page-card")),
+      "a site map card",
+      4,
+    );
+    check(
+      (await look(page.getByTestId("front-search-input"))).radius > 0,
+      "the search field is a plain rectangle",
+    );
+    check(!(await wide()), "the front page scrolls sideways");
+    await shot("front");
+
+    await open("/explore");
+    await visible(page.getByTestId("explore-word"), "the word list");
+    isCharm(await look(page.getByTestId("explore-word")), "a result tile", 2);
+    check(
+      (await look(page.getByTestId("explore-sort"))).radius > 0,
+      "the sort menu is a plain rectangle",
+    );
+
+    await open("/kana");
+    isCharm(
+      await look(page.getByTestId("kana-chart").locator("a")),
+      "a kana chart cell",
+      2,
+    );
+    check(!(await wide()), "the kana page scrolls sideways");
+
+    await open("/patterns");
+    isCharm(
+      await look(page.getByTestId("pattern-totals").locator(":scope > div")),
+      "a pattern count",
+      2,
+    );
+
+    await open("/learn");
+    await visible(page.getByTestId("learn-card"), "the flashcard");
+    const card = await look(page.getByTestId("learn-card"));
+    isCharm(card, "the flashcard", 6);
+    check(card.cord, "the flashcard does not hang from its cord");
+    await shot("flashcard");
+
+    // The docs: the page, its contents, and what a chapter holds.
+    await open("/docs/architecture");
+    const bookPage = await look(page.locator(".book-page"));
+    isCharm(bookPage, "a docs page", 6);
+    check(bookPage.cord, "a docs page does not hang from its cord");
+    const plain = await page.evaluate(() =>
+      [
+        ...document.querySelectorAll(
+          ".book-prose :is(table, pre, .note, .doc-figure svg)",
+        ),
+        ...document.querySelectorAll(".docs-contents, .book-prev, .book-next"),
+      ]
+        .filter((el) => {
+          const box = el.closest(".charm");
+          return !box || box.matches(".book-page");
+        })
+        .map((el) => el.className || el.tagName),
+    );
+    check(!plain.length, `not on a charm of their own: ${plain.join(", ")}`);
+    check(!(await wide()), "a docs page scrolls sideways");
+    const wrap = page.locator(".table-wrap").first();
+    const table = await wrap.evaluate((el) => {
+      el.scrollLeft = 40;
+      return {
+        fits: el.scrollWidth <= el.clientWidth,
+        moved: el.scrollLeft > 0,
+        inside:
+          el.getBoundingClientRect().right <=
+          document.querySelector(".book-page").getBoundingClientRect().right,
+      };
+    });
+    check(table.fits || table.moved, "a wide docs table does not scroll");
+    check(table.inside, "a docs table runs past the page");
+    await shot("docs");
+
+    await open("/words/2009-10-27");
+    const head = await look(page.locator("[data-testid=word-entry] .charm"));
+    isCharm(head, "the head of a word page", 6);
+    check(head.cord, "the head of a word page does not hang from its cord");
+    await shot("word");
   },
 
   "kana: a charm holding the stroke order stays still": async ({
@@ -557,6 +701,34 @@ export const flows = {
     await shot("error");
   },
 
+  "errors: a page that breaks gives way to a charm with a way home": async ({
+    page,
+    open,
+    shot,
+  }) => {
+    await open("/kana");
+    // No address makes the app fail on purpose, so the failure is handed to it.
+    const secret = "/srv/app/secret.mjs";
+    await page.evaluate((stack) => {
+      window.useNuxtApp().payload.error = {
+        statusCode: 500,
+        message: stack,
+        stack,
+      };
+    }, secret);
+    await visible(
+      page.getByRole("heading", { name: ERROR_COPY.heading }),
+      "the error page",
+    );
+    check(
+      !(await page.locator("body").innerText()).includes(secret),
+      "the error's own message is shown",
+    );
+    await shot("page-error");
+    await page.getByTestId("error-home").click();
+    await visible(page.getByTestId("today-word"), "the front page");
+  },
+
   "front page: the word, the levels and the search need no scroll": async ({
     page,
     open,
@@ -676,6 +848,7 @@ export const flows = {
 export const NOISY_FLOWS = new Set([
   "errors: a failed API shows an error state with retry",
   "errors: a future day and an unknown page are 404s",
+  "errors: a page that breaks gives way to a charm with a way home",
 ]);
 
 /** Flows whose result does not depend on the screen size run at desktop only. */
@@ -690,7 +863,7 @@ export const FLOW_SIZES = {
   "errors: a failed API shows an error state with retry": ["desktop"],
   "errors: a future day and an unknown page are 404s": ["desktop"],
   "music: off at load, menu opens, volume reachable": ["desktop"],
-  "docs: the page text clears the printed frame on a phone": ["phone"],
+  "docs: the page text clears the stitched line on a phone": ["phone"],
   "kanji: 海 is found by typing, and Esc brings the index back": ["phone"],
 };
 export const sizesOf = (name) => FLOW_SIZES[name] ?? ["desktop", "phone"];

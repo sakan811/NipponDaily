@@ -53,6 +53,20 @@ describe("every chapter", () => {
   );
 
   it.each(DOC_CHAPTERS.map((c) => c.slug))(
+    "%s sets its page, tables, code blocks and notes on charms",
+    async (slug) => {
+      const wrapper = await render(slug);
+      expect(
+        wrapper.find("article.book-page.charm > .charm-cord").exists(),
+      ).toBe(true);
+      const plain = wrapper
+        .findAll(".book-prose :is(table, pre, .note, .doc-figure-scroll)")
+        .filter((el) => !el.element.closest(".book-prose .charm"));
+      expect(plain.map((el) => el.text().slice(0, 40))).toEqual([]);
+    },
+  );
+
+  it.each(DOC_CHAPTERS.map((c) => c.slug))(
     "%s renders with no Vue warning",
     async (slug) => {
       // A template that names something its script never defines still renders

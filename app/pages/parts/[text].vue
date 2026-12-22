@@ -45,10 +45,7 @@
         </h2>
         <ul class="space-y-2">
           <li v-for="(use, n) in group.uses" :key="`${use.word.date}-${n}`">
-            <div
-              data-testid="part-use"
-              class="season-box season-surface px-4 py-3"
-            >
+            <div data-testid="part-use" class="charm charm--tile px-4 py-3">
               <NuxtLink
                 :to="`/words/${use.word.date}`"
                 class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 touch:min-h-11 touch:items-center hover:text-primary-600 dark:hover:text-primary-400 transition-colors"

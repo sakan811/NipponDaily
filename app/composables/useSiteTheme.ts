@@ -10,7 +10,7 @@ const CHOICE_STORAGE_KEY = STORAGE_KEYS.seasonChoice;
  *  moment early, and the check must land on the new day. */
 const MIDNIGHT_SLACK_MS = 1000;
 
-// Shared by every caller (app.vue starts the check, the header's season button
+// Shared by every caller (useAppStart starts the check, the header's season button
 // picks). Only ever written client-side, so nothing leaks between server
 // requests.
 /** The season applied to <html> right now. */
@@ -76,7 +76,7 @@ export function useSiteTheme() {
    * function that stops the check.
    */
   const startSeasonCheck = (): (() => void) => {
-    // Children mount before app.vue, but don't rely on that ordering.
+    // Children mount before the root, but don't rely on that ordering.
     syncFromStorage();
     applyCalendar();
 

@@ -1,5 +1,6 @@
 <template>
-  <header class="space-y-3">
+  <header class="charm charm--featured space-y-3 p-5 sm:p-7">
+    <CharmCord />
     <p class="kicker text-primary-600 dark:text-primary-400">{{ kicker }}</p>
     <h1
       :data-testid="testid"
@@ -13,6 +14,8 @@
 </template>
 
 <script setup lang="ts">
+import CharmCord from "./CharmCord.vue";
+
 /** The head of a term's page: the kicker, the term in Japanese, and the lines in the slot. */
 defineProps<{
   kicker: string;

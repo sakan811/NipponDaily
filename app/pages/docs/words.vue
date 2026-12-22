@@ -11,7 +11,7 @@
       A <code>WordEntry</code> (<code>types/index.ts</code>). The range written
       so far is <CatalogueRange />.
     </p>
-    <div class="table-wrap">
+    <div class="table-wrap charm charm--tile charm--scroll">
       <table>
         <thead>
           <tr>
@@ -166,7 +166,7 @@
       <code>server/utils/explore-filters.ts</code>; the page has one form,
       <code>WordFilters</code>. Different filters always narrow together.
     </p>
-    <div class="table-wrap">
+    <div class="table-wrap charm charm--tile charm--scroll">
       <table>
         <thead>
           <tr>
@@ -351,15 +351,17 @@
       a shared link shows as its preview. The app serves it and sends nothing to
       anyone. It is derived from fields the entry already has, reads open days
       only and adds no claim. It is a {{ OG_WIDTH }} by {{ OG_HEIGHT }} PNG of
-      the word, its reading, meaning, level, layer and headline, in the palette
-      of the season its day falls in. The page's Open Graph and Twitter tags
-      point at it, so a shared link unfolds into the card. It is drawn on the
-      server by satori and resvg (<code>shared/og-card.ts</code>,
-      <code>server/utils/og-image.ts</code>) and is served outside
-      <code>/api/</code> so that <code>robots.txt</code> does not stop a link
-      preview from fetching it. A future, malformed or unknown date is a
-      <code>404</code> rather than a <code>400</code>, so the image cannot be
-      used to learn a word early.
+      the word, its reading, meaning, level, layer and headline, drawn as an
+      omamori like the site's own cards: a woven rim in the palette of the
+      season its day falls in, a silk face with a stitched line, and the knotted
+      cord. The credit of the sources it draws on runs along its foot. The
+      page's Open Graph and Twitter tags point at it, so a shared link unfolds
+      into the card. It is drawn on the server by satori and resvg
+      (<code>shared/og-card.ts</code>, <code>server/utils/og-image.ts</code>)
+      and is served outside <code>/api/</code> so that
+      <code>robots.txt</code> does not stop a link preview from fetching it. A
+      future, malformed or unknown date is a <code>404</code> rather than a
+      <code>400</code>, so the image cannot be used to learn a word early.
     </p>
     <p>
       The card draws Japanese in Zen Old Mincho and Latin in Outfit, the site's

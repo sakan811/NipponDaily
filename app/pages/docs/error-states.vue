@@ -8,7 +8,7 @@
 
     <nav
       aria-label="States"
-      class="my-8 flex flex-wrap gap-2 border-y border-stone-200 dark:border-stone-800 py-4"
+      class="my-8 flex flex-wrap gap-2 border-y border-dashed border-(--charm-stitch) py-4"
     >
       <a
         v-for="item in sections"
@@ -55,11 +55,7 @@
           component="components/WordEntryView.vue (hedged sources, morphemes: [])"
           trigger="An entry whose source hedges or gives no clean split: no morpheme breakdown (any other split would be a guess) and a “Not settled” callout, which appears whenever a quoted Wiktionary line contains a hedge such as “probably” or “unknown”. The content test requires such a line whenever an entry is tagged “Origin unclear”. The entry below is a synthetic placeholder, not a real etymology."
         />
-        <div
-          class="border border-stone-300 dark:border-stone-800 season-box bg-white dark:bg-stone-900/50 p-5 sm:p-8"
-        >
-          <WordEntryView :entry="placeholderEntry" />
-        </div>
+        <WordEntryView class="pt-5" :entry="placeholderEntry" />
       </section>
 
       <!-- 3. Loading skeleton -->
@@ -71,16 +67,13 @@
           trigger="Shown while the page's data is still being fetched in the browser: when a reader moves to another day, part or kanji, picks a level on the front page, or retries after a failure. It replaces what was on screen, so a word never sits under the wrong day or level. Explore is the exception: after a filter change its last list stays, dimmed and marked busy, with “Finding the words…” in place of the count, so the filters do not jump while the reader types; “Show more” keeps the list as it is and spins and disables its button. A first visit is rendered on the server with its data already in the HTML, so it normally shows no skeleton. The page never renders an empty frame. Each skeleton carries a visually hidden “Loading…” status, so a screen reader hears that something is on its way."
         />
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
-          <div class="space-y-3" aria-busy="true">
+          <div>
             <p class="kicker text-stone-600 dark:text-stone-400">Word page</p>
-            <USkeleton class="h-6 w-48" />
-            <USkeleton class="h-20 w-72" />
-            <USkeleton class="h-40 w-full" />
+            <PageSkeleton detail />
           </div>
-          <div class="space-y-3" aria-busy="true">
+          <div>
             <p class="kicker text-stone-600 dark:text-stone-400">Explore</p>
-            <USkeleton class="h-10 w-64" />
-            <USkeleton class="h-40 w-full" />
+            <PageSkeleton />
           </div>
         </div>
       </section>
@@ -90,7 +83,7 @@
         <ErrorStateHeading
           index="04"
           title="404 — page not found"
-          component="pages/[...slug].vue"
+          component="pages/[...slug].vue · components/ErrorBody.vue"
           trigger="Any unmatched route. Full-page layout with the shared header/footer and two actions, “Today's word” and “Explore the words”. The server answers a real 404 and the page is noindex."
         />
         <p class="text-xs text-stone-600 dark:text-stone-400 m-0 max-w-2xl">
@@ -100,34 +93,21 @@
           offers no “Try again”, as retrying would draw the same address). The
           error's message and stack are never shown.
         </p>
-        <div
-          class="border border-stone-300 dark:border-stone-800 season-box bg-(--canvas) px-4 py-12 text-center"
-        >
-          <p
-            class="text-6xl font-serif font-bold text-primary-600 dark:text-primary-400 mb-4"
-          >
-            404
-          </p>
-          <p class="text-2xl font-bold mb-3">{{ NOT_FOUND_COPY.heading }}</p>
-          <p class="text-stone-600 dark:text-stone-400 !mb-6 max-w-md !mx-auto">
-            {{ NOT_FOUND_COPY.detail }}
-          </p>
-          <div class="flex flex-wrap items-center justify-center gap-3">
-            <UButton
-              :to="HOME_PATH"
-              label="Today's word"
-              color="primary"
-              icon="i-heroicons-home"
-            />
-            <UButton
-              :to="SECTION_PATHS.explore"
-              label="Explore the words"
-              color="gray"
-              variant="outline"
-              icon="i-heroicons-magnifying-glass"
-            />
-          </div>
-        </div>
+        <ErrorBody class="mt-8!" :status="404" :copy="NOT_FOUND_COPY" sample>
+          <UButton
+            :to="HOME_PATH"
+            label="Today's word"
+            color="primary"
+            icon="i-heroicons-home"
+          />
+          <UButton
+            :to="SECTION_PATHS.explore"
+            label="Explore the words"
+            color="gray"
+            variant="outline"
+            icon="i-heroicons-magnifying-glass"
+          />
+        </ErrorBody>
       </section>
 
       <!-- 5. API error responses -->
@@ -139,9 +119,7 @@
           trigger="Not a rendered UI — the JSON the data endpoints return on failure. The pages map these onto the fetch-failure state above."
         />
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div
-            class="season-box border border-stone-300 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 p-4"
-          >
+          <div class="charm charm--tile p-4">
             <p
               class="text-xs font-mono font-bold text-error-600 dark:text-error-400 mb-2"
             >
@@ -152,12 +130,10 @@
               <NuxtLink to="/docs/api">API</NuxtLink> for when each is returned.
             </p>
             <pre
-              class="text-[0.6875rem] leading-relaxed overflow-x-auto bg-white dark:bg-stone-950 rounded p-2 m-0"
+              class="text-[0.6875rem] leading-relaxed season-chip overflow-x-auto bg-stone-100 dark:bg-stone-950 p-2 m-0"
               >{{ badRequestSample }}</pre>
           </div>
-          <div
-            class="season-box border border-stone-300 dark:border-stone-800 bg-stone-50 dark:bg-stone-900 p-4"
-          >
+          <div class="charm charm--tile p-4">
             <p
               class="text-xs font-mono font-bold text-error-600 dark:text-error-400 mb-2"
             >
@@ -168,7 +144,7 @@
               <NuxtLink to="/docs/api">API</NuxtLink> for when each is returned.
             </p>
             <pre
-              class="text-[0.6875rem] leading-relaxed overflow-x-auto bg-white dark:bg-stone-950 rounded p-2 m-0"
+              class="text-[0.6875rem] leading-relaxed season-chip overflow-x-auto bg-stone-100 dark:bg-stone-950 p-2 m-0"
               >{{ notFoundSample }}</pre>
           </div>
         </div>
@@ -182,9 +158,7 @@
           component="pages/explore.vue"
           trigger="No opened word matches the filters or the search. The page says so and offers “Clear filters”, which resets the search and every filter, and keeps the order."
         />
-        <div
-          class="border border-stone-300 dark:border-stone-800 season-box bg-white dark:bg-stone-900 p-5 space-y-3"
-        >
+        <div class="charm p-5 space-y-3">
           <p class="text-stone-600 dark:text-stone-400 font-body-serif">
             No word that has opened matches all of those. Remove a filter to
             widen the search.
@@ -202,7 +176,7 @@
           trigger="The level picked on the Learn page (or the Explore filters a link brought) has no word that has opened yet. The page says so and offers every word instead; it never fills the deck with an upcoming word. When Reading faces up and every word in the deck is spelled in kana alone, it says so instead and suggests another side or level. A <code>?set=</code> past the last set of a deck that has words says there is no such set and links back to the first."
         />
         <div
-          class="border border-stone-300 dark:border-stone-800 season-box bg-white dark:bg-stone-900 p-5 space-y-3 font-body-serif text-stone-600 dark:text-stone-400"
+          class="charm p-5 space-y-3 font-body-serif text-stone-600 dark:text-stone-400"
         >
           <p>
             No word that has opened is in this deck yet. Try another level, or
@@ -223,7 +197,7 @@
           trigger="The reader pressed “Show a sentence” and the request for that word failed. The card keeps its answer and says the sentence could not be loaded, with a “Try again” button; a word with no qualifying sentence says so instead."
         />
         <div
-          class="border border-stone-300 dark:border-stone-800 season-box bg-white dark:bg-stone-900 p-5 space-y-3 font-body-serif text-stone-600 dark:text-stone-400"
+          class="charm p-5 space-y-3 font-body-serif text-stone-600 dark:text-stone-400"
         >
           <p>The sentence could not be loaded.</p>
           <span class="underline">Try again</span>
@@ -242,7 +216,9 @@ import DocsBook from "../../components/DocsBook.vue";
 import { HOME_PATH, SECTION_PATHS } from "~~/shared/nav";
 import { NOT_FOUND_COPY } from "~~/shared/error-copy";
 import ClearFiltersButton from "../../components/ClearFiltersButton.vue";
+import ErrorBody from "../../components/ErrorBody.vue";
 import ErrorStateHeading from "../../components/ErrorStateHeading.vue";
+import PageSkeleton from "../../components/PageSkeleton.vue";
 import TrendingFallback from "../../components/TrendingFallback.vue";
 import WordEntryView from "../../components/WordEntryView.vue";
 import type { WordEntry } from "~~/types/index";

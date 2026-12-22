@@ -13,7 +13,7 @@
 
     <div
       v-if="isOpen"
-      class="season-menu header-sheet mt-2 z-50 sm:w-56 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 season-box shadow-xl p-1.5"
+      class="season-menu header-sheet mt-2 z-50 sm:w-56 charm charm--scroll p-3"
       role="group"
       aria-label="Season"
     >
@@ -61,7 +61,7 @@ const triggerLabel = computed(
 
 const itemClasses = (selected: boolean) =>
   [
-    "tap-target w-full flex items-center gap-2 px-3 py-2 text-sm text-left rounded-md cursor-pointer transition-colors",
+    "tap-target w-full flex items-center gap-2 px-3 py-2 text-sm text-left season-chip cursor-pointer transition-colors",
     selected
       ? "bg-primary-500/10 text-primary-600 dark:text-primary-400 font-medium"
       : "text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800",

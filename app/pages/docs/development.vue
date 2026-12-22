@@ -8,7 +8,7 @@
 
     <h2>Setup</h2>
     <p>Node {{ stack.node }} (Nuxt's supported range) and pnpm.</p>
-    <pre><code>pnpm install
+    <pre class="charm charm--tile charm--scroll"><code>pnpm install
 cp .env.example .env
 pnpm dev          # http://localhost:3000</code></pre>
     <p>
@@ -25,7 +25,7 @@ pnpm dev          # http://localhost:3000</code></pre>
       read from <code>runtimeConfig.public</code>, and the build reads the
       prerender switch from the environment.
     </p>
-    <div class="table-wrap">
+    <div class="table-wrap charm charm--tile charm--scroll">
       <table>
         <thead>
           <tr>
@@ -45,7 +45,7 @@ pnpm dev          # http://localhost:3000</code></pre>
     </div>
 
     <h2>Commands</h2>
-    <div class="table-wrap">
+    <div class="table-wrap charm charm--tile charm--scroll">
       <table>
         <thead>
           <tr>
@@ -314,7 +314,7 @@ pnpm dev          # http://localhost:3000</code></pre>
       browser Back — jumping straight to a URL only for the entry page or a
       shared link. Run across four reader profiles:
     </p>
-    <div class="table-wrap">
+    <div class="table-wrap charm charm--tile charm--scroll">
       <table>
         <thead>
           <tr>
@@ -442,7 +442,7 @@ pnpm dev          # http://localhost:3000</code></pre>
         links never follow a made-up <code>Host</code> header.
       </li>
     </ol>
-    <div class="table-wrap">
+    <div class="table-wrap charm charm--tile charm--scroll">
       <table>
         <thead>
           <tr>
@@ -520,7 +520,7 @@ pnpm dev          # http://localhost:3000</code></pre>
       <li>
         <strong>One owner per topic.</strong> A chapter either owns a topic or
         links to the one that does.
-        <div class="table-wrap">
+        <div class="table-wrap charm charm--tile charm--scroll">
           <table>
             <thead>
               <tr>

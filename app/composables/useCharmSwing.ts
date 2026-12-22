@@ -4,7 +4,7 @@ import { ref } from "vue";
 const SWING_COOLDOWN_MS = 6000;
 
 /**
- * The swing a hanging charm (omamori or ema) gives when the pointer first
+ * The swing a hanging charm gives when the pointer first
  * arrives. One implementation for both: it never fires on focus (so tapping or
  * tabbing to a control inside the charm leaves it still), only for a pointer
  * that can hover, only after a cooldown, and never for a `still` charm that

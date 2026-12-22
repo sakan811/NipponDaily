@@ -12,7 +12,7 @@
       v-for="(_, i) in strokes"
       :key="i"
       data-testid="kanji-stroke"
-      class="season-box season-surface p-1"
+      class="charm charm--tile p-1"
     >
       <svg
         :viewBox="STROKE_VIEWBOX"

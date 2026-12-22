@@ -17,8 +17,8 @@
         v-for="w in rows"
         :key="w.date"
         :data-testid="w.self ? 'sound-alike-self' : 'sound-alike'"
-        class="season-box season-surface px-4 py-3 space-y-1"
-        :class="w.self ? 'border-primary-500/60' : ''"
+        class="charm charm--tile px-4 py-3 space-y-1"
+        :class="{ 'charm--here': w.self }"
       >
         <p class="flex flex-wrap items-baseline gap-x-3">
           <span v-if="w.self" lang="ja" class="section-title">{{

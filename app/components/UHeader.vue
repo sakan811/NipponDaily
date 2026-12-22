@@ -29,7 +29,7 @@
           type="button"
           :aria-label="open ? 'Close menu' : 'Open menu'"
           :aria-expanded="open"
-          class="@3xl/header:hidden inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded-lg text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-900 transition-colors"
+          class="@3xl/header:hidden inline-flex min-h-11 min-w-11 items-center justify-center p-2 season-chip text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-900 transition-colors"
           @click="toggleMenu"
         >
           <UIcon
@@ -53,7 +53,7 @@
     >
       <div
         v-if="open && $slots.body"
-        class="@3xl/header:hidden border-b border-stone-200 dark:border-stone-800 bg-(--canvas) page-gutter pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3 shadow-lg max-h-[calc(100dvh-var(--header-top)-var(--header-height))] overflow-y-auto"
+        class="@3xl/header:hidden bg-(--canvas) page-gutter pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3 shadow-lg max-h-[calc(100dvh-var(--header-top)-var(--header-height))] overflow-y-auto"
       >
         <slot name="body" />
       </div>

@@ -23,8 +23,9 @@
 
     <div
       data-testid="learn-card"
-      class="season-box season-surface omamori-panel px-5 py-4 sm:px-10 sm:py-5 min-h-44 flex flex-col items-center justify-center gap-3 text-center"
+      class="charm charm--featured mt-5! px-5 py-4 sm:px-10 sm:py-5 min-h-44 flex flex-col items-center justify-center gap-3 text-center"
     >
+      <CharmCord />
       <p class="kicker text-stone-600 dark:text-stone-400">
         {{ promptLabel }}
       </p>
@@ -56,7 +57,7 @@
         <dl
           v-if="revealed"
           data-testid="learn-answer"
-          class="card-reveal w-full border-t border-stone-200 dark:border-stone-800 pt-3 flex flex-col sm:flex-row sm:flex-wrap items-center sm:items-start justify-center gap-2 sm:gap-x-10 text-center"
+          class="card-reveal w-full border-t border-dashed border-(--charm-stitch) pt-3 flex flex-col sm:flex-row sm:flex-wrap items-center sm:items-start justify-center gap-2 sm:gap-x-10 text-center"
         >
           <slot name="answer" />
         </dl>
@@ -69,7 +70,7 @@
              to the bottom of the screen, clear of the home bar. -->
     <div
       data-testid="learn-steps"
-      class="grid grid-cols-2 gap-3 max-sm:sticky max-sm:bottom-0 max-sm:z-20 max-sm:bg-(--canvas) max-sm:border-t max-sm:border-stone-200/80 dark:max-sm:border-stone-800/80 max-sm:pt-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+      class="grid grid-cols-2 gap-3 max-sm:sticky max-sm:bottom-0 max-sm:z-20 max-sm:bg-(--canvas) max-sm:border-t max-sm:border-dashed max-sm:border-(--charm-stitch) max-sm:pt-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]"
     >
       <UButton
         data-testid="learn-prev"
@@ -135,6 +136,7 @@
 
 <script setup lang="ts">
 import { nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import CharmCord from "./CharmCord.vue";
 
 /**
  * A deck of flashcards on screen: the caption, the card with its turn button,

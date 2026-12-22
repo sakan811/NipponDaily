@@ -1,6 +1,6 @@
-/** The border, fill and focus ring shared by the search box and the sort menu. */
+/** The tag shape, border, fill and focus ring shared by the search box and the sort menu. */
 export const FIELD_CLASS =
-  "border border-stone-500 bg-white dark:bg-stone-900/50 focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30";
+  "season-chip border border-stone-500 bg-white dark:bg-stone-900/50 focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30";
 
 /** The classes of a filter chip: pressed, idle, or idle with nothing to pick. */
 export const chipClass = (pressed: boolean, empty: boolean): string =>

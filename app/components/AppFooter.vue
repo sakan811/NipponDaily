@@ -1,7 +1,5 @@
 <template>
-  <UFooter
-    class="relative z-10 border-t border-stone-200 dark:border-stone-800 bg-(--canvas)"
-  >
+  <UFooter class="charm-hem relative z-10">
     <template #left>
       <p class="text-xs text-stone-600 dark:text-stone-400 font-sans">
         &copy; {{ FIRST_YEAR }} - {{ year }} NipponDaily. Released under the

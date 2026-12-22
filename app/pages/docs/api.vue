@@ -7,7 +7,7 @@
     </template>
 
     <h2>Endpoints</h2>
-    <div class="table-wrap">
+    <div class="table-wrap charm charm--tile charm--scroll">
       <table>
         <thead>
           <tr>
@@ -82,7 +82,9 @@
 
     <h2>Example</h2>
     <p><code>GET /api/daily-word?date=2013-05-04</code>, abridged</p>
-    <pre><code><JaText :text="example" /></code></pre>
+    <pre
+      class="charm charm--tile charm--scroll"
+    ><code><JaText :text="example" /></code></pre>
   </DocsBook>
 </template>
 

@@ -2,7 +2,7 @@
  * The favicon, touch icon and manifest links follow the colour mode: the
  * swap is written once, here, as source. The inline boot script in
  * nuxt.config.ts runs it before first paint and leaves it on `window` under
- * `FAVICON_SWAP_GLOBAL`; app.vue calls that same function when the mode is
+ * `FAVICON_SWAP_GLOBAL`; useAppStart calls that same function when the mode is
  * toggled. Data-free and import-free.
  */
 

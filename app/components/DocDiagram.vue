@@ -1,6 +1,6 @@
 <template>
   <figure class="doc-figure">
-    <div class="doc-figure-scroll">
+    <div class="doc-figure-scroll charm charm--tile charm--scroll">
       <svg
         class="dg"
         role="img"
@@ -25,14 +25,7 @@
         </defs>
 
         <g v-for="g in laid.groups" :key="g.label">
-          <rect
-            class="dg-group"
-            :x="g.x"
-            :y="g.y"
-            :width="g.w"
-            :height="g.h"
-            rx="6"
-          />
+          <path class="dg-group" :d="pouch(g, 10)" />
           <text class="dg-group-label" :x="g.x + 10" :y="g.y + 14">
             {{ g.label }}
           </text>
@@ -58,13 +51,9 @@
         </g>
 
         <g v-for="n in laid.nodes" :key="n.id">
-          <rect
+          <path
             :class="`dg-node dg-node-${n.kind ?? 'code'}`"
-            :x="n.x"
-            :y="n.y"
-            :width="n.w"
-            :height="n.h"
-            :rx="n.kind === 'actor' ? n.h / 2 : 6"
+            :d="n.kind === 'actor' ? pouch(n, 9, 9) : pouch(n, 9)"
           />
           <text
             v-for="(line, j) in n.lines"
@@ -106,6 +95,16 @@ import {
  * accessible name.
  */
 const props = defineProps<DiagramSpec & { label: string }>();
+
+/** A box cut like the charm: bevelled shoulders, and a bevelled foot for the
+ *  tag an actor wears. */
+const pouch = (
+  { x, y, w, h }: { x: number; y: number; w: number; h: number },
+  top: number,
+  foot = 0,
+) =>
+  `M${x + top} ${y}H${x + w - top}L${x + w} ${y + top}V${y + h - foot}` +
+  `L${x + w - foot} ${y + h}H${x + foot}L${x} ${y + h - foot}V${y + top}Z`;
 
 const MARKERS = ["solid", "dashed", "never"] as const;
 const uid = useId();
@@ -229,7 +228,7 @@ const minWidth = computed(() => laid.value.width);
   margin: 2rem 0;
 }
 .doc-figure-scroll {
-  overflow-x: auto;
+  padding: 0.6rem;
 }
 .doc-figure figcaption {
   margin-top: 0.6rem;
