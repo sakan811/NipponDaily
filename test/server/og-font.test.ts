@@ -4,6 +4,7 @@ import { join } from "node:path";
 import opentype from "opentype.js";
 import { WORD_ENTRIES } from "~~/shared/words";
 import { WORD_STRATA } from "~~/shared/word-labels";
+import { SOURCES } from "~~/shared/sources";
 import { canDraw, displayKana } from "~~/shared/og-card";
 import { ogAssets } from "../mocks/og-assets";
 
@@ -54,7 +55,11 @@ describe("the share-image fonts", () => {
 
   it("draw the marks and layer names the card adds itself", () => {
     const own =
-      "NipponDaily 0123456789-:" +
+      "NipponDaily 0123456789-:·(),&" +
+      [SOURCES.edrdg, SOURCES.wiktionary]
+        .map((s) => s.short + s.licence.name)
+        .join("") +
+      SOURCES["jlpt-word-list"].origin.name +
       Object.values(WORD_STRATA)
         .map((s) => s.native + s.label)
         .join("");

@@ -53,7 +53,7 @@
           >
             <span
               aria-hidden="true"
-              class="max-sm:hidden kicker text-stone-600 dark:text-stone-400"
+              class="max-sm:hidden! kicker text-stone-600 dark:text-stone-400"
               >Show a word from</span
             >
             <div class="grid grid-cols-6 sm:flex gap-1 sm:gap-1.5">
@@ -90,8 +90,9 @@
           v-else-if="payload && !loading"
           :to="`/words/${payload.entry.date}`"
           data-testid="today-word"
-          class="today-card omamori-panel group season-box mt-3 grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 no-underline hover:border-primary-500 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 transition-[color,background-color,border-color,box-shadow,translate,scale,opacity]"
+          class="today-card charm charm--featured group mt-6 grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
         >
+          <CharmCord />
           <div
             class="relative flex flex-col items-center justify-center gap-2 sm:gap-4 px-5 pt-5 pb-3 sm:p-8 text-center"
           >
@@ -119,7 +120,7 @@
             >
           </div>
           <div
-            class="flex flex-col justify-center gap-3 sm:gap-5 px-5 pb-5 sm:p-8 max-md:text-center md:border-l border-stone-200 dark:border-stone-800"
+            class="flex flex-col justify-center gap-3 sm:gap-5 px-5 pb-5 sm:p-8 max-md:text-center md:border-l border-dashed border-(--charm-stitch)"
           >
             <p
               data-testid="today-meaning"
@@ -168,9 +169,10 @@
 
         <div
           v-else
-          class="today-card season-box mt-3 flex flex-col items-center justify-center gap-4 border border-stone-200 dark:border-stone-800 p-6"
+          class="today-card charm charm--featured mt-6 flex flex-col items-center justify-center gap-4 p-6"
           aria-busy="true"
         >
+          <CharmCord />
           <p role="status" class="sr-only">Loading…</p>
           <USkeleton class="h-16 w-48" />
           <USkeleton class="h-6 w-28" />
@@ -226,7 +228,7 @@
       </section>
 
       <!-- Longer explanation, below the day's word -->
-      <div class="mt-14 text-center max-w-3xl mx-auto">
+      <div class="charm mt-14 p-5 sm:p-7 text-center max-w-3xl mx-auto">
         <p
           class="text-base sm:text-lg leading-relaxed text-stone-700 dark:text-stone-300 max-w-2xl mx-auto font-body-serif"
         >
@@ -244,7 +246,11 @@
         class="mt-10 max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-4 text-center font-sans"
         aria-label="How it works"
       >
-        <li v-for="(step, idx) in howItWorks" :key="idx" class="space-y-1">
+        <li
+          v-for="(step, idx) in howItWorks"
+          :key="idx"
+          class="charm charm--tile space-y-1 p-4"
+        >
           <p class="kicker text-primary-600 dark:text-primary-400">
             {{ step.title }}
           </p>
@@ -297,13 +303,12 @@
           </p>
         </div>
 
-        <!-- Omamori-shaped tiles — see .season-box in tailwind.css. -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div
             v-for="(part, idx) in entryParts"
             :key="idx"
             :class="[
-              'group season-box flex items-start gap-4 p-5 border border-stone-200 dark:border-stone-800 bg-white/70 dark:bg-stone-900/50 hover:border-primary-500/40 transition-colors duration-200',
+              'group charm charm--tile flex items-start gap-4 p-5',
               part.wide && 'md:col-span-2',
             ]"
           >
@@ -330,7 +335,7 @@
       <div class="rule-double my-12 sm:my-16" />
 
       <!-- Honesty about evidence -->
-      <section class="space-y-6 max-w-2xl mx-auto text-center">
+      <section class="charm space-y-6 p-5 sm:p-8 max-w-2xl mx-auto text-center">
         <h2
           class="text-3xl font-serif font-bold text-stone-900 dark:text-white"
         >
@@ -374,12 +379,12 @@
         </div>
 
         <ol
-          class="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-2 max-w-2xl mx-auto font-serif"
+          class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto font-serif"
         >
           <li v-for="chapter in DOC_CHAPTERS" :key="chapter.slug">
             <NuxtLink
               :to="docPath(chapter.slug)"
-              class="flex items-baseline gap-3 py-1 touch:py-3 no-underline hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+              class="charm charm--tile flex h-full items-baseline gap-3 px-4 py-2 touch:py-3 no-underline hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
             >
               <span class="kicker text-stone-600 dark:text-stone-400">{{
                 chapterNumber(chapter.slug).toString().padStart(2, "0")
@@ -403,6 +408,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import AppShell from "../components/AppShell.vue";
+import CharmCord from "../components/CharmCord.vue";
 import SearchField from "../components/SearchField.vue";
 import TrendingFallback from "../components/TrendingFallback.vue";
 import { useRoute, useRouter } from "#app";

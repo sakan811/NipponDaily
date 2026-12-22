@@ -44,7 +44,9 @@
     />
 
     <h2>Layout</h2>
-    <pre><code>app/        pages/, components/, composables/, utils/, data/, assets/css/tailwind.css
+    <pre
+      class="charm charm--tile charm--scroll"
+    ><code>app/        pages/, components/, composables/, utils/, data/, assets/css/tailwind.css
 shared/     code imported by both app/ and server/ (the ~~/shared alias); not auto-imported
 server/     api/ (handlers), routes/ (sitemap, robots, share images), middleware/ (bot and query guards, rate limit, response cache), plugins/ (caching), utils/, assets/og/ (share-image fonts)
 scripts/    data builders run with node: reference snapshots, etymology pins, example sentences, pitch accents, kanji records, strokes, kana strokes, kanji shapes, entry generator
@@ -55,7 +57,7 @@ e2e/        Playwright browser tests of the built app
 e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pre>
 
     <h2>The shared modules</h2>
-    <div class="table-wrap">
+    <div class="table-wrap charm charm--tile charm--scroll">
       <table>
         <thead>
           <tr>
@@ -77,7 +79,7 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       </table>
     </div>
 
-    <aside class="note">
+    <aside class="note charm">
       <span class="note-title">The one import rule</span>
       <p>
         Nothing under <code>app/</code> may import
@@ -106,11 +108,13 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <code>/learn</code> (flashcards of the open words, read from
         <code>/api/explore</code>), <code>/docs/*</code> (this book) and a
         catch-all that answers a real <code>404</code> and is
-        <code>noindex</code>. Old links to <code>/game</code> and
-        <code>/vocab/**</code> redirect to <code>/</code>, the old lessons under
-        <code>/learn/*/**</code> to <code>/learn</code>, and
-        <code>/words</code> itself, which lists no dates, to
-        <code>/explore</code> (<code>routeRules</code> in
+        <code>noindex</code>. A page that cannot be rendered at all gives way to
+        <code>app/error.vue</code>, which shows the same
+        <code>ErrorBody</code> with the error's status and none of its details.
+        Old links to <code>/game</code> and <code>/vocab/**</code> redirect to
+        <code>/</code>, the old lessons under <code>/learn/*/**</code> to
+        <code>/learn</code>, and <code>/words</code> itself, which lists no
+        dates, to <code>/explore</code> (<code>routeRules</code> in
         <code>nuxt.config.ts</code>).
       </li>
       <li>
@@ -133,8 +137,9 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <code>useSiteTheme</code>, <code>useBgm</code> and
         <code>useDropdown</code> (the open state of the header's season and
         music panels), <code>useIndexFilter</code> (the find-as-you-type box of
-        the kanji and parts indexes) and <code>useShowAll</code> (their “Show
-        all” folds).
+        the kanji and parts indexes) <code>useShowAll</code> (their “Show all”
+        folds) and <code>useAppStart</code> (the season check, the music and the
+        icon, started once by <code>app.vue</code> or <code>error.vue</code>).
       </li>
       <li>
         <strong>Components:</strong> <code>WordEntryView</code> (one entry, with
@@ -173,16 +178,16 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         in), <code>DocsBook</code> (a docs page), <code>DocDiagram</code>,
         <code>SeasonButton</code>, <code>BgmControl</code>,
         <code>SeasonalEffects</code>, <code>TrendingFallback</code> (the generic
-        fetch-error card), <code>OmamoriCharm</code> and
-        <code>EmaPlaque</code> (the charms of <code>/kana</code>, which swing
-        through <code>useCharmSwing</code>: on a mouse arriving, never on focus
-        or touch, never for a charm that holds controls), the book's own parts
-        (<code>DocsContents</code>, <code>CatalogueRange</code>,
-        <code>RichText</code> for the light markup in tables,
-        <code>ColorSwatchBadge</code> and <code>ErrorStateHeading</code>), the
-        shared <code>ErrorBody</code> of the two error pages, and small local
-        <code>U*.vue</code> primitives that mimic the <code>@nuxt/ui</code> API
-        (the project does not depend on it).
+        fetch-error card), <code>OmamoriCharm</code> (the hanging charms of
+        <code>/kana</code>, which swing through <code>useCharmSwing</code>: on a
+        mouse arriving, never on focus or touch, never for a charm that holds
+        controls), <code>CharmCord</code> (the cord and knot a charm hangs
+        from), the book's own parts (<code>DocsContents</code>,
+        <code>CatalogueRange</code>, <code>RichText</code> for the light markup
+        in tables, <code>ColorSwatchBadge</code> and
+        <code>ErrorStateHeading</code>), the shared <code>ErrorBody</code> of
+        the two error pages, and small local <code>U*.vue</code> primitives that
+        mimic the <code>@nuxt/ui</code> API (the project does not depend on it).
       </li>
       <li>
         <strong>SEO:</strong> the pages call <code>usePageSeo</code> (title,
@@ -461,7 +466,7 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <NuxtLink to="/docs/development#docs">Development</NuxtLink>.
       </li>
     </ul>
-    <div class="table-wrap">
+    <div class="table-wrap charm charm--tile charm--scroll">
       <table>
         <thead>
           <tr>
@@ -604,8 +609,12 @@ const sharedModules = [
     role: "`sitemapXml()` and `robotsTxt()`: only open days, the newest of them, and a robots.txt that turns bulk scrapers away, AI and SEO crawlers alike.",
   },
   {
+    file: "charm.ts",
+    role: "`CHARM_CORD`, `CHARM_SILK` and `CHARM_GOLD`: the cord's outline and the charm's two fixed colours, for `CharmCord` and the share image. Data-free.",
+  },
+  {
     file: "og-card.ts",
-    role: "`ogCard(entry, glyphs)`: the share image of one word as a tree satori draws, in its day's season. Takes the entry as an argument, so it is data-free.",
+    role: "`ogCard(entry, glyphs)`: the share image of one word as a tree satori draws: a charm in its day's season, with the credit of its sources under it. Takes the entry as an argument, so it is data-free.",
   },
   {
     file: "catalogue.ts",
@@ -687,7 +696,7 @@ const sharedModules = [
   },
   {
     file: "favicons.ts",
-    role: "The favicon swap for the colour mode, written once as source: the boot script defines it and `app.vue` calls it on a toggle.",
+    role: "The favicon swap for the colour mode, written once as source: the boot script defines it and `useAppStart` calls it on a toggle.",
   },
   {
     file: "storage-keys.ts",

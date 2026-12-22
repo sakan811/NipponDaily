@@ -25,7 +25,7 @@
 
     <div
       v-if="isOpen"
-      class="bgm-menu header-sheet mt-2 z-50 sm:w-64 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 season-box shadow-xl p-3"
+      class="bgm-menu header-sheet mt-2 z-50 sm:w-64 charm charm--scroll p-3"
       role="group"
       :aria-label="`${seasonLabel} music`"
     >
@@ -34,7 +34,7 @@
         role="switch"
         :aria-checked="enabled"
         data-bgm-toggle
-        class="tap-target w-full flex items-center justify-between gap-3 px-2 py-2 text-sm text-left rounded-md cursor-pointer transition-colors text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+        class="tap-target w-full flex items-center justify-between gap-3 px-2 py-2 text-sm text-left season-chip cursor-pointer transition-colors text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
         @click="toggle"
       >
         <span class="font-medium">{{
@@ -42,14 +42,14 @@
         }}</span>
         <span
           :class="[
-            'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors motion-reduce:transition-none',
+            'relative inline-flex h-6 w-11 shrink-0 items-center season-chip transition-colors motion-reduce:transition-none',
             enabled ? 'bg-primary-500' : 'bg-stone-500',
           ]"
           aria-hidden="true"
         >
           <span
             :class="[
-              'inline-block h-5 w-5 rounded-full bg-white shadow transition-transform motion-reduce:transition-none',
+              'inline-block h-5 w-5 season-chip bg-white shadow transition-transform motion-reduce:transition-none',
               enabled ? 'translate-x-5.5' : 'translate-x-0.5',
             ]"
           />

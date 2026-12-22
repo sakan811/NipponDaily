@@ -53,7 +53,7 @@ interface Voice {
   fading: boolean;
 }
 
-// Shared by every caller (the header's music button, app.vue's init). The
+// Shared by every caller (the header's music button, useAppStart's init). The
 // audio element outlives any one page's header, so the music carries on
 // across client-side navigation. Only ever touched client-side.
 /** The reader asked for music (never remembered across reloads — browsers
@@ -364,7 +364,7 @@ function followLevel(on: boolean): void {
  * on; changing season while it plays crossfades into the new season's track. The volume lives in this
  * browser's `localStorage` (`bgm-volume`) and goes nowhere else.
  *
- * `init()` wires the playback side once from app.vue; the header button just
+ * `init()` wires the playback side once from useAppStart; the header button just
  * reads and sets the shared state.
  */
 export function useBgm() {

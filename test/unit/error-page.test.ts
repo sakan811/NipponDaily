@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { mount } from "@vue/test-utils";
 import ErrorPage from "~/app/error.vue";
 import ErrorBody from "~/app/components/ErrorBody.vue";
+import { NOT_FOUND_COPY } from "~~/shared/error-copy";
 import { useSeoMeta } from "#app";
 
 vi.mock("#app", () => ({ clearError: vi.fn(), useSeoMeta: vi.fn() }));
@@ -31,7 +32,7 @@ describe("error.vue", () => {
       stack: "at /srv/x.js",
     });
     expect(w.find("h1").text()).toBe("Something went wrong");
-    expect(w.find("[aria-hidden]").text()).toBe("503");
+    expect(w.find("p[aria-hidden]").text()).toBe("503");
     expect(w.text()).not.toContain("secret");
     expect(w.text()).not.toContain("/srv");
     expect(w.text()).toContain("Try again");
@@ -46,6 +47,25 @@ describe("error.vue", () => {
     const title = vi.mocked(useSeoMeta).mock.calls.at(-1)?.[0]
       .title as () => string;
     expect(title()).toBe("Page not found");
+  });
+});
+
+describe("ErrorBody", () => {
+  const mountBody = (sample: boolean) =>
+    mount(ErrorBody, {
+      props: { status: 404, copy: NOT_FOUND_COPY, sample },
+    });
+
+  it("is a charm hung from its cord", () => {
+    const card = mountBody(false).get(".charm--featured");
+    expect(card.find(".charm-cord").exists()).toBe(true);
+    expect(card.get("h1").text()).toBe(NOT_FOUND_COPY.heading);
+  });
+
+  it("adds no heading as a sample inside another page", () => {
+    const w = mountBody(true);
+    expect(w.find("h1").exists()).toBe(false);
+    expect(w.text()).toContain(NOT_FOUND_COPY.heading);
   });
 });
 

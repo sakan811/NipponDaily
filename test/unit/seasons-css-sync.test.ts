@@ -5,6 +5,7 @@ import {
   SEASON_IDS,
   SEASONS,
 } from "~~/shared/seasons";
+import { CHARM_GOLD, CHARM_SILK } from "~~/shared/charm";
 import { blockVars, css, resolveVars } from "../helpers/css-tokens";
 
 /**
@@ -25,6 +26,12 @@ describe("shared/seasons.ts ↔ tailwind.css", () => {
       });
     }
   }
+
+  it("the charm's silk and gold thread match the CSS", () => {
+    const vars = blockVars(":root");
+    expect(vars["--charm-face"]).toBe(CHARM_SILK);
+    expect(vars["--charm-gold"]).toBe(CHARM_GOLD);
+  });
 
   it("neutral canvas swatches exist in the CSS", () => {
     for (const { hex } of [...NEUTRALS.light, ...NEUTRALS.dark]) {

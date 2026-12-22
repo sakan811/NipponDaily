@@ -5,7 +5,7 @@
       <div class="part">{{ part }}</div>
       <ol class="toc">
         <li v-for="c in chaptersOf(part)" :key="c.slug">
-          <NuxtLink :to="docPath(c.slug)">
+          <NuxtLink :to="docPath(c.slug)" class="charm charm--tile">
             <span class="toc-line">
               <span class="toc-title">{{ c.title }}</span>
               <span class="toc-no">{{ chapterNumber(c.slug) }}</span>
@@ -41,10 +41,11 @@ ol.toc {
   list-style: none;
 }
 ol.toc > li {
-  margin: 0 0 1rem;
+  margin: 0 0 0.75rem;
 }
 ol.toc a {
   display: block;
+  padding: 0.75rem 1rem;
   color: inherit;
   text-decoration: none;
 }

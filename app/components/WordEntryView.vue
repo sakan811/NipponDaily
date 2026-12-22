@@ -2,63 +2,66 @@
   <article data-testid="word-entry" class="space-y-10">
     <!-- The word: what it is and what it means, then its data at a glance -->
     <header class="space-y-4">
-      <div class="flex flex-wrap items-end gap-x-6 gap-y-2">
-        <h1
-          data-testid="word-term"
-          lang="ja"
-          class="text-6xl sm:text-7xl term-title leading-none break-all min-w-0"
-        >
-          {{ entry.term }}
-        </h1>
-        <p
-          data-testid="word-kana"
-          lang="ja"
-          class="text-2xl sm:text-3xl font-serif text-primary-600 dark:text-primary-400 pb-1"
-        >
-          {{ entry.kana }}
-        </p>
-      </div>
-      <p
-        data-testid="word-meaning"
-        class="text-xl sm:text-2xl text-stone-800 dark:text-stone-200 font-body-serif"
-      >
-        <JaText :text="entry.meaning" />
-      </p>
-
-      <!-- At a glance: each value opens Explore on the words that share it. -->
-      <dl
-        data-testid="word-badges"
-        aria-label="At a glance"
-        class="season-box border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-4 py-3 sm:p-5 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1 sm:gap-y-3 text-sm"
-      >
-        <div v-for="row in glance" :key="row.label" class="min-w-0">
-          <dt
-            class="kicker leading-tight text-stone-600 dark:text-stone-400"
-            :data-testid="`glance-${row.id}`"
+      <div class="charm charm--featured space-y-4 p-5 sm:p-7">
+        <CharmCord />
+        <div class="flex flex-wrap items-end gap-x-6 gap-y-2">
+          <h1
+            data-testid="word-term"
+            lang="ja"
+            class="text-6xl sm:text-7xl term-title leading-none break-all min-w-0"
           >
-            {{ row.label }}
-          </dt>
-          <dd class="flex flex-wrap gap-x-3 sm:mt-0.5 sm:text-base">
-            <template v-for="item in row.items" :key="item.text">
-              <NuxtLink
-                v-if="item.to"
-                :to="item.to"
-                :data-testid="item.testid"
-                :data-kind="item.kind"
-                class="tap-row touch:min-w-11 underline decoration-dotted underline-offset-4 text-stone-900 dark:text-stone-100 hover:text-primary-600 dark:hover:text-primary-400"
-                ><JaText :text="item.text"
-              /></NuxtLink>
-              <span
-                v-else
-                :data-testid="item.testid"
-                :data-kind="item.kind"
-                class="tap-row text-stone-900 dark:text-stone-100"
-                ><JaText :text="item.text"
-              /></span>
-            </template>
-          </dd>
+            {{ entry.term }}
+          </h1>
+          <p
+            data-testid="word-kana"
+            lang="ja"
+            class="text-2xl sm:text-3xl font-serif text-primary-600 dark:text-primary-400 pb-1"
+          >
+            {{ entry.kana }}
+          </p>
         </div>
-      </dl>
+        <p
+          data-testid="word-meaning"
+          class="text-xl sm:text-2xl text-stone-800 dark:text-stone-200 font-body-serif"
+        >
+          <JaText :text="entry.meaning" />
+        </p>
+
+        <!-- At a glance: each value opens Explore on the words that share it. -->
+        <dl
+          data-testid="word-badges"
+          aria-label="At a glance"
+          class="border-t border-dashed border-(--charm-stitch) pt-4 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1 sm:gap-y-3 text-sm"
+        >
+          <div v-for="row in glance" :key="row.label" class="min-w-0">
+            <dt
+              class="kicker leading-tight text-stone-600 dark:text-stone-400"
+              :data-testid="`glance-${row.id}`"
+            >
+              {{ row.label }}
+            </dt>
+            <dd class="flex flex-wrap gap-x-3 sm:mt-0.5 sm:text-base">
+              <template v-for="item in row.items" :key="item.text">
+                <NuxtLink
+                  v-if="item.to"
+                  :to="item.to"
+                  :data-testid="item.testid"
+                  :data-kind="item.kind"
+                  class="tap-row touch:min-w-11 underline decoration-dotted underline-offset-4 text-stone-900 dark:text-stone-100 hover:text-primary-600 dark:hover:text-primary-400"
+                  ><JaText :text="item.text"
+                /></NuxtLink>
+                <span
+                  v-else
+                  :data-testid="item.testid"
+                  :data-kind="item.kind"
+                  class="tap-row text-stone-900 dark:text-stone-100"
+                  ><JaText :text="item.text"
+                /></span>
+              </template>
+            </dd>
+          </div>
+        </dl>
+      </div>
       <p
         class="hint flex flex-wrap items-center gap-x-5 text-stone-700 dark:text-stone-300"
       >
@@ -96,7 +99,7 @@
       <p
         v-if="entry.headline"
         data-testid="word-headline"
-        class="border-l-2 border-primary-500 pl-4 text-xl sm:text-2xl font-serif italic leading-snug text-stone-800 dark:text-stone-200"
+        class="charm charm--tile px-5 py-4 text-xl sm:text-2xl font-serif italic leading-snug text-stone-800 dark:text-stone-200"
       >
         <JaText :text="withSubscripts(entry.headline, entry)" />
       </p>
@@ -127,12 +130,12 @@
         v-if="pitches.length"
         data-testid="word-pitch"
         aria-label="Pitch accent"
-        class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xl font-serif text-stone-800 dark:text-stone-200"
+        class="flex flex-wrap items-center gap-3 text-xl font-serif text-stone-800 dark:text-stone-200"
       >
         <li
           v-for="p in pitches"
           :key="p.accent"
-          class="flex flex-wrap items-center gap-x-3 gap-y-1"
+          class="charm charm--tile flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3"
         >
           <PitchDiagram
             :kana="entry.kana"
@@ -165,7 +168,10 @@
           </li>
         </ul>
       </div>
-      <details v-if="pitches.length" class="max-w-3xl">
+      <details
+        v-if="pitches.length"
+        class="charm charm--tile max-w-3xl px-4 py-2"
+      >
         <summary
           class="cursor-pointer touch:py-3 text-sm text-stone-600 dark:text-stone-400 hover:text-primary-600 dark:hover:text-primary-400"
         >
@@ -207,7 +213,7 @@
             <NuxtLink
               :to="partPath(m.text)"
               :aria-label="`${m.text}: every word taken apart with it`"
-              class="season-box season-card min-w-[7rem] px-4 py-3 text-center space-y-1"
+              class="charm charm--tile min-w-[7rem] px-4 py-3 text-center space-y-1"
             >
               <p
                 lang="ja"
@@ -298,7 +304,7 @@
       <div
         v-if="hedged"
         data-testid="word-uncertainty"
-        class="season-box max-w-3xl border border-warning-500/40 bg-warning-500/10 px-4 py-3 text-sm text-stone-700 dark:text-stone-300"
+        class="charm charm--warn max-w-3xl px-4 py-3 text-sm text-stone-700 dark:text-stone-300"
       >
         <p class="kicker text-warning-600 dark:text-warning-400">Not settled</p>
         <p class="mt-1">
@@ -311,10 +317,8 @@
           v-for="(s, i) in entry.sources"
           :key="i"
           :class="[
-            'border-l-2 pl-3 text-base leading-relaxed text-stone-700 dark:text-stone-300 font-body-serif',
-            isHedged(s.quote)
-              ? 'border-warning-500/70'
-              : 'border-primary-500/50',
+            'charm charm--tile px-4 py-3 text-base leading-relaxed text-stone-700 dark:text-stone-300 font-body-serif',
+            isHedged(s.quote) && 'charm--warn',
           ]"
         >
           <span
@@ -346,7 +350,7 @@
       <details
         v-if="entry.otherReadings?.length"
         data-testid="word-other-readings"
-        class="max-w-3xl text-sm text-stone-700 dark:text-stone-300"
+        class="charm charm--tile max-w-3xl px-4 py-3 text-sm text-stone-700 dark:text-stone-300"
       >
         <summary
           class="cursor-pointer touch:py-3 font-sans font-semibold text-stone-700 dark:text-stone-300"
@@ -371,7 +375,7 @@
             <li
               v-for="(quote, i) in other.quotes"
               :key="i"
-              class="border-l-2 border-stone-300 pl-3 font-body-serif leading-relaxed dark:border-stone-600"
+              class="border-l border-dashed border-(--charm-stitch) pl-3 font-body-serif leading-relaxed"
             >
               “<JaText :text="quote" />”
             </li>
@@ -385,7 +389,7 @@
       v-if="missing.size"
       data-testid="word-no-data"
       aria-label="Sections with no data"
-      class="border-l-2 border-stone-300 dark:border-stone-700 pl-4 space-y-1 text-sm text-stone-700 dark:text-stone-300"
+      class="charm charm--tile px-4 py-3 space-y-1 text-sm text-stone-700 dark:text-stone-300"
     >
       <p>
         We don't have the data for
@@ -425,7 +429,7 @@
         >.
       </p>
       <dl
-        class="grid gap-x-6 gap-y-3 sm:grid-cols-2 text-sm text-stone-700 dark:text-stone-300"
+        class="charm p-4 sm:p-5 grid gap-x-6 gap-y-3 sm:grid-cols-2 text-sm text-stone-700 dark:text-stone-300"
       >
         <div data-testid="word-jlpt-note">
           <dt class="font-semibold text-stone-800 dark:text-stone-200">
@@ -480,6 +484,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import CharmCord from "./CharmCord.vue";
 import HintList from "./HintList.vue";
 import PitchDiagram from "./PitchDiagram.vue";
 import JumpNav from "./JumpNav.vue";

@@ -13,7 +13,7 @@
       <NuxtLink to="/docs/data-integrity">Data integrity</NuxtLink>. The files
       you write, correct or regenerate are these:
     </p>
-    <div class="table-wrap">
+    <div class="table-wrap charm charm--tile charm--scroll">
       <table>
         <thead>
           <tr>
@@ -33,7 +33,7 @@
     </div>
 
     <h2>Commands</h2>
-    <div class="table-wrap">
+    <div class="table-wrap charm charm--tile charm--scroll">
       <table>
         <thead>
           <tr>
@@ -191,7 +191,7 @@
     </ol>
 
     <h3>If the generator refuses an entry</h3>
-    <div class="table-wrap">
+    <div class="table-wrap charm charm--tile charm--scroll">
       <table>
         <thead>
           <tr>
@@ -281,7 +281,7 @@
     </ol>
 
     <h2>When a check fails</h2>
-    <div class="table-wrap">
+    <div class="table-wrap charm charm--tile charm--scroll">
       <table>
         <thead>
           <tr>

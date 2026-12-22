@@ -18,7 +18,7 @@
               v-for="ref in group.refs"
               :key="`${ref.term}-${ref.kana ?? ''}`"
               data-testid="word-reference"
-              class="season-box season-surface px-3 py-2"
+              class="charm charm--tile px-3 py-2"
             >
               <NuxtLink
                 v-if="ref.word"

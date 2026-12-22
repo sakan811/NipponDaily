@@ -24,7 +24,7 @@
         class="tap-row tap-target inline-flex items-center gap-2 text-lg @min-[24rem]/header:text-xl @min-[26rem]/header:text-2xl sm:gap-2.5 @2xl/header:text-3xl"
       >
         <span
-          class="relative flex items-center justify-center w-[1.35em] h-[1.35em] rounded-full bg-primary-500/10 ring-1 ring-primary-500/30 shrink-0"
+          class="charm charm--tile flex items-center justify-center w-[1.5em] h-[1.5em] shrink-0"
         >
           <img
             src="/light/favicon-32x32.png"
@@ -62,7 +62,7 @@
             :key="link.to"
             :to="link.to"
             :class="inSection(route.path, link.to) && ACTIVE_CLASS"
-            class="tap-row py-1 border-b-2 border-transparent hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+            class="tap-row season-chip -mx-1.5 px-1.5 py-1 border border-transparent hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
             >{{ link.label }}</NuxtLink
           >
         </nav>
@@ -78,7 +78,7 @@
 
     <template #body>
       <nav
-        class="flex flex-col text-base font-medium text-stone-700 dark:text-stone-200"
+        class="charm charm--tile flex flex-col p-2 text-base font-medium text-stone-700 dark:text-stone-200"
         aria-label="Main menu"
       >
         <NuxtLink
@@ -89,7 +89,7 @@
             inSection(route.path, link.to) &&
             'text-primary-600 dark:text-primary-400 bg-primary-500/8'
           "
-          class="group flex items-start gap-3 px-2 py-2.5 rounded-md hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+          class="group flex items-start gap-3 px-2 py-2.5 season-chip hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
           @click="menuOpen = false"
         >
           <UIcon
@@ -118,7 +118,7 @@ import { NAV_SECTIONS, inSection } from "~~/shared/nav";
 
 /** Marks the section the reader is in (its sub-pages too), so they can tell where they are. */
 const ACTIVE_CLASS =
-  "text-primary-600 dark:text-primary-400 border-primary-500!";
+  "text-primary-600 dark:text-primary-400 border-primary-500! bg-primary-500/8";
 
 const menuOpen = ref(false);
 const route = useRoute();

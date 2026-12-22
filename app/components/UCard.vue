@@ -37,9 +37,8 @@ const rootClass = computed(() => {
   if (props.ui?.root !== undefined) {
     return props.ui.root;
   }
-  // Corner shape, shadow, and corner motif come from the season's
-  // --shape-*/--motif-* tokens (app/assets/css/tailwind.css).
-  return "u-card w-full rounded-(--shape-card) border border-stone-200/70 dark:border-stone-800 bg-white dark:bg-stone-900/50";
+  // The charm surface (.charm in app/assets/css/tailwind.css).
+  return "u-card charm w-full";
 });
 
 const headerClass = computed(() => {

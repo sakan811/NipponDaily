@@ -47,7 +47,11 @@
     </ul>
 
     <h2>Seasonal palettes</h2>
-    <section v-for="season in seasons" :key="season.id" class="palette">
+    <section
+      v-for="season in seasons"
+      :key="season.id"
+      class="palette charm charm--tile"
+    >
       <h3>
         {{ season.glyph.light }} {{ season.label }}
         <small
@@ -83,25 +87,51 @@
 
     <h2>Shape language: gakugyō-jōju omamori</h2>
     <p>
-      Across every season, the UI shares one silhouette drawn from the
-      gakugyō-jōju omamori (<span lang="ja">学業成就 御守</span>,
-      academic-achievement charm). Cards, panels, buttons and badges take their
-      outline from <code>--shape-*</code> and <code>--corner-*</code> tokens
-      (CSS <code>corner-shape</code>), while the active season re-dresses their
-      palette, brocade weave (<code>--charm-weave</code>), cord colour
-      (<code>--charm-cord</code>) and ambient backdrop.
+      Across every season, the UI is built from one object: the gakugyō-jōju
+      omamori (<span lang="ja">学業成就 御守</span>, academic-achievement
+      charm). Its outline comes from the <code>--shape-*</code> and
+      <code>--corner-*</code> tokens (CSS <code>corner-shape</code>), and the
+      active season re-dresses its palette, brocade weave (<code
+        >--charm-weave</code
+      >
+      over <code>--charm-brocade</code>), silk face (<code>--charm-face</code>),
+      cord colour (<code>--charm-cord</code>) and ambient backdrop.
     </p>
     <ul>
       <li>
-        <strong>Cards and panels:</strong> top-chamfered omamori pouch
-        silhouettes (top corners bevelled, bottom corners rounded), bordered
-        with a woven brocade top trim, a stitched inner frame and a ghosted
-        omamori crest (<code>--motif-omamori</code>).
+        <strong>The charm surface:</strong> every card, panel, menu, table and
+        page of this book is a <code>.charm</code>: a woven brocade rim on all
+        four sides around a plain silk face, the top corners bevelled like a
+        pouch's shoulders, and a stitched line just inside the face. It is drawn
+        with borders and layered backgrounds rather than clipping, so focus
+        rings and shadows are never cut off.
       </li>
       <li>
-        <strong>Buttons and badges:</strong> chamfered <em>fuda</em> talisman
-        tags and shrine-seal badges (<code>--corner-button</code>,
-        <code>--corner-badge</code>).
+        <strong>Three weights, so a page stays calm:</strong>
+        <code>.charm--featured</code> for the one thing a page is about (today's
+        word, the flashcard, the head of a word, part or kanji page, an error, a
+        chapter of this book), with the widest rim and hung from its cord and
+        <em>agemaki</em> knot (<code>CharmCord.vue</code>);
+        <code>.charm</code> for an ordinary card, chart or note; and
+        <code>.charm--tile</code>, with a thin rim, for what a page repeats
+        (search results, parts, kanji, the kana chart, examples, quotes, tables,
+        code blocks, diagrams). A tile that is a link lifts and takes the
+        season's colour in its stitching on hover.
+      </li>
+      <li>
+        <strong>Variants:</strong> <code>.charm--scroll</code> for a charm that
+        scrolls, with a soft edge where more lies to the side;
+        <code>.charm--warn</code> for a line a source hedges;
+        <code>.charm-hem</code>, the rim alone, along the top of the footer; and
+        <code>.charm-bar</code> for the bars of a chart. Rules inside a charm
+        are dashed, like its stitching.
+      </li>
+      <li>
+        <strong>Buttons, badges, fields and chips:</strong> chamfered
+        <em>fuda</em> talisman tags (<code>--corner-button</code>) and
+        shrine-seal badges (<code>--corner-badge</code>); search fields, sort
+        menus, filter chips, the current section in the header and this book's
+        page numbers take the same tag as a button (<code>.season-chip</code>).
       </li>
       <li>
         <strong>Kickers and dividers:</strong> kickers lead with an
@@ -122,19 +152,16 @@
     </ul>
     <p>
       Browsers without <code>corner-shape</code> fall back to rounded corners.
-      Plain boxes opt in with <code>.season-box</code>,
-      <code>.season-chip</code> and <code>.omamori-panel</code>, and
-      <code>SeasonalEffects.vue</code> adds the ambient layer. This book's pages
-      keep that shape language for their notes, tables of swatches and code, and
-      add the paper, running head and folio on top.
+      <code>SeasonalEffects.vue</code> adds the ambient layer. Headings, page
+      introductions and source credits stay on the page paper, and long prose
+      stays on plain silk, so both are easy to read.
     </p>
     <p>
-      The <NuxtLink :to="SECTION_PATHS.kana">kana chart</NuxtLink> adds hanging
-      <span lang="ja">学業成就</span> omamori (<code>OmamoriCharm.vue</code>)
-      and ema plaques (<code>EmaPlaque.vue</code>), coloured through
-      <code>--charm-*</code> and <code>--ema-*</code>, with motion off under
-      <code>prefers-reduced-motion</code>. How a season is chosen is in
-      <NuxtLink to="/docs/seasons">Seasons</NuxtLink>.
+      The <NuxtLink :to="SECTION_PATHS.kana">kana guide</NuxtLink> hangs each
+      sound and note as a <span lang="ja">学業成就</span> omamori
+      (<code>OmamoriCharm.vue</code>, the same surface with its cord), with
+      motion off under <code>prefers-reduced-motion</code>. How a season is
+      chosen is in <NuxtLink to="/docs/seasons">Seasons</NuxtLink>.
     </p>
     <p>
       Next,
@@ -164,10 +191,9 @@ const seasons = SEASON_IDS.map((id) => SEASONS[id]);
 <style scoped>
 .palette {
   margin: 1.5rem 0;
-  padding-top: 0.75rem;
-  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  padding: 0.9rem 1rem 0.25rem;
 }
-.palette h3 {
+section.palette h3 {
   margin-top: 0;
 }
 .palette h3 small {

@@ -72,10 +72,10 @@
         no-repeat local,
       linear-gradient(to left, var(--canvas) 30%, transparent) right / 2rem 100%
         no-repeat local,
-      linear-gradient(to right, rgb(120 113 108 / 0.35), transparent) left /
-        0.75rem 100% no-repeat scroll,
-      linear-gradient(to left, rgb(120 113 108 / 0.35), transparent) right /
-        0.75rem 100% no-repeat scroll;
+      linear-gradient(to right, var(--scroll-shade), transparent) left / 0.75rem
+        100% no-repeat scroll,
+      linear-gradient(to left, var(--scroll-shade), transparent) right / 0.75rem
+        100% no-repeat scroll;
   }
 }
 
@@ -190,10 +190,9 @@
 :root {
   /* The page paper: one canvas value for the shell, body and sticky bars. */
   --canvas: #fdfbf7;
-  /* Key-cap shadow, and the docs page's spine shade and corner glow. */
   --kbd-shadow: rgb(0 0 0 / 0.1);
-  --page-edge-shade: rgb(0 0 0 / 0.07);
-  --page-glow: rgb(0 0 0 / 0.015);
+  /* The soft edge where a sideways-scrolling box holds more. */
+  --scroll-shade: rgb(120 113 108 / 0.35);
   /* Outfit has no kana or kanji: the system's Japanese sans comes next, and
      the bundled Noto Serif JP last, so a machine with none never shows boxes. */
   --font-sans:
@@ -288,8 +287,6 @@
 .dark {
   --canvas: #0b0e14;
   --kbd-shadow: rgb(255 255 255 / 0.05);
-  --page-edge-shade: rgb(0 0 0 / 0.35);
-  --page-glow: rgb(255 255 255 / 0.02);
   /* Complementary Dark Mode (Midnight Leaves & Evening Plum) */
   --primary-50: #e6f8f3;
   --primary-100: #c1f0e3;
@@ -824,8 +821,9 @@
    gakugyō-jōju omamori (academic-achievement amulet) — while the active
    season supplies the palette, brocade weave, cord colour and ambient layer:
 
-     cards & panels — top-chamfered omamori pouch silhouette, woven brocade
-                      top trim, stitched inner border and agemaki crest
+     cards & panels — the charm surface (.charm, below): top-chamfered
+                      pouch, woven brocade rim, plain silk face, stitched line
+     inputs & chips — the same chamfered tag as buttons (.season-chip)
      buttons        — chamfered fuda (talisman tag) silhouette
      badges         — chamfered shrine-seal tag
      bullets        — agemaki diamond knot (45deg)
@@ -837,8 +835,6 @@
 :root {
   /* Agemaki (総角) knot — the braided bow tied at the top of an omamori */
   --motif-knot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100' fill='none' stroke='black' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M0 -34 L16 -14 L0 6 L-16 -14 Z'/%3E%3Cpath d='M-14 -14 C-38 -24 -42 6 -16 4 C-4 3 0 -4 0 -14'/%3E%3Cpath d='M14 -14 C38 -24 42 6 16 4 C4 3 0 -4 0 -14'/%3E%3Cpath d='M-8 6 L-18 38 M8 6 L18 38'/%3E%3C/svg%3E");
-  /* Omamori pouch crest — subtle chamfered charm silhouette with knot */
-  --motif-omamori: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100' fill='none' stroke='black' stroke-width='4.5' stroke-linejoin='round'%3E%3Cpath d='M-12 -30 C-18 -44 18 -44 12 -30'/%3E%3Cpath d='M0 -30 L-10 -20 L0 -10 L10 -20 Z' fill='black' stroke='none'/%3E%3Cpath d='M-18 -14 L18 -14 L30 -2 L30 42 L-30 42 L-30 -2 Z'/%3E%3Cpath d='M-13 -8 L13 -8 L22 1 L22 35 L-22 35 L-22 1 Z' stroke-dasharray='4 4' stroke-width='2.5'/%3E%3C/svg%3E");
   --motif-ripple: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 24' fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M0 6 Q6 2 12 6 T24 6 T36 6 T48 6M-12 18 Q-6 14 0 18 T12 18 T24 18 T36 18 T48 18'/%3E%3C/svg%3E");
 
   /* Unified gakugyō-jōju omamori tokens (fallback radii without corner-shape) */
@@ -852,10 +848,6 @@
   --shape-card-shadow:
     0 1px 3px color-mix(in srgb, var(--primary-500) 10%, transparent),
     0 14px 30px -18px color-mix(in srgb, var(--primary-500) 36%, transparent);
-  --shape-card-ring: inset 0 3px 0 var(--primary-500);
-  --motif-card: var(--motif-omamori);
-  --motif-card-size: 3.5rem;
-  --motif-card-rotate: 6deg;
   --motif-divider: var(--motif-knot);
 
   --corner-card: round;
@@ -879,113 +871,207 @@
   }
 }
 
-/* Reusable omamori-shaped surfaces for boxes that aren't UCard/UButton:
-   docs callouts, notes, inputs, sample panels. */
-.season-box {
-  border-radius: var(--shape-panel);
-  corner-shape: var(--corner-panel);
-}
-
+/* The button's tag shape, for a chip, a field, a menu row or a small label. */
 .season-chip {
   border-radius: var(--shape-button);
   corner-shape: var(--corner-button);
 }
 
-.u-page-card {
-  position: relative;
-  corner-shape: var(--corner-panel);
-  box-shadow:
-    inset 0 2px 0 color-mix(in srgb, var(--primary-500) 35%, transparent),
-    0 1px 2px color-mix(in srgb, var(--primary-500) 6%, transparent);
+/* ── Charm surface ──────────────────────────────────────────────────────── */
+/* Every card, panel and tile is one surface, the gakugyō-jōju omamori: a woven
+   brocade rim (--charm-weave over --charm-brocade, painted in the border box)
+   round a plain silk face (--charm-face, painted in the padding box), its top
+   corners bevelled (--corner-panel) and a stitched line just inside the face.
+   It is drawn with borders and backgrounds, not clip-path, so a focus ring and
+   a shadow are never cut off; without corner-shape the corners are rounded.
+   Three weights keep a page calm:
+     .charm--featured  the one thing a page is about (today's word, the
+                       flashcard): the widest rim, hung from a CharmCord
+     .charm            an ordinary card or panel
+     .charm--tile      a small tile repeated in a list or a grid
+   A charm that scrolls (a wide table, a code block, an open menu) adds
+   .charm--scroll. .charm-hem is the rim alone, along the top edge of a
+   full-width bar, and .charm-bar the tag shape for a chart's bar.
+   OmamoriCharm.vue is the same surface: its sm, md and lg are these three. A
+   charm sets its own border and paper, so a page's border-* and bg-* utilities
+   do not reach it; padding and layout stay on the element. */
+:root {
+  --charm-stitch: color-mix(in srgb, var(--primary-500) 30%, transparent);
+  --charm-tile-shadow: 0 1px 2px
+    color-mix(in srgb, var(--primary-500) 12%, transparent);
+  --charm-lift: 0 10px 22px -14px
+    color-mix(in srgb, var(--primary-500) 45%, transparent);
 }
 
-.u-page-card:hover {
-  box-shadow:
-    inset 0 3px 0 var(--primary-500),
-    0 10px 24px -16px color-mix(in srgb, var(--primary-500) 38%, transparent);
-}
-
-/* ── Omamori cards & study panels ──────────────────────────────────────── */
-.u-card {
-  position: relative;
-  corner-shape: var(--corner-card);
-  box-shadow: var(--shape-card-ring), var(--shape-card-shadow);
-}
-
-/* Keep card content above the stitched frame and corner crest. */
-.u-card > * {
-  position: relative;
-  z-index: 1;
-}
-
-/* Delicate embroidered stitch frame inside every omamori card */
-.u-card::before {
-  content: "";
-  position: absolute;
-  inset: 5px;
-  border-radius: inherit;
-  corner-shape: inherit;
-  border: 1px dashed color-mix(in srgb, var(--primary-500) 20%, transparent);
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* Corner crest: ghosted omamori charm silhouette in the season's primary. */
-.u-card::after {
-  content: "";
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  width: var(--motif-card-size, 3.5rem);
-  height: var(--motif-card-size, 3.5rem);
-  background-color: var(--primary-500);
-  opacity: 0.08;
-  pointer-events: none;
-  z-index: 0;
-  transform: rotate(var(--motif-card-rotate, 0deg));
-  mask: var(--motif-card) center / contain no-repeat;
-}
-
-.dark .u-card {
+.dark {
   --shape-card-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.35),
+    0 1px 3px rgb(0 0 0 / 0.35),
     0 14px 32px -16px color-mix(in srgb, var(--primary-500) 32%, #000);
+  --charm-tile-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+  --charm-lift: 0 10px 22px -12px rgb(0 0 0 / 0.6);
 }
 
-/* Study-charm panel (used for flashcards and featured omamori surfaces):
-   woven brocade top trim + delicate stitched inner frame. */
-.omamori-panel {
+.charm {
+  --rim: 5px;
+  --charm-chamfer: 0.875rem;
+  --charm-foot: 0.375rem;
+  --stitch-inset: 3px;
+  --cord-w: 26px;
+  --cord-h: 33px;
   position: relative;
-  overflow: hidden;
+  border: var(--rim) solid transparent;
+  border-radius: var(--charm-chamfer) var(--charm-chamfer) var(--charm-foot)
+    var(--charm-foot);
+  corner-shape: var(--corner-panel);
+  background:
+    linear-gradient(var(--charm-face), var(--charm-face)) padding-box,
+    var(--charm-weave),
+    var(--charm-brocade) border-box;
   box-shadow: var(--shape-card-shadow);
 }
 
-.omamori-panel::before {
+.charm--featured {
+  --rim: 7px;
+  --charm-chamfer: 1.375rem;
+  --charm-foot: 0.5rem;
+  --stitch-inset: 4px;
+  --cord-w: 30px;
+  --cord-h: 38px;
+}
+
+.charm--tile {
+  --rim: 3px;
+  --charm-chamfer: 0.625rem;
+  --charm-foot: 0.25rem;
+  --stitch-inset: 2px;
+  --cord-w: 16px;
+  --cord-h: 21px;
+  box-shadow: var(--charm-tile-shadow);
+}
+
+/* The stitched line, inset from the rim and bevelled with it. */
+.charm::before {
+  --stitch-top: max(
+    0px,
+    calc(var(--charm-chamfer) - var(--rim) - var(--stitch-inset))
+  );
+  --stitch-foot: max(
+    0px,
+    calc(var(--charm-foot) - var(--rim) - var(--stitch-inset))
+  );
   content: "";
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 5px;
-  background: var(--charm-weave), var(--charm-brocade);
+  inset: var(--stitch-inset);
+  border: 1px dashed var(--charm-stitch);
+  border-radius: var(--stitch-top) var(--stitch-top) var(--stitch-foot)
+    var(--stitch-foot);
+  corner-shape: inherit;
   pointer-events: none;
+}
+
+.charm--tile::before {
+  opacity: 0.7;
+}
+
+/* The one tile in a list that is the page's own word, and a charm that holds a
+   warning: the stitch becomes a solid line. */
+.charm--here::before,
+.charm--warn::before {
+  border-style: solid;
+  border-color: var(--primary-500);
+  opacity: 1;
+}
+.charm--warn::before {
+  border-color: var(--warning-500);
+}
+
+/* A scrolling charm: a pseudo-element would scroll away with the content, so
+   the stitch is an outline, which gives way to the focus ring. The first four
+   layers are the cue that more lies to the side: covers that move with the
+   content (local) over shades that stay on the box. */
+.charm--scroll {
+  overflow: auto;
+  background:
+    linear-gradient(to right, var(--charm-face) 30%, transparent) left / 2rem
+      100% no-repeat local,
+    linear-gradient(to left, var(--charm-face) 30%, transparent) right / 2rem
+      100% no-repeat local,
+    linear-gradient(to right, var(--scroll-shade), transparent) left / 0.75rem
+      100% no-repeat padding-box,
+    linear-gradient(to left, var(--scroll-shade), transparent) right / 0.75rem
+      100% no-repeat padding-box,
+    linear-gradient(var(--charm-face), var(--charm-face)) padding-box,
+    var(--charm-weave),
+    var(--charm-brocade) border-box;
+}
+.charm--scroll::before {
+  content: none;
+}
+.charm--scroll:not(:focus-visible) {
+  outline: 1px dashed var(--charm-stitch);
+  outline-offset: calc(-1px - var(--rim) - var(--stitch-inset));
+}
+
+/* The rim as the top hem of a full-width bar (the footer), on the page paper. */
+.charm-hem {
+  border: 0 solid transparent;
+  border-top-width: 3px;
+  background:
+    linear-gradient(var(--canvas), var(--canvas)) padding-box,
+    var(--charm-weave),
+    var(--charm-brocade) border-box;
+}
+
+/* A chart's bar, cut like a small tag. */
+.charm-bar {
+  border-radius: var(--shape-badge);
+  corner-shape: var(--corner-badge);
+  overflow: hidden;
+}
+
+/* A charm that is a link: the stitch takes the season's colour and the charm
+   lifts a little on hover. */
+a.charm {
+  transition:
+    box-shadow 0.2s ease,
+    translate 0.2s ease;
+}
+a.charm::before {
+  transition: border-color 0.2s ease;
+}
+a.charm:hover {
+  --charm-stitch: var(--primary-500);
+  box-shadow: var(--charm-lift);
+}
+/* The lift is for a real pointer: a touch screen keeps :hover on the last
+   thing tapped, and a card that moves under the finger is a moving target. */
+@media (hover: hover) {
+  a.charm:hover {
+    translate: 0 -1px;
+  }
+}
+
+/* The hanging loop and agemaki knot (CharmCord.vue), its knot on the charm's
+   top edge. */
+.charm-cord {
+  position: absolute;
+  top: calc(-1 * var(--rim) - var(--cord-h) / 2);
+  left: 50%;
   z-index: 2;
-}
-
-.omamori-panel::after {
-  content: "";
-  position: absolute;
-  inset: 8px 6px 6px;
-  border-radius: var(--shape-panel);
-  corner-shape: var(--corner-panel);
-  border: 1px dashed color-mix(in srgb, var(--primary-500) 22%, transparent);
+  width: var(--cord-w);
+  height: var(--cord-h);
+  translate: -50% 0;
+  color: var(--charm-cord);
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.25));
   pointer-events: none;
-  z-index: 0;
 }
 
-.omamori-panel > * {
-  position: relative;
-  z-index: 1;
+.u-page-card {
+  transition: box-shadow 0.2s ease;
+}
+a:hover > .u-page-card {
+  --charm-stitch: var(--primary-500);
+  box-shadow: var(--charm-lift);
 }
 
 /* ── Buttons & badges ─────────────────────────────────────────────────── */
@@ -1602,19 +1688,12 @@ body {
   @apply text-xs text-stone-600 dark:text-stone-400;
 }
 
-/* The paper of a season-shaped box: its border and fill. Padding and layout
-   stay on the element. Layered in components so a page's own utilities still
-   win over it. */
+/* The paper of a link chip: its border, its fill and its hover edge. Padding and
+   layout stay on the element. Layered in components so a page's own utilities
+   still win over it. */
 @layer components {
-  /* The tokens are written once, for both classes: a season-card is the same
-     paper plus its hover edge (tailwind v4 cannot @apply a components class). */
-  .season-surface,
   .season-card {
-    @apply border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900/50;
-  }
-
-  .season-card {
-    @apply hover:border-primary-500 transition-colors;
+    @apply border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900/50 hover:border-primary-500 transition-colors;
   }
 
   /* The kanji and parts indexes list thousands of links: the classes they
@@ -1669,7 +1748,7 @@ body {
   /* The sticky bar of section links (JumpNav): one owner for its paper and
      its place under the header. */
   .paper-bar {
-    @apply sticky top-(--header-height) z-30 -mx-4 px-4 py-2 bg-(--canvas)/95 border-b border-stone-200 dark:border-stone-800;
+    @apply sticky top-(--header-height) z-30 -mx-4 px-4 py-2 bg-(--canvas)/95 border-b border-dashed border-(--charm-stitch);
   }
 
   /* The term at the head of a page: one owner for its type. */
@@ -1765,19 +1844,12 @@ body {
 /* ─────────────────────────────────────────────────────────────────────────
    Education charms
    ─────────────────────────────────────────────────────────────────────────
-   Every learning surface (kana, kanji, vocabulary) is dressed as one of the
-   charms Japanese students collect for their studies:
-
-     omamori (OmamoriCharm.vue) — the 学業守 academic-success charm: a
-                 brocade pouch hung from a knotted cord. Used for single
-                 study items — a kana pair, a vocab word, a score.
-     ema     (EmaPlaque.vue)    — the wooden plaque students hang at
-                 Tenmangu shrines (Tenjin, kami of learning) wishing to pass
-                 their exams. Used for explanations and callouts.
+   The omamori (OmamoriCharm.vue) is the 学業守 academic-success charm students
+   carry into exams: a brocade pouch hung from a knotted cord. The kana guide
+   hangs its sounds and notes as these; every other surface is the same .charm.
 
    Like the shape tokens above, the charms never branch on season in Vue:
-   brocade, weave, cord and roof paint are --charm-* and --ema-* tokens that each
-   [data-season] block re-points — kinran gold dots for spring, seigaiha
+   brocade, weave and cord are --charm-* tokens that each [data-season] block re-points — kinran gold dots for spring, seigaiha
    waves for summer, a hishi lattice for autumn, snow for Christmas and winter.
    ───────────────────────────────────────────────────────────────────────── */
 :root {
@@ -1795,15 +1867,10 @@ body {
     radial-gradient(circle, rgb(255 236 170 / 0.35) 1px, transparent 1.5px)
       3.5px 3.5px / 7px 7px;
   --charm-face: #fffdf9;
-  --ema-wood: #f4e7cf;
-  --ema-grain: rgb(140 95 45 / 0.055);
-  --ema-roof: var(--primary-500);
 }
 
 .dark {
   --charm-face: #161b24;
-  --ema-wood: #33271d;
-  --ema-grain: rgb(0 0 0 / 0.14);
 }
 
 [data-season="spring"] {
@@ -1870,7 +1937,6 @@ body {
 [data-season="christmas"],
 [data-season="winter"] {
   --charm-cord: var(--secondary-300);
-  --ema-roof: var(--primary-600);
   /* snow scattered on indigo (winter) or pine green (Christmas) */
   --charm-weave:
     radial-gradient(circle, rgb(255 255 255 / 0.65) 1px, transparent 1.6px) 0
@@ -1880,46 +1946,20 @@ body {
 }
 
 /* ── Omamori ──────────────────────────────────────────────────────────── */
+/* The hanging charm: a .charm face (its sm, md, lg are the tile, card and
+   featured weights) on a CharmCord, swinging from the cord's loop. */
 .omamori {
-  --chamfer: 14px;
-  --brocade-width: 5px;
-  --cord-w: 26px;
-  --cord-h: 33px;
-  --face-pad: 1.2rem 1rem 1rem;
   position: relative;
   transform-origin: 50% 0;
   animation: charm-hang-in 0.85s cubic-bezier(0.34, 1.4, 0.5, 1) both;
   animation-delay: calc(min(var(--charm-i, 0), 12) * 55ms);
 }
 
-.omamori--sm {
-  --chamfer: 10px;
-  --brocade-width: 3px;
-  --cord-w: 16px;
-  --cord-h: 21px;
-  --face-pad: 0.8rem 0.7rem 0.7rem;
-}
-
-.omamori--lg {
-  --chamfer: 22px;
-  --brocade-width: 7px;
-  --cord-w: 30px;
-  --cord-h: 38px;
-  --face-pad: 1.75rem 1.5rem 1.5rem;
-}
-
 .omamori__swing {
-  position: relative;
+  display: flex;
+  flex-direction: column;
   height: 100%;
-  padding-top: calc(var(--cord-h) / 2);
   transform-origin: 50% 3px;
-  filter: drop-shadow(
-    0 6px 8px color-mix(in srgb, var(--primary-500) 22%, transparent)
-  );
-}
-
-.dark .omamori__swing {
-  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.45));
 }
 
 .omamori__swing.is-swinging {
@@ -1930,61 +1970,10 @@ body {
   animation: charm-idle 4.5s ease-in-out infinite;
 }
 
-.omamori__cord {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: 2;
-  width: var(--cord-w);
-  height: var(--cord-h);
-  translate: -50% 0;
-  color: var(--charm-cord);
-  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.25));
-}
-
-/* Brocade shell with the omamori's cut-cornered top */
-.omamori__pouch {
-  height: 100%;
-  padding: var(--brocade-width);
-  clip-path: polygon(
-    var(--chamfer) 0,
-    calc(100% - var(--chamfer)) 0,
-    100% var(--chamfer),
-    100% 100%,
-    0 100%,
-    0 var(--chamfer)
-  );
-  background: var(--charm-weave), var(--charm-brocade);
-}
-
-/* Plain-silk front panel the content sits on, with a stitched inner edge */
 .omamori__face {
-  --chamfer-in: calc(var(--chamfer) - var(--brocade-width) * 0.6);
-  position: relative;
-  height: 100%;
-  padding: var(--face-pad);
-  clip-path: polygon(
-    var(--chamfer-in) 0,
-    calc(100% - var(--chamfer-in)) 0,
-    100% var(--chamfer-in),
-    100% 100%,
-    0 100%,
-    0 var(--chamfer-in)
-  );
-  background: var(--charm-face);
-}
-
-.omamori__face::before {
-  content: "";
-  position: absolute;
-  inset: 4px;
-  border: 1px dashed color-mix(in srgb, var(--primary-500) 28%, transparent);
-  pointer-events: none;
-}
-
-.omamori__face > :not(.omamori__mark) {
-  position: relative;
-  z-index: 1;
+  flex: 1;
+  margin-top: calc(var(--cord-h) / 2);
+  padding: var(--face-pad, 1.2rem 1rem 1rem);
 }
 
 .omamori__mark {
@@ -2000,88 +1989,13 @@ body {
   pointer-events: none;
 }
 
-.omamori--sm .omamori__mark {
+.charm--tile > .omamori__mark {
   font-size: 1.75rem;
 }
 
-/* ── Ema ──────────────────────────────────────────────────────────────── */
-.ema {
+/* The face's content paints over the faint mark. */
+.omamori__face > :not(.omamori__mark, .charm-cord) {
   position: relative;
-  transform-origin: 50% 0;
-  animation: charm-hang-in 0.9s cubic-bezier(0.34, 1.3, 0.5, 1) both;
-  animation-delay: calc(min(var(--charm-i, 0), 12) * 70ms);
-}
-
-.ema__swing {
-  position: relative;
-  height: 100%;
-  padding-top: 18px;
-  transform-origin: 50% 2px;
-  filter: drop-shadow(0 8px 12px rgb(80 50 20 / 0.18));
-}
-
-.dark .ema__swing {
-  filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.45));
-}
-
-.ema__swing.is-swinging {
-  animation: ema-swing 1.8s ease-in-out;
-}
-
-.ema--shake .ema__swing {
-  animation: ema-shake 0.55s ease-in-out;
-}
-
-.ema__cord {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: 2;
-  width: 40px;
-  height: 22px;
-  translate: -50% 0;
-  color: var(--charm-cord);
-}
-
-/* Pentagon "roof" board, painted ridge in the season's primary, over
-   horizontal wood grain */
-.ema__board {
-  --roof: 1.5rem;
-  height: 100%;
-  clip-path: polygon(
-    0 var(--roof),
-    var(--roof) 0,
-    calc(100% - var(--roof)) 0,
-    100% var(--roof),
-    100% 100%,
-    0 100%
-  );
-  background:
-    linear-gradient(
-      to bottom,
-      var(--ema-roof) 0 0.6rem,
-      color-mix(in srgb, var(--ema-roof) 45%, transparent) 0.6rem 0.72rem,
-      transparent 0.72rem
-    ),
-    repeating-linear-gradient(
-      to bottom,
-      var(--ema-grain) 0 1px,
-      transparent 1px 6px,
-      var(--ema-grain) 6px 8px,
-      transparent 8px 13px
-    ),
-    radial-gradient(
-      ellipse 35% 10% at 72% 62%,
-      var(--ema-grain),
-      transparent 70%
-    ),
-    var(--ema-wood);
-  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.06);
-}
-
-.ema__content {
-  height: 100%;
-  padding: 1.75rem 1.25rem 1.15rem;
 }
 
 /* ── Charm motion ─────────────────────────────────────────────────────── */
@@ -2133,50 +2047,9 @@ body {
   }
 }
 
-/* Heavier wood, smaller arc */
-@keyframes ema-swing {
-  0%,
-  100% {
-    transform: rotate(0);
-  }
-  15% {
-    transform: rotate(3deg);
-  }
-  35% {
-    transform: rotate(-2.2deg);
-  }
-  55% {
-    transform: rotate(1.2deg);
-  }
-  75% {
-    transform: rotate(-0.5deg);
-  }
-}
-
-@keyframes ema-shake {
-  0%,
-  100% {
-    transform: none;
-  }
-  15% {
-    transform: translateX(-6px) rotate(-2deg);
-  }
-  35% {
-    transform: translateX(5px) rotate(1.5deg);
-  }
-  55% {
-    transform: translateX(-3px) rotate(-1deg);
-  }
-  75% {
-    transform: translateX(2px) rotate(0.5deg);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .omamori,
-  .omamori__swing,
-  .ema,
-  .ema__swing {
+  .omamori__swing {
     animation: none !important;
   }
 }
@@ -2235,6 +2108,10 @@ body {
   .u-button {
     border: 1px solid ButtonText;
   }
+  .charm,
+  .charm-hem {
+    border-color: CanvasText;
+  }
   .u-button.shadow-sm {
     background-color: ButtonText;
     color: ButtonFace;
@@ -2249,7 +2126,6 @@ body {
 /* More contrast asked for: the hairline borders and the grey hints become
    solid text colour. */
 @media (prefers-contrast: more) {
-  .season-surface,
   .season-card,
   .season-chip,
   .u-button {
@@ -2268,8 +2144,13 @@ body {
     animation: none;
   }
   .u-button,
-  .u-page-card {
+  .u-page-card,
+  a.charm,
+  a.charm::before {
     transition: none;
+  }
+  a.charm:hover {
+    translate: none;
   }
   .u-button,
   .u-button:hover,
@@ -2329,12 +2210,10 @@ body {
   );
 }
 
-/* Today's word on the front page: the season's motif, ghosted in the corner,
-   and a floor under its height so a load does not move the page. */
+/* Today's word on the front page: a floor under its height so a load does
+   not move the page. */
 .today-card {
-  position: relative;
   min-height: 13rem;
-  box-shadow: var(--shape-card-shadow);
 }
 @media (min-width: 48rem) {
   .today-card {
@@ -2361,7 +2240,6 @@ body {
   }
 }
 .bgm-invite {
-  border-radius: 9999px;
   animation: bgm-invite 3s ease-in-out 3;
 }
 @media (prefers-reduced-motion: reduce) {

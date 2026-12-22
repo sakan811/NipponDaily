@@ -97,7 +97,7 @@
             v-if="t.group"
             v-show="openKey === t.key"
             :id="`facet-panel-${t.key}`"
-            class="order-2 w-full basis-full space-y-2 pt-1"
+            class="charm charm--tile order-2 w-full min-w-0 basis-full space-y-2 p-3.5"
           >
             <legend class="sr-only">
               {{ t.group.legend }}
@@ -141,7 +141,7 @@
             v-else
             v-show="openKey === 'match'"
             id="facet-panel-match"
-            class="order-2 w-full basis-full space-y-2 pt-1"
+            class="charm charm--tile order-2 w-full min-w-0 basis-full space-y-2 p-3.5"
           >
             <legend class="sr-only">When you pick several</legend>
             <div

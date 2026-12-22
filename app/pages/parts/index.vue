@@ -33,7 +33,7 @@
             :to="partPath(part.text)"
             data-testid="part-link"
             no-prefetch
-            class="season-box season-card index-tile"
+            class="charm charm--tile index-tile"
           >
             <span class="flex items-baseline justify-between gap-2">
               <span lang="ja" class="index-glyph text-3xl">{{

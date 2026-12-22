@@ -11,7 +11,7 @@
     </template>
 
     <h2>Where the data comes from</h2>
-    <div class="table-wrap">
+    <div class="table-wrap charm charm--tile charm--scroll">
       <table>
         <thead>
           <tr>
@@ -258,7 +258,7 @@
     </ul>
 
     <h3 id="provenance">What each field comes from</h3>
-    <div class="table-wrap">
+    <div class="table-wrap charm charm--tile charm--scroll">
       <table>
         <thead>
           <tr>
@@ -463,7 +463,7 @@
       </li>
     </ul>
 
-    <aside class="note">
+    <aside class="note charm">
       <span class="note-title">What these checks cannot prove</span>
       <p>
         That Wiktionary is <em>right</em> (only that the dump says so), that
@@ -498,7 +498,7 @@
       Written once in <code>shared/sources.ts</code>; the footer, each entry's
       citation and the README read it from there.
     </p>
-    <div class="note">
+    <div class="note charm">
       <p
         v-for="source in DATA_SOURCES"
         :key="source.id"
