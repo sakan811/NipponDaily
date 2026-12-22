@@ -1,81 +1,86 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi } from "vitest";
+import { readFileSync } from "node:fs";
 import { mount } from "@vue/test-utils";
+import ErrorPage from "~/app/error.vue";
+import ErrorBody from "~/app/components/ErrorBody.vue";
+import { NOT_FOUND_COPY } from "~~/shared/error-copy";
 import { useSeoMeta } from "#app";
-import ErrorRoot from "~/app/error.vue";
-import NotFound from "~/app/pages/[...slug].vue";
-import UButton from "~/app/components/UButton.vue";
-import ErrorCard from "~/app/components/ErrorCard.vue";
 
-const global = {
-  stubs: { AppHeader: true, AppFooter: true, UButton, UIcon: true },
-};
-const SECRET = "ENOENT: /srv/app/data/words/2026.json";
-const failure = (statusCode?: number) =>
-  ({
-    statusCode,
-    statusMessage: SECRET,
-    message: SECRET,
-    data: { error: SECRET },
-    stack: `Error: ${SECRET}\n    at render (/srv/app/server.mjs:1:1)`,
-  }) as never;
+vi.mock("#app", () => ({ clearError: vi.fn(), useSeoMeta: vi.fn() }));
 
-describe("the error page", () => {
-  beforeEach(() => {
-    vi.stubGlobal("definePageMeta", vi.fn());
-    document.documentElement.removeAttribute("data-season");
-    vi.mocked(useSeoMeta).mockClear();
-  });
-
-  it.each([400, 403, 500, 503])(
-    "shows a %i as a charm with a link home and no detail of the error",
-    (statusCode) => {
-      const wrapper = mount(ErrorRoot, {
-        props: { error: failure(statusCode) },
-        global,
-      });
-      const card = wrapper.get(".charm--featured");
-      expect(card.find(".charm-cord").exists()).toBe(true);
-      expect(card.get("h1").text()).toBe(String(statusCode));
-      expect(card.get("h2").text()).toBe("Unable to Load This Page");
-      expect(card.get("a").attributes("href")).toBe("/");
-      expect(wrapper.html()).not.toContain(SECRET);
-      expect(wrapper.html()).not.toContain("server.mjs");
-      wrapper.unmount();
+const mountError = (error: object) =>
+  mount(ErrorPage, {
+    props: { error },
+    global: {
+      stubs: {
+        ErrorBody,
+        UApp: { template: "<div><slot /></div>" },
+        AppShell: { template: "<div><slot /></div>" },
+        UButton: {
+          props: ["label"],
+          template: "<button>{{ label }}</button>",
+        },
+      },
     },
-  );
-
-  it("reads as the catch-all's page when the error is a 404", () => {
-    const root = mount(ErrorRoot, { props: { error: failure(404) }, global });
-    const page = mount(NotFound, { global });
-    for (const wrapper of [root, page]) {
-      expect(wrapper.get("h1").text()).toBe("404");
-      expect(wrapper.get("h2").text()).toBe("Page Not Found");
-    }
-    root.unmount();
   });
 
-  it("falls back to 500 when the error states no status", () => {
-    const wrapper = mount(ErrorRoot, {
-      props: { error: failure(undefined) },
-      global,
+describe("error.vue", () => {
+  it("keeps the real status and hides the error's details", () => {
+    const w = mountError({
+      statusCode: 503,
+      message: "secret stack detail",
+      stack: "at /srv/x.js",
     });
-    expect(wrapper.get("h1").text()).toBe("500");
-    wrapper.unmount();
+    expect(w.find("h1").text()).toBe("Something went wrong");
+    expect(w.find("p[aria-hidden]").text()).toBe("503");
+    expect(w.text()).not.toContain("secret");
+    expect(w.text()).not.toContain("/srv");
+    expect(w.text()).toContain("Try again");
+    expect(w.text()).toContain("Today's word");
   });
 
-  it("is not indexed", () => {
-    mount(ErrorRoot, { props: { error: failure(500) }, global }).unmount();
-    expect(vi.mocked(useSeoMeta).mock.calls[0]![0]).toMatchObject({
-      robots: "noindex, nofollow",
+  it("calls a 404 what it is, with no retry, and titles it so", () => {
+    const w = mountError({ statusCode: 404 });
+    expect(w.find("h1").text()).toBe("Nothing at this address");
+    expect(w.text()).not.toContain("Try again");
+    expect(w.text()).toContain("Today's word");
+    const title = vi.mocked(useSeoMeta).mock.calls.at(-1)?.[0]
+      .title as () => string;
+    expect(title()).toBe("Page not found");
+  });
+});
+
+describe("ErrorBody", () => {
+  const mountBody = (sample: boolean) =>
+    mount(ErrorBody, {
+      props: { status: 404, copy: NOT_FOUND_COPY, sample },
     });
+
+  it("is a charm hung from its cord", () => {
+    const card = mountBody(false).get(".charm--featured");
+    expect(card.find(".charm-cord").exists()).toBe(true);
+    expect(card.get("h1").text()).toBe(NOT_FOUND_COPY.heading);
   });
 
-  it("shows no heading as a sample inside another page", () => {
-    const wrapper = mount(ErrorCard, {
-      props: { status: 500, sample: true },
-      global,
-    });
-    expect(wrapper.find("h1, h2").exists()).toBe(false);
-    expect(wrapper.text()).toContain("500");
+  it("adds no heading as a sample inside another page", () => {
+    const w = mountBody(true);
+    expect(w.find("h1").exists()).toBe(false);
+    expect(w.text()).toContain(NOT_FOUND_COPY.heading);
+  });
+});
+
+describe("global reduced-motion guard", () => {
+  it("neutralises transitions, animations, scroll and hover lift", () => {
+    const css = readFileSync("app/assets/css/tailwind.css", "utf8");
+    const block = css.slice(css.lastIndexOf("@media (prefers-reduced-motion"));
+    for (const needle of [
+      "transition-duration",
+      "animation-duration",
+      "scroll-behavior: auto",
+      ".u-button:hover",
+      ".today-card:hover",
+      "translate: none",
+    ])
+      expect(block).toContain(needle);
   });
 });

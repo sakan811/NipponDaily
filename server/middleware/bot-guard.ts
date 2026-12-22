@@ -1,3 +1,4 @@
+import { forbidden } from "../utils/api-response";
 import { isScraper } from "../utils/page-query";
 import { ROUTES } from "~~/shared/routes";
 import { SCRAPER_AGENTS } from "~~/shared/sitemap";
@@ -13,9 +14,5 @@ export default defineEventHandler((event) => {
   if (path === ROUTES.robots) return;
   if (!isScraper(getRequestHeader(event, "user-agent"), SCRAPER_AGENTS)) return;
   setResponseHeader(event, "cache-control", "no-store");
-  throw createError({
-    statusCode: 403,
-    statusMessage: "Forbidden",
-    data: { error: "This site's robots.txt does not allow that crawler." },
-  });
+  throw forbidden("This site's robots.txt does not allow that crawler.");
 });

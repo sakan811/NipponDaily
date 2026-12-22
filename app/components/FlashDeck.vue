@@ -3,10 +3,11 @@
     data-testid="learn-deck"
     aria-label="Flashcards"
     class="mt-2 sm:mt-4 space-y-2 sm:space-y-3"
-    @keydown.left.exact.prevent="move(() => $emit('step', -1))"
-    @keydown.right.exact.prevent="move(() => $emit('step', 1))"
+    @keydown.left.exact="onArrow($event, -1)"
+    @keydown.right.exact="onArrow($event, 1)"
   >
     <p
+      tabindex="-1"
       class="text-sm text-stone-600 dark:text-stone-400"
       data-testid="learn-caption"
     >
@@ -165,6 +166,17 @@ const revealButton = ref<{ $el?: HTMLElement } | null>(null);
 const move = (act: () => void) => {
   act();
   void nextTick(() => revealButton.value?.$el?.focus({ preventScroll: true }));
+};
+
+/** An arrow turns the card, except in a text box in the deck (the set box),
+ *  where it moves the caret. */
+const onArrow = (event: KeyboardEvent, by: -1 | 1) => {
+  if (
+    (event.target as HTMLElement | null)?.closest?.("input, textarea, select")
+  )
+    return;
+  event.preventDefault();
+  move(() => emit("step", by));
 };
 
 /** An answer that opens below the fold, or under the bar of buttons, is

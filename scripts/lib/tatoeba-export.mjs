@@ -23,9 +23,9 @@
  * the files are only needed to rebuild it. Bump the pin deliberately, re-run
  * `pnpm data:sentences` and review every diff.
  */
-import { createHash } from "node:crypto";
-import { createReadStream, readFileSync, statSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { assertChecksum } from "./pinned-file.mjs";
 
 export const TATOEBA_EXPORT = {
   /** The date the export was published (its files' Last-Modified). */
@@ -85,13 +85,7 @@ export async function verifyExport(dir) {
       throw new Error(
         `${path} is not the pinned ${name} (expected ${pin.bytes} bytes, got ${size}). Bump the pin in scripts/lib/tatoeba-export.mjs if you mean to use a newer export.`,
       );
-    const hash = createHash("sha256");
-    for await (const chunk of createReadStream(path)) hash.update(chunk);
-    const got = hash.digest("hex");
-    if (got !== pin.sha256)
-      throw new Error(
-        `${path}: checksum mismatch, expected ${pin.sha256}, got ${got}`,
-      );
+    await assertChecksum(path, pin);
   }
 }
 

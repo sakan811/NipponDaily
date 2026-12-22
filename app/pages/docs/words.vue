@@ -162,41 +162,91 @@
 
     <h3 id="explore">Explore</h3>
     <p>
-      <code>/explore</code> filters by <code>q</code> (term, kana, meaning;
-      katakana folded to hiragana, and romaji read as kana and matched against
-      the readings only), <code>level</code>, <code>stratum</code>,
-      <code>process</code>, <code>pos</code>, <code>frequency</code>,
-      <code>pitch</code> and <code>part</code>. <code>sort</code> orders the
-      matches before the list is cut,
-      {{ EXPLORE_SORTS[defaultSortFor(true)].label.toLowerCase() }}
-      when there is search text and
-      {{ EXPLORE_SORTS[DEFAULT_EXPLORE_SORT].label.toLowerCase() }}
-      when there is none, unless it says otherwise, and is not a filter. The
-      best-match order ranks a word that spells, reads or means exactly the text
+      <code>/explore</code> reads these query parameters through
+      <code>server/utils/explore-filters.ts</code>; the page has one form,
+      <code>WordFilters</code>. Different filters always narrow together.
+    </p>
+    <div class="table-wrap charm charm--tile charm--scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Parameter</th>
+            <th>Rule</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>q</code></td>
+            <td>
+              Term, kana or meaning. Katakana folds to hiragana; romaji reads as
+              kana and matches the readings only. Several words (split at any
+              space) keep a word that holds the whole text or every one of them.
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <code>level</code>, <code>stratum</code>, <code>process</code>,
+              <code>pos</code>, <code>frequency</code>, <code>pitch</code>,
+              <code>part</code>
+            </td>
+            <td>
+              Filters. Choices join by commas
+              (<code>?process=rendaku,compound</code>).
+            </td>
+          </tr>
+          <tr>
+            <td><code>match</code></td>
+            <td>
+              How choices combine: default, a word needs <em>any</em>;
+              <code>match=all</code>, it needs <em>every</em> process, part of
+              speech and accent pattern. A word has one level, one layer and one
+              frequency group, so those always read as “any”.
+            </td>
+          </tr>
+          <tr>
+            <td><code>sort</code></td>
+            <td>
+              Orders the matches before the list is cut; not a filter. Default:
+              {{ EXPLORE_SORTS[defaultSortFor(true)].label.toLowerCase() }}
+              with search text,
+              {{ EXPLORE_SORTS[DEFAULT_EXPLORE_SORT].label.toLowerCase() }}
+              without.
+            </td>
+          </tr>
+          <tr>
+            <td><code>limit</code></td>
+            <td>
+              <code>words</code> holds the first {{ EXPLORE_PAGE_SIZE }}; “Show
+              more” raises <code>limit</code> by a page, up to
+              {{ MAX_EXPLORE_LIMIT }}. A larger value is a <code>400</code>, so
+              the list never reaches the browser whole.
+            </td>
+          </tr>
+          <tr>
+            <td><code>offset</code></td>
+            <td>
+              Whole number from 0 (negative or non-numeric is a
+              <code>400</code>). Skips that many sorted matches, so a long list
+              reads in sets (Learn deals {{ LEARN_SET_SIZE }} at a time). Past
+              the end lists nothing.
+            </td>
+          </tr>
+          <tr>
+            <td><code>count</code> (in the answer)</td>
+            <td>
+              Every match, whatever <code>limit</code> and
+              <code>offset</code> say.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Best-match order ranks a word that spells, reads or means exactly the text
       above one that begins with it, and that above one that contains it; within
       each, the more common word (JMdict's priority codes), then the easier
-      level, comes first. A search of several words (split at any space) keeps a
-      word that holds the whole text or every one of them.
-      <code>count</code> is every match, but <code>words</code> holds only the
-      first {{ EXPLORE_PAGE_SIZE }} in that order; the page's “Show more” asks
-      again with <code>limit</code> raised by a page, up to
-      {{ MAX_EXPLORE_LIMIT }} (a larger <code>limit</code> is a
-      <code>400</code>), so the list (which grows by a word a day) never reaches
-      the browser whole. <code>offset</code> (a whole number from 0; a negative
-      or non-numeric one is a <code>400</code>) skips that many of the sorted
-      matches first, so a long list can be read in sets (Learn deals
-      {{ LEARN_SET_SIZE }} at a time); <code>count</code> stays the total, and
-      an offset past the end lists nothing. Different filters always narrow
-      together. Within <code>level</code>, <code>stratum</code>,
-      <code>process</code>, <code>pos</code>, <code>frequency</code> and
-      <code>pitch</code> several choices are joined by commas
-      (<code>?process=rendaku,compound</code>), and <code>match</code> says how
-      they combine: by default a word needs <em>any</em> of them, with
-      <code>match=all</code> it needs <em>every</em> process, every part of
-      speech and every accent pattern. A word has one level, one layer and one
-      frequency group, so those always read as “any”. The filters are read
-      through <code>server/utils/explore-filters.ts</code>, and the page has one
-      form, <code>WordFilters</code>.
+      level, comes first. After “Show more”, focus moves to the count line, so
+      the keyboard does not lose its place.
     </p>
     <p>
       The layer <code>unstated</code> picks the words with no stated layer.
@@ -223,7 +273,8 @@
       each. Each facet's counts are taken over the words the
       <em>other</em> filters leave, so an option never promises a count it can't
       deliver. Filters live in the URL; an unknown value in a hand-edited URL is
-      dropped, while the API answers <code>400</code>.
+      dropped and the page says which filter was left out, while the API answers
+      <code>400</code>.
     </p>
 
     <h3 id="patterns">Patterns</h3>

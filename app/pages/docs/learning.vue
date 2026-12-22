@@ -2,8 +2,9 @@
   <DocsBook slug="learning">
     <template #lede>
       How to learn with NipponDaily: pick a level, find words to start with,
-      check yourself with flashcards, and read the pitch accent. The app keeps
-      nothing about you while you do it. What each term means is in
+      check yourself with flashcards, and read the pitch accent (where the voice
+      rises and falls). The app keeps nothing about you while you do it. What
+      each term means is in
       <NuxtLink to="/docs/reading">Reading a word page</NuxtLink>.
     </template>
 
@@ -32,45 +33,65 @@
     </p>
 
     <h2 id="flashcards">Flashcards</h2>
+    <h3 id="flashcards-deck">Where the deck comes from</h3>
     <p>
       The Learn page (<code>{{ learnPath }}</code
       >) turns the words that have opened into a deck of flashcards. Pick a
       level ({{ levelLinks }}); like the front page's level, it is kept in the
       address (<code>{{ learnPath }}?level={{ firstLevel }}</code
-      >) and nowhere else. A word page links to the cards at its own level
-      (“Practise N5 words with flashcards”, or whichever its level is), and
-      Explore offers its matches as a deck (“Practise these words as
-      flashcards”), carrying its filters in the same address. A deck is dealt in
-      sets of {{ LEARN_SET_SIZE }} words, the order Explore would list them in,
-      so no word is out of reach: the set is in the address too (<code
-        >{{ learnPath }}?set=2</code
-      >; the first set is the plain address). A deck of more than one set says
-      which it is (“Set 2 of 8, words 101 to 200 of 717”) and links to the
-      previous and next set, keeping the filters; at the last card of a set it
-      says that “Next” starts the set again and points to the next set. A set
-      past the last says so and leads back to the first. Choosing another level
-      starts at its first set, and every level an Explore link carried counts as
-      picked. Any other filter an Explore link carried is named in a line above
-      the card.
+      >) and nowhere else.
     </p>
+    <p>
+      A word page links to the cards at its own level (“Practise N5 words with
+      flashcards”, or whichever its level is), and Explore offers its matches as
+      a deck (“Practise these words as flashcards”), carrying its filters in the
+      same address. Choosing another level starts at its first set, and every
+      level an Explore link carried counts as picked. Any other filter an
+      Explore link carried is named in a line above the card.
+    </p>
+    <h3 id="flashcards-sets">Sets and jumping</h3>
+    <p>
+      A deck is dealt in sets of {{ LEARN_SET_SIZE }} words, the order Explore
+      would list them in, so no word is out of reach: the set is in the address
+      too (<code>{{ learnPath }}?set=2</code>; the first set is the plain
+      address). A deck of more than one set says which it is (“Set 2 of N, words
+      101 to 200 of …”) and links to the previous and next set, keeping the
+      filters.
+    </p>
+    <ul>
+      <li>
+        A “Go to set” box opens any set by its number (past the last, the last;
+        anything that is not a whole number from 1 says so, and a jump moves
+        focus to the new set's caption).
+      </li>
+      <li>A set past the last says so and leads back to the first.</li>
+      <li>
+        At the last card of a set it says that “Next” starts the set again and
+        points to the next set.
+      </li>
+    </ul>
+    <h3 id="flashcards-cards">Using the cards</h3>
     <ul>
       <li>
         Choose which side faces up: {{ modesText }}. Say the answer to yourself,
         then tap “Show the answer” for the rest of the card (the side that faced
-        up is not repeated), its level, and a link to the word's own page. A
-        word spelled in kana alone is left out of “Reading → word”, since its
-        reading would give the answer away. The cards show only what the word's
-        entry already says.
+        up is not repeated), its level, a link to the word's own page and a
+        “Show a sentence” button, which asks for that word's first example
+        sentence only when pressed, with its Tatoeba credit, and “Try again” if
+        it fails. A word spelled in kana alone is left out of “Reading → word”,
+        since its reading would give the answer away. The cards show only what
+        the word's entry already says.
       </li>
       <li>
-        “Next” and “Previous” (or the arrow keys, with focus in the deck or
-        nowhere on the page, when Enter and Space turn the card too) move
-        through the deck and start each card face down, with focus on the turn
-        button. The last card says it is the last, and after it comes the first.
-        “Shuffle” deals the same cards in a new order and “In order” takes them
-        back. Changing the side that faces up keeps the place, except to or from
-        “Reading → word”, whose deck differs (it leaves out the kana-only words
-        of that set).
+        “Next” and “Previous” move through the deck. The left and right arrow
+        keys do the same when focus is in the deck or nowhere on the page (in
+        the “Go to set” box they move the caret instead), and Enter and Space
+        turn the card there too. Each card starts face down, with focus on the
+        turn button. The last card says it is the last, and after it comes the
+        first. “Shuffle” deals the same cards in a new order and “In order”
+        takes them back. Changing the side that faces up keeps the place, except
+        to or from “Reading → word”, whose deck differs (it leaves out the
+        kana-only words of that set).
       </li>
       <li>
         The turn button stays where it is when pressed, so keyboard focus stays
@@ -147,6 +168,11 @@
       sources do not agree on an accent, the page shows only what they share and
       says what each gave; the rules are in
       <NuxtLink to="/docs/words">Daily words</NuxtLink>.
+    </p>
+
+    <p>
+      Next, <NuxtLink to="/docs/reading">Reading a word page</NuxtLink> explains
+      each part of a word's page.
     </p>
   </DocsBook>
 </template>

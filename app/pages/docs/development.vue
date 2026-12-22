@@ -1,9 +1,9 @@
 <template>
   <DocsBook slug="development">
     <template #lede>
-      Everything for working on the code: setup, environment, hosting behind
-      Cloudflare, commands, tests, releases and the rules that keep these docs
-      true. Use <strong>pnpm</strong> only.
+      Everything for working on the code: setup, environment, commands, tests,
+      releases, hosting behind Cloudflare or a serverless host, and the rules
+      that keep these docs true. Use <strong>pnpm</strong> only.
     </template>
 
     <h2>Setup</h2>
@@ -43,29 +43,6 @@ pnpm dev          # http://localhost:3000</code></pre>
         </tbody>
       </table>
     </div>
-
-    <h2>Hosting behind Cloudflare</h2>
-    <p>
-      Whichever host runs the app, a free Cloudflare zone in front of it keeps
-      crawlers off the compute. Proxy the hostname (orange cloud), then add a
-      Cache Rule that caches <code>/words/*</code>, <code>/api/*</code> and
-      <code>/og.png</code> and uses the origin's lifetime
-      (<code>CDN-Cache-Control</code>, <code>s-maxage</code>), a Rate Limiting
-      rule on <code>/api/*</code> and <code>/og.png</code>, and turn on Bot
-      Fight Mode. A self-hosted build runs behind a Cloudflare Tunnel, with
-      <code>PRERENDER_PAST_DAYS</code> set (see
-      <NuxtLink to="/docs/development#environment">Environment</NuxtLink>), then
-      <code>pnpm build</code> and <code>pnpm start</code>. If the tunnel reaches
-      the app directly, set <code>NUXT_TRUST_CF_CONNECTING_IP</code> too; a
-      proxy in between that puts the visitor's address in
-      <code>X-Forwarded-For</code> needs no setting. Do not also open the app
-      directly on a private or loopback address: a client there can send its own
-      <code>X-Forwarded-For</code> and so choose which address the rate limiter
-      counts. Set <code>NUXT_PUBLIC_SITE_URL</code>, so canonical and
-      share-image links never follow a made-up <code>Host</code> header.
-      Strict-Transport-Security is left to the host or proxy that holds the
-      certificate.
-    </p>
 
     <h2>Commands</h2>
     <div class="table-wrap charm charm--tile charm--scroll">
@@ -114,9 +91,10 @@ pnpm dev          # http://localhost:3000</code></pre>
         <strong><code>test/server</code></strong> (node; the
         <code>server</code> project, <code>pnpm test:server</code>): API
         handlers, the <code>shared/</code> modules, the data scripts and the
-        server utilities. The word endpoints need no mock because they read
-        in-repo data; their tests freeze the clock with
-        <code>vi.useFakeTimers()</code>.
+        server utilities, and every route fuzzed with hostile input
+        (<code>test/server/api/hostile-input.test.ts</code>). The word endpoints
+        need no mock because they read in-repo data; their tests freeze the
+        clock with <code>vi.useFakeTimers()</code>.
       </li>
       <li>
         <strong><code>test/content</code></strong> (fully offline): every entry
@@ -140,28 +118,65 @@ pnpm dev          # http://localhost:3000</code></pre>
       <li>
         <strong><code>e2e</code></strong> (Playwright; the desktop browsers and
         phones <code>playwright.config.ts</code> lists):
-        <code>pnpm test:e2e</code> builds the app, starts it on its own port and
-        drives every page and the main flows in each browser, checking for
-        uncaught and console errors and sideways scrolling. The specs are in
-        <code>e2e/</code>. Playwright needs its browsers (<code
-          >pnpm exec playwright install chromium firefox webkit</code
-        >) and the system libraries behind them. It is not part of
-        <code>pnpm check-qa</code>. The API is rate limited per address and
-        every test comes from one, so keep the tests few.
+        <ul>
+          <li>
+            <code>pnpm test:e2e</code> builds the app, starts it on its own port
+            and drives every page and the main flows in each browser, checking
+            for uncaught and console errors and sideways scrolling. The specs
+            are in <code>e2e/</code>.
+          </li>
+          <li>
+            Playwright needs its browsers (<code
+              >pnpm exec playwright install chromium firefox webkit</code
+            >) and the system libraries behind them.
+          </li>
+          <li>
+            It is not part of <code>pnpm check-qa</code>. The API is rate
+            limited per address and every test comes from one, so keep the tests
+            few.
+          </li>
+        </ul>
       </li>
       <li>
         <strong><code>e2e-dev</code></strong> (Playwright, Chromium):
-        <code>pnpm test:e2e:dev</code> starts <code>nuxt dev</code> and visits
-        every page, a word, a kanji and a part, and each season in dark mode,
-        failing on any Vue warning, hydration mismatch, console error or
-        uncaught exception. A production build prints none of these, so this is
-        where a template naming something its script never defines is found. The
-        <code>hints:hydration</code> notes from <code>@nuxt/hints</code> are not
-        counted: they also flag what the app changes on purpose once mounted.
-        The unit test for the docs chapters makes the same check without a
-        browser.
+        <ul>
+          <li>
+            <code>pnpm test:e2e:dev</code> starts <code>nuxt dev</code> and
+            visits every page, a word, a kanji and a part, and each season in
+            dark mode, failing on any Vue warning, hydration mismatch, console
+            error or uncaught exception.
+          </li>
+          <li>
+            A production build prints none of these, so this is where a template
+            naming something its script never defines is found. The unit test
+            for the docs chapters makes the same check without a browser.
+          </li>
+          <li>
+            The <code>hints:hydration</code> notes from
+            <code>@nuxt/hints</code> are not counted: they also flag what the
+            app changes on purpose once mounted.
+          </li>
+        </ul>
       </li>
     </ul>
+    <p>
+      The integration test builds the app, so <code>pnpm test:run</code> passing
+      does prove it builds and serves; run <code>pnpm build</code> on its own
+      only to see the build's output. CI
+      (<code>.github/workflows/webpage-test.yml</code>; every job sets up
+      through <code>.github/actions/setup</code>, which names the pnpm version
+      once and takes Node's from <code>engines</code> in
+      <code>package.json</code>) runs <code>pnpm exec vitest run</code> over
+      each of its folders in parallel jobs, the browser tests as one job per
+      Playwright project (<code
+        >pnpm build && pnpm exec playwright test --project</code
+      >
+      with that project's name) and <code>pnpm test:e2e:dev</code>, the browser
+      jobs inside the Playwright Docker image (its tag is the Playwright version
+      in the lockfile), on pushes to <code>main</code> and on pull requests
+      targeting it. A new push to a pull request cancels the run it supersedes.
+    </p>
+    <h3 id="test-speed">Test speed</h3>
     <p>
       The slowest checks keep to a fixed sample, the same calls each time, when
       run on a developer machine: the cached search is compared with its plain
@@ -185,24 +200,7 @@ pnpm dev          # http://localhost:3000</code></pre>
       unit project keeps files isolated, since its <code>vi.mock</code> calls
       would leak.
     </p>
-    <p>
-      The integration test builds the app, so <code>pnpm test:run</code> passing
-      does prove it builds and serves; run <code>pnpm build</code> on its own
-      only to see the build's output. CI
-      (<code>.github/workflows/webpage-test.yml</code>; every job sets up
-      through <code>.github/actions/setup</code>, which names the pnpm version
-      once and takes Node's from <code>engines</code> in
-      <code>package.json</code>) runs <code>pnpm exec vitest run</code> over
-      each of its folders in parallel jobs, the browser tests as one job per
-      Playwright project (<code
-        >pnpm build && pnpm exec playwright test --project</code
-      >
-      with that project's name) and <code>pnpm test:e2e:dev</code>, the browser
-      jobs inside the Playwright Docker image (its tag is the Playwright version
-      in the lockfile), on pushes to <code>main</code> and on pull requests
-      targeting it. A new push to a pull request cancels the run it supersedes.
-    </p>
-    <p>Tests that guard against drift:</p>
+    <h3 id="test-drift">Tests that guard against drift</h3>
     <ul>
       <li>
         <code>no-future-leak</code>: nothing under <code>app/</code> imports the
@@ -417,6 +415,81 @@ pnpm dev          # http://localhost:3000</code></pre>
       <li>Run <code>pnpm check-qa</code> on the commit being tagged.</li>
     </ul>
 
+    <h2 id="hosting-cloudflare">Hosting behind Cloudflare</h2>
+    <p>
+      Whichever host runs the app, a free Cloudflare zone in front of it keeps
+      crawlers off the compute. In order:
+    </p>
+    <ol>
+      <li>Proxy the hostname (orange cloud).</li>
+      <li>
+        Cache Rule: cache <code>/words/*</code>, <code>/api/*</code> and
+        <code>/og.png</code>, using the origin's lifetime
+        (<code>CDN-Cache-Control</code>, <code>s-maxage</code>).
+      </li>
+      <li>
+        Rate Limiting rule on <code>/api/*</code> and <code>/og.png</code>.
+      </li>
+      <li>Turn on Bot Fight Mode.</li>
+      <li>
+        Self-hosted: run behind a Cloudflare Tunnel with
+        <code>PRERENDER_PAST_DAYS</code> set (see
+        <NuxtLink to="/docs/development#environment">Environment</NuxtLink>),
+        then <code>pnpm build</code> and <code>pnpm start</code>.
+      </li>
+      <li>
+        Set <code>NUXT_PUBLIC_SITE_URL</code>, so canonical and share-image
+        links never follow a made-up <code>Host</code> header.
+      </li>
+    </ol>
+    <div class="table-wrap charm charm--tile charm--scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Setup</th>
+            <th>Setting</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>The tunnel reaches the app directly</td>
+            <td><code>NUXT_TRUST_CF_CONNECTING_IP</code></td>
+          </tr>
+          <tr>
+            <td>
+              A proxy in between puts the visitor's address in
+              <code>X-Forwarded-For</code>
+            </td>
+            <td>none</td>
+          </tr>
+          <tr>
+            <td>
+              The app is also open on a private or loopback address (do not): a
+              client there sends its own <code>X-Forwarded-For</code> and so
+              chooses the address the rate limiter counts
+            </td>
+            <td>close that address</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      The app sends <code>Strict-Transport-Security</code> itself on HTTPS
+      requests (see
+      <NuxtLink to="/docs/architecture#caching">Architecture</NuxtLink>); a
+      proxy that rewrites headers must keep it.
+    </p>
+
+    <h2 id="hosting-serverless">Hosting on a serverless host</h2>
+    <p>
+      The build leaves the past days to the host's CDN, which keeps each page
+      after its first request, so a deploy stores no archive. Build only the
+      main branch, so previews do not pile up. The in-process rate limiter
+      counts per instance and so cannot hold there: add the host's own rate
+      limit rule on <code>/api/*</code> and <code>/og.png</code>, turn on its
+      bot protection, and set a short deployment retention.
+    </p>
+
     <h2 id="docs">Keeping the docs true</h2>
     <p>
       These docs are the pages under <code>app/pages/docs/</code>. There is no
@@ -446,25 +519,87 @@ pnpm dev          # http://localhost:3000</code></pre>
       </li>
       <li>
         <strong>One owner per topic.</strong> A chapter either owns a topic or
-        links to the one that does:
-        <NuxtLink to="/docs/core-theme">Core theme</NuxtLink> owns the
-        principles; <NuxtLink to="/docs/architecture">Architecture</NuxtLink>
-        the layout, the import rule and the single sources of truth;
-        <NuxtLink to="/docs/words">Daily words</NuxtLink> the entry, dates and
-        derived pages; <NuxtLink to="/docs/api">API</NuxtLink> the endpoints;
-        <NuxtLink to="/docs/data-integrity">Data integrity</NuxtLink> the
-        evidence and checks;
-        <NuxtLink to="/docs/reading">Reading a word page</NuxtLink> the terms a
-        word page uses; <NuxtLink to="/docs/learning">Learning</NuxtLink> what a
-        learner can do with the app;
-        <NuxtLink to="/docs/authoring">Adding and fixing words</NuxtLink> the
-        procedures; <NuxtLink to="/docs/seasons">Seasons</NuxtLink> the dates
-        and controls of each season;
-        <NuxtLink to="/docs/color-palette">Colour and shape</NuxtLink> the
-        palettes; <NuxtLink to="/docs/error-states">Error states</NuxtLink>
-        every empty or failed state;
-        <NuxtLink to="/docs/features">Core features</NuxtLink> what a reader
-        gets; this chapter setup, commands and tests.
+        links to the one that does.
+        <div class="table-wrap charm charm--tile charm--scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Chapter</th>
+                <th>Owns</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><NuxtLink to="/docs/core-theme">Core theme</NuxtLink></td>
+                <td>the principles</td>
+              </tr>
+              <tr>
+                <td>
+                  <NuxtLink to="/docs/architecture">Architecture</NuxtLink>
+                </td>
+                <td>
+                  the layout, the import rule, the single sources of truth
+                </td>
+              </tr>
+              <tr>
+                <td><NuxtLink to="/docs/words">Daily words</NuxtLink></td>
+                <td>the entry, dates, derived pages</td>
+              </tr>
+              <tr>
+                <td><NuxtLink to="/docs/api">API</NuxtLink></td>
+                <td>the endpoints</td>
+              </tr>
+              <tr>
+                <td>
+                  <NuxtLink to="/docs/data-integrity">Data integrity</NuxtLink>
+                </td>
+                <td>the evidence and checks</td>
+              </tr>
+              <tr>
+                <td>
+                  <NuxtLink to="/docs/reading">Reading a word page</NuxtLink>
+                </td>
+                <td>the terms a word page uses</td>
+              </tr>
+              <tr>
+                <td><NuxtLink to="/docs/learning">Learning</NuxtLink></td>
+                <td>what a learner can do with the app</td>
+              </tr>
+              <tr>
+                <td>
+                  <NuxtLink to="/docs/authoring"
+                    >Adding and fixing words</NuxtLink
+                  >
+                </td>
+                <td>the procedures</td>
+              </tr>
+              <tr>
+                <td><NuxtLink to="/docs/seasons">Seasons</NuxtLink></td>
+                <td>the dates and controls of each season</td>
+              </tr>
+              <tr>
+                <td>
+                  <NuxtLink to="/docs/color-palette">Colour and shape</NuxtLink>
+                </td>
+                <td>the palettes</td>
+              </tr>
+              <tr>
+                <td>
+                  <NuxtLink to="/docs/error-states">Error states</NuxtLink>
+                </td>
+                <td>every empty or failed state</td>
+              </tr>
+              <tr>
+                <td><NuxtLink to="/docs/features">Core features</NuxtLink></td>
+                <td>what a reader gets</td>
+              </tr>
+              <tr>
+                <td>Development (this chapter)</td>
+                <td>setup, commands, tests</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </li>
       <li>
         <strong>Facts live in code.</strong> Attribution is
@@ -530,11 +665,11 @@ const env = [
   },
   {
     name: "SERVERLESS",
-    use: "`1` runs the app as on a serverless host: no in-process response cache, past days written as static files at build time, and no pre-compressed `.br` or `.gz` copies or developer modules in the build. `0` turns that off where a host would switch it on. A host that announces itself needs neither.",
+    use: "`1` runs the app as on a serverless host: no in-process response cache and no pre-compressed `.br` or `.gz` copies or developer modules in the build. `0` turns that off where a host would switch it on. A host that announces itself needs neither.",
   },
   {
     name: "PRERENDER_PAST_DAYS",
-    use: "Build time only. `1` writes the page of every past day as a static file; `0` turns that off. Unset, it is off (a local build skips the minutes of rendering). Set `PRERENDER_PAST_DAYS=1` for a production build you serve yourself, so a crawler walking the archive is answered from files; a serverless build turns it on by itself.",
+    use: "Build time only. `1` writes the page of every past day as a static file; `0` turns that off. Unset, it is off (a local build skips the minutes of rendering). Set `PRERENDER_PAST_DAYS=1` for a production build you serve yourself, so a crawler walking the archive is answered from files. A serverless build leaves it off: thousands of files would count against the deploy's storage every time, and the host's CDN keeps each past day's page after its first request.",
   },
 ];
 

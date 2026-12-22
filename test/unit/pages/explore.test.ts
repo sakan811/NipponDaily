@@ -69,6 +69,29 @@ describe("Explore Page (/explore)", () => {
     expect(first.attributes("href")).toBe("/words/2012-10-09");
   });
 
+  it("says so when the address names a filter value that does not exist", async () => {
+    vi.mocked(useRoute).mockReturnValue({
+      path: "/explore",
+      query: { level: "N9", sort: "zzz", q: "water" },
+      params: {},
+    } as any);
+    const wrapper = mount(ExplorePage);
+    await flushPromises();
+    const note = wrapper.find('[data-testid="explore-ignored"]').text();
+    expect(note).toContain("level=N9");
+    expect(note).toContain("sort=zzz");
+    expect(note).not.toContain("q=");
+
+    vi.mocked(useRoute).mockReturnValue({
+      path: "/explore",
+      query: { level: "N5" },
+      params: {},
+    } as any);
+    const clean = mount(ExplorePage);
+    await flushPromises();
+    expect(clean.find('[data-testid="explore-ignored"]').exists()).toBe(false);
+  });
+
   it("offers places to start, applies one on click, and hides them once a filter is active", async () => {
     const wrapper = mount(ExplorePage);
     await flushPromises();
@@ -128,6 +151,24 @@ describe("Explore Page (/explore)", () => {
       );
     }
     expect(wrapper.find('[data-testid="explore-more"]').exists()).toBe(false);
+  });
+
+  it("moves focus to the shown count when Show more leaves the page", async () => {
+    window.history.replaceState(null, "");
+    const wrapper = mount(ExplorePage, { attachTo: document.body });
+    await flushPromises();
+    for (let i = 0; i < 20; i++) {
+      const more = wrapper.find('[data-testid="explore-more"]');
+      if (!more.exists()) break;
+      (more.element as HTMLElement).focus();
+      await more.trigger("click");
+      await flushPromises();
+    }
+    expect(wrapper.find('[data-testid="explore-more"]').exists()).toBe(false);
+    expect(document.activeElement).toBe(
+      wrapper.find('[data-testid="explore-shown"]').element,
+    );
+    wrapper.unmount();
   });
 
   it("hides Show more when every match is listed", async () => {

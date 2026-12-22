@@ -2091,6 +2091,14 @@ body {
     color: HighlightText;
     border-color: Highlight;
   }
+  /* The highlight is the element's own colour; the text inside it must take
+     HighlightText too, or it keeps its author colour on the system's. */
+  [aria-pressed="true"] *,
+  [aria-current="page"] *,
+  [aria-current="true"] *,
+  .is-current * {
+    color: inherit;
+  }
   .u-button {
     border: 1px solid ButtonText;
   }
@@ -2231,5 +2239,27 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .bgm-invite {
     animation: none;
+  }
+}
+
+/* One global guard for reduced motion: no transition, animation, smooth
+   scroll or hover lift, wherever a component forgot its own. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  .u-button:hover,
+  .u-button:active,
+  .today-card:hover {
+    translate: none !important;
+    scale: none !important;
   }
 }

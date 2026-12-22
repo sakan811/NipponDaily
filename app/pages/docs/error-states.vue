@@ -83,27 +83,37 @@
         <ErrorStateHeading
           index="04"
           title="404 — page not found"
-          component="pages/[...slug].vue · components/ErrorPage.vue"
-          trigger="Any unmatched route. Full-page layout with the shared header/footer and a single 'Return to Home' action. The server answers a real 404 and the page is noindex."
+          component="pages/[...slug].vue · components/ErrorBody.vue"
+          trigger="Any unmatched route. Full-page layout with the shared header/footer and two actions, “Today's word” and “Explore the words”. The server answers a real 404 and the page is noindex."
         />
-        <ErrorCard class="mt-8!" :status="404" sample />
+        <p class="text-xs text-stone-600 dark:text-stone-400 m-0 max-w-2xl">
+          Any other error that reaches the page (a failed render, a 5xx) is
+          caught by <code>error.vue</code>: the same shell, the real status
+          above the heading, calm copy, “Try again” and “Today's word” (a 404
+          offers no “Try again”, as retrying would draw the same address). The
+          error's message and stack are never shown.
+        </p>
+        <ErrorBody class="mt-8!" :status="404" :copy="NOT_FOUND_COPY" sample>
+          <UButton
+            :to="HOME_PATH"
+            label="Today's word"
+            color="primary"
+            icon="i-heroicons-home"
+          />
+          <UButton
+            :to="SECTION_PATHS.explore"
+            label="Explore the words"
+            color="gray"
+            variant="outline"
+            icon="i-heroicons-magnifying-glass"
+          />
+        </ErrorBody>
       </section>
 
-      <!-- 5. A page that cannot be rendered -->
-      <section id="page-error" class="scroll-mt-24 space-y-3">
-        <ErrorStateHeading
-          index="05"
-          title="Page that cannot be rendered"
-          component="app/error.vue"
-          trigger="An error outside any one page's data: the server fails while making a page, refuses the address, or a page breaks in the browser. Nuxt then replaces the whole app with this page, so it brings its own header, season check and footer; the season and the colour mode are set before it paints, and it still reads in the default palette if they are not. It shows the status and a fixed sentence, never the error's own message, data or stack, answers with the real status and is noindex. A <code>404</code> that ends here reads as the one above. “Return to Home” loads the site afresh, since the app that was running may be what failed. A scraper or another refused request can get Nuxt's bare error page instead."
-        />
-        <ErrorCard class="mt-8!" :status="500" sample />
-      </section>
-
-      <!-- 6. API error responses -->
+      <!-- 5. API error responses -->
       <section id="api-errors" class="scroll-mt-24 space-y-3">
         <ErrorStateHeading
-          index="06"
+          index="05"
           title="API error responses"
           component="server/api/daily-word.get.ts · part · kanji-detail · explore · related"
           trigger="Not a rendered UI — the JSON the data endpoints return on failure. The pages map these onto the fetch-failure state above."
@@ -140,10 +150,10 @@
         </div>
       </section>
 
-      <!-- 7. Explore with no match -->
+      <!-- 6. Explore with no match -->
       <section id="explore-empty" class="scroll-mt-24 space-y-3">
         <ErrorStateHeading
-          index="07"
+          index="06"
           title="Explore with no match"
           component="pages/explore.vue"
           trigger="No opened word matches the filters or the search. The page says so and offers “Clear filters”, which resets the search and every filter, and keeps the order."
@@ -157,10 +167,10 @@
         </div>
       </section>
 
-      <!-- 8. Learn with no cards -->
+      <!-- 7. Learn with no cards -->
       <section id="learn-empty" class="scroll-mt-24 space-y-3">
         <ErrorStateHeading
-          index="08"
+          index="07"
           title="Learn with no cards"
           component="pages/learn.vue"
           trigger="The level picked on the Learn page (or the Explore filters a link brought) has no word that has opened yet. The page says so and offers every word instead; it never fills the deck with an upcoming word. When Reading faces up and every word in the deck is spelled in kana alone, it says so instead and suggests another side or level. A <code>?set=</code> past the last set of a deck that has words says there is no such set and links back to the first."
@@ -173,18 +183,40 @@
             every level.
           </p>
           <span class="underline">Use every word</span>
-          <p>There is no set 9: this deck has 3 sets.</p>
+          <p>There is no set N: this deck has M sets.</p>
           <span class="underline">Back to the first set</span>
         </div>
       </section>
+
+      <!-- 8. A card's sentence that did not load -->
+      <section id="learn-sentence" class="scroll-mt-24 space-y-3">
+        <ErrorStateHeading
+          index="08"
+          title="A card's sentence that did not load"
+          component="components/LearnSentence.vue"
+          trigger="The reader pressed “Show a sentence” and the request for that word failed. The card keeps its answer and says the sentence could not be loaded, with a “Try again” button; a word with no qualifying sentence says so instead."
+        />
+        <div
+          class="charm p-5 space-y-3 font-body-serif text-stone-600 dark:text-stone-400"
+        >
+          <p>The sentence could not be loaded.</p>
+          <span class="underline">Try again</span>
+        </div>
+      </section>
     </div>
+    <p>
+      Next, <NuxtLink to="/docs/data-integrity">Data integrity</NuxtLink> says
+      where every claim comes from.
+    </p>
   </DocsBook>
 </template>
 
 <script setup lang="ts">
 import DocsBook from "../../components/DocsBook.vue";
+import { HOME_PATH, SECTION_PATHS } from "~~/shared/nav";
+import { NOT_FOUND_COPY } from "~~/shared/error-copy";
 import ClearFiltersButton from "../../components/ClearFiltersButton.vue";
-import ErrorCard from "../../components/ErrorCard.vue";
+import ErrorBody from "../../components/ErrorBody.vue";
 import ErrorStateHeading from "../../components/ErrorStateHeading.vue";
 import PageSkeleton from "../../components/PageSkeleton.vue";
 import TrendingFallback from "../../components/TrendingFallback.vue";
@@ -221,10 +253,10 @@ const sections = [
   { id: "unsettled", label: "02 Unsettled origin" },
   { id: "loading", label: "03 Loading skeletons" },
   { id: "not-found", label: "04 404" },
-  { id: "page-error", label: "05 Page error" },
-  { id: "api-errors", label: "06 API errors" },
-  { id: "explore-empty", label: "07 Explore empty" },
-  { id: "learn-empty", label: "08 Learn empty" },
+  { id: "api-errors", label: "05 API errors" },
+  { id: "explore-empty", label: "06 Explore empty" },
+  { id: "learn-empty", label: "07 Learn empty" },
+  { id: "learn-sentence", label: "08 Card sentence" },
 ];
 
 const badRequestSample = JSON.stringify(

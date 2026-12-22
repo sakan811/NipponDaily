@@ -60,17 +60,27 @@ export const AUDIO_CACHE_CONTROL = `public, max-age=${AUDIO_CACHE_DAYS * 24 * 60
 export const PUBLIC_FILE_CACHE_CONTROL = "public, max-age=86400";
 
 /** Sent with every response by `server/plugins/response-headers.ts`. The
- *  policy closes framing, `<base>`, forms and plugins, and the share image
- *  stays fetchable by crawlers. */
+ *  policy closes framing, `<base>`, forms and plugins, and lets a page load
+ *  connections, images, fonts and sound only from this origin; scripts are
+ *  closed by the page's own `<meta>` policy. The share image stays fetchable
+ *  by crawlers. */
 export const SECURITY_HEADERS = {
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
   "x-frame-options": "DENY",
   "content-security-policy":
-    "frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'",
+    "frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; manifest-src 'self'; worker-src 'none'; frame-src 'none'",
   "permissions-policy": "camera=(), microphone=(), geolocation=()",
   "cross-origin-opener-policy": "same-origin",
+  "cross-origin-resource-policy": "same-origin",
 } as const;
+
+/** The share image is the one file other sites may embed. */
+export const SHARE_IMAGE_RESOURCE_POLICY = "cross-origin";
+
+/** Sent only on an HTTPS request, so a plain-HTTP dev or preview server never
+ *  pins a browser to HTTPS. A year, subdomains included. */
+export const HSTS_HEADER = "max-age=31536000; includeSubDomains";
 
 /** A day's share image never changes once the day has opened. */
 export const OG_CACHE_CONTROL =
@@ -78,8 +88,9 @@ export const OG_CACHE_CONTROL =
 
 /** How long a shared cache keeps the page or answer of a day that has already
  *  passed. Its word cannot change; only the words listed beside it (related
- *  words) can, when a new one opens, so it may be a few days behind. */
-export const PAST_DAY_CACHE_DAYS = 7;
+ *  words) can, when a new one opens, so it may be a few weeks behind. A crawl of
+ *  the whole archive then re-renders each page at most once a month. */
+export const PAST_DAY_CACHE_DAYS = 30;
 
 export interface ApiEndpoint {
   /** Always GET today. */

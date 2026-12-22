@@ -110,7 +110,7 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         catch-all that answers a real <code>404</code> and is
         <code>noindex</code>. A page that cannot be rendered at all gives way to
         <code>app/error.vue</code>, which shows the same
-        <code>ErrorPage</code> with the error's status and none of its details.
+        <code>ErrorBody</code> with the error's status and none of its details.
         Old links to <code>/game</code> and <code>/vocab/**</code> redirect to
         <code>/</code>, the old lessons under <code>/learn/*/**</code> to
         <code>/learn</code>, and <code>/words</code> itself, which lists no
@@ -170,24 +170,24 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         around a word, part or kanji page), <code>FlashDeck</code>,
         <code>FaceUpPicker</code> and <code>FlashHelp</code> (the flashcards of
         <code>/learn</code> and <code>/kana/cards</code>, whose state is
-        <code>useFlashDeck</code>), <code>AppHeader</code>,
-        <code>AppFooter</code>, <code>AppShell</code> (the header, backdrop and
-        footer every page sits in), <code>DocsBook</code> (a docs page),
-        <code>DocDiagram</code>, <code>SeasonButton</code>,
-        <code>BgmControl</code>, <code>SeasonalEffects</code>,
-        <code>TrendingFallback</code> (the generic fetch-error card),
-        <code>ErrorPage</code> and its <code>ErrorCard</code> (an error as a
-        whole page, given only a status), <code>OmamoriCharm</code> (the hanging
-        charms of <code>/kana</code>, which swing through
-        <code>useCharmSwing</code>: on a mouse arriving, never on focus or
-        touch, never for a charm that holds controls),
-        <code>CharmCord</code> (the cord and knot a charm hangs from), the
-        book's own parts (<code>DocsContents</code>,
+        <code>useFlashDeck</code>), <code>ExampleList</code> (a word's example
+        sentences with their credit, on its page and on a card),
+        <code>LearnSentence</code> (a card's first sentence, read only when
+        asked for), <code>AppHeader</code>, <code>AppFooter</code>,
+        <code>AppShell</code> (the header, backdrop and footer every page sits
+        in), <code>DocsBook</code> (a docs page), <code>DocDiagram</code>,
+        <code>SeasonButton</code>, <code>BgmControl</code>,
+        <code>SeasonalEffects</code>, <code>TrendingFallback</code> (the generic
+        fetch-error card), <code>OmamoriCharm</code> (the hanging charms of
+        <code>/kana</code>, which swing through <code>useCharmSwing</code>: on a
+        mouse arriving, never on focus or touch, never for a charm that holds
+        controls), <code>CharmCord</code> (the cord and knot a charm hangs
+        from), the book's own parts (<code>DocsContents</code>,
         <code>CatalogueRange</code>, <code>RichText</code> for the light markup
         in tables, <code>ColorSwatchBadge</code> and
-        <code>ErrorStateHeading</code>), and small local
-        <code>U*.vue</code> primitives that mimic the <code>@nuxt/ui</code> API
-        (the project does not depend on it).
+        <code>ErrorStateHeading</code>), the shared <code>ErrorBody</code> of
+        the two error pages, and small local <code>U*.vue</code> primitives that
+        mimic the <code>@nuxt/ui</code> API (the project does not depend on it).
       </li>
       <li>
         <strong>SEO:</strong> the pages call <code>usePageSeo</code> (title,
@@ -302,13 +302,18 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       <code>Referrer-Policy: strict-origin-when-cross-origin</code>,
       <code>X-Frame-Options: DENY</code>,
       <code>Permissions-Policy: camera=(), microphone=(), geolocation=()</code>,
-      <code>Cross-Origin-Opener-Policy: same-origin</code> and
-      <code>Content-Security-Policy</code> (the list is
-      <code>SECURITY_HEADERS</code>) on pages, answers, errors, files and the
-      cache's hits alike, and removes <code>X-Powered-By</code>. The policy
-      closes framing, <code>&lt;base&gt;</code>, forms and plugins, and the
-      share image stays fetchable by crawlers. Scripts are closed too, by a
-      <code>&lt;meta&gt;</code> policy on each page
+      <code>Cross-Origin-Opener-Policy: same-origin</code>,
+      <code>Cross-Origin-Resource-Policy: same-origin</code> (the share image is
+      <code>cross-origin</code>) and <code>Content-Security-Policy</code> (the
+      list is <code>SECURITY_HEADERS</code>) on pages, answers, errors, files
+      and the cache's hits alike, and removes <code>X-Powered-By</code>. On an
+      HTTPS request (a TLS socket, or <code>X-Forwarded-Proto: https</code> from
+      the proxy) it also sends
+      <code>Strict-Transport-Security</code> (<code>HSTS_HEADER</code>). The
+      policy closes framing, <code>&lt;base&gt;</code>, forms and plugins, and
+      lets a page load connections, images, fonts and sound only from this
+      origin. The share image stays fetchable by crawlers. Scripts are closed
+      too, by a <code>&lt;meta&gt;</code> policy on each page
       (<code>server/plugins/script-policy.ts</code>): only files from this
       origin and the page's own inline scripts, hashed from the HTML as it is
       rendered, so no hash is copied by hand and none can drift. Any method
@@ -334,9 +339,9 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       has just opened.
     </p>
     <p>
-      A production deploy goes further and writes those pages to disk. The build
-      prerenders <code>/words/&lt;date&gt;</code> for every day before today
-      (<code>scripts/lib/past-day-routes.ts</code>, read by
+      A build you serve yourself can go further and write those pages to disk.
+      The build prerenders <code>/words/&lt;date&gt;</code> for every day before
+      today (<code>scripts/lib/past-day-routes.ts</code>, read by
       <code>nuxt.config.ts</code>) when <code>PRERENDER_PAST_DAYS</code> asks
       for it (<NuxtLink to="/docs/development#environment"
         >Development</NuxtLink
@@ -645,6 +650,10 @@ const sharedModules = [
     role: "What each route returns, the rate limit and the CDN cache rules.",
   },
   { file: "docs.ts", role: "The chapters of this book." },
+  {
+    file: "error-copy.ts",
+    role: "The words of the error pages: the 404 page and `error.vue` read them.",
+  },
   {
     file: "nav.ts",
     role: "`NAV_SECTIONS` (the header's links, their summaries and icons) and `SITE_MAP_SECTIONS` (the front page's map and the sitemap's paths).",

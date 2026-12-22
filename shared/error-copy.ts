@@ -1,0 +1,20 @@
+/**
+ * The words of the error pages, written once: `pages/[...slug].vue` (a missing
+ * route) and `error.vue` (any other error that reaches the page) both read
+ * them, so a 404 says the same thing wherever it is shown. Data-free and
+ * import-free, so the app may import it.
+ */
+
+export const NOT_FOUND_COPY = {
+  title: "Page not found",
+  heading: "Nothing at this address",
+  detail:
+    "The page may have moved, or the address may have a typo. Today's word and Explore are good places to look.",
+} as const;
+
+export const ERROR_COPY = {
+  title: "Something went wrong",
+  heading: "Something went wrong",
+  detail:
+    "The page could not be shown. This is usually temporary, so trying again often works.",
+} as const;

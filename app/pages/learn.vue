@@ -177,6 +177,18 @@
               >Open the word's page</NuxtLink
             >
           </div>
+          <UButton
+            v-if="sentenceFor !== card.date"
+            data-testid="learn-sentence-show"
+            class="tap-target"
+            color="neutral"
+            variant="outline"
+            size="sm"
+            @click="sentenceFor = card.date"
+          >
+            Show a sentence
+          </UButton>
+          <LearnSentence v-else :key="card.date" :date="card.date" />
         </template>
         <template v-if="sets > 1" #end>
           <span data-testid="learn-set-end"
@@ -203,6 +215,44 @@
             Set {{ setNo }} of {{ sets }}, words {{ firstWord }} to
             {{ lastWord }} of {{ result.count }}
           </p>
+          <form
+            class="flex flex-wrap items-center justify-center gap-x-3"
+            @submit.prevent="jump"
+          >
+            <label for="learn-set-jump">Go to set</label>
+            <input
+              id="learn-set-jump"
+              v-model="jumpTo"
+              data-testid="learn-set-jump"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              :max="sets"
+              step="1"
+              aria-describedby="learn-set-jump-note"
+              :aria-invalid="jumpInvalid"
+              class="tap-target w-20 px-2 text-center"
+              :class="FIELD_CLASS"
+              @input="clearJumpNote"
+            />
+            <UButton
+              type="submit"
+              data-testid="learn-set-go"
+              class="tap-target"
+              color="neutral"
+              variant="outline"
+              size="sm"
+            >
+              Go
+            </UButton>
+            <span
+              id="learn-set-jump-note"
+              role="status"
+              data-testid="learn-set-note"
+              class="basis-full"
+              >{{ jumpNote || `A number from 1 to ${sets}.` }}</span
+            >
+          </form>
           <p class="flex flex-wrap items-center justify-center gap-x-6">
             <NuxtLink
               v-if="setNo > 1"
@@ -241,20 +291,21 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
-import { useRoute } from "#app";
+import { computed, nextTick, ref, watch } from "vue";
+import { navigateTo, useRoute } from "#app";
 import AppShell from "../components/AppShell.vue";
 import FaceUpPicker from "../components/FaceUpPicker.vue";
 import FlashDeck from "../components/FlashDeck.vue";
 import FlashHelp from "../components/FlashHelp.vue";
 import JaText from "../components/JaText.vue";
+import LearnSentence from "../components/LearnSentence.vue";
 import PageHero from "../components/PageHero.vue";
 import PageSkeleton from "../components/PageSkeleton.vue";
 import TrendingFallback from "../components/TrendingFallback.vue";
 import { useExplore } from "../composables/useExplore";
 import { useFlashDeck } from "../composables/useFlashDeck";
 import { usePageSeo } from "../composables/usePageSeo";
-import { CHIP, CHIP_OFF, CHIP_ON } from "../utils/chip";
+import { CHIP, CHIP_OFF, CHIP_ON, FIELD_CLASS } from "../utils/chip";
 import { filterSummary } from "../utils/filter-summary";
 import { LEARN_MODES, type LearnMode } from "../utils/learn";
 import { explorePath, learnPath } from "../utils/seo";
@@ -321,6 +372,43 @@ const { result, loading, error, refresh } = useExplore(
   () => (setNo.value - 1) * LEARN_SET_SIZE,
 );
 
+/** The card whose sentence the reader asked for; turning to another card hides it. */
+const sentenceFor = ref("");
+
+/** The set number typed into "Go to set": nothing is kept, it only builds the
+ *  address of that set (the first or last when out of range). */
+const jumpTo = ref<number | string>("");
+/** A jump is waiting for its set's first card, to move focus there. */
+let jumped = false;
+const jumpNote = ref("");
+const jumpInvalid = ref(false);
+const clearJumpNote = () => {
+  jumpNote.value = "";
+  jumpInvalid.value = false;
+};
+const jump = () => {
+  const n = Number(jumpTo.value);
+  if (jumpTo.value === "" || !Number.isInteger(n) || n < 1) {
+    jumpNote.value = `Enter a whole number from 1 to ${sets.value}.`;
+    jumpInvalid.value = true;
+    return;
+  }
+  jumpInvalid.value = false;
+  const target = Math.min(n, sets.value);
+  jumpTo.value = "";
+  // The same set stays as it is; only another one brings new cards.
+  if (target === setNo.value) {
+    jumpNote.value = `You are on set ${target}.`;
+    return;
+  }
+  jumpNote.value =
+    target < n ? `There are ${sets.value} sets: opening the last.` : "";
+  jumped = true;
+  return Promise.resolve(navigateTo(setLink(target))).catch(() => {
+    jumped = false;
+  });
+};
+
 const words = computed(() => result.value?.words ?? []);
 /** The cards in play: a word spelled in kana alone has no reading to ask for,
  *  so Reading → word leaves it out. */
@@ -347,6 +435,19 @@ const {
   sameCards: (a, b) => (a === "reading") === (b === "reading"),
 });
 const card = computed(() => cardsIn(mode.value)[index.value]);
+// A sentence is asked for card by card: hiding the answer or turning to another
+// card forgets the request, so it never comes back unasked.
+watch([revealed, () => card.value?.date], () => {
+  sentenceFor.value = "";
+});
+// After "Go to set" the page changes under the reader's focus: put it on the
+// new set's caption once its first card is in.
+watch(card, async (now) => {
+  if (!jumped || !now) return;
+  jumped = false;
+  await nextTick();
+  document.querySelector<HTMLElement>('[data-testid="learn-caption"]')?.focus();
+});
 
 /** The sets the deck is dealt in, and where this one lies in it. */
 const sets = computed(() =>

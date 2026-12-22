@@ -16,7 +16,7 @@
 
 ## Features
 
-A word of the day, new at midnight in Japan (JST) · **Explore** and **Patterns** across the words · a **Parts** index of every morpheme · a **Kanji** index from KANJIDIC2 with KanjiVG stroke order · pitch accent, with the words read alike set side by side · JMdict's register, field and dialect tags · Tatoeba example sentences with furigana · origin claims quoted from a pinned Wiktionary dump and checked in CI · **Learn** flashcards of the open words, by level · seasons that restyle the whole UI · a kana guide. The words are chosen from the JLPT <!-- docs:begin levels -->N5–N1<!-- docs:end levels --> vocabulary; a section with no source behind it says so, and only each headline is hand-written. Each is described in [Core features](app/pages/docs/features.vue).
+A word of the day, new at midnight in Japan (JST) · **Explore** and **Patterns** across the words · a **Parts** index of every morpheme · a **Kanji** index from KANJIDIC2 with KanjiVG stroke order · pitch accent, with the words read alike set side by side · JMdict's register, field and dialect tags · Tatoeba example sentences with furigana · origin claims quoted from a pinned Wiktionary dump and checked in CI · **Learn** flashcards of the open words, by level ([Learning](app/pages/docs/learning.vue)) · seasons that restyle the whole UI · a kana guide. The words are chosen from the JLPT <!-- docs:begin levels -->N5–N1<!-- docs:end levels --> vocabulary; a section with no source behind it says so, and only each headline is hand-written. Each is described in [Core features](app/pages/docs/features.vue).
 
 ### A closer look
 
@@ -42,7 +42,7 @@ A word of the day, new at midnight in Japan (JST) · **Explore** and **Patterns*
     <td width="50%" valign="top"><b>Kana guide</b><br />The kana, with their sounds, to look up while reading.<br /><img src="./.github/gifs/kana.gif" alt="Scrolling the kana guide" /></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><b>Learn</b><br />Flashcards of the open words by JLPT level, with nothing saved.<br /><img src="./.github/gifs/learn.gif" alt="A flashcard turned for its answer, the next card, then the meaning side face up" /></td>
+    <td width="50%" valign="top"><b>Learn</b><br />Flashcards of the open words by JLPT level, with nothing saved.<br /><img src="./.github/gifs/learn.gif" alt="A flashcard turned for its answer, the next card, the meaning side face up, a sentence for the card, then a jump to another set" /></td>
     <td width="50%" valign="top"></td>
   </tr>
 </table>

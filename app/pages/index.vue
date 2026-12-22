@@ -8,10 +8,10 @@
         <h1
           class="text-[min(1.75rem,11vw)] sm:text-5xl lg:whitespace-nowrap font-serif font-bold tracking-tight text-balance text-stone-900 dark:text-white leading-tight"
         >
-          The data behind{{ " " }}
+          One JLPT word a day,{{ " " }}
           <span
             class="text-primary-600 dark:text-primary-400 italic font-normal whitespace-nowrap"
-            >every JLPT word.</span
+            >with its sources.</span
           >
         </h1>
         <p
@@ -49,8 +49,13 @@
           <nav
             data-testid="level-picker"
             aria-label="Word of the day by JLPT level"
-            class="max-sm:w-full font-sans"
+            class="max-sm:w-full font-sans sm:flex sm:items-center sm:gap-2.5"
           >
+            <span
+              aria-hidden="true"
+              class="max-sm:hidden! kicker text-stone-600 dark:text-stone-400"
+              >Show a word from</span
+            >
             <div class="grid grid-cols-6 sm:flex gap-1 sm:gap-1.5">
               <NuxtLink
                 v-for="choice in levelChoices"
@@ -94,7 +99,7 @@
             <span
               lang="ja"
               aria-hidden="true"
-              class="pointer-events-none select-none absolute top-3.5 left-3.5 font-serif text-xs tracking-[0.25em] text-primary-600/35 dark:text-primary-400/35"
+              class="pointer-events-none select-none absolute top-5 left-7 font-serif text-xs tracking-[0.25em] text-primary-600/35 dark:text-primary-400/35"
               >学業成就</span
             >
             <span
@@ -227,14 +232,11 @@
         <p
           class="text-base sm:text-lg leading-relaxed text-stone-700 dark:text-stone-300 max-w-2xl mx-auto font-body-serif"
         >
-          NipponDaily is a web app of linguistic data on the JLPT
-          {{ JLPT_RANGE }} words, to browse a little each day. Every word shows
-          what its sources say: the reading, meaning and pitch accent, example
-          sentences, and the kanji it is written with. Where a dictionary
-          records how the word was built, such as its parts, its layer of the
-          vocabulary and the sound changes behind it, that is shown too, quoted
-          and linked. Where the sources are silent, the page says so instead of
-          guessing.
+          Every day, a new JLPT {{ JLPT_RANGE }} word, with what its sources
+          say: the reading, meaning and pitch accent, example sentences, and the
+          kanji it is written with. Where a dictionary records how the word was
+          built, that is shown too, quoted and linked. Where the sources are
+          silent, the page says so instead of guessing.
         </p>
       </div>
 
@@ -503,7 +505,7 @@ const searchWords = (): void => {
 };
 
 usePageSeo({
-  title: "Linguistic data on JLPT words, with its sources",
+  title: "One JLPT word a day, with its sources",
   description: () =>
     payload.value
       ? `Today: ${wordTitle(payload.value.entry)}. NipponDaily is a web app of linguistic data on JLPT words: reading, meaning, pitch accent and examples and, where the sources record it, parts, layer and origin, quoted from Wiktionary.`

@@ -1,5 +1,5 @@
 import { API_PREFIX } from "~~/shared/routes";
-import { notFound } from "../utils/api-response";
+import { methodNotAllowed, notFound } from "../utils/api-response";
 
 /**
  * Answers `405` with `Allow: GET, HEAD` for any other method on a page, a file
@@ -14,9 +14,5 @@ export default defineEventHandler((event) => {
   const path = event.path.split("?")[0] ?? "";
   if (`${path}/`.startsWith(API_PREFIX)) throw notFound("No such endpoint.");
   setResponseHeader(event, "allow", "GET, HEAD");
-  throw createError({
-    statusCode: 405,
-    statusMessage: "Method Not Allowed",
-    data: { error: "Use GET or HEAD." },
-  });
+  throw methodNotAllowed("Use GET or HEAD.");
 });

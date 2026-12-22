@@ -9,8 +9,10 @@
  * renamed control fails here and there together. The seasons are read from the
  * season menu itself, the sections from `shared/nav.ts`.
  */
+import { ERROR_COPY } from "../../shared/error-copy.ts";
 import { NAV_SECTIONS } from "../../shared/nav.ts";
 import { STORAGE_KEYS } from "../../shared/storage-keys.ts";
+import { EXPLORE_SORT_IDS } from "../../shared/word-labels.ts";
 
 const check = (ok, msg) => {
   if (!ok) throw new Error(msg);
@@ -95,6 +97,59 @@ export const flows = {
     await shot("results");
   },
 
+  "reduced motion: no hover lift or transition": async ({ page, open }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open("/");
+    const btn = page.locator(".u-button").first();
+    await visible(btn, "a button");
+    await btn.hover();
+    const moved = await btn.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return {
+        translate: s.translate,
+        duration: parseFloat(s.transitionDuration) * 1000,
+      };
+    });
+    check(
+      moved.translate === "none" || moved.translate === "0px",
+      `a button still lifts on hover (${moved.translate})`,
+    );
+    check(
+      moved.duration <= 1,
+      "a button still transitions under reduced motion",
+    );
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+  },
+
+  "explore: the shown count is announced": async ({ page, open }) => {
+    await open("/explore");
+    await visible(page.getByTestId("explore-word"), "the word list");
+    const shown = page.getByTestId("explore-shown");
+    if (await shown.count()) {
+      check(
+        (await shown.getAttribute("role")) === "status",
+        "the shown count is not a status region",
+      );
+    }
+  },
+
+  "explore: focus stays on the page after Show more": async ({
+    page,
+    open,
+  }) => {
+    await open("/explore");
+    await visible(page.getByTestId("explore-word"), "the word list");
+    const more = page.getByTestId("explore-more");
+    if (!(await more.count())) return;
+    await more.focus();
+    await more.click();
+    await page.waitForTimeout(800);
+    const onBody = await page.evaluate(
+      () => document.activeElement === document.body,
+    );
+    check(!onBody, "focus fell to the body after Show more");
+  },
+
   "explore: search, sort, clear, empty": async ({ page, open, shot }) => {
     await open("/explore");
     await visible(page.getByTestId("explore-word"), "the word list");
@@ -171,6 +226,42 @@ export const flows = {
     await shot("after-back");
   },
 
+  "explore: Back keeps the level, the sort and the place": async ({
+    page,
+    open,
+  }) => {
+    // A sort other than the default one (and not best match, which needs a
+    // search): the address must carry it back.
+    const sortId = EXPLORE_SORT_IDS.find(
+      (id) => id !== "newest" && id !== "relevance",
+    );
+    await open(`/explore?level=N3&sort=${sortId}`);
+    await visible(page.getByTestId("explore-word"), "the N3 list");
+    const words = page.getByTestId("explore-word");
+    const shown = await words.count();
+    await words.nth(shown - 3).scrollIntoViewIfNeeded();
+    await words.nth(shown - 3).click();
+    await page.waitForURL(/\/words\//, { timeout: 8000 });
+    await page.goBack();
+    await page.waitForFunction(
+      (n) =>
+        document.querySelectorAll("[data-testid=explore-word]").length === n,
+      shown,
+      { timeout: 8000 },
+    );
+    const url = page.url();
+    check(
+      url.includes("level=N3") && url.includes(`sort=${sortId}`),
+      `Back lost a filter: ${url}`,
+    );
+    const y = await page.evaluate(() => window.scrollY);
+    check(y > 300, `Back landed at the top (scrollY ${y})`);
+    const pressed = await page
+      .getByTestId("explore-sort")
+      .evaluate((el) => el.value);
+    check(pressed === sortId, `the sort control shows "${pressed}"`);
+  },
+
   "season picker: every season, stored, restored": async ({
     page,
     open,
@@ -245,7 +336,9 @@ export const flows = {
     shot,
   }) => {
     await open("/");
-    const button = page.getByRole("button", { name: /music$/i }).first();
+    const button = page
+      .getByRole("button", { name: /music, (off|playing)$/i })
+      .first();
     if (!(await button.count())) return; // no track for this season: the control hides
     const playing = await page.evaluate(() =>
       [...document.querySelectorAll("audio")].some((a) => !a.paused),
@@ -438,6 +531,24 @@ export const flows = {
     await shot("scrolled");
   },
 
+  "word page: the section links keep their own room on a phone": async ({
+    page,
+    open,
+  }) => {
+    await open("/words/2026-12-19");
+    const links = page.getByTestId("word-jump").getByRole("link");
+    await visible(links.first(), "the section links");
+    const squeezed = await links.evaluateAll((els) =>
+      els
+        .filter((el) => el.scrollWidth > el.clientWidth + 1)
+        .map((el) => el.textContent.trim()),
+    );
+    check(
+      squeezed.length === 0,
+      `section links are narrower than their text and overlap: ${squeezed.join(" | ")}`,
+    );
+  },
+
   "learn: a word's level, turn a card, step, shuffle": async ({
     page,
     open,
@@ -472,6 +583,53 @@ export const flows = {
       "Shuffle did not start again from the first card",
     );
     await shot("meaning-up");
+  },
+
+  "learn: a card's sentence on request, and a set by its number": async ({
+    page,
+    open,
+    shot,
+  }) => {
+    await open("/learn?level=N5");
+    await page.getByTestId("learn-reveal").click();
+    await page.getByTestId("learn-sentence-show").click();
+    await visible(
+      page.getByTestId("learn-sentence"),
+      "the sentence, or the line saying there is none",
+    );
+    await shot("sentence");
+    check(
+      await page.evaluate(
+        () =>
+          !!document.activeElement?.closest('[data-testid="learn-sentence"]'),
+      ),
+      "focus was lost when the sentence button went",
+    );
+    const jump = page.getByTestId("learn-set-jump");
+    await jump.fill("2");
+    const position = page.getByTestId("learn-position");
+    const before = await position.textContent();
+    await page.keyboard.press("ArrowLeft");
+    check(
+      (await position.textContent()) === before,
+      "an arrow key in the set box turned the card",
+    );
+    await jump.fill("0");
+    await page.getByTestId("learn-set-go").click();
+    await visible(page.getByTestId("learn-set-note"), "the note on a bad set");
+    await jump.fill("2");
+    await page.getByTestId("learn-set-go").click();
+    await page.waitForURL(/[?&]set=2/, { timeout: 8000 });
+    await visible(page.getByTestId("learn-card"), "the card of set 2");
+    await page
+      .waitForFunction(
+        () =>
+          document.activeElement?.getAttribute("data-testid") ===
+          "learn-caption",
+        null,
+        { timeout: 4000 },
+      )
+      .catch(() => check(false, "focus did not reach the new set's caption"));
   },
 
   "kanji and parts: an index opens a detail": async ({ page, open, shot }) => {
@@ -542,13 +700,16 @@ export const flows = {
         stack,
       };
     }, secret);
-    await visible(page.getByRole("heading", { name: "500" }), "the error page");
+    await visible(
+      page.getByRole("heading", { name: ERROR_COPY.heading }),
+      "the error page",
+    );
     check(
       !(await page.locator("body").innerText()).includes(secret),
       "the error's own message is shown",
     );
     await shot("page-error");
-    await page.getByRole("link", { name: "Return to Home" }).click();
+    await page.getByTestId("error-home").click();
     await visible(page.getByTestId("today-word"), "the front page");
   },
 
@@ -681,6 +842,7 @@ export const FLOW_SIZES = {
   "today's word opens its page": ["desktop"],
   "front search leads to Explore": ["desktop"],
   "word page: the headword and its sections": ["desktop"],
+  "word page: the section links keep their own room on a phone": ["phone"],
   "kanji and parts: an index opens a detail": ["desktop"],
   "errors: a failed API shows an error state with retry": ["desktop"],
   "errors: a future day and an unknown page are 404s": ["desktop"],

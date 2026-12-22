@@ -81,7 +81,7 @@ type Variant = "solid" | "outline" | "ghost" | "soft";
 type Tone = "primary" | "secondary" | "success" | "error" | "gray";
 
 const BASE =
-  "u-button tap-target rounded-(--shape-button) inline-flex items-center justify-center font-medium transition-all duration-200 select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 dark:focus-visible:outline-primary-400 hover:-translate-y-px active:translate-y-0";
+  "u-button tap-target rounded-(--shape-button) inline-flex items-center justify-center font-medium transition-[color,background-color,border-color,box-shadow,translate,scale,opacity] duration-200 select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 dark:focus-visible:outline-primary-400 hover:-translate-y-px active:translate-y-0";
 
 // Corner shape comes from the season's --shape-button token, not the size.
 const SIZES: Record<NonNullable<typeof props.size>, string> = {

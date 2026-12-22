@@ -17,7 +17,8 @@ export const auditPage = (ctx) => {
   const css = (el) => getComputedStyle(el);
   const visible = (el) => {
     const r = el.getBoundingClientRect();
-    if (r.width < 1 || r.height < 1) return false;
+    // A 1px box is visually hidden text (`sr-only`, the route announcer): not seen, so not judged.
+    if (r.width <= 1 || r.height <= 1) return false;
     // Also false inside a closed <details> and under display:none or hidden ancestors.
     return el.checkVisibility({
       checkOpacity: true,

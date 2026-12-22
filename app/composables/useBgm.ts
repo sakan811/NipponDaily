@@ -6,6 +6,8 @@ import {
   BGM_LEVEL_PROPERTY,
   BGM_LIVE_ATTRIBUTE,
   BGM_ROOT_ATTRIBUTE,
+  BGM_VOLUME_MAX,
+  BGM_VOLUME_MIN,
 } from "~~/shared/audio";
 import { STORAGE_KEYS } from "~~/shared/storage-keys";
 import { useSiteTheme } from "./useSiteTheme";
@@ -83,11 +85,11 @@ const buffers = new Map<string, Promise<AudioBuffer>>();
 const SILENCE = 0.002;
 
 /** Perceptual curve: equal slider steps sound like equal loudness steps. */
-const gainFor = (v: number): number => MAX_GAIN * (v / 100) ** 2;
+const gainFor = (v: number): number => MAX_GAIN * (v / BGM_VOLUME_MAX) ** 2;
 
 const clampVolume = (v: number): number =>
   Number.isFinite(v)
-    ? Math.min(100, Math.max(0, Math.round(v)))
+    ? Math.min(BGM_VOLUME_MAX, Math.max(BGM_VOLUME_MIN, Math.round(v)))
     : DEFAULT_VOLUME;
 
 function readVolume(): number {

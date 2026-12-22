@@ -311,7 +311,10 @@ const sort = computed<ExploreSort>(() => effectiveSort(props.modelValue));
 /** "Best match" is offered only once there is text to match. */
 const sortIds = computed(() => sortIdsFor(!!props.modelValue.q));
 // The sort orders the list, it does not narrow it, so it is not counted as a filter.
-const activeCount = computed(() => activeFilterKeys(props.modelValue).length);
+/** The search box is its own control, so only the chosen facets count here. */
+const activeCount = computed(
+  () => activeFilterKeys(props.modelValue).filter((key) => key !== "q").length,
+);
 const open = ref(props.startOpen);
 const matchMode = computed<ExploreMatch>(() => props.modelValue.match ?? "any");
 const matchHelp = computed(() =>
