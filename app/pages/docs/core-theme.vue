@@ -68,7 +68,10 @@
       promise. The counts are those of the words that have opened, read from the
       API.
     </p>
-    <div v-if="coverageRows.length" class="table-wrap">
+    <div
+      v-if="coverageRows.length"
+      class="table-wrap charm charm--tile charm--scroll"
+    >
       <table data-testid="coverage-table">
         <thead>
           <tr>

@@ -167,7 +167,7 @@
         <p
           v-else-if="!shown.words.length"
           data-testid="explore-empty"
-          class="text-stone-600 dark:text-stone-400 font-body-serif"
+          class="charm p-5 text-stone-600 dark:text-stone-400 font-body-serif"
         >
           <template v-if="textOnly">
             No open word matches “{{ shown.filters.q }}”. Try its reading in

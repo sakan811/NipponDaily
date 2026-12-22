@@ -56,7 +56,7 @@
     <p
       v-if="active && !groups.length"
       data-testid="index-empty"
-      class="mt-10 text-stone-600 dark:text-stone-400 font-body-serif"
+      class="charm mt-10 p-5 text-stone-600 dark:text-stone-400 font-body-serif"
     >
       Nothing here matches. Try fewer letters, or clear the box (Esc).
     </p>
@@ -118,7 +118,7 @@
     <p
       v-if="active && !filtered.length"
       data-testid="index-empty"
-      class="mt-10 text-stone-600 dark:text-stone-400 font-body-serif"
+      class="charm mt-10 p-5 text-stone-600 dark:text-stone-400 font-body-serif"
     >
       Nothing here matches. Try fewer letters, or clear the box (Esc).
     </p>
@@ -145,7 +145,10 @@
           <slot name="recurring" :item="item" />
         </li>
       </ul>
-      <p v-else class="text-stone-600 dark:text-stone-400 font-body-serif">
+      <p
+        v-else
+        class="charm p-5 text-stone-600 dark:text-stone-400 font-body-serif"
+      >
         {{ recurringEmpty }}
       </p>
       <ShowAllButton

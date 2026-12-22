@@ -47,7 +47,7 @@
 
       <!-- Why two scripts -->
       <section class="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-10">
-        <EmaPlaque>
+        <OmamoriCharm>
           <div class="space-y-2">
             <div class="flex items-center gap-2">
               <UBadge color="primary" variant="soft" size="sm">Hiragana</UBadge>
@@ -66,8 +66,8 @@
               don't know the character.
             </p>
           </div>
-        </EmaPlaque>
-        <EmaPlaque>
+        </OmamoriCharm>
+        <OmamoriCharm>
           <div class="space-y-2">
             <div class="flex items-center gap-2">
               <UBadge
@@ -92,7 +92,7 @@
               and for emphasis — the rough equivalent of italics in English.
             </p>
           </div>
-        </EmaPlaque>
+        </OmamoriCharm>
       </section>
 
       <!-- The sections; stays in view below the header -->
@@ -191,7 +191,7 @@
           </div>
 
           <div class="grid grid-cols-1 gap-6" :class="section.columns">
-            <EmaPlaque
+            <OmamoriCharm
               v-for="(group, groupIndex) in section.groups"
               :key="group.title"
               :index="groupIndex"
@@ -229,7 +229,7 @@
                   >
                 </div>
               </div>
-            </EmaPlaque>
+            </OmamoriCharm>
           </div>
         </section>
 
@@ -305,7 +305,6 @@ import AppShell from "../../components/AppShell.vue";
 import PageHero from "../../components/PageHero.vue";
 import { usePageSeo } from "../../composables/usePageSeo";
 import { explorePath } from "../../utils/seo";
-import EmaPlaque from "../../components/EmaPlaque.vue";
 import OmamoriCharm from "../../components/OmamoriCharm.vue";
 import JaText from "../../components/JaText.vue";
 import JumpNav from "../../components/JumpNav.vue";
@@ -334,7 +333,7 @@ const chart = KANA_ROWS.flatMap((r) =>
 const wordLabel = ({ term, kana }: KanaWord) =>
   term === kana ? term : `${term}（${kana}）`;
 const baseSounds = KANA_ROWS.reduce((n, r) => n + r.entries.length, 0);
-// Two sections of the same shape: a heading, a line, and a grid of plaques.
+// Two sections of the same shape: a heading, a line, and a grid of charms.
 const kanaSections = [
   {
     id: "voicing-heading",

@@ -305,7 +305,7 @@ describe("one owner per fact", () => {
     ).toEqual([]);
   });
 
-  it("the season box's paper is written only as .season-surface in tailwind.css", () => {
+  it("a chip's paper is written only as .season-card in tailwind.css", () => {
     expect(
       typedOutside(
         sources(["app"], [".ts", ".vue"]),

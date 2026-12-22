@@ -566,7 +566,7 @@ describe("WordEntryView", () => {
 
   it("says only the underlined values open Explore, not every value", () => {
     const wrapper = render();
-    const hint = wrapper.find('[data-testid="word-badges"] + .hint').text();
+    const hint = wrapper.find("header .hint").text();
 
     expect(hint).toContain(
       "Underlined values open Explore on every word that shares them.",

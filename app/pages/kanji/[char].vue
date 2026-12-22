@@ -64,8 +64,8 @@
         </div>
       </TermHeader>
 
-      <section class="grid gap-8 sm:grid-cols-2" aria-labelledby="read-heading">
-        <div class="space-y-2">
+      <section class="grid gap-4 sm:grid-cols-2" aria-labelledby="read-heading">
+        <div class="charm space-y-2 p-4 sm:p-5">
           <h2 id="read-heading" class="section-title">
             {{ KANJI_TERMS.onyomi.label }}
           </h2>
@@ -93,7 +93,7 @@
           </p>
           <p v-else class="text-stone-600 dark:text-stone-400">None listed.</p>
         </div>
-        <div class="space-y-2">
+        <div class="charm space-y-2 p-4 sm:p-5">
           <h2 class="section-title">{{ KANJI_TERMS.kunyomi.label }}</h2>
           <p
             data-testid="kanji-kun-help"
@@ -133,7 +133,7 @@
         <p
           v-if="!kanji.strokes"
           data-testid="kanji-no-strokes"
-          class="text-stone-600 dark:text-stone-400 font-body-serif"
+          class="charm p-5 text-stone-600 dark:text-stone-400 font-body-serif"
         >
           We don't have the data for this section. KanjiVG and KANJIDIC2 do not
           count the same number of strokes for this kanji, so none is drawn.
@@ -163,7 +163,7 @@
             v-for="c in kanji.components"
             :key="c.text"
             data-testid="kanji-component"
-            class="flex flex-wrap items-baseline gap-x-3 gap-y-1"
+            class="charm charm--tile px-4 py-2 flex flex-wrap items-baseline gap-x-3 gap-y-1"
           >
             <NuxtLink
               v-if="c.isKanji"
@@ -245,7 +245,7 @@
                 <span
                   v-if="w.readingKind && !hideReadings"
                   data-testid="kanji-word-kind"
-                  class="kicker border border-stone-300 dark:border-stone-700 px-1.5 text-stone-600 dark:text-stone-400"
+                  class="kicker season-chip border border-stone-300 dark:border-stone-700 px-1.5 text-stone-600 dark:text-stone-400"
                   >{{
                     KANJI_TERMS[w.readingKind === "on" ? "onyomi" : "kunyomi"]
                       .label

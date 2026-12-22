@@ -44,7 +44,9 @@
     />
 
     <h2>Layout</h2>
-    <pre><code>app/        pages/, components/, composables/, utils/, data/, assets/css/tailwind.css
+    <pre
+      class="charm charm--tile charm--scroll"
+    ><code>app/        pages/, components/, composables/, utils/, data/, assets/css/tailwind.css
 shared/     code imported by both app/ and server/ (the ~~/shared alias); not auto-imported
 server/     api/ (handlers), routes/ (sitemap, robots, share images), middleware/ (bot and query guards, rate limit, response cache), plugins/ (caching), utils/, assets/og/ (share-image fonts)
 scripts/    data builders run with node: reference snapshots, etymology pins, example sentences, pitch accents, kanji records, strokes, kana strokes, kanji shapes, entry generator
@@ -55,7 +57,7 @@ e2e/        Playwright browser tests of the built app
 e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pre>
 
     <h2>The shared modules</h2>
-    <div class="table-wrap">
+    <div class="table-wrap charm charm--tile charm--scroll">
       <table>
         <thead>
           <tr>
@@ -77,7 +79,7 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       </table>
     </div>
 
-    <aside class="note">
+    <aside class="note charm">
       <span class="note-title">The one import rule</span>
       <p>
         Nothing under <code>app/</code> may import
@@ -171,11 +173,11 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <code>DocDiagram</code>, <code>SeasonButton</code>,
         <code>BgmControl</code>, <code>SeasonalEffects</code>,
         <code>TrendingFallback</code> (the generic fetch-error card),
-        <code>OmamoriCharm</code> and <code>EmaPlaque</code> (the charms of
-        <code>/kana</code>, which swing through <code>useCharmSwing</code>: on a
-        mouse arriving, never on focus or touch, never for a charm that holds
-        controls), <code>CharmCord</code> (the cord and knot a charm hangs
-        from), the book's own parts (<code>DocsContents</code>,
+        <code>OmamoriCharm</code> (the hanging charms of <code>/kana</code>,
+        which swing through <code>useCharmSwing</code>: on a mouse arriving,
+        never on focus or touch, never for a charm that holds controls),
+        <code>CharmCord</code> (the cord and knot a charm hangs from), the
+        book's own parts (<code>DocsContents</code>,
         <code>CatalogueRange</code>, <code>RichText</code> for the light markup
         in tables, <code>ColorSwatchBadge</code> and
         <code>ErrorStateHeading</code>), and small local
@@ -454,7 +456,7 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <NuxtLink to="/docs/development#docs">Development</NuxtLink>.
       </li>
     </ul>
-    <div class="table-wrap">
+    <div class="table-wrap charm charm--tile charm--scroll">
       <table>
         <thead>
           <tr>

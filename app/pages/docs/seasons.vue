@@ -25,7 +25,7 @@
       ones go up). Each is a full palette preset of its own, with its own
       brocade weave and ambient effects.
     </p>
-    <div class="table-wrap">
+    <div class="table-wrap charm charm--tile charm--scroll">
       <table>
         <thead>
           <tr>

@@ -92,7 +92,7 @@
         <!-- Layers -->
         <section class="mt-10 space-y-4" aria-labelledby="layers-heading">
           <h2 id="layers-heading" class="section-title below-header">Layers</h2>
-          <ul data-testid="pattern-strata" class="space-y-2">
+          <ul data-testid="pattern-strata" class="charm space-y-3 p-4 sm:p-5">
             <li v-for="s in patterns.strata" :key="s.value">
               <NuxtLink
                 :to="explorePath({ stratum: [s.value] })"
@@ -108,7 +108,9 @@
                     {{ percentText(s.count, patterns.total) || "0%" }}</span
                   >
                 </span>
-                <span class="mt-1 block h-3 bg-stone-200/70 dark:bg-stone-800">
+                <span
+                  class="mt-1 block charm-bar h-3 bg-stone-200/70 dark:bg-stone-800"
+                >
                   <span
                     :class="['block h-full', STRATUM_DOT[s.value]]"
                     :style="{ width: width(s.count, maxStratum) }"
@@ -135,7 +137,7 @@
             Every bar is one level scaled to 100%, so you can compare their mix
             rather than their size.
           </p>
-          <ul data-testid="pattern-levels" class="space-y-3">
+          <ul data-testid="pattern-levels" class="charm space-y-3 p-4 sm:p-5">
             <li v-for="row in patterns.levels" :key="row.value">
               <NuxtLink
                 :to="explorePath({ level: [row.value] })"
@@ -151,7 +153,7 @@
                   >
                 </span>
                 <span
-                  class="mt-1 flex h-4 bg-stone-200/70 dark:bg-stone-800"
+                  class="mt-1 flex charm-bar h-4 bg-stone-200/70 dark:bg-stone-800"
                   role="img"
                   :aria-label="breakdown(row.value, row.byStratum)"
                 >
@@ -182,7 +184,10 @@
             these add up to more than the number of words. The colours show
             which layers the process turns up in.
           </p>
-          <ul data-testid="pattern-processes" class="space-y-3">
+          <ul
+            data-testid="pattern-processes"
+            class="charm space-y-3 p-4 sm:p-5"
+          >
             <li v-for="row in patterns.processes" :key="row.value">
               <NuxtLink
                 :to="explorePath({ process: [row.value] })"
@@ -199,7 +204,7 @@
                   >
                 </span>
                 <span
-                  class="mt-1 flex h-3"
+                  class="mt-1 flex charm-bar h-3"
                   role="img"
                   :aria-label="
                     breakdown(WORD_PROCESSES[row.value].label, row.byStratum)
@@ -346,8 +351,12 @@
             >.
           </p>
 
-          <ul data-testid="rendaku-voiced" class="space-y-5">
-            <li v-for="sound in patterns.rendaku.voiced" :key="sound.from">
+          <ul data-testid="rendaku-voiced" class="space-y-3">
+            <li
+              v-for="sound in patterns.rendaku.voiced"
+              :key="sound.from"
+              class="charm charm--tile px-4 py-3"
+            >
               <p class="flex items-baseline justify-between gap-3">
                 <span lang="ja" class="font-serif text-xl font-bold"
                   >{{ sound.from }} → {{ sound.to }}</span
@@ -357,7 +366,9 @@
                   >{{ sound.count }} {{ wordNoun(sound.count) }}</span
                 >
               </p>
-              <span class="mt-1 block h-2 bg-stone-200/70 dark:bg-stone-800">
+              <span
+                class="mt-1 block charm-bar h-2 bg-stone-200/70 dark:bg-stone-800"
+              >
                 <span
                   class="block h-full bg-primary-500"
                   :style="{ width: width(sound.count, maxVoiced) }"
@@ -460,7 +471,7 @@
               >
             </li>
           </ul>
-          <ul data-testid="pattern-pitch" class="space-y-3">
+          <ul data-testid="pattern-pitch" class="charm space-y-3 p-4 sm:p-5">
             <li v-for="row in patterns.pitch" :key="row.value">
               <span class="flex items-baseline justify-between gap-3 text-sm">
                 <span><JaText :text="layerName(row.value)" /></span>
@@ -469,7 +480,7 @@
                 >
               </span>
               <span
-                class="mt-1 flex h-4 bg-stone-200/70 dark:bg-stone-800"
+                class="mt-1 flex charm-bar h-4 bg-stone-200/70 dark:bg-stone-800"
                 role="img"
                 :aria-label="pitchBreakdown(row)"
               >
@@ -502,10 +513,10 @@
             The mean length of each level's words so far: the beats (morae) in
             the reading and the kanji in the spelling.
           </p>
-          <div class="overflow-x-auto scroll-cue-x">
+          <div class="charm charm--tile charm--scroll">
             <table
               data-testid="pattern-lengths"
-              class="w-full min-w-[34rem] border-collapse border-y-2 border-primary-500 font-sans text-sm tabular-nums"
+              class="w-full min-w-[34rem] border-collapse font-sans text-sm tabular-nums"
             >
               <thead>
                 <tr

@@ -1,15 +1,16 @@
 <template>
-  <div data-testid="trending-fallback-container" class="w-full space-y-6">
+  <div data-testid="trending-fallback-container" class="w-full pt-5">
     <!-- Failed Trending Fetching Card -->
     <UCard
       data-testid="error-state"
-      class="w-full text-center bg-white dark:bg-stone-900/80"
+      class="charm--featured text-center"
       :ui="{ body: 'p-6 sm:p-8' }"
     >
+      <CharmCord />
       <div class="max-w-md mx-auto space-y-4">
         <!-- Error Icon -->
         <div
-          class="w-14 h-14 mx-auto rounded-full bg-error-500/10 dark:bg-error-500/20 text-error-600 dark:text-error-400 flex items-center justify-center"
+          class="w-14 h-14 mx-auto charm charm--tile text-error-600 dark:text-error-400 flex items-center justify-center"
         >
           <UIcon
             :name="
@@ -55,12 +56,12 @@
         >
           <NuxtLink
             to="/"
-            class="tap-row inline-flex items-center justify-center min-h-11 px-5 border border-primary-500 bg-primary-500 text-on-primary text-sm font-medium"
+            class="tap-row inline-flex items-center justify-center min-h-11 px-5 season-chip border border-primary-500 bg-primary-500 text-on-primary text-sm font-medium"
             >Today's word</NuxtLink
           >
           <NuxtLink
             :to="SECTION_PATHS.explore"
-            class="tap-row inline-flex items-center justify-center min-h-11 px-5 border border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300 text-sm font-medium hover:border-primary-500"
+            class="tap-row inline-flex items-center justify-center min-h-11 px-5 season-chip border border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300 text-sm font-medium hover:border-primary-500"
             >Explore the words</NuxtLink
           >
         </div>
@@ -85,6 +86,7 @@
 
 <script setup lang="ts">
 import { SECTION_PATHS } from "~~/shared/nav";
+import CharmCord from "./CharmCord.vue";
 
 withDefaults(
   defineProps<{

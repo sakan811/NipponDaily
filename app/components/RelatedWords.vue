@@ -34,21 +34,21 @@
           <li v-for="part in w.shared.parts" :key="`part-${part}`">
             <NuxtLink
               :to="partPath(part)"
-              class="kicker tap-row inline-block border border-primary-500/50 px-2 py-0.5 text-primary-600 dark:text-primary-400 hover:bg-primary-500/10"
+              class="kicker tap-row season-chip inline-block border border-primary-500/50 px-2 py-0.5 text-primary-600 dark:text-primary-400 hover:bg-primary-500/10"
               >Part <span lang="ja">{{ part }}</span></NuxtLink
             >
           </li>
           <li v-for="p in w.shared.processes" :key="`process-${p}`">
             <NuxtLink
               :to="explorePath({ process: [p] })"
-              class="kicker tap-row inline-block border border-stone-300 dark:border-stone-700 px-2 py-0.5 text-stone-600 dark:text-stone-400 hover:bg-stone-500/10"
+              class="kicker tap-row season-chip inline-block border border-stone-300 dark:border-stone-700 px-2 py-0.5 text-stone-600 dark:text-stone-400 hover:bg-stone-500/10"
               >{{ WORD_PROCESSES[p].label }}</NuxtLink
             >
           </li>
           <li v-if="w.shared.stratum">
             <NuxtLink
               :to="explorePath({ stratum: [w.shared.stratum] })"
-              class="kicker tap-row inline-block border border-stone-300 dark:border-stone-700 px-2 py-0.5 text-stone-600 dark:text-stone-400 hover:bg-stone-500/10"
+              class="kicker tap-row season-chip inline-block border border-stone-300 dark:border-stone-700 px-2 py-0.5 text-stone-600 dark:text-stone-400 hover:bg-stone-500/10"
               ><span lang="ja">{{ WORD_STRATA[w.shared.stratum].native }}</span>
               {{ WORD_STRATA[w.shared.stratum].label }}</NuxtLink
             >

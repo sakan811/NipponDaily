@@ -11,7 +11,7 @@
       A <code>WordEntry</code> (<code>types/index.ts</code>). The range written
       so far is <CatalogueRange />.
     </p>
-    <div class="table-wrap">
+    <div class="table-wrap charm charm--tile charm--scroll">
       <table>
         <thead>
           <tr>

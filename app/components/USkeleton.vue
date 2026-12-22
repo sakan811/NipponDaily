@@ -1,7 +1,7 @@
 <template>
   <div
     :class="[
-      'u-skeleton max-w-full animate-pulse bg-stone-200 dark:bg-stone-850',
+      'u-skeleton season-chip max-w-full animate-pulse bg-stone-200 dark:bg-stone-800',
       $attrs.class,
     ]"
   />

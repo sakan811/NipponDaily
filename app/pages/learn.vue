@@ -69,7 +69,7 @@
       <div
         v-else-if="!order.length"
         data-testid="learn-empty"
-        class="mt-10 space-y-3 font-body-serif text-stone-600 dark:text-stone-400"
+        class="charm mt-10 space-y-3 p-5 font-body-serif text-stone-600 dark:text-stone-400"
       >
         <p v-if="beyond" data-testid="learn-beyond">
           There is no set {{ setNo }}: this deck has {{ sets }}

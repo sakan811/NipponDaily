@@ -1,5 +1,5 @@
 <template>
-  <div class="error-state border-l-2 border-primary-500 pl-4">
+  <div class="error-state charm charm--tile px-4 py-3">
     <div class="flex items-baseline gap-2 flex-wrap">
       <span class="text-xs font-mono text-stone-600 dark:text-stone-400">{{
         index

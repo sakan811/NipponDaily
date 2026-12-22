@@ -261,7 +261,7 @@ export const flows = {
     await shot("music-menu");
   },
 
-  "docs: the page text clears the printed frame on a phone": async ({
+  "docs: the page text clears the stitched line on a phone": async ({
     page,
     open,
     shot,
@@ -271,7 +271,7 @@ export const flows = {
     const gap = await page.evaluate(() => {
       const frame = getComputedStyle(
         document.querySelector(".book-page"),
-        "::after",
+        "::before",
       );
       const page = document.querySelector(".book-page");
       const text = document.querySelector(".book-prose p");
@@ -281,7 +281,7 @@ export const flows = {
     });
     check(
       gap >= 8,
-      `the text starts ${gap}px from the frame line, not clear of it`,
+      `the text starts ${gap}px from the stitch, not clear of it`,
     );
     await shot("docs-frame");
   },
@@ -370,6 +370,47 @@ export const flows = {
     isCharm(card, "the flashcard", 6);
     check(card.cord, "the flashcard does not hang from its cord");
     await shot("flashcard");
+
+    // The docs: the page, its contents, and what a chapter holds.
+    await open("/docs/architecture");
+    const bookPage = await look(page.locator(".book-page"));
+    isCharm(bookPage, "a docs page", 6);
+    check(bookPage.cord, "a docs page does not hang from its cord");
+    const plain = await page.evaluate(() =>
+      [
+        ...document.querySelectorAll(
+          ".book-prose :is(table, pre, .note, .doc-figure svg)",
+        ),
+        ...document.querySelectorAll(".docs-contents, .book-prev, .book-next"),
+      ]
+        .filter((el) => {
+          const box = el.closest(".charm");
+          return !box || box.matches(".book-page");
+        })
+        .map((el) => el.className || el.tagName),
+    );
+    check(!plain.length, `not on a charm of their own: ${plain.join(", ")}`);
+    check(!(await wide()), "a docs page scrolls sideways");
+    const wrap = page.locator(".table-wrap").first();
+    const table = await wrap.evaluate((el) => {
+      el.scrollLeft = 40;
+      return {
+        fits: el.scrollWidth <= el.clientWidth,
+        moved: el.scrollLeft > 0,
+        inside:
+          el.getBoundingClientRect().right <=
+          document.querySelector(".book-page").getBoundingClientRect().right,
+      };
+    });
+    check(table.fits || table.moved, "a wide docs table does not scroll");
+    check(table.inside, "a docs table runs past the page");
+    await shot("docs");
+
+    await open("/words/2009-10-27");
+    const head = await look(page.locator("[data-testid=word-entry] .charm"));
+    isCharm(head, "the head of a word page", 6);
+    check(head.cord, "the head of a word page does not hang from its cord");
+    await shot("word");
   },
 
   "kana: a charm holding the stroke order stays still": async ({
@@ -618,7 +659,7 @@ export const FLOW_SIZES = {
   "errors: a failed API shows an error state with retry": ["desktop"],
   "errors: a future day and an unknown page are 404s": ["desktop"],
   "music: off at load, menu opens, volume reachable": ["desktop"],
-  "docs: the page text clears the printed frame on a phone": ["phone"],
+  "docs: the page text clears the stitched line on a phone": ["phone"],
   "kanji: 海 is found by typing, and Esc brings the index back": ["phone"],
 };
 export const sizesOf = (name) => FLOW_SIZES[name] ?? ["desktop", "phone"];

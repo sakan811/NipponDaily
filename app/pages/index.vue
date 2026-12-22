@@ -115,7 +115,7 @@
             >
           </div>
           <div
-            class="flex flex-col justify-center gap-3 sm:gap-5 px-5 pb-5 sm:p-8 max-md:text-center md:border-l border-stone-200 dark:border-stone-800"
+            class="flex flex-col justify-center gap-3 sm:gap-5 px-5 pb-5 sm:p-8 max-md:text-center md:border-l border-dashed border-(--charm-stitch)"
           >
             <p
               data-testid="today-meaning"
@@ -223,7 +223,7 @@
       </section>
 
       <!-- Longer explanation, below the day's word -->
-      <div class="mt-14 text-center max-w-3xl mx-auto">
+      <div class="charm mt-14 p-5 sm:p-7 text-center max-w-3xl mx-auto">
         <p
           class="text-base sm:text-lg leading-relaxed text-stone-700 dark:text-stone-300 max-w-2xl mx-auto font-body-serif"
         >
@@ -244,7 +244,11 @@
         class="mt-10 max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-4 text-center font-sans"
         aria-label="How it works"
       >
-        <li v-for="(step, idx) in howItWorks" :key="idx" class="space-y-1">
+        <li
+          v-for="(step, idx) in howItWorks"
+          :key="idx"
+          class="charm charm--tile space-y-1 p-4"
+        >
           <p class="kicker text-primary-600 dark:text-primary-400">
             {{ step.title }}
           </p>
@@ -329,7 +333,7 @@
       <div class="rule-double my-12 sm:my-16" />
 
       <!-- Honesty about evidence -->
-      <section class="space-y-6 max-w-2xl mx-auto text-center">
+      <section class="charm space-y-6 p-5 sm:p-8 max-w-2xl mx-auto text-center">
         <h2
           class="text-3xl font-serif font-bold text-stone-900 dark:text-white"
         >
@@ -373,12 +377,12 @@
         </div>
 
         <ol
-          class="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-2 max-w-2xl mx-auto font-serif"
+          class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto font-serif"
         >
           <li v-for="chapter in DOC_CHAPTERS" :key="chapter.slug">
             <NuxtLink
               :to="docPath(chapter.slug)"
-              class="flex items-baseline gap-3 py-1 touch:py-3 no-underline hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+              class="charm charm--tile flex h-full items-baseline gap-3 px-4 py-2 touch:py-3 no-underline hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
             >
               <span class="kicker text-stone-600 dark:text-stone-400">{{
                 chapterNumber(chapter.slug).toString().padStart(2, "0")

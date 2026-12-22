@@ -113,6 +113,13 @@ function pairsOf(season: string, mode: Mode): Pair[] {
       ratio: contrast(colour(vars, `--${role}-${shade}`), canvas),
     });
     out.push({
+      key: `${season} ${mode} on a charm ${role}-${shade}`,
+      ratio: contrast(
+        colour(vars, `--${role}-${shade}`),
+        colour(vars, "--charm-face"),
+      ),
+    });
+    out.push({
       key: `${season} ${mode} tinted ${role}-${shade}`,
       ratio: contrast(
         colour(vars, `--${role}-${shade}`),
@@ -129,12 +136,13 @@ function pairsOf(season: string, mode: Mode): Pair[] {
 const MUTED_STEP = { light: 600, dark: 400 } as const;
 
 /** The surfaces muted text sits on, per mode: the canvas, a card (`bg-white`,
- *  `dark:bg-stone-900/50`), a stone tint (`bg-stone-100`, `dark:bg-stone-800`)
- *  and a grey badge's wash (`bg-stone-500/10`). */
+ *  `dark:bg-stone-900/50`), a stone tint (`bg-stone-100`, `dark:bg-stone-800`),
+ *  a charm's silk (`--charm-face`) and a grey badge's wash (`bg-stone-500/10`). */
 function surfacesOf(vars: Record<string, string>, mode: Mode) {
   const canvas = NEUTRALS[mode][0]!.hex;
   return {
     canvas,
+    charm: colour(vars, "--charm-face"),
     card: fieldFill(vars, mode, canvas),
     tint: colour(vars, mode === "light" ? "--neutral-100" : "--neutral-800"),
     badge: over(colour(vars, "--neutral-500"), canvas, 0.1),
@@ -158,9 +166,9 @@ const muted = SEASON_IDS.flatMap((id) =>
 
 describe("text contrast", () => {
   it("measures every season, mode and pair", () => {
-    // every season x 2 modes x (4 fills + 5 roles x 2 text pairs)
+    // every season x 2 modes x (4 fills + 5 roles x 3 text pairs)
     expect(all).toHaveLength(
-      SEASON_IDS.length * 2 * (FILLED.length + TEXT_ROLES.length * 2),
+      SEASON_IDS.length * 2 * (FILLED.length + TEXT_ROLES.length * 3),
     );
   });
 
@@ -181,8 +189,8 @@ describe("text contrast", () => {
   });
 
   it("muted neutral text reaches AA on every surface it sits on", () => {
-    // every season x 2 modes x (canvas, card, tint, badge)
-    expect(muted).toHaveLength(SEASON_IDS.length * 2 * 4);
+    // every season x 2 modes x (canvas, charm, card, tint, badge)
+    expect(muted).toHaveLength(SEASON_IDS.length * 2 * 5);
     const bad = muted
       .filter((p) => p.ratio < AA)
       .map((p) => `${p.key}: ${p.ratio.toFixed(2)}`);
@@ -198,6 +206,20 @@ describe("text contrast", () => {
     const found = appFiles(/\.(vue|ts)$/)
       .filter(({ text }) => light.test(text) || dark.test(text))
       .map(({ path }) => path);
+    expect(found).toEqual([]);
+  });
+
+  it("no class names a step the palette does not have", () => {
+    // Tailwind drops such a class silently: a loading bar asked for a
+    // `dark:bg-stone-850` that did not exist and stayed light in the dark.
+    const step =
+      /-(?:primary|secondary|success|warning|error|neutral|stone|gray)-(\d+)/g;
+    const known = /^(?:50|[1-9]00|950)$/;
+    const found = appFiles(/\.vue$/).flatMap(({ path, text }) =>
+      [...text.matchAll(step)]
+        .filter((m) => !known.test(m[1]!))
+        .map((m) => `${path}: ${m[0]}`),
+    );
     expect(found).toEqual([]);
   });
 
