@@ -85,8 +85,9 @@
           v-else-if="payload && !loading"
           :to="`/words/${payload.entry.date}`"
           data-testid="today-word"
-          class="today-card omamori-panel group season-box mt-3 grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 no-underline hover:border-primary-500 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 transition-all"
+          class="today-card charm charm--featured group mt-6 grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
         >
+          <CharmCord />
           <div
             class="relative flex flex-col items-center justify-center gap-2 sm:gap-4 px-5 pt-5 pb-3 sm:p-8 text-center"
           >
@@ -163,9 +164,10 @@
 
         <div
           v-else
-          class="today-card season-box mt-3 flex flex-col items-center justify-center gap-4 border border-stone-200 dark:border-stone-800 p-6"
+          class="today-card charm charm--featured mt-6 flex flex-col items-center justify-center gap-4 p-6"
           aria-busy="true"
         >
+          <CharmCord />
           <p role="status" class="sr-only">Loading…</p>
           <USkeleton class="h-16 w-48" />
           <USkeleton class="h-6 w-28" />
@@ -295,13 +297,12 @@
           </p>
         </div>
 
-        <!-- Omamori-shaped tiles — see .season-box in tailwind.css. -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div
             v-for="(part, idx) in entryParts"
             :key="idx"
             :class="[
-              'group season-box flex items-start gap-4 p-5 border border-stone-200 dark:border-stone-800 bg-white/70 dark:bg-stone-900/50 hover:border-primary-500/40 transition-colors duration-200',
+              'group charm charm--tile flex items-start gap-4 p-5',
               part.wide && 'md:col-span-2',
             ]"
           >
@@ -401,6 +402,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import AppShell from "../components/AppShell.vue";
+import CharmCord from "../components/CharmCord.vue";
 import SearchField from "../components/SearchField.vue";
 import TrendingFallback from "../components/TrendingFallback.vue";
 import { useRoute, useRouter } from "#app";

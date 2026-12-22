@@ -22,8 +22,9 @@
 
     <div
       data-testid="learn-card"
-      class="season-box season-surface omamori-panel px-5 py-4 sm:px-10 sm:py-5 min-h-44 flex flex-col items-center justify-center gap-3 text-center"
+      class="charm charm--featured mt-5! px-5 py-4 sm:px-10 sm:py-5 min-h-44 flex flex-col items-center justify-center gap-3 text-center"
     >
+      <CharmCord />
       <p class="kicker text-stone-600 dark:text-stone-400">
         {{ promptLabel }}
       </p>
@@ -134,6 +135,7 @@
 
 <script setup lang="ts">
 import { nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import CharmCord from "./CharmCord.vue";
 
 /**
  * A deck of flashcards on screen: the caption, the card with its turn button,

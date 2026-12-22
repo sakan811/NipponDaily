@@ -174,7 +174,8 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <code>OmamoriCharm</code> and <code>EmaPlaque</code> (the charms of
         <code>/kana</code>, which swing through <code>useCharmSwing</code>: on a
         mouse arriving, never on focus or touch, never for a charm that holds
-        controls), the book's own parts (<code>DocsContents</code>,
+        controls), <code>CharmCord</code> (the cord and knot a charm hangs
+        from), the book's own parts (<code>DocsContents</code>,
         <code>CatalogueRange</code>, <code>RichText</code> for the light markup
         in tables, <code>ColorSwatchBadge</code> and
         <code>ErrorStateHeading</code>), and small local

@@ -231,7 +231,7 @@
               <NuxtLink
                 :to="`/words/${w.date}`"
                 data-testid="kanji-word"
-                class="season-box season-card flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-4 py-3"
+                class="charm charm--tile flex flex-wrap items-baseline gap-x-3 gap-y-0.5 px-4 py-3"
               >
                 <span lang="ja" class="text-2xl font-serif font-bold">{{
                   w.term

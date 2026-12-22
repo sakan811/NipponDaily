@@ -32,7 +32,7 @@
           <div
             v-for="stat in totals"
             :key="stat.label"
-            class="season-box season-surface px-4 py-3"
+            class="charm charm--tile px-4 py-3"
           >
             <dt class="kicker text-stone-600 dark:text-stone-400">
               {{ stat.label }}
@@ -61,7 +61,7 @@
         <section
           v-if="findings.length"
           data-testid="pattern-findings"
-          class="mt-8 season-box border border-stone-200 dark:border-stone-800 bg-white/60 dark:bg-stone-900/40 p-4 sm:p-5"
+          class="mt-8 charm p-4 sm:p-5"
           aria-labelledby="findings-heading"
         >
           <h2
@@ -241,7 +241,7 @@
             <li
               v-for="pair in patterns.pairs"
               :key="`${pair.a}-${pair.b}`"
-              class="season-box season-surface px-4 py-3"
+              class="charm charm--tile px-4 py-3"
             >
               <p class="flex items-baseline justify-between gap-3">
                 <span class="font-semibold"
@@ -292,7 +292,7 @@
             <li
               v-for="combo in patterns.combinations"
               :key="combinationKey(combo)"
-              class="season-box season-surface px-4 py-3"
+              class="charm charm--tile px-4 py-3"
             >
               <p class="flex items-baseline justify-between gap-3">
                 <NuxtLink
@@ -394,7 +394,7 @@
             v-for="group in otherChanges"
             :key="group.id"
             :data-testid="`rendaku-${group.id}`"
-            class="season-box season-surface px-4 py-3"
+            class="charm charm--tile px-4 py-3"
           >
             <p class="font-semibold">
               <JaText :text="group.title" />
@@ -585,7 +585,7 @@
                 PATTERN_PREVIEW_GROUPS,
               )"
               :key="g.reading"
-              class="season-box season-surface px-4 py-3 space-y-2"
+              class="charm charm--tile px-4 py-3 space-y-2"
             >
               <p class="flex flex-wrap items-baseline justify-between gap-2">
                 <span

@@ -10,8 +10,8 @@ describe("OmamoriCharm", () => {
       slots: { default: "<p>あ</p>" },
     });
 
-    expect(wrapper.classes()).toContain("omamori--sm");
-    expect(wrapper.find(".omamori__cord").exists()).toBe(true);
+    expect(wrapper.find(".omamori__face").classes()).toContain("charm--tile");
+    expect(wrapper.find(".charm-cord").exists()).toBe(true);
     expect(wrapper.find(".omamori__face").text()).toContain("あ");
     expect(wrapper.find(".omamori__mark").text()).toBe("学");
     expect(wrapper.attributes("style")).toContain("--charm-i: 3");

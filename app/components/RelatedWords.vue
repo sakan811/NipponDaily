@@ -14,7 +14,7 @@
         v-for="w in words"
         :key="w.date"
         data-testid="related-word"
-        class="season-box season-surface px-4 py-3 space-y-2"
+        class="charm charm--tile px-4 py-3 space-y-2"
       >
         <p class="flex flex-wrap items-baseline gap-x-3">
           <NuxtLink

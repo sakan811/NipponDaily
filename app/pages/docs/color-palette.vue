@@ -83,25 +83,42 @@
 
     <h2>Shape language: gakugyō-jōju omamori</h2>
     <p>
-      Across every season, the UI shares one silhouette drawn from the
-      gakugyō-jōju omamori (<span lang="ja">学業成就 御守</span>,
-      academic-achievement charm). Cards, panels, buttons and badges take their
-      outline from <code>--shape-*</code> and <code>--corner-*</code> tokens
-      (CSS <code>corner-shape</code>), while the active season re-dresses their
-      palette, brocade weave (<code>--charm-weave</code>), cord colour
-      (<code>--charm-cord</code>) and ambient backdrop.
+      Across every season, the UI is built from one object: the gakugyō-jōju
+      omamori (<span lang="ja">学業成就 御守</span>, academic-achievement
+      charm). Its outline comes from the <code>--shape-*</code> and
+      <code>--corner-*</code> tokens (CSS <code>corner-shape</code>), and the
+      active season re-dresses its palette, brocade weave (<code
+        >--charm-weave</code
+      >
+      over <code>--charm-brocade</code>), silk face (<code>--charm-face</code>),
+      cord colour (<code>--charm-cord</code>) and ambient backdrop.
     </p>
     <ul>
       <li>
-        <strong>Cards and panels:</strong> top-chamfered omamori pouch
-        silhouettes (top corners bevelled, bottom corners rounded), bordered
-        with a woven brocade top trim, a stitched inner frame and a ghosted
-        omamori crest (<code>--motif-omamori</code>).
+        <strong>The charm surface:</strong> every card, panel and tile is a
+        <code>.charm</code>: a woven brocade rim on all four sides around a
+        plain silk face, the top corners bevelled like a pouch's shoulders, and
+        a stitched line just inside the face. It is drawn with borders and
+        layered backgrounds rather than clipping, so focus rings and shadows are
+        never cut off.
       </li>
       <li>
-        <strong>Buttons and badges:</strong> chamfered <em>fuda</em> talisman
-        tags and shrine-seal badges (<code>--corner-button</code>,
-        <code>--corner-badge</code>).
+        <strong>Three weights, so a page stays calm:</strong>
+        <code>.charm--featured</code> for the one thing a page is about (today's
+        word, the flashcard), with the widest rim and hung from its cord and
+        <em>agemaki</em> knot (<code>CharmCord.vue</code>);
+        <code>.charm</code> for an ordinary card or panel; and
+        <code>.charm--tile</code>, with a thin rim, for the small tiles a list
+        repeats (search results, parts, kanji, the kana chart, pattern counts,
+        the parts of an entry). A tile that is a link lifts and takes the
+        season's colour in its stitching on hover.
+      </li>
+      <li>
+        <strong>Buttons, badges, fields and chips:</strong> chamfered
+        <em>fuda</em> talisman tags (<code>--corner-button</code>) and
+        shrine-seal badges (<code>--corner-badge</code>); search fields, sort
+        menus and filter chips take the same tag as a button
+        (<code>.season-chip</code>).
       </li>
       <li>
         <strong>Kickers and dividers:</strong> kickers lead with an
@@ -121,18 +138,18 @@
       </li>
     </ul>
     <p>
-      Browsers without <code>corner-shape</code> fall back to rounded corners.
-      Plain boxes opt in with <code>.season-box</code>,
-      <code>.season-chip</code> and <code>.omamori-panel</code>, and
+      Browsers without <code>corner-shape</code> fall back to rounded corners. A
+      plain box that is not a charm (a menu, a note, a sample in this book)
+      takes the outline alone with <code>.season-box</code>, and
       <code>SeasonalEffects.vue</code> adds the ambient layer. This book's pages
-      keep that shape language for their notes, tables of swatches and code, and
-      add the paper, running head and folio on top.
+      keep their paper, running head and folio so the prose stays easy to read.
     </p>
     <p>
-      The <NuxtLink :to="SECTION_PATHS.kana">kana chart</NuxtLink> adds hanging
-      <span lang="ja">学業成就</span> omamori (<code>OmamoriCharm.vue</code>)
-      and ema plaques (<code>EmaPlaque.vue</code>), coloured through
-      <code>--charm-*</code> and <code>--ema-*</code>, with motion off under
+      The <NuxtLink :to="SECTION_PATHS.kana">kana chart</NuxtLink> hangs each
+      sound as a <span lang="ja">学業成就</span> omamori
+      (<code>OmamoriCharm.vue</code>, the same surface with its cord) beside ema
+      plaques (<code>EmaPlaque.vue</code>, coloured through
+      <code>--ema-*</code>), with motion off under
       <code>prefers-reduced-motion</code>. How a season is chosen is in
       <NuxtLink to="/docs/seasons">Seasons</NuxtLink>.
     </p>

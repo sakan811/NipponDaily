@@ -99,7 +99,7 @@
             <NuxtLink
               :to="`/words/${w.date}`"
               data-testid="explore-word"
-              class="season-box season-card block h-full px-4 py-3"
+              class="charm charm--tile block h-full px-4 py-3"
             >
               <span class="flex items-baseline justify-between gap-3">
                 <span

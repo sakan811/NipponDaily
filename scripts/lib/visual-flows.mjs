@@ -286,6 +286,92 @@ export const flows = {
     await shot("docs-frame");
   },
 
+  "charms: cards, tiles and fields share the omamori surface": async ({
+    page,
+    open,
+    shot,
+  }) => {
+    /** The rim, the paper and anything that would cut a focus ring off. */
+    const look = (loc) =>
+      loc.first().evaluate((el) => {
+        const s = getComputedStyle(el);
+        return {
+          charm: el.classList.contains("charm"),
+          rim: parseFloat(s.borderTopWidth),
+          woven: s.backgroundImage.includes("gradient"),
+          clipped: s.clipPath !== "none" || s.overflow !== "visible",
+          radius: parseFloat(s.borderTopLeftRadius),
+          cord: el.querySelector(":scope > .charm-cord") !== null,
+        };
+      });
+    const wide = () =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 1,
+      );
+    const isCharm = (got, what, minRim) => {
+      check(got.charm && got.woven, `${what} is not an omamori charm`);
+      check(got.rim >= minRim, `${what} has a ${got.rim}px rim`);
+      check(!got.clipped, `${what} would cut its focus ring off`);
+    };
+
+    await open("/");
+    await visible(page.getByTestId("today-term"), "today's word");
+    const today = await look(page.getByTestId("today-word"));
+    isCharm(today, "today's word", 6);
+    check(today.cord, "today's word does not hang from its cord");
+    // The cord hangs in the gap: it never covers the level picker above.
+    const [cordTop, pickerBottom] = await page.evaluate(() => [
+      document
+        .querySelector("[data-testid=today-word] > .charm-cord")
+        .getBoundingClientRect().top,
+      document
+        .querySelector("[data-testid=level-picker]")
+        .getBoundingClientRect().bottom,
+    ]);
+    check(cordTop >= pickerBottom, "the cord overlaps the level picker");
+    isCharm(
+      await look(page.getByTestId("site-map").locator(".u-page-card")),
+      "a site map card",
+      4,
+    );
+    check(
+      (await look(page.getByTestId("front-search-input"))).radius > 0,
+      "the search field is a plain rectangle",
+    );
+    check(!(await wide()), "the front page scrolls sideways");
+    await shot("front");
+
+    await open("/explore");
+    await visible(page.getByTestId("explore-word"), "the word list");
+    isCharm(await look(page.getByTestId("explore-word")), "a result tile", 2);
+    check(
+      (await look(page.getByTestId("explore-sort"))).radius > 0,
+      "the sort menu is a plain rectangle",
+    );
+
+    await open("/kana");
+    isCharm(
+      await look(page.getByTestId("kana-chart").locator("a")),
+      "a kana chart cell",
+      2,
+    );
+    check(!(await wide()), "the kana page scrolls sideways");
+
+    await open("/patterns");
+    isCharm(
+      await look(page.getByTestId("pattern-totals").locator(":scope > div")),
+      "a pattern count",
+      2,
+    );
+
+    await open("/learn");
+    await visible(page.getByTestId("learn-card"), "the flashcard");
+    const card = await look(page.getByTestId("learn-card"));
+    isCharm(card, "the flashcard", 6);
+    check(card.cord, "the flashcard does not hang from its cord");
+    await shot("flashcard");
+  },
+
   "kana: a charm holding the stroke order stays still": async ({
     page,
     open,

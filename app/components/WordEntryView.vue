@@ -29,7 +29,7 @@
       <dl
         data-testid="word-badges"
         aria-label="At a glance"
-        class="season-box border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 px-4 py-3 sm:p-5 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1 sm:gap-y-3 text-sm"
+        class="charm px-4 py-3 sm:p-5 grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1 sm:gap-y-3 text-sm"
       >
         <div v-for="row in glance" :key="row.label" class="min-w-0">
           <dt
@@ -207,7 +207,7 @@
             <NuxtLink
               :to="partPath(m.text)"
               :aria-label="`${m.text}: every word taken apart with it`"
-              class="season-box season-card min-w-[7rem] px-4 py-3 text-center space-y-1"
+              class="charm charm--tile min-w-[7rem] px-4 py-3 text-center space-y-1"
             >
               <p
                 lang="ja"

@@ -31,7 +31,7 @@
           :key="entry.romaji"
           :href="`#kana-${entry.romaji}`"
           :style="{ gridColumnStart: entry.column }"
-          class="season-card flex min-h-11 flex-col items-center justify-center py-1 no-underline"
+          class="charm charm--tile flex min-h-11 flex-col items-center justify-center py-1 no-underline"
         >
           <span
             lang="ja"
