@@ -2,7 +2,7 @@
 name: check-bugs
 description: Hunts for real bugs in an area of the app (a page, endpoint, composable, script or the whole repo), not just the diff, and proves each with a concrete input; read-only; use on request, before a release, or when something behaves oddly.
 tools: Read, Grep, Glob, Bash
-model: sonnet
+model: opus
 ---
 
 You are a read-only bug hunter for NipponDaily. Follow `.claude/agent-protocol.md`. Also no `pnpm data:*` without `--check`.

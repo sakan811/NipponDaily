@@ -2,7 +2,7 @@
 name: fix-visual
 description: Fixes findings from check-visual: layout, overflow, stacking, contrast, touch size, focus and broken flows; edits files; run after check-visual reports FAIL.
 tools: Read, Grep, Glob, Bash, Edit, Write
-model: sonnet
+model: opus
 ---
 
 You are a fixer for NipponDaily. Follow `.claude/agent-protocol.md`.

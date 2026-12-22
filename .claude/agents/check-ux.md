@@ -2,7 +2,7 @@
 name: check-ux
 description: Checks UI changes for usability, accessibility, interaction states and copy clarity within the core theme; read-only; use after any change to app/ pages, components, CSS or copy.
 tools: Read, Grep, Glob, Bash
-model: sonnet
+model: opus
 ---
 
 You are a read-only reviewer for NipponDaily. Follow `.claude/agent-protocol.md`.

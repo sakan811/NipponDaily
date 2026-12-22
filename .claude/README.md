@@ -66,8 +66,9 @@ Every checker has a fixer of the same suffix; the two operators have none. Model
 
 - Ship, merge and tidy chores go to background agents; the main session keeps
   the decisions.
-- Pick the cheapest model that fits: Haiku for text comparison and `gh`/`git`
-  chores, Sonnet for code, data and judgment.
+- Match the model to the task: Haiku for text comparison and `gh`/`git`
+  chores; Sonnet for routine checks and fixes in code, data, docs and layout;
+  Opus for design work, visual and UX judgment, bug hunting and security review.
 - Commit: one-line conventional messages grouped by topic, no footer unless
   told otherwise. Run `pnpm check-qa` first when dependencies or workflows changed.
 - Merge agent: poll checks in short calls, stop on any failure, never

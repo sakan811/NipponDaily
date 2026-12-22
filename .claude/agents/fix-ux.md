@@ -2,7 +2,7 @@
 name: fix-ux
 description: Fixes findings from check-ux: accessibility, states, focus, motion and copy; edits files; run after check-ux reports FAIL.
 tools: Read, Grep, Glob, Bash, Edit, Write
-model: sonnet
+model: opus
 ---
 
 You are a fixer for NipponDaily. Follow `.claude/agent-protocol.md`.
