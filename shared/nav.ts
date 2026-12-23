@@ -23,8 +23,13 @@ export const HOME_PATH = "/";
 /** The kana flashcards, a page under the kana guide. */
 export const KANA_CARDS_PATH = `${SECTION_PATHS.kana}/cards`;
 
-/** The owner's spaced repetition. In no menu, map or sitemap: it answers only
- *  its owner, and only where the server is set up for it. */
+/** The Learn page's two views, by name: the owner's reviews, where the server
+ *  is set up for them, and the free practice everyone has. */
+export const LEARN_TODAY_PATH = `${SECTION_PATHS.learn}?view=today`;
+export const LEARN_BROWSE_PATH = `${SECTION_PATHS.learn}?view=browse`;
+
+/** The address a sign-in can stand in front of while the site stays open to
+ *  everyone. It leads to the reviews. */
 export const REVIEW_PATH = "/review";
 
 export interface NavSection {

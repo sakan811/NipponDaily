@@ -111,19 +111,22 @@
 
     <h2 id="reviews">Reviews, for the site's owner</h2>
     <p>
-      The person who runs the site can also learn by spaced repetition at
-      <code>{{ REVIEW_PATH }}</code
-      >: a word they know comes back after a growing number of days, and a word
-      they forgot comes back the same day. The page is private. It is in no
-      menu, answers only its owner, and is off unless the server is set up for
-      it (<NuxtLink to="/docs/development#reviews"
+      The person who runs the site can also learn by spaced repetition: a word
+      they know comes back after a growing number of days, and a word they
+      forgot comes back the same day. The Learn page then has two views, “Today”
+      (the reviews, which it opens with) and “Browse” (the flashcards above). A
+      level, a set or an Explore search in the address always opens “Browse”.
+      The reviews answer only the owner, and are off, with no choice of view,
+      unless the server is set up for them (<NuxtLink
+        to="/docs/development#reviews"
         >Setting up the reviews</NuxtLink
       >). For everyone else nothing is kept, as above.
     </p>
     <ul>
       <li>
         Turn the card, then say how well you knew it: {{ gradesText }}. The keys
-        1 to {{ REVIEW_GRADES.length }} do the same.
+        1 to {{ REVIEW_GRADES.length }} do the same. “Show a sentence” works as
+        on the other cards.
       </li>
       <li>
         “{{ REVIEW_GRADES[0].label }}” asks the word once more today and starts
@@ -218,7 +221,7 @@ import {
   REVIEW_MAX_INTERVAL_DAYS,
   REVIEW_NEW_PER_DAY,
 } from "~~/shared/limits";
-import { REVIEW_PATH, SECTION_PATHS } from "~~/shared/nav";
+import { SECTION_PATHS } from "~~/shared/nav";
 import { REVIEW_GRADES } from "~~/shared/review";
 import {
   KANJI_TERMS,

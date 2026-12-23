@@ -63,7 +63,7 @@
         <ErrorStateHeading
           index="03"
           title="Loading skeletons"
-          component="pages/index.vue · pages/words/[date].vue · pages/parts/index.vue · pages/parts/[text].vue · pages/kanji/index.vue · pages/kanji/[char].vue · pages/explore.vue · pages/patterns.vue · pages/learn.vue"
+          component="pages/index.vue · pages/words/[date].vue · pages/parts/index.vue · pages/parts/[text].vue · pages/kanji/index.vue · pages/kanji/[char].vue · pages/explore.vue · pages/patterns.vue · components/LearnBrowse.vue"
           trigger="Shown while the page's data is still being fetched in the browser: when a reader moves to another day, part or kanji, picks a level on the front page, or retries after a failure. It replaces what was on screen, so a word never sits under the wrong day or level. Explore is the exception: after a filter change its last list stays, dimmed and marked busy, with “Finding the words…” in place of the count, so the filters do not jump while the reader types; “Show more” keeps the list as it is and spins and disables its button. A first visit is rendered on the server with its data already in the HTML, so it normally shows no skeleton. The page never renders an empty frame. Each skeleton carries a visually hidden “Loading…” status, so a screen reader hears that something is on its way."
         />
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -172,7 +172,7 @@
         <ErrorStateHeading
           index="07"
           title="Learn with no cards"
-          component="pages/learn.vue"
+          component="components/LearnBrowse.vue"
           trigger="The level picked on the Learn page (or the Explore filters a link brought) has no word that has opened yet. The page says so and offers every word instead; it never fills the deck with an upcoming word. When Reading faces up and every word in the deck is spelled in kana alone, it says so instead and suggests another side or level. A <code>?set=</code> past the last set of a deck that has words says there is no such set and links back to the first."
         />
         <div

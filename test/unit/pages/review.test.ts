@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { reactive } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
-import { useRoute } from "#app";
-import ReviewPage from "~/app/pages/review.vue";
+import { useRequestEvent, useRoute } from "#app";
+import LearnPage from "~/app/pages/learn.vue";
 import { REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
 
 const word = (n: number) => ({
@@ -19,10 +19,10 @@ let posted: { id: string; date: string; grade: string }[];
 let onPost: () => void;
 const mounted: { unmount: () => void }[] = [];
 
-const open = async (query: Record<string, string> = {}) => {
-  const route = reactive({ path: "/review", query });
+const open = async (query: Record<string, string> = { view: "today" }) => {
+  const route = reactive({ path: "/learn", query });
   vi.mocked(useRoute).mockReturnValue(route as any);
-  const wrapper = mount(ReviewPage, { attachTo: document.body });
+  const wrapper = mount(LearnPage, { attachTo: document.body });
   mounted.push(wrapper);
   await flushPromises();
   const find = (id: string) => wrapper.find(`[data-testid="${id}"]`);
@@ -33,20 +33,33 @@ const open = async (query: Record<string, string> = {}) => {
   return { wrapper, find, press, route };
 };
 
-describe("Review page (/review)", () => {
+/** Whether the server says the reviews are set up. */
+const setUp = (on: boolean) =>
+  vi
+    .mocked(useRequestEvent)
+    .mockReturnValue({ context: { reviewsOn: on } } as any);
+
+describe("The Learn page's reviews (/learn?view=today)", () => {
   beforeEach(() => {
+    (global as any).clearStates();
+    setUp(true);
     payload = { due: [word(1)], fresh: [word(2)], dueCount: 1 };
     posted = [];
     onPost = () => {};
     (global as any).$fetch.mockReset();
-    (global as any).$fetch.mockImplementation(async (_: string, opts: any) => {
-      if (opts?.method !== "POST") return { data: payload };
-      posted.push(opts.body);
-      onPost();
-      return {
-        data: { date: opts.body.date, again: opts.body.grade === "again" },
-      };
-    });
+    (global as any).$fetch.mockImplementation(
+      async (url: string, opts: any) => {
+        if (url === "/api/daily-word") return { data: { entry: {} } };
+        if (url !== "/api/review")
+          return { data: { count: 1, words: [word(9)] } };
+        if (opts?.method !== "POST") return { data: payload };
+        posted.push(opts.body);
+        onPost();
+        return {
+          data: { date: opts.body.date, again: opts.body.grade === "again" },
+        };
+      },
+    );
   });
   afterEach(() => mounted.splice(0).forEach((w) => w.unmount()));
 
@@ -134,24 +147,82 @@ describe("Review page (/review)", () => {
     expect(busy.find("review-more").exists()).toBe(true);
   });
 
-  it("tells a stranger it is private, and the owner how to come back", async () => {
-    const failing = (error: object) =>
-      (global as any).$fetch.mockRejectedValue(
-        Object.assign(new Error(), error),
-      );
-    failing({ statusCode: 403 });
-    expect((await open()).find("review-trouble").text()).toContain("private");
+  /** The reviews fail; the free cards still answer. */
+  const failing = (error: object) =>
+    (global as any).$fetch.mockImplementation(async (url: string) => {
+      if (url === "/api/review") throw Object.assign(new Error(), error);
+      return { data: { count: 1, words: [word(9)] } };
+    });
+
+  it("tells the owner what went wrong, and how to come back", async () => {
+    const told = async () => (await open()).find("review-trouble").text();
     failing({});
-    expect((await open()).find("review-trouble").text()).toContain("sign in");
+    expect(await told()).toContain("sign in");
     failing({ statusCode: 502 });
-    const failed = (await open()).find("review-trouble").text();
-    expect(failed).toContain("paused");
+    expect(await told()).toContain("paused");
     failing({
       statusCode: 502,
       data: { data: { reason: REVIEW_KEY_REFUSED } },
     });
-    const refused = (await open()).find("review-trouble").text();
+    const refused = await told();
     expect(refused).toContain("secret key");
     expect(refused).not.toContain("paused");
+  });
+
+  it("gives a stranger the free cards, with no sign of the reviews", async () => {
+    failing({ statusCode: 403 });
+    for (const query of [{}, { view: "today" }]) {
+      const { find } = await open(query);
+      expect(find("learn-prompt").text()).toBe("語9");
+      expect(find("review-trouble").exists()).toBe(false);
+      expect(find("learn-views").exists()).toBe(false);
+    }
+  });
+
+  it("gives the free cards at the plain address when the reviews cannot be reached", async () => {
+    failing({});
+    const { find } = await open({});
+    expect(find("learn-prompt").text()).toBe("語9");
+    expect(find("learn-view-browse").attributes("aria-current")).toBe("page");
+    expect(find("learn-view-today").exists()).toBe(true);
+  });
+
+  it("opens at the plain address only where they are set up", async () => {
+    expect((await open({})).find("learn-prompt").text()).toBe("語1");
+    (global as any).clearStates();
+    setUp(false);
+    const { find } = await open({});
+    expect(find("learn-prompt").text()).toBe("語9");
+    expect(find("learn-views").exists()).toBe(false);
+    expect((global as any).$fetch).not.toHaveBeenLastCalledWith(
+      "/api/review",
+      expect.anything(),
+    );
+  });
+
+  it("deals a deck in the address, and keeps every way back to it", async () => {
+    const { find, wrapper } = await open({ level: "N5" });
+    expect(find("learn-prompt").text()).toBe("語9");
+    expect(find("learn-view-today").attributes("href")).toBe(
+      "/learn?view=today&level=N5",
+    );
+    // The plain address is the reviews', so no link to a deck may be it.
+    const links = wrapper.findAll("main a, section a, nav a");
+    const decks = links.filter((a) =>
+      ["All", "Browse"].includes(a.text().trim()),
+    );
+    expect(decks.length).toBeGreaterThan(1);
+    for (const a of decks) expect(a.attributes("href")).not.toBe("/learn");
+  });
+
+  it("offers a sentence on a turned card, asked for word by word", async () => {
+    const { find, press } = await open();
+    await press("learn-reveal");
+    expect(find("learn-sentence-show").exists()).toBe(true);
+    await press("learn-sentence-show");
+    expect(find("learn-sentence").exists()).toBe(true);
+    await press("review-good");
+    await press("learn-reveal");
+    expect(find("learn-sentence").exists()).toBe(false);
   });
 });

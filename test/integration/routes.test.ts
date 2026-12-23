@@ -122,7 +122,11 @@ describe("what must not be served", () => {
       expect(res.headers.get("cache-control")).toBe("no-store");
       expect(res.headers.get("cdn-cache-control")).toBeNull();
     }
-    expect(await html("/review")).toMatch(/noindex/);
+    const old = await fetch("/review", { redirect: "manual" });
+    expect(old.status).toBe(302);
+    expect(old.headers.get("location")).toBe("/learn?view=today");
+    // Not set up: the plain page is the free cards, with no choice of view.
+    expect(await html("/learn")).not.toContain("learn-views");
   });
 
   it("an unknown page is a real 404 and noindex", async () => {

@@ -238,7 +238,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Nothing Stored About You",
     description:
-      "No accounts, no tracking. The site fetches words and counts (the season is worked out in your browser), and sends nothing about you back. Only your colour mode, season choice and music volume are remembered, in your own browser. The one private page, `/review`, keeps the site owner's own reviews and answers nobody else.",
+      "No accounts, no tracking. The site fetches words and counts (the season is worked out in your browser), and sends nothing about you back. Only your colour mode, season choice and music volume are remembered, in your own browser. The one private part, the reviews on `/learn`, keeps the site owner's own answers and opens for nobody else.",
     group: PRIVACY,
   },
   {

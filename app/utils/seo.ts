@@ -1,7 +1,7 @@
-import type { ExploreFilters, WordEntry } from "~~/types/index";
+import type { ExploreFilters, JlptLevel, WordEntry } from "~~/types/index";
 import { queryFromFilters } from "~~/shared/explore-query";
 import { ROUTES } from "~~/shared/routes";
-import { SECTION_PATHS } from "~~/shared/nav";
+import { LEARN_TODAY_PATH, SECTION_PATHS } from "~~/shared/nav";
 
 /** Cuts `text` to at most `max` characters at a word boundary, with an ellipsis. */
 export function truncate(text: string, max = 160): string {
@@ -62,3 +62,7 @@ export function learnPath(filters: ExploreFilters, set = 1): string {
   }).toString();
   return query ? `${SECTION_PATHS.learn}?${query}` : SECTION_PATHS.learn;
 }
+
+/** The Learn page's reviews, with the level their new words come from. */
+export const learnTodayPath = (level?: JlptLevel): string =>
+  level ? `${LEARN_TODAY_PATH}&level=${level}` : LEARN_TODAY_PATH;
