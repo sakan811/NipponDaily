@@ -10,6 +10,7 @@
       <!-- Kept focusable once answered, so the keyboard keeps its place. -->
       <button
         v-for="(choice, i) in choices"
+        ref="choiceButtons"
         :key="choice.text"
         type="button"
         :data-testid="choice.right ? 'quiz-right' : 'quiz-wrong'"
@@ -138,6 +139,7 @@ const look = (choice: Choice): string => {
     : "border-stone-300 dark:border-stone-700 text-stone-600 dark:text-stone-400";
 };
 
+const choiceButtons = ref<HTMLButtonElement[]>([]);
 /** The number keys pick a choice, except while typing in a box. */
 const onKey = (event: KeyboardEvent) => {
   if (
@@ -153,6 +155,9 @@ const onKey = (event: KeyboardEvent) => {
   const choice = props.choices?.[Number(event.key) - 1];
   if (!choice) return;
   event.preventDefault();
+  // As a click does: from there Enter moves on, and does not press the turn
+  // button the last card left focus on.
+  choiceButtons.value[Number(event.key) - 1]?.focus({ preventScroll: true });
   pick(choice);
 };
 onMounted(() => document.addEventListener("keydown", onKey));

@@ -8,15 +8,17 @@
         :link-to="levelLink"
       />
 
-      <ModePicker
-        name="mode"
-        label="Face up"
-        group="Which side faces up"
-        :modes="LEARN_MODES"
-        :mode="mode"
-        @pick="setMode"
-      />
-      <StylePicker />
+      <CardOptions :modes="LEARN_MODES" :mode="mode">
+        <ModePicker
+          name="mode"
+          label="Face up"
+          group="Which side faces up"
+          :modes="LEARN_MODES"
+          :mode="mode"
+          @pick="setMode"
+        />
+        <StylePicker />
+      </CardOptions>
     </div>
 
     <p
@@ -210,13 +212,14 @@
       </div>
     </FlashDeck>
 
-    <FlashHelp :keys="!!card" />
+    <FlashHelp :keys="!!card" :choices="asks === 'choose'" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
 import { navigateTo, useRoute } from "#app";
+import CardOptions from "./CardOptions.vue";
 import FlashAnswer from "./FlashAnswer.vue";
 import FlashDeck from "./FlashDeck.vue";
 import FlashHelp from "./FlashHelp.vue";

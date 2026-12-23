@@ -4,6 +4,8 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { useRequestEvent, useRoute } from "#app";
 import LearnPage from "~/app/pages/learn.vue";
 import { REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
+import { LEARN_BROWSE_PATH, PROGRESS_PATH, REVIEW_PATH } from "~~/shared/nav";
+import { REVIEW_BINARY_GRADES } from "~~/shared/review";
 
 const word = (n: number) => ({
   date: `2010-01-0${n}`,
@@ -92,7 +94,13 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     expect(document.activeElement).toBe(find("learn-reveal").element);
     await press("learn-reveal");
     await press("review-good");
+    expect(find("review-done").text()).toContain("You answered 2 cards.");
     expect(find("review-done").text()).toContain("all for today");
+    expect(find("review-done-progress").attributes("href")).toBe(PROGRESS_PATH);
+    expect(find("review-done-practise").attributes("href")).toBe(
+      LEARN_BROWSE_PATH,
+    );
+    expect(find("learn-progress-link").exists()).toBe(false);
     expect(document.activeElement).toBe(find("review-done").element);
   });
 
@@ -154,7 +162,22 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     expect(quiet.find("review-done").text()).toContain("due tomorrow");
     payload = { due: [], fresh: [], dueCount: 5, others: [] };
     const busy = await open();
-    expect(busy.find("review-more").exists()).toBe(true);
+    expect(busy.find("review-more").text()).toBe("Review the rest");
+  });
+
+  it("does not repeat a next day read before the answers", async () => {
+    payload = {
+      due: [word(1)],
+      fresh: [],
+      dueCount: 1,
+      nextInDays: 9,
+      others: [],
+    };
+    const { find, press } = await open();
+    await press("learn-reveal");
+    await press("review-good");
+    expect(find("review-done").text()).toContain("You answered 1 card.");
+    expect(find("review-done").text()).not.toContain("due in");
   });
 
   /** The reviews fail; the free cards still answer. */
@@ -168,6 +191,8 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     const told = async () => (await open()).find("review-trouble").text();
     failing({});
     expect(await told()).toContain("sign in");
+    const away = await open();
+    expect(away.find("review-sign-in").attributes("href")).toBe(REVIEW_PATH);
     failing({ statusCode: 502 });
     expect(await told()).toContain("paused");
     failing({
@@ -177,6 +202,46 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     const refused = await told();
     expect(refused).toContain("secret key");
     expect(refused).not.toContain("paused");
+  });
+
+  it("tries again in place when the reviews could not be reached", async () => {
+    const answers = (global as any).$fetch.getMockImplementation();
+    failing({});
+    const { find, press } = await open();
+    (global as any).$fetch.mockImplementation(answers);
+    await press("review-retry");
+    expect(find("learn-prompt").text()).toBe("語1");
+  });
+
+  it("offers the sign-in beside an unsaved answer only when it could help", async () => {
+    for (const [error, offered] of [
+      [{}, true],
+      [{ statusCode: 403 }, true],
+      [{ statusCode: 502 }, false],
+    ] as const) {
+      onPost = () => {
+        throw Object.assign(new Error(), error);
+      };
+      const { find, press } = await open();
+      await press("quiz-right");
+      // Told once, in the bar of buttons that stays on screen.
+      const alerts = find("learn-steps").findAll("[role=alert]");
+      expect(alerts).toHaveLength(1);
+      expect(alerts[0]!.attributes("data-testid")).toBe("review-not-saved");
+      expect(find("review-sign-in").exists()).toBe(offered);
+    }
+  });
+
+  it("says what the level row picks, and the keys as they are", async () => {
+    const { find, wrapper } = await open();
+    expect(find("learn-levels-label").text()).toBe("New words from");
+    expect(find("learn-levels-label").classes()).not.toContain(
+      "max-sm:sr-only",
+    );
+    expect(wrapper.text()).toContain("Number keys: pick a choice");
+    for (const { label } of REVIEW_BINARY_GRADES)
+      expect(wrapper.text()).toContain(label);
+    expect(wrapper.text()).not.toContain("1 or 2");
   });
 
   it("gives a stranger the free cards, with no sign of the reviews", async () => {
@@ -277,6 +342,50 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     expect(find("learn-answer").exists()).toBe(true);
     expect(posted).toHaveLength(1);
     await key("Enter");
+    expect(find("learn-prompt").text()).toBe("語2");
+  });
+
+  /** A key pressed where focus is; whether the page left it to the browser. */
+  const pressKey = async (key: string) => {
+    const event = new KeyboardEvent("keydown", {
+      key,
+      bubbles: true,
+      cancelable: true,
+    });
+    (document.activeElement ?? document.body).dispatchEvent(event);
+    await flushPromises();
+    return !event.defaultPrevented;
+  };
+
+  it("leaves Enter and Space to a focused link or button once answered", async () => {
+    const { find, press } = await open();
+    await press("quiz-right");
+    for (const id of [
+      "learn-sentence-show",
+      "learn-word-link",
+      "learn-reveal",
+      "learn-view-browse",
+      "review-next",
+    ])
+      for (const key of ["Enter", " "]) {
+        (find(id).element as HTMLElement).focus();
+        expect(await pressKey(key), `${id} ${key}`).toBe(true);
+        expect(find("learn-prompt").text()).toBe("語1");
+      }
+    // The browser's own click on Next moves on, by one card.
+    await press("review-next");
+    expect(find("learn-prompt").text()).toBe("語2");
+    expect(find("learn-position").text()).toBe("Card 2 of 2");
+  });
+
+  it("moves on by keys alone: a number picks and takes focus, Enter goes on", async () => {
+    const { find } = await open();
+    (find("learn-reveal").element as HTMLElement).focus();
+    await pressKey("1");
+    expect(
+      document.activeElement?.closest('[data-testid="quiz-choices"]'),
+    ).not.toBeNull();
+    expect(await pressKey("Enter")).toBe(false);
     expect(find("learn-prompt").text()).toBe("語2");
   });
 

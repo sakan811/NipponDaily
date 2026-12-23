@@ -2,15 +2,22 @@
   <nav
     data-testid="learn-levels"
     :aria-label="label"
-    class="sm:flex sm:items-center sm:gap-3"
+    :class="!heading && 'sm:flex sm:items-center sm:gap-3'"
   >
     <span
-      class="kicker sm:w-20 sm:shrink-0 max-sm:sr-only text-stone-600 dark:text-stone-400"
-      >Level</span
+      data-testid="learn-levels-label"
+      class="kicker text-stone-600 dark:text-stone-400"
+      :class="heading ? 'mb-1' : 'sm:w-20 sm:shrink-0 max-sm:sr-only'"
+      >{{ heading ?? "Level" }}</span
     >
     <!-- Six equal cells on a phone keep every chip at touch size inside
-         the narrowest screen; wider screens let them sit at their own width. -->
-    <div class="grid grid-cols-6 gap-1 sm:flex sm:flex-1 sm:gap-2">
+         the narrowest screen; wider screens let them sit at their own width.
+         Under a heading, which is wider than the label column, they start
+         where that column ends, in line with the rows below. -->
+    <div
+      class="grid grid-cols-6 gap-1 sm:flex sm:flex-1 sm:gap-2"
+      :class="heading && 'sm:pl-23'"
+    >
       <NuxtLink
         v-for="choice in choices"
         :key="choice.label"
@@ -37,6 +44,9 @@ import type { JlptLevel } from "~~/types/index";
 /** The JLPT levels as links, for a page whose level is in its address. */
 const props = defineProps<{
   label: string;
+  /** The row's visible label, on its own line and shown on a phone too, where
+   *  "Level" alone would mislead. */
+  heading?: string;
   /** The levels in the address; none is every level. */
   picked?: readonly string[];
   /** The page's address for a level, or for every level. */
