@@ -27,6 +27,9 @@ test("the owner's reviews: turn, answer, ask a forgotten word again, finish", as
   await reveal.click();
   await page.getByTestId("review-good").click();
   await expect(page.getByTestId("review-done")).toBeFocused();
+  await expect(page.getByTestId("review-done")).toContainText(
+    `You answered ${saved.length} cards.`,
+  );
   expect(saved.map((s) => s.grade)).toEqual(["again", "good", "good"]);
 });
 
@@ -54,13 +57,14 @@ test("a missed choice is asked again, and the progress page adds it up", async (
   await page.getByTestId("learn-progress-link").click();
   await expect(page.getByTestId("progress")).toBeVisible();
   await expect(page.getByTestId("progress-overview")).toBeVisible();
-  await expect(page.getByTestId("progress-kanji")).toBeVisible();
-  await expect(page.getByTestId("progress-kana")).toBeVisible();
+  await expect(page.getByTestId("progress-next")).toBeVisible();
   await expect(page.getByTestId("progress-hard")).toBeVisible();
   await page.getByTestId("progress-tab-kanji").click();
   await expect(page.getByTestId("progress-kanji")).toBeVisible();
   await expect(page.getByTestId("progress-levels")).toHaveCount(0);
   await page.getByTestId("progress-tab-kana").click();
   await expect(page.getByTestId("progress-kana")).toBeVisible();
+  await expect(page).toHaveURL(/\/progress\?view=kana$/);
   await page.getByTestId("progress-tab-all").click();
+  await expect(page.getByTestId("progress-overview")).toBeVisible();
 });
