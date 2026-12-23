@@ -6,6 +6,7 @@
       <div class="mt-1.5 sm:mt-2 space-y-1.5 sm:space-y-2 text-sm">
         <LevelPicker
           label="New words by JLPT level"
+          heading="New words from"
           :picked="level ? [level] : []"
           :link-to="learnTodayPath"
         />
@@ -52,6 +53,23 @@
           <FlashMore :key="word.date" :word="word" />
         </template>
         <template #steps>
+          <!-- In the bar that stays on screen, over the button that tries again. -->
+          <p
+            v-if="saveTrouble"
+            role="alert"
+            data-testid="review-not-saved"
+            class="col-span-full text-center text-sm text-error-600 dark:text-error-400"
+          >
+            Your answer was not saved.
+            {{
+              TROUBLE_TEXT[
+                saveTrouble === "closed" ? "unreachable" : saveTrouble
+              ]
+            }}
+            <SignInAgain
+              v-if="saveTrouble === 'closed' || saveTrouble === 'unreachable'"
+            />
+          </p>
           <UButton
             v-if="right !== null"
             data-testid="review-next"
@@ -83,18 +101,6 @@
           </template>
         </template>
         <template #end>This is the last card for now.</template>
-
-        <p
-          v-if="saveTrouble"
-          role="alert"
-          data-testid="review-not-saved"
-          class="text-center text-sm text-error-600 dark:text-error-400"
-        >
-          Your answer was not saved.
-          {{
-            TROUBLE_TEXT[saveTrouble === "closed" ? "unreachable" : saveTrouble]
-          }}
-        </p>
       </FlashDeck>
 
       <div
@@ -104,6 +110,9 @@
         data-testid="review-done"
         class="charm mt-10 space-y-3 p-5 font-body-serif text-stone-700 dark:text-stone-300"
       >
+        <p v-if="done">
+          You answered {{ done }} {{ done === 1 ? "card" : "cards" }}.
+        </p>
         <p v-if="later > 0">
           {{ later }} more {{ wordNoun(later) }}
           {{ later === 1 ? "is" : "are" }} waiting.
@@ -118,11 +127,25 @@
           size="md"
           @click="load"
         >
-          Go on
+          Review the rest
         </UButton>
+        <p class="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+          <NuxtLink
+            :to="PROGRESS_PATH"
+            data-testid="review-done-progress"
+            class="tap-row underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
+            >See your progress</NuxtLink
+          >
+          <NuxtLink
+            :to="LEARN_BROWSE_PATH"
+            data-testid="review-done-practise"
+            class="tap-row underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
+            >Practise more words, nothing saved</NuxtLink
+          >
+        </p>
       </div>
 
-      <p class="mt-4 text-sm">
+      <p v-if="loading || word" class="mt-4 text-sm">
         <NuxtLink
           :to="PROGRESS_PATH"
           data-testid="learn-progress-link"
@@ -134,8 +157,8 @@
         The level picks the new words, up to {{ REVIEW_NEW_PER_DAY }} a day; a
         word you have begun comes back whatever its level.
         <span class="touch:hidden"
-          >Enter or Space: show the answer, or move on. 1 or 2: pick a choice,
-          or choose Missed / Knew it.</span
+          >Enter or Space: show the answer, or move on. Number keys: pick a
+          choice, or choose {{ gradeNames }}.</span
         >
       </p>
     </template>
@@ -151,6 +174,7 @@ import FlashMore from "./FlashMore.vue";
 import LevelPicker from "./LevelPicker.vue";
 import PageSkeleton from "./PageSkeleton.vue";
 import ReviewTrouble from "./ReviewTrouble.vue";
+import SignInAgain from "./SignInAgain.vue";
 import StylePicker from "./StylePicker.vue";
 import WordQuiz from "./WordQuiz.vue";
 import { useCardStyle } from "../composables/useCardStyle";
@@ -164,7 +188,7 @@ import { learnTodayPath } from "../utils/seo";
 import { wordNoun } from "~~/shared/count";
 import { isJlptLevel } from "~~/shared/jlpt";
 import { REVIEW_NEW_PER_DAY } from "~~/shared/limits";
-import { PROGRESS_PATH } from "~~/shared/nav";
+import { LEARN_BROWSE_PATH, PROGRESS_PATH } from "~~/shared/nav";
 import { REVIEW_BINARY_GRADES, type ReviewGrade } from "~~/shared/review";
 
 /**
@@ -232,6 +256,8 @@ const nextText = computed(() =>
       : `The next word is due in ${nextInDays.value} days`,
 );
 
+const gradeNames = REVIEW_BINARY_GRADES.map((g) => g.label).join(" / ");
+
 const deck = ref<{ focusTurn: () => void } | null>(null);
 const finished = ref<HTMLElement | null>(null);
 const focusAfterMove = async () => {
@@ -268,6 +294,16 @@ const give = async (grade: ReviewGrade) => {
   await focusAfterMove();
 };
 
+/** Whether a control has focus that Enter and Space already work. The quiz is
+ *  not one once answered: focus rests there, and the same keys move on. */
+const onControl = (event: KeyboardEvent) => {
+  const target = event.target as HTMLElement | null;
+  return (
+    !!target?.closest?.("a, button, summary, input, select, textarea") &&
+    !target.closest("[data-testid=quiz-choices], #quiz-typed")
+  );
+};
+
 /** Keys: Enter/Space advances an auto-graded card; 1/2 grade a turned flip card. */
 const onKey = (event: KeyboardEvent) => {
   if (
@@ -280,7 +316,7 @@ const onKey = (event: KeyboardEvent) => {
   )
     return;
   if (right.value !== null) {
-    if (event.key === "Enter" || event.key === " ") {
+    if ((event.key === "Enter" || event.key === " ") && !onControl(event)) {
       event.preventDefault();
       void next();
     }

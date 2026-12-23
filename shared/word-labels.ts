@@ -293,6 +293,9 @@ export const keptSort = (
 /** The kanji index's group for a kanji KANJIDIC2 gives no school grade. */
 export const KANJI_UNGRADED_LABEL = "No school grade in KANJIDIC2";
 
+/** The primary-school grades KANJIDIC2 gives, in teaching order. */
+export const KANJI_PRIMARY_GRADES = [1, 2, 3, 4, 5, 6] as const;
+
 /** The group key of a kanji with no school grade; it sorts after every grade. */
 export const KANJI_UNGRADED_GROUP = 99;
 

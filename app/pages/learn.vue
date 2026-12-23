@@ -29,12 +29,13 @@
       </PageHero>
       <PageHero v-else kicker="Learn" title="Flashcards" compact>
         Say the answer, then check.
-        <NuxtLink
-          v-if="reviewsOn"
-          :to="PROGRESS_PATH"
-          class="underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
-          >See your progress</NuxtLink
-        >.
+        <template v-if="reviewsOn">
+          <NuxtLink
+            :to="PROGRESS_PATH"
+            class="underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
+            >See your progress</NuxtLink
+          >.
+        </template>
       </PageHero>
 
       <!-- “Today” is there only where the reviews are set up. -->

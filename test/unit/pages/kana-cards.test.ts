@@ -35,6 +35,18 @@ describe("Kana cards (/learn?view=kana)", () => {
     expect(find("learn-answer").text()).toContain(first!.mnemonic);
   });
 
+  it("folds the card options behind a button that names the choice", async () => {
+    const { find } = open();
+    const toggle = find("learn-options");
+    expect(toggle.attributes("aria-expanded")).toBe("false");
+    expect(find("learn-options-chosen").text()).toBe("Kana → sound, Choose");
+    await toggle.trigger("click");
+    expect(toggle.attributes("aria-expanded")).toBe("true");
+    await find("learn-mode-sound").trigger("click");
+    await find("learn-style-flip").trigger("click");
+    expect(find("learn-options-chosen").text()).toBe("Sound → kana, Flip");
+  });
+
   it("asks for the kana of a sound, naming the script", async () => {
     const { find } = open({ script: "katakana" });
     await find("learn-mode-sound").trigger("click");

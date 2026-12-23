@@ -271,6 +271,21 @@ describe("Learn Page (/learn)", () => {
     setItem.mockRestore();
   });
 
+  it("names the number keys only while the cards offer choices", async () => {
+    const { find } = await open();
+    expect(find("learn-help").text()).toContain("Number keys: pick a choice.");
+    await find("learn-style-flip").trigger("click");
+    expect(find("learn-help").text()).not.toContain("Number keys");
+  });
+
+  it("ends the introduction without a stray full stop where there is no progress to see", async () => {
+    const { wrapper } = await open();
+    const intro = wrapper.find("h1").element.parentElement!.textContent!;
+    expect(intro).toContain("Say the answer, then check.");
+    expect(intro).not.toMatch(/\.\s*\.\s*$/);
+    expect(intro).not.toContain("See your progress");
+  });
+
   it("says so when the deck is empty, and offers every word", async () => {
     const { find } = await open({ q: "no-such-word-anywhere" });
 

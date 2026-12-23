@@ -7,12 +7,20 @@
     tab's memory, so leaving the page and coming back returns to it, and a
     reload starts again.
     <span v-if="keys" class="touch:hidden"
-      >Arrow keys: previous and next. Enter or Space: show the answer.</span
+      >Arrow keys: previous and next. Enter or Space: show the answer.<template
+        v-if="choices"
+      >
+        Number keys: pick a choice.</template
+      ></span
     >
   </p>
 </template>
 
 <script setup lang="ts">
 /** The line under a deck of flashcards: what is kept, and the keys. */
-defineProps<{ keys: boolean }>();
+defineProps<{
+  keys: boolean;
+  /** The card offers choices to pick from. */
+  choices?: boolean;
+}>();
 </script>

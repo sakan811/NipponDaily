@@ -7,7 +7,7 @@
         class="sm:flex sm:items-center sm:gap-3"
       >
         <span
-          class="kicker sm:w-20 sm:shrink-0 max-sm:sr-only text-stone-600 dark:text-stone-400"
+          class="kicker sm:w-20 sm:shrink-0 max-sm:mb-1 text-stone-600 dark:text-stone-400"
           >Grade</span
         >
         <div class="flex flex-wrap gap-1.5 sm:gap-2 sm:flex-1">
@@ -16,7 +16,12 @@
             :key="choice.id"
             :to="choice.to"
             :aria-current="choice.current ? 'page' : undefined"
-            :class="[CHIP, choice.current ? CHIP_ON : CHIP_OFF]"
+            :class="[
+              CHIP,
+              'min-w-11 justify-center text-center',
+              choice.current ? CHIP_ON : CHIP_OFF,
+            ]"
+            ><span v-if="choice.numbered" class="sr-only">Grade </span
             >{{ choice.label }}</NuxtLink
           >
         </div>
@@ -92,7 +97,7 @@
           Could not load this kanji's meanings.
           <button
             type="button"
-            class="underline hover:text-primary-600 dark:hover:text-primary-400"
+            class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
             @click="refreshDetail()"
           >
             Try again
@@ -156,20 +161,28 @@
             </dd>
           </div>
         </template>
-        <p
-          v-else-if="detailError"
-          class="text-sm text-stone-600 dark:text-stone-400"
-        >
-          Could not load this kanji's details.
-          <button
-            type="button"
-            class="underline hover:text-primary-600 dark:hover:text-primary-400"
-            @click="refreshDetail()"
-          >
-            Try again
-          </button>
-        </p>
-        <USkeleton v-else class="h-14 w-64 max-w-full" />
+        <div v-else>
+          <dt class="sr-only">Details</dt>
+          <dd>
+            <p
+              v-if="detailError"
+              class="text-sm text-stone-600 dark:text-stone-400"
+            >
+              Could not load this kanji's details.
+              <button
+                type="button"
+                class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
+                @click="refreshDetail()"
+              >
+                Try again
+              </button>
+            </p>
+            <template v-else>
+              <span class="sr-only">Loading…</span>
+              <USkeleton class="h-14 w-64 max-w-full" />
+            </template>
+          </dd>
+        </div>
       </template>
 
       <template v-if="detail && !detailLoading" #more>
@@ -230,6 +243,7 @@ import { wordNoun } from "~~/shared/count";
 import { KANJI_CARDS_PATH } from "~~/shared/nav";
 import { SOURCES } from "~~/shared/sources";
 import {
+  KANJI_PRIMARY_GRADES,
   KANJI_TERMS,
   KANJI_UNGRADED_GROUP,
   kanjiGradeGroup,
@@ -245,21 +259,25 @@ const {
   refresh: refreshIndex,
 } = useKanjiIndex();
 
-const GRADE_FILTERS = [
-  { id: "all", label: "All", match: () => true },
-  {
-    id: "primary",
-    label: "Grades 1–6",
-    match: (g?: number) => !!g && g >= 1 && g <= 6,
-  },
-  { id: "8", label: "Secondary", match: (g?: number) => g === 8 },
-  { id: "9", label: "Names", match: (g?: number) => g === 9 || g === 10 },
-  {
-    id: "other",
-    label: "Ungraded",
-    match: (g?: number) => kanjiGradeGroup(g) === KANJI_UNGRADED_GROUP,
-  },
-] as const;
+/** A deck for each group of the kanji index; `numbered` is a primary grade,
+ *  whose chip is the number alone. */
+const GRADE_FILTERS: readonly {
+  id: string;
+  label: string;
+  group?: number;
+  numbered?: boolean;
+}[] = [
+  { id: "all", label: "All" },
+  ...KANJI_PRIMARY_GRADES.map((grade) => ({
+    id: String(grade),
+    label: String(grade),
+    group: grade,
+    numbered: true,
+  })),
+  { id: "8", label: "Secondary", group: 8 },
+  { id: "9", label: "Names", group: 9 },
+  { id: "other", label: "Ungraded", group: KANJI_UNGRADED_GROUP },
+];
 
 const gradeId = computed(() => {
   const raw = route?.query?.grade;
@@ -271,6 +289,7 @@ const gradeChoices = computed(() =>
   GRADE_FILTERS.map((g) => ({
     id: g.id,
     label: g.label,
+    numbered: g.numbered,
     to: g.id === "all" ? KANJI_CARDS_PATH : `${KANJI_CARDS_PATH}&grade=${g.id}`,
     current: gradeId.value === g.id,
   })),
@@ -278,8 +297,8 @@ const gradeChoices = computed(() =>
 
 const filtered = computed(() => {
   const list = index.value?.kanji ?? [];
-  const active = GRADE_FILTERS.find((g) => g.id === gradeId.value);
-  return active ? list.filter((k) => active.match(k.grade)) : list;
+  const group = GRADE_FILTERS.find((g) => g.id === gradeId.value)?.group;
+  return group ? list.filter((k) => kanjiGradeGroup(k.grade) === group) : list;
 });
 
 const {
@@ -311,9 +330,10 @@ const {
 const promptLabel = computed(() =>
   mode.value === "kanji" ? "What does this kanji mean?" : "Which kanji is it?",
 );
-const promptText = computed(() =>
-  mode.value === "kanji"
-    ? (summary.value?.char ?? "")
-    : (detail.value?.meanings.join(", ") ?? ""),
-);
+const promptText = computed(() => {
+  if (mode.value === "kanji") return summary.value?.char ?? "";
+  // Until the new kanji's detail is in, `detail` is still the last one's.
+  if (detailLoading.value || detailError.value) return "";
+  return detail.value?.meanings.join(", ") ?? "";
+});
 </script>

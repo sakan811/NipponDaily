@@ -25,15 +25,17 @@
           >
         </div>
       </nav>
-      <ModePicker
-        name="mode"
-        label="Face up"
-        group="Which side faces up"
-        :modes="KANA_MODES"
-        :mode="mode"
-        @pick="setMode"
-      />
-      <StylePicker />
+      <CardOptions :modes="KANA_MODES" :mode="mode">
+        <ModePicker
+          name="mode"
+          label="Face up"
+          group="Which side faces up"
+          :modes="KANA_MODES"
+          :mode="mode"
+          @pick="setMode"
+        />
+        <StylePicker />
+      </CardOptions>
     </div>
 
     <FlashDeck
@@ -98,13 +100,14 @@
       </template>
     </FlashDeck>
 
-    <FlashHelp keys />
+    <FlashHelp keys :choices="asks === 'choose'" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from "vue";
 import { useRoute } from "#app";
+import CardOptions from "./CardOptions.vue";
 import FlashDeck from "./FlashDeck.vue";
 import FlashHelp from "./FlashHelp.vue";
 import FlashQuiz from "./FlashQuiz.vue";
