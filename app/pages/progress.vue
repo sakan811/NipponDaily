@@ -154,8 +154,7 @@
               aria-hidden="true"
               class="mt-1 flex justify-between text-xs text-stone-600 dark:text-stone-400"
             >
-              <span>{{ days[0]!.label }}</span
-              ><span>Today</span>
+              <span>{{ days[0]!.label }}</span><span>Today</span>
             </div>
             <details class="mt-2 text-sm">
               <summary class="tap-row cursor-pointer underline">

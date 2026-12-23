@@ -81,8 +81,7 @@
                 <span>
                   · here “<JaText :text="use.meaning" />”
                   <template v-if="use.base && use.base !== use.reading">
-                    (from <span lang="ja">{{ use.base }}</span
-                    >)</template
+                    (from <span lang="ja">{{ use.base }}</span>)</template
                   >
                   <template v-if="use.irregular">
                     — not one of its usual readings</template

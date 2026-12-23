@@ -228,8 +228,7 @@
                 <span
                   v-if="m.base && m.base !== m.reading"
                   class="text-stone-600 dark:text-stone-400"
-                  >(from <span lang="ja">{{ m.base }}</span
-                  >)</span
+                  >(from <span lang="ja">{{ m.base }}</span>)</span
                 >
               </p>
               <p class="text-sm text-stone-600 dark:text-stone-400">
@@ -343,9 +342,10 @@
           target="_blank"
           rel="noopener noreferrer"
           class="underline hover:text-primary-600 dark:hover:text-primary-400"
-          >{{ SOURCES.wiktionary.licence.name }}</a
-        >. Reading, meaning and part of speech from JMdict, and kanji readings
-        from KANJIDIC2 ({{ SOURCES.edrdg.holderShort }}).
+          >{{ SOURCES.wiktionary.licence.name }}</a>. Reading, meaning and part
+        of speech from JMdict, and kanji readings from KANJIDIC2 ({{
+          SOURCES.edrdg.holderShort
+        }}).
       </p>
       <details
         v-if="entry.otherReadings?.length"
@@ -360,9 +360,8 @@
         </summary>
         <p class="mt-2 text-xs text-stone-600 dark:text-stone-400">
           These describe other words written the same way, not
-          <span lang="ja">{{ entry.kana }}</span
-          >. They are quoted for context: the parts, layer and processes of this
-          word are not taken from them.
+          <span lang="ja">{{ entry.kana }}</span>. They are quoted for context:
+          the parts, layer and processes of this word are not taken from them.
         </p>
         <section
           v-for="(other, n) in entry.otherReadings"
@@ -396,8 +395,7 @@
         {{ missing.size === 1 ? "this section" : "these sections" }}:
         <strong class="font-semibold">{{
           [...missing].map((id) => SECTIONS[id].label).join(", ")
-        }}</strong
-        >.
+        }}</strong>.
       </p>
       <details>
         <summary

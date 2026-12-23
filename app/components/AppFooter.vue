@@ -22,10 +22,9 @@
           target="_blank"
           rel="noopener noreferrer"
           class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
-          >{{ SOURCES.wiktionary.via.name }}</a
-        >; meanings &amp; kanji from {{ SOURCES.edrdg.short }} ({{
-          SOURCES.edrdg.holderShort
-        }}, {{ SOURCES.edrdg.licence.name }}) —
+          >{{ SOURCES.wiktionary.via.name }}</a>; meanings &amp; kanji from
+        {{ SOURCES.edrdg.short }} ({{ SOURCES.edrdg.holderShort }},
+        {{ SOURCES.edrdg.licence.name }}) —
         <NuxtLink
           to="/docs/data-integrity"
           class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
