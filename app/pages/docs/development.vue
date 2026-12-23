@@ -62,7 +62,8 @@ pnpm dev          # http://localhost:3000</code></pre>
       </li>
       <li>
         Set the <code>NUXT_REVIEW_</code> variables above on the host and deploy
-        again.
+        again. The key is the one that starts with <code>sb_secret_</code>; with
+        the publishable one, the page says the database refused the key.
       </li>
       <li>
         Open <code>/review</code> on the domain. On the host's own address it

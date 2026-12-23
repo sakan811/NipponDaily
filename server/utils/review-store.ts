@@ -1,5 +1,6 @@
 import { badGateway } from "./api-response";
 import type { ReviewConfig } from "./review-access";
+import { REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
 import type { ReviewCard, ReviewGrade } from "~~/shared/review";
 
 /** How long the database may take to answer. */
@@ -15,12 +16,14 @@ export interface ReviewState {
 }
 
 /** One request to the database's REST API with the server's secret key. A
- *  failure is logged by its status alone and answered as a `502`. */
+ *  failure is logged by its status alone and answered as a `502`, which says
+ *  when it was the key that was refused. */
 async function ask<T>(
   config: ReviewConfig,
   path: string,
   body?: Record<string, unknown>,
 ): Promise<T> {
+  let refused = false;
   try {
     const response = await fetch(`${config.supabaseUrl}/rest/v1/${path}`, {
       method: body ? "POST" : "GET",
@@ -31,11 +34,17 @@ async function ask<T>(
       body: body && JSON.stringify(body),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
+    refused = response.status === 401 || response.status === 403;
     if (!response.ok) throw new Error(`status ${response.status}`);
     return (await response.json()) as T;
   } catch (error) {
     console.error("Review database:", (error as Error).message);
-    throw badGateway("The review database did not answer.");
+    throw refused
+      ? badGateway(
+          "The review database refused the server's key.",
+          REVIEW_KEY_REFUSED,
+        )
+      : badGateway("The review database did not answer.");
   }
 }
 

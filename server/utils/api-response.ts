@@ -8,8 +8,17 @@ export const ok = <T>(data: T): ApiResponse<T> => ({
   timestamp: new Date().toISOString(),
 });
 
-const httpError = (statusCode: number, statusMessage: string, error: string) =>
-  createError({ statusCode, statusMessage, data: { error } });
+const httpError = (
+  statusCode: number,
+  statusMessage: string,
+  error: string,
+  reason?: string,
+) =>
+  createError({
+    statusCode,
+    statusMessage,
+    data: reason === undefined ? { error } : { error, reason },
+  });
 
 /** The `404` every endpoint answers with when what was asked for is not there. */
 export const notFound = (message: string) =>
@@ -19,9 +28,10 @@ export const notFound = (message: string) =>
 export const forbidden = (message: string) =>
   httpError(403, "Forbidden", message);
 
-/** The `502` an answer gets when a service behind the server failed. */
-export const badGateway = (message: string) =>
-  httpError(502, "Bad Gateway", message);
+/** The `502` an answer gets when a service behind the server failed, with a
+ *  `reason` when the page tells that failure apart. */
+export const badGateway = (message: string, reason?: string) =>
+  httpError(502, "Bad Gateway", message, reason);
 
 /** The `405` a method the route does not serve gets. */
 export const methodNotAllowed = (message: string) =>

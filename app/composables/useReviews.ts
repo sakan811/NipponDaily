@@ -1,4 +1,5 @@
 import { computed, onMounted, ref, watch } from "vue";
+import { REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
 import type { ReviewGrade } from "~~/shared/review";
 import { ROUTES } from "~~/shared/routes";
 import type {
@@ -9,12 +10,18 @@ import type {
 } from "~~/types/index";
 
 /** Why the reviews are not on screen: closed to this visitor (or not set up),
- *  signed out or offline, or the database behind them failed. */
-export type ReviewTrouble = "closed" | "unreachable" | "failed";
+ *  signed out or offline, or the database behind them failed or refused the
+ *  server's key. */
+export type ReviewTrouble = "closed" | "unreachable" | "failed" | "refused";
 
 function troubleOf(error: unknown): ReviewTrouble {
-  const status = (error as { statusCode?: number } | null)?.statusCode;
+  const failure = error as {
+    statusCode?: number;
+    data?: { data?: { reason?: string } };
+  } | null;
+  const status = failure?.statusCode;
   if (status === 403 || status === 404) return "closed";
+  if (failure?.data?.data?.reason === REVIEW_KEY_REFUSED) return "refused";
   // No status: offline, or the sign-in ran out and the request was sent to the
   // sign-in page, which a script may not follow.
   return status ? "failed" : "unreachable";

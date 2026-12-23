@@ -650,6 +650,16 @@ export const flows = {
       await page.getByTestId("review-good").click();
       await page.getByTestId("review-not-saved").waitFor({ state: "detached" });
       check(stub.saved.length === 1, "the answer was not saved once");
+      stub.refused = true;
+      await open("/review");
+      const note = page.getByTestId("review-trouble");
+      await visible(note, "the refused key's note");
+      check(
+        /secret key/.test((await note.textContent()) ?? ""),
+        "a refused key is not told apart from a database that is away",
+      );
+      await audited(page, phone, "refused key");
+      await shot("refused-key");
     },
 
   "learn: a word's level, turn a card, step, shuffle": async ({

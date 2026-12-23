@@ -105,9 +105,9 @@
           >
             Your answer was not saved.
             {{
-              saveTrouble === "failed"
-                ? TROUBLE_TEXT.failed
-                : TROUBLE_TEXT.unreachable
+              TROUBLE_TEXT[
+                saveTrouble === "closed" ? "unreachable" : saveTrouble
+              ]
             }}
           </p>
         </FlashDeck>
@@ -175,6 +175,8 @@ const TROUBLE_TEXT = {
     "The reviews could not be reached. You may be offline, or need to sign in again.",
   failed:
     "The review database did not answer. It may be paused; try again shortly.",
+  refused:
+    "The review database refused this site's key. Check the secret key in the hosting settings, then deploy again.",
 } as const;
 
 const route = useRoute();

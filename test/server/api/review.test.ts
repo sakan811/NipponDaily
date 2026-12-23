@@ -8,6 +8,7 @@ import {
 } from "jose";
 import { isOwnerToken, reviewConfigOf } from "~/server/utils/review-access";
 import { REVIEW_NEW_PER_DAY } from "~~/shared/limits";
+import { REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
 import { openWords } from "~~/shared/words";
 
 const CONFIG = {
@@ -232,7 +233,20 @@ describe("/api/review", () => {
     });
     const error = await failure(get());
     expect(error.statusCode).toBe(502);
+    expect(error.data.reason).toBeUndefined();
     expect(JSON.stringify([error, log.mock.calls])).not.toContain("secret");
+    log.mockRestore();
+  });
+
+  it("says when it was the server's key that was refused", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    for (const status of [401, 403]) {
+      answers["rpc/review_state"] = new Response("secret detail", { status });
+      const error = await failure(get());
+      expect(error.statusCode).toBe(502);
+      expect(error.data.reason).toBe(REVIEW_KEY_REFUSED);
+      expect(JSON.stringify([error, log.mock.calls])).not.toContain("secret");
+    }
     log.mockRestore();
   });
 });
