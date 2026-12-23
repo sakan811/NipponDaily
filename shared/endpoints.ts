@@ -205,7 +205,7 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     method: "GET",
     path: ROUTES.progress,
     returns:
-      "What the owner's saved answers add up to: `{ words, levels, answers, studiedDays, days, due, hard }`, the words begun by how well they are known and by level, the answers of the last " +
+      "What the owner's saved answers add up to: `{ words, levels, kanji, kana, answers, studiedDays, days, due, hard }`, the words begun by how well they are known and by level, the distinct kanji and kana coverage across reviewed words, the answers of the last " +
       PROGRESS_DAYS +
       " days, the words due in the next " +
       PROGRESS_AHEAD_DAYS +

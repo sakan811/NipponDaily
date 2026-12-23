@@ -173,13 +173,16 @@
     <h3 id="progress">Progress</h3>
     <p>
       The person button in the header (on a phone, “Your progress” in the menu)
-      opens what the answers add up to across words, kanji, and kana: the words
-      begun and well known (away {{ REVIEW_KNOWN_DAYS }} days or longer), each
-      level's share with progress bars, the distinct kanji and kana appearing in
-      the reviewed words, the answers of the last {{ PROGRESS_DAYS }} days, the
-      words due in the next {{ PROGRESS_AHEAD_DAYS }} and those forgotten most
-      often. It counts the reviews alone: the free cards, the kanji and kana
-      among them, keep nothing. Like the reviews, it answers only the owner.
+      opens what the answers add up to across words, kanji, and kana, with
+      section filter tabs (<code>All</code>, <code>Words</code>,
+      <code>Kanji</code>, and <code>Kana</code>) and “At a glance” overview
+      cards on the <code>All</code> tab: the words begun and well known (away
+      {{ REVIEW_KNOWN_DAYS }} days or longer), each level's share with progress
+      bars, the distinct kanji and kana appearing in the reviewed words, the
+      answers of the last {{ PROGRESS_DAYS }} days, the words due in the next
+      {{ PROGRESS_AHEAD_DAYS }} and those forgotten most often. It counts the
+      reviews alone: the free cards, the kanji and kana among them, keep
+      nothing. Like the reviews, it answers only the owner.
     </p>
 
     <h2 id="kana">Learn the kana</h2>
