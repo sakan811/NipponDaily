@@ -4,7 +4,7 @@
       class="relative z-10 container mx-auto page-gutter max-w-3xl pt-3 pb-6 sm:pt-6 flex-1"
     >
       <PageHero v-if="today" kicker="Learn" title="Today's reviews" compact>
-        Say what the word means, check, then say how well you knew it.
+        Say what the word means, then check.
       </PageHero>
       <PageHero
         v-else-if="kanji"

@@ -68,13 +68,17 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
   });
   afterEach(() => mounted.splice(0).forEach((w) => w.unmount()));
 
-  it("offers the answers only once the card is turned", async () => {
+  it("offers Missed and Knew it only once the card is turned", async () => {
     const { find, press } = await open();
     expect(find("learn-prompt").text()).toBe("語1");
+    expect(find("review-again").exists()).toBe(false);
     expect(find("review-good").exists()).toBe(false);
     await press("learn-reveal");
     expect(find("learn-kana").text()).toBe("ご1");
-    expect(find("review-good").exists()).toBe(true);
+    expect(find("review-again").text()).toBe("Missed");
+    expect(find("review-good").text()).toBe("Knew it");
+    expect(find("review-hard").exists()).toBe(false);
+    expect(find("review-easy").exists()).toBe(false);
     expect(find("learn-shuffle").exists()).toBe(false);
   });
 
@@ -87,7 +91,7 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     expect(find("learn-answer").exists()).toBe(false);
     expect(document.activeElement).toBe(find("learn-reveal").element);
     await press("learn-reveal");
-    await press("review-easy");
+    await press("review-good");
     expect(find("review-done").text()).toContain("all for today");
     expect(document.activeElement).toBe(find("review-done").element);
   });
@@ -119,18 +123,18 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     expect(posted[1]!.id).toBe(posted[0]!.id);
   });
 
-  it("answers a turned card by its number key", async () => {
+  it("answers a turned flip card with key 1 or 2", async () => {
     const { press } = await open();
     await press("learn-style-flip");
     const key = async (k: string) => {
       document.dispatchEvent(new KeyboardEvent("keydown", { key: k }));
       await flushPromises();
     };
-    await key("3");
+    await key("2");
     expect(posted).toEqual([]);
     (document.querySelector('[data-testid="learn-reveal"]') as any).click();
     await flushPromises();
-    await key("3");
+    await key("2");
     expect(posted[0]!.grade).toBe("good");
   });
 
@@ -234,7 +238,7 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     expect(find("learn-sentence").exists()).toBe(false);
   });
 
-  it("asks a word as a choice, and suggests asking a missed one again", async () => {
+  it("auto-grades a quiz choice and offers Next without rating buttons", async () => {
     const { find, press, wrapper } = await open();
     expect(wrapper.findAll('[data-testid="quiz-wrong"]')).toHaveLength(3);
     expect(find("quiz-right").text()).toBe("word 1");
@@ -247,17 +251,21 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     expect(marks).toEqual([true, false, false]);
     expect(find("quiz-right").classes("border-primary-500")).toBe(true);
     expect(find("learn-answer").exists()).toBe(true);
-    expect(posted).toHaveLength(0);
-    const again = find("review-again").html();
-    await press("review-good");
-    // The reader has the last word.
-    expect(posted[0]!.grade).toBe("good");
+    expect(posted[0]).toMatchObject({ date: "2010-01-01", grade: "again" });
+    expect(find("review-again").exists()).toBe(false);
+    expect(find("review-good").exists()).toBe(false);
+    expect(find("review-next").text()).toBe("Next");
+    await press("review-next");
+    expect(find("learn-prompt").text()).toBe("語2");
     await press("quiz-right");
     expect(find("quiz-verdict").text()).toBe("Right.");
-    expect(find("review-again").html()).not.toBe(again);
+    expect(posted[1]).toMatchObject({ date: "2010-01-02", grade: "good" });
+    await press("review-next");
+    // The missed word comes back at the end.
+    expect(find("learn-prompt").text()).toBe("語1");
   });
 
-  it("uses a number key for the choice first and for the grade after", async () => {
+  it("advances an auto-graded quiz card with Enter", async () => {
     const { find } = await open();
     const key = async (k: string) => {
       document.dispatchEvent(
@@ -267,8 +275,26 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     };
     await key("1");
     expect(find("learn-answer").exists()).toBe(true);
-    expect(posted).toHaveLength(0);
-    await key("1");
-    expect(posted.map((p) => p.grade)).toEqual(["again"]);
+    expect(posted).toHaveLength(1);
+    await key("Enter");
+    expect(find("learn-prompt").text()).toBe("語2");
+  });
+
+  it("retries a failed auto-save when pressing Next", async () => {
+    onPost = () => {
+      if (posted.length === 1)
+        throw Object.assign(new Error(), { statusCode: 502 });
+    };
+    const { find, press } = await open();
+    await press("quiz-right");
+    expect(find("review-not-saved").exists()).toBe(true);
+    expect(find("review-next").text()).toBe("Try again");
+    expect(find("learn-prompt").text()).toBe("語1");
+    await press("review-next");
+    expect(posted[1]!.id).toBe(posted[0]!.id);
+    expect(find("review-not-saved").exists()).toBe(false);
+    expect(find("learn-prompt").text()).toBe("語1");
+    await press("review-next");
+    expect(find("learn-prompt").text()).toBe("語2");
   });
 });
