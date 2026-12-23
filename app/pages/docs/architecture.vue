@@ -70,8 +70,7 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <tbody>
           <tr v-for="m in sharedModules" :key="m.file">
             <td>
-              <code>{{ m.file }}</code
-              ><template v-if="serverOnly(m.file)"
+              <code>{{ m.file }}</code><template v-if="serverOnly(m.file)"
                 ><br /><em>server and tests only</em></template
               >
             </td>
@@ -86,11 +85,11 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       <p>
         Nothing under <code>app/</code> may import
         <code>{{ SERVER_ONLY_TEXT }}</code>
-        or <code>{{ ENTRIES_DIR }}</code
-        >. They carry every entry, upcoming ones included, and would ship them
-        to the browser. The server fetches through <code>$fetch</code>, which
-        calls the API handler in-process, so the data never enters the client
-        bundle. <code>test/unit/no-future-leak.test.ts</code> enforces it,
+        or <code>{{ ENTRIES_DIR }}</code>. They carry every entry, upcoming ones
+        included, and would ship them to the browser. The server fetches through
+        <code>$fetch</code>, which calls the API handler in-process, so the data
+        never enters the client bundle.
+        <code>test/unit/no-future-leak.test.ts</code> enforces it,
         <code>shared/server-only.ts</code> lists the modules and
         <code>test/server/server-only-modules.test.ts</code> checks the list
         against the imports, and components that need labels import the

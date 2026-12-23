@@ -159,8 +159,9 @@
                   :key="kana"
                   class="text-sm leading-snug wrap-anywhere text-stone-700 dark:text-stone-300"
                 >
-                  <span lang="ja" class="font-serif font-bold">{{ kana }}</span
-                  >{{ " " }}<JaText :text="mnemonic!" />
+                  <span lang="ja" class="font-serif font-bold">{{
+                    kana
+                  }}</span>{{ " " }}<JaText :text="mnemonic!" />
                 </p>
                 <KanaStrokes
                   v-for="kana in [entry.hiragana, entry.katakana]"
