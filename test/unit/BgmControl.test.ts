@@ -50,8 +50,8 @@ describe("BgmControl", () => {
   });
 
   it("has a track for every season", () => {
-    expect(BGM_TRACKS.spring).toBe("/audio/sakura-bgm.mp3");
     for (const season of [
+      "spring",
       "sakura",
       "summer",
       "autumn",
