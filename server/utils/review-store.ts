@@ -53,11 +53,75 @@ async function ask<T>(
   }
 }
 
-export const readState = (config: ReviewConfig, today: string, limit: number) =>
-  ask<ReviewState>(config, "rpc/review_state", {
-    p_today: today,
-    p_limit: limit,
-  });
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+const isFiniteNumber = (v: unknown): v is number =>
+  typeof v === "number" && Number.isFinite(v);
+const isStringArray = (v: unknown): v is string[] =>
+  Array.isArray(v) && v.every((item) => typeof item === "string");
+
+const isReviewState = (v: unknown): v is ReviewState =>
+  isRecord(v) &&
+  isStringArray(v.due) &&
+  isFiniteNumber(v.dueCount) &&
+  isStringArray(v.seen) &&
+  isFiniteNumber(v.introducedToday) &&
+  (v.nextDue === null || typeof v.nextDue === "string");
+
+const isProgressState = (v: unknown): v is ProgressState =>
+  isRecord(v) &&
+  Array.isArray(v.words) &&
+  v.words.every(
+    (w) =>
+      Array.isArray(w) &&
+      w.length === 2 &&
+      typeof w[0] === "string" &&
+      isFiniteNumber(w[1]),
+  ) &&
+  isFiniteNumber(v.answers) &&
+  isFiniteNumber(v.studiedDays) &&
+  Array.isArray(v.days) &&
+  v.days.every(
+    (d) =>
+      isRecord(d) &&
+      typeof d.date === "string" &&
+      isFiniteNumber(d.answers) &&
+      isFiniteNumber(d.knew),
+  ) &&
+  Array.isArray(v.due) &&
+  v.due.every(
+    (d) => isRecord(d) && typeof d.date === "string" && isFiniteNumber(d.count),
+  ) &&
+  Array.isArray(v.hard) &&
+  v.hard.every(
+    (h) => isRecord(h) && typeof h.date === "string" && isFiniteNumber(h.times),
+  );
+
+const expectShape = <T>(
+  path: string,
+  value: unknown,
+  check: (v: unknown) => v is T,
+): T => {
+  if (!check(value)) {
+    console.error("Review database:", `unexpected payload from ${path}`);
+    throw badGateway("The review database did not answer.");
+  }
+  return value;
+};
+
+export const readState = async (
+  config: ReviewConfig,
+  today: string,
+  limit: number,
+) =>
+  expectShape(
+    "rpc/review_state",
+    await ask<unknown>(config, "rpc/review_state", {
+      p_today: today,
+      p_limit: limit,
+    }),
+    isReviewState,
+  );
 
 /** What `review_progress` answers; a word is its day and its interval. */
 export interface ProgressState {
@@ -69,13 +133,17 @@ export interface ProgressState {
   hard: { date: string; times: number }[];
 }
 
-export const readProgress = (config: ReviewConfig, today: string) =>
-  ask<ProgressState>(config, "rpc/review_progress", {
-    p_today: today,
-    p_days: PROGRESS_DAYS,
-    p_ahead: PROGRESS_AHEAD_DAYS,
-    p_hard: PROGRESS_HARD_WORDS,
-  });
+export const readProgress = async (config: ReviewConfig, today: string) =>
+  expectShape(
+    "rpc/review_progress",
+    await ask<unknown>(config, "rpc/review_progress", {
+      p_today: today,
+      p_days: PROGRESS_DAYS,
+      p_ahead: PROGRESS_AHEAD_DAYS,
+      p_hard: PROGRESS_HARD_WORDS,
+    }),
+    isProgressState,
+  );
 
 /** Where a word stands, or undefined for one never answered. */
 export async function readCard(

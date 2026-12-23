@@ -202,6 +202,26 @@ describe("/api/review", () => {
     );
   });
 
+  it("ignores future word dates beyond today in progress", async () => {
+    const [first] = openWords(TODAY);
+    const future = openWords("2012-10-10").find((w) => w.date > TODAY)!;
+    expect(future).toBeDefined();
+    answers["rpc/review_progress"] = {
+      words: [
+        [first!.date, REVIEW_KNOWN_DAYS],
+        [future.date, REVIEW_KNOWN_DAYS],
+      ],
+      answers: 2,
+      studiedDays: 1,
+      days: [{ date: TODAY, answers: 2, knew: 2 }],
+      due: [],
+      hard: [{ date: future.date, times: 2 }],
+    };
+    const { data } = await progress();
+    expect(data.words).toEqual({ begun: 1, learning: 0, growing: 0, known: 1 });
+    expect(data.hard).toEqual([]);
+  });
+
   it("asks the database nothing for a stranger, or when it is not set up", async () => {
     const body = { id: ID, date: TODAY, grade: "good" };
     headers["cf-access-jwt-assertion"] = undefined;
@@ -298,6 +318,23 @@ describe("/api/review", () => {
     expect(error.statusCode).toBe(502);
     expect(error.data.reason).toBeUndefined();
     expect(JSON.stringify([error, log.mock.calls])).not.toContain("secret");
+    log.mockRestore();
+  });
+
+  it("answers a 502 when an RPC payload has an unexpected shape", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    answers["rpc/review_state"] = { due: "not-an-array" };
+    expect((await failure(get()))?.statusCode).toBe(502);
+
+    answers["rpc/review_progress"] = {
+      words: [["2012-10-09", "bad-interval"]],
+      answers: 1,
+      studiedDays: 1,
+      days: [],
+      due: [],
+      hard: [],
+    };
+    expect((await failure(progress()))?.statusCode).toBe(502);
     log.mockRestore();
   });
 

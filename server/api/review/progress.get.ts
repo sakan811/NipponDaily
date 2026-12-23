@@ -40,7 +40,7 @@ export default defineEventHandler(async (event) => {
   const state = await readProgress(config, today);
 
   const begun = state.words.flatMap(([date, days]) => {
-    const entry = entryForDate(date);
+    const entry = date <= today ? entryForDate(date) : undefined;
     return entry ? [{ entry, level: entry.level, days }] : [];
   });
   const known = begun.filter((w) => w.days >= REVIEW_KNOWN_DAYS);
@@ -89,7 +89,7 @@ export default defineEventHandler(async (event) => {
       return { date, count: waiting.get(date) ?? 0 };
     }),
     hard: state.hard.flatMap(({ date, times }) => {
-      const entry = entryForDate(date);
+      const entry = date <= today ? entryForDate(date) : undefined;
       return entry ? [{ word: reviewWordOf(entry), times }] : [];
     }),
   };
