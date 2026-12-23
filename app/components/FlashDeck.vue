@@ -74,12 +74,13 @@
     <div
       v-if="!$slots.steps || revealed"
       data-testid="learn-steps"
-      :class="
+      :class="[
         $slots.steps
           ? 'grid-cols-[repeat(auto-fit,minmax(3.75rem,1fr))] gap-2'
-          : 'grid-cols-2 gap-3'
-      "
-      class="grid sticky bottom-0 z-20 bg-(--canvas) sm:py-2 max-sm:border-t max-sm:border-dashed max-sm:border-(--charm-stitch) max-sm:pt-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+          : 'grid-cols-2 gap-3',
+        revealed ? 'sticky bottom-0 z-20' : 'sm:sticky sm:bottom-0 sm:z-20',
+      ]"
+      class="grid bg-(--canvas) sm:py-2 max-sm:border-t max-sm:border-dashed max-sm:border-(--charm-stitch) max-sm:pt-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]"
     >
       <slot name="steps">
         <UButton
