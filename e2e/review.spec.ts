@@ -22,12 +22,12 @@ test("the owner's reviews: turn, answer, ask a forgotten word again, finish", as
   await expect(page.getByTestId("learn-answer")).toHaveCount(0);
 
   await reveal.click();
-  await page.getByTestId("review-easy").click();
+  await page.getByTestId("review-good").click();
   await expect(prompt).toHaveText(first);
   await reveal.click();
   await page.getByTestId("review-good").click();
   await expect(page.getByTestId("review-done")).toBeFocused();
-  expect(saved.map((s) => s.grade)).toEqual(["again", "easy", "good"]);
+  expect(saved.map((s) => s.grade)).toEqual(["again", "good", "good"]);
 });
 
 // The refusal is a 404 the browser reports as a console error, so this one
@@ -48,7 +48,8 @@ test("a missed choice is asked again, and the progress page adds it up", async (
   await hydrated(page);
   await page.getByTestId("quiz-wrong").first().click();
   await expect(page.getByTestId("quiz-verdict")).toHaveText("Not this time.");
-  await page.getByTestId("review-again").click();
+  await expect(page.getByTestId("review-again")).toHaveCount(0);
+  await expect(page.getByTestId("review-next")).toBeVisible();
   await expect.poll(() => saved.map((s) => s.grade)).toEqual(["again"]);
   await page.getByTestId("learn-progress-link").click();
   await expect(page.getByTestId("progress")).toBeVisible();
