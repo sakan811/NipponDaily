@@ -19,6 +19,14 @@ export const KANA_MODES = [
 
 export type KanaMode = (typeof KANA_MODES)[number]["id"];
 
+/** The kanji cards' modes. */
+export const KANJI_MODES = [
+  { id: "kanji", label: "Kanji → meaning" },
+  { id: "meaning", label: "Meaning → kanji" },
+] as const;
+
+export type KanjiMode = (typeof KANJI_MODES)[number]["id"];
+
 /** How a card asks for its answer. */
 export const CARD_STYLES = [
   { id: "choose", label: "Choose" },

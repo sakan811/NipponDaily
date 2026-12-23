@@ -6,15 +6,35 @@
     @keydown.left.exact="onArrow($event, -1)"
     @keydown.right.exact="onArrow($event, 1)"
   >
-    <p
-      tabindex="-1"
-      class="text-sm text-stone-600 dark:text-stone-400"
-      data-testid="learn-caption"
-    >
-      <span data-testid="learn-position"
-        >Card {{ position + 1 }} of {{ total }}</span
-      ><span v-if="shuffled" data-testid="learn-shuffled">, shuffled</span>
-    </p>
+    <div class="space-y-1.5">
+      <div class="flex items-baseline justify-between gap-2">
+        <p
+          tabindex="-1"
+          class="text-sm text-stone-600 dark:text-stone-400"
+          data-testid="learn-caption"
+        >
+          <span data-testid="learn-position"
+            >Card {{ position + 1 }} of {{ total }}</span
+          ><span v-if="shuffled" data-testid="learn-shuffled">, shuffled</span>
+        </p>
+        <span
+          v-if="total > 1"
+          aria-hidden="true"
+          class="text-xs tabular-nums text-stone-500 dark:text-stone-400"
+          >{{ Math.round(((position + 1) / total) * 100) }}%</span
+        >
+      </div>
+      <div
+        v-if="total > 1"
+        aria-hidden="true"
+        class="charm-bar h-1.5 w-full bg-stone-200/70 dark:bg-stone-800"
+      >
+        <span
+          class="block h-full bg-primary-500 transition-[width] duration-200"
+          :style="{ width: `${((position + 1) / total) * 100}%` }"
+        />
+      </div>
+    </div>
     <p role="status" class="sr-only" data-testid="learn-status">
       Card {{ position + 1 }} of {{ total }}. {{ promptLabel }}
       <span :lang="promptLang">{{ promptText }}</span>

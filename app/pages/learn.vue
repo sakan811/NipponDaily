@@ -6,6 +6,19 @@
       <PageHero v-if="today" kicker="Learn" title="Today's reviews" compact>
         Say what the word means, check, then say how well you knew it.
       </PageHero>
+      <PageHero
+        v-else-if="kanji"
+        kicker="Learn"
+        title="Kanji flashcards"
+        compact
+      >
+        Recall the readings and meaning, then check.
+        <NuxtLink
+          :to="SECTION_PATHS.kanji"
+          class="underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
+          >Browse the kanji index</NuxtLink
+        >.
+      </PageHero>
       <PageHero v-else-if="kana" kicker="Learn" title="Kana flashcards" compact>
         Say the sound, then check.
         <NuxtLink
@@ -16,6 +29,12 @@
       </PageHero>
       <PageHero v-else kicker="Learn" title="Flashcards" compact>
         Say the answer, then check.
+        <NuxtLink
+          v-if="reviewsOn"
+          :to="PROGRESS_PATH"
+          class="underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
+          >See your progress</NuxtLink
+        >.
       </PageHero>
 
       <!-- “Today” is there only where the reviews are set up. -->
@@ -30,7 +49,9 @@
         >
         <div
           class="grid gap-1.5 sm:gap-2 sm:flex-1"
-          :class="views.length > 2 ? 'grid-cols-3' : 'grid-cols-2'"
+          :class="
+            views.length > 3 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'
+          "
         >
           <NuxtLink
             v-for="choice in views"
@@ -49,6 +70,7 @@
       </nav>
 
       <LearnToday v-if="today" @opened="onOpened" @trouble="onTrouble" />
+      <LearnKanji v-else-if="kanji" />
       <LearnKana v-else-if="kana" />
       <LearnBrowse v-else />
     </div>
@@ -61,6 +83,7 @@ import { useRoute } from "#app";
 import AppShell from "../components/AppShell.vue";
 import LearnBrowse from "../components/LearnBrowse.vue";
 import LearnKana from "../components/LearnKana.vue";
+import LearnKanji from "../components/LearnKanji.vue";
 import LearnToday from "../components/LearnToday.vue";
 import PageHero from "../components/PageHero.vue";
 import { usePageSeo } from "../composables/usePageSeo";
@@ -71,7 +94,9 @@ import { learnPath, learnTodayPath } from "../utils/seo";
 import { isJlptLevel } from "~~/shared/jlpt";
 import {
   KANA_CARDS_PATH,
+  KANJI_CARDS_PATH,
   LEARN_BROWSE_PATH,
+  PROGRESS_PATH,
   SECTION_PATHS,
 } from "~~/shared/nav";
 
@@ -86,13 +111,15 @@ let opened = false;
  *  is not signed in: they get the free cards, and can still pick Today. */
 const away = ref(false);
 
+const kanji = computed(() => route?.query?.view === "kanji");
 const kana = computed(() => route?.query?.view === "kana");
 
 /** The plain address opens the reviews where they are set up. A deck in the
  *  address (a level, a set, an Explore search) is free practice. */
 const today = computed(() => {
   const query = route?.query ?? {};
-  if (closed.value || kana.value || query.view === "browse") return false;
+  if (closed.value || kanji.value || kana.value || query.view === "browse")
+    return false;
   if (query.view === "today") return true;
   return reviewsOn.value && !away.value && !Object.keys(query).length;
 });
@@ -131,7 +158,13 @@ const views = computed(() => {
       id: "browse",
       label: "Words",
       to: level ? learnPath({ level: [level] }) : every,
-      current: !today.value && !kana.value,
+      current: !today.value && !kanji.value && !kana.value,
+    },
+    {
+      id: "kanji",
+      label: "Kanji",
+      to: KANJI_CARDS_PATH,
+      current: kanji.value,
     },
     {
       id: "kana",
@@ -143,11 +176,23 @@ const views = computed(() => {
 });
 
 usePageSeo({
-  title: () => (kana.value ? "Kana flashcards" : "Learn with flashcards"),
+  title: () =>
+    kanji.value
+      ? "Kanji flashcards"
+      : kana.value
+        ? "Kana flashcards"
+        : "Learn with flashcards",
   description: () =>
-    kana.value
-      ? "Flashcards of the hiragana and katakana: choose or type the sound, or turn the card for it, with a way to remember each. Nothing is saved."
-      : "Flashcards of the words NipponDaily has opened, by JLPT level: choose, type or turn the card for the meaning, the reading or the word. Nothing is saved.",
-  path: () => (kana.value ? KANA_CARDS_PATH : SECTION_PATHS.learn),
+    kanji.value
+      ? "Flashcards of the kanji the open words use, by school grade: recall the readings and meanings, then check against KANJIDIC2. Nothing is saved."
+      : kana.value
+        ? "Flashcards of the hiragana and katakana: choose or type the sound, or turn the card for it, with a way to remember each. Nothing is saved."
+        : "Flashcards of the words NipponDaily has opened, by JLPT level: choose, type or turn the card for the meaning, the reading or the word. Nothing is saved.",
+  path: () =>
+    kanji.value
+      ? KANJI_CARDS_PATH
+      : kana.value
+        ? KANA_CARDS_PATH
+        : SECTION_PATHS.learn,
 });
 </script>
