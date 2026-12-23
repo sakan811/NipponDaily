@@ -16,7 +16,9 @@
 </template>
 
 <script setup lang="ts">
-/** Dual-layer progress bar showing begun items under well-known items. */
+import { share } from "../utils/progress";
+
+/** Dual-layer progress bar showing seen items under well-known ones. */
 withDefaults(
   defineProps<{
     begun: number;
@@ -26,6 +28,4 @@ withDefaults(
   }>(),
   { heightClass: "h-2" },
 );
-
-const share = (n: number, of: number) => `${of ? (100 * n) / of : 0}%`;
 </script>

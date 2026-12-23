@@ -4,13 +4,9 @@ import { exploreFilterShape } from "../utils/explore-filters";
 import { parseQuery } from "../utils/http-query";
 import { requireOwner } from "../utils/review-access";
 import { reviewWordOf } from "../utils/review-word";
-import { readState } from "../utils/review-store";
+import { newWordsLeft, readState } from "../utils/review-store";
 import { daysBetween } from "~~/shared/jst";
-import {
-  REVIEW_CHOICE_POOL,
-  REVIEW_NEW_PER_DAY,
-  REVIEW_SESSION_LIMIT,
-} from "~~/shared/limits";
+import { REVIEW_CHOICE_POOL, REVIEW_SESSION_LIMIT } from "~~/shared/limits";
 import { entryForDate, openWords, todayJst } from "~~/shared/words";
 import type { ReviewPayload, WordEntry } from "~~/types/index";
 
@@ -37,7 +33,7 @@ export default defineEventHandler(async (event) => {
   const today = todayJst();
   const state = await readState(config, today, REVIEW_SESSION_LIMIT);
   const seen = new Set(state.seen);
-  const room = Math.max(0, REVIEW_NEW_PER_DAY - state.introducedToday);
+  const room = newWordsLeft(state.introducedToday);
 
   const due = state.due.flatMap((date) => entryForDate(date) ?? []);
   const fresh = openWords(today)

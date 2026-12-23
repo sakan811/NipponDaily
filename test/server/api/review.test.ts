@@ -163,6 +163,10 @@ describe("/api/review", () => {
 
   it("adds up the saved answers, with every day and level in its place", async () => {
     const [first, second] = openWords(TODAY);
+    answers["rpc/review_state"] = state({
+      introducedToday: 3,
+      nextDue: "2012-10-10",
+    });
     answers["rpc/review_progress"] = {
       words: [
         [first!.date, REVIEW_KNOWN_DAYS],
@@ -191,7 +195,17 @@ describe("/api/review", () => {
     expect(data.due).toHaveLength(PROGRESS_AHEAD_DAYS);
     expect(data.due[1]).toEqual({ date: "2012-10-10", count: 1 });
     expect(data.hard).toHaveLength(1);
+    expect(data.hard[0]).toMatchObject({ times: 2, days: 0 });
     expect(data.hard[0].word.term).toBe(second!.term);
+    expect(data.newLeft).toBe(REVIEW_NEW_PER_DAY - 3);
+    expect(data.nextDue).toBe("2012-10-10");
+    // The school grades share out every kanji once.
+    for (const key of ["begun", "known", "open"] as const)
+      expect(
+        data.kanji.grades.reduce((n: number, g: any) => n + g[key], 0),
+      ).toBe(data.kanji[key]);
+    for (const kana of [data.kana.hiragana, data.kana.katakana])
+      expect(kana.unseen).toHaveLength(kana.open - kana.begun);
     expect(data.kanji.open).toBeGreaterThanOrEqual(data.kanji.begun);
     expect(data.kanji.begun).toBeGreaterThanOrEqual(data.kanji.known);
     expect(data.kana.hiragana.open).toBeGreaterThanOrEqual(
@@ -206,6 +220,7 @@ describe("/api/review", () => {
     const [first] = openWords(TODAY);
     const future = openWords("2012-10-10").find((w) => w.date > TODAY)!;
     expect(future).toBeDefined();
+    answers["rpc/review_state"] = state();
     answers["rpc/review_progress"] = {
       words: [
         [first!.date, REVIEW_KNOWN_DAYS],
@@ -326,6 +341,7 @@ describe("/api/review", () => {
     answers["rpc/review_state"] = { due: "not-an-array" };
     expect((await failure(get()))?.statusCode).toBe(502);
 
+    answers["rpc/review_state"] = state();
     answers["rpc/review_progress"] = {
       words: [["2012-10-09", "bad-interval"]],
       answers: 1,

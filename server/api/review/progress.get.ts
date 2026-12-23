@@ -1,6 +1,10 @@
 import { ok } from "../../utils/api-response";
 import { requireOwner } from "../../utils/review-access";
-import { readProgress } from "../../utils/review-store";
+import {
+  newWordsLeft,
+  readProgress,
+  readState,
+} from "../../utils/review-store";
 import { reviewWordOf } from "../../utils/review-word";
 import {
   distinctHiragana,
@@ -9,46 +13,76 @@ import {
 } from "~~/shared/japanese";
 import { JLPT_LEVELS } from "~~/shared/jlpt";
 import { addDays } from "~~/shared/jst";
-import {
-  PROGRESS_AHEAD_DAYS,
-  PROGRESS_DAYS,
-  REVIEW_GROWING_DAYS,
-  REVIEW_KNOWN_DAYS,
-} from "~~/shared/limits";
+import { PROGRESS_AHEAD_DAYS, PROGRESS_DAYS } from "~~/shared/limits";
+import { kanjiIndex } from "~~/shared/kanji";
+import { reviewStage, type ReviewStage } from "~~/shared/review";
+import { kanjiGradeGroup } from "~~/shared/word-labels";
 import { entryForDate, openWords, todayJst } from "~~/shared/words";
-import type { ProgressPayload, ScriptCoverage } from "~~/types/index";
+import type {
+  KanaCoverage,
+  ProgressPayload,
+  ScriptCoverage,
+  WordEntry,
+} from "~~/types/index";
 
-function coverageOf(
-  openEntries: readonly { term: string; kana: string }[],
-  begunEntries: readonly { term: string; kana: string }[],
-  knownEntries: readonly { term: string; kana: string }[],
-  charsOf: (entry: { term: string; kana: string }) => string[],
-): ScriptCoverage {
-  const openSet = new Set<string>();
-  for (const e of openEntries) for (const c of charsOf(e)) openSet.add(c);
-  const begunSet = new Set<string>();
-  for (const e of begunEntries) for (const c of charsOf(e)) begunSet.add(c);
-  const knownSet = new Set<string>();
-  for (const e of knownEntries) for (const c of charsOf(e)) knownSet.add(c);
-  return { begun: begunSet.size, known: knownSet.size, open: openSet.size };
+type Spelt = Pick<WordEntry, "term" | "kana">;
+
+/** The distinct characters of the open words, and of those begun and known. */
+function charsIn(
+  words: Record<keyof ScriptCoverage, readonly Spelt[]>,
+  charsOf: (entry: Spelt) => string[],
+) {
+  const of = (list: readonly Spelt[]) => new Set(list.flatMap(charsOf));
+  return {
+    begun: of(words.begun),
+    known: of(words.known),
+    open: of(words.open),
+  };
 }
+type Chars = ReturnType<typeof charsIn>;
+
+const coverageOf = (
+  { begun, known, open }: Chars,
+  counts: (char: string) => boolean = () => true,
+): ScriptCoverage => {
+  const size = (chars: Set<string>) => [...chars].filter(counts).length;
+  return { begun: size(begun), known: size(known), open: size(open) };
+};
+
+const kanaOf = (chars: Chars): KanaCoverage => ({
+  ...coverageOf(chars),
+  unseen: [...chars.open].filter((c) => !chars.begun.has(c)).sort(),
+});
 
 /** What the owner's saved answers add up to, for the owner alone. */
 export default defineEventHandler(async (event) => {
   const config = await requireOwner(event);
   const today = todayJst();
-  const state = await readProgress(config, today);
+  const [state, session] = await Promise.all([
+    readProgress(config, today),
+    readState(config, today, 0),
+  ]);
 
   const begun = state.words.flatMap(([date, days]) => {
     const entry = date <= today ? entryForDate(date) : undefined;
     return entry ? [{ entry, level: entry.level, days }] : [];
   });
-  const known = begun.filter((w) => w.days >= REVIEW_KNOWN_DAYS);
-  const learning = begun.filter((w) => w.days < REVIEW_GROWING_DAYS).length;
+  const at = (stage: ReviewStage) =>
+    begun.filter((w) => reviewStage(w.days) === stage);
+  const known = at("known");
   const open = openWords(today);
 
-  const begunEntries = begun.map((w) => w.entry);
-  const knownEntries = known.map((w) => w.entry);
+  const words = {
+    begun: begun.map((w) => w.entry),
+    known: known.map((w) => w.entry),
+    open,
+  };
+  const kanji = charsIn(words, (e) => distinctKanji(e.term));
+  const groupOf = new Map(
+    kanjiIndex(today).map((k) => [k.char, kanjiGradeGroup(k.grade)]),
+  );
+  const groups = [...new Set(groupOf.values())].sort((a, b) => a - b);
+  const daysOf = new Map(state.words);
 
   // The database lists only the days with something in them.
   const answered = new Map(state.days.map((d) => [d.date, d]));
@@ -57,8 +91,8 @@ export default defineEventHandler(async (event) => {
   const payload: ProgressPayload = {
     words: {
       begun: begun.length,
-      learning,
-      growing: begun.length - learning - known.length,
+      learning: at("learning").length,
+      growing: at("growing").length,
       known: known.length,
     },
     levels: JLPT_LEVELS.map((level) => ({
@@ -67,15 +101,19 @@ export default defineEventHandler(async (event) => {
       known: known.filter((w) => w.level === level).length,
       open: open.filter((e) => e.level === level).length,
     })),
-    kanji: coverageOf(open, begunEntries, knownEntries, (e) =>
-      distinctKanji(e.term),
-    ),
+    kanji: {
+      ...coverageOf(kanji),
+      grades: groups.map((group) => ({
+        group,
+        ...coverageOf(kanji, (c) => groupOf.get(c) === group),
+      })),
+    },
     kana: {
-      hiragana: coverageOf(open, begunEntries, knownEntries, (e) =>
-        distinctHiragana(`${e.term}${e.kana}`),
+      hiragana: kanaOf(
+        charsIn(words, (e) => distinctHiragana(`${e.term}${e.kana}`)),
       ),
-      katakana: coverageOf(open, begunEntries, knownEntries, (e) =>
-        distinctKatakana(`${e.term}${e.kana}`),
+      katakana: kanaOf(
+        charsIn(words, (e) => distinctKatakana(`${e.term}${e.kana}`)),
       ),
     },
     answers: state.answers,
@@ -88,9 +126,22 @@ export default defineEventHandler(async (event) => {
       const date = addDays(today, i);
       return { date, count: waiting.get(date) ?? 0 };
     }),
+    nextDue: session.nextDue ?? undefined,
+    newLeft: Math.min(
+      newWordsLeft(session.introducedToday),
+      open.length - begun.length,
+    ),
     hard: state.hard.flatMap(({ date, times }) => {
       const entry = date <= today ? entryForDate(date) : undefined;
-      return entry ? [{ word: reviewWordOf(entry), times }] : [];
+      return entry
+        ? [
+            {
+              word: reviewWordOf(entry),
+              times,
+              days: daysOf.get(date) ?? 0,
+            },
+          ]
+        : [];
     }),
   };
   return ok(payload);

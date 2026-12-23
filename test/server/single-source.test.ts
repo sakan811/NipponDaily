@@ -105,7 +105,7 @@ describe("one owner per fact", () => {
       typedOutside(
         code,
         ["shared/limits.ts"],
-        /(?:PROGRESS_DAYS|PROGRESS_AHEAD_DAYS|PROGRESS_HARD_WORDS|REVIEW_GROWING_DAYS|REVIEW_KNOWN_DAYS)\s*=/,
+        /(?:PROGRESS_DAYS|PROGRESS_AHEAD_DAYS|PROGRESS_RECENT_DAYS|PROGRESS_HARD_WORDS|REVIEW_GROWING_DAYS|REVIEW_KNOWN_DAYS)\s*=/,
       ),
     ).toEqual([]);
   });
