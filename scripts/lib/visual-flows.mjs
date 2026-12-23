@@ -760,10 +760,55 @@ export const flows = {
       "filtered kanji progress",
     );
     await audited(page, phone, "progress kanji tab");
+    await shot("progress-kanji");
     await page.getByTestId("progress-tab-kana").click();
     await visible(page.getByTestId("progress-kana"), "filtered kana progress");
     await audited(page, phone, "progress kana tab");
+    await shot("progress-kana");
   },
+
+  "progress: a page left open counts again, and says when it could not":
+    async ({ page, open, phone, shot }) => {
+      await stubReviews(page, { count: 2 });
+      await open("/learn?view=today");
+      await visible(page.getByTestId("learn-card"), "the first card");
+      await page
+        .getByTestId(phone ? "learn-progress-link" : "progress-button")
+        .click();
+      const recent = page.getByTestId("progress-recent");
+      await visible(recent, "the last days");
+      const comeBack = () =>
+        page.evaluate(() =>
+          document.dispatchEvent(new Event("visibilitychange")),
+        );
+      await page.route("**/api/review/progress", (route) => route.abort());
+      await comeBack();
+      const stale = page.getByTestId("progress-stale");
+      await visible(stale, "the note that the numbers may be behind");
+      check(await recent.isVisible(), "a failed recount took the numbers away");
+      await audited(page, phone, "progress, stale");
+      await shot("progress-stale");
+      if (phone) {
+        await page.evaluate(
+          () => (document.documentElement.style.fontSize = "200%"),
+        );
+        const spilt = await recent
+          .locator("> *")
+          .evaluateAll((els) =>
+            els
+              .filter((el) => el.scrollWidth > el.clientWidth + 1)
+              .map((el) => el.textContent.trim()),
+          );
+        await shot("progress-large-text");
+        await page.evaluate(
+          () => (document.documentElement.style.fontSize = ""),
+        );
+        check(!spilt.length, `larger text spills out of ${spilt.join(", ")}`);
+      }
+      await page.unroute("**/api/review/progress");
+      await stale.getByRole("button").click();
+      await stale.waitFor({ state: "detached", timeout: 6000 });
+    },
 
   "progress: a view is an address, and its chart reads by key and by finger":
     async ({ page, open, phone, shot }) => {
@@ -816,11 +861,15 @@ export const flows = {
             type,
             touchPoints: type === "touchEnd" ? [] : [{ x, y }],
           });
+        // The chart ends its view: leave the page room to scroll down.
+        await page.evaluate(() => scrollBy(0, -200));
         const from = await page.evaluate(() => scrollY);
-        const x = box.x + box.width / 2;
-        await touch("touchStart", x, at[1]);
+        const now = await chart.boundingBox();
+        const x = now.x + now.width / 2;
+        const y = now.y + now.height / 2;
+        await touch("touchStart", x, y);
         for (let i = 1; i <= 10; i++) {
-          await touch("touchMove", x, at[1] - i * 15);
+          await touch("touchMove", x, y - i * 15);
           await page.waitForTimeout(20);
         }
         await touch("touchEnd");
@@ -840,9 +889,7 @@ export const flows = {
         await page.setViewportSize({ width: 320, height: size.height });
         const table = page.getByTestId("progress-levels");
         check(
-          await table.evaluate(
-            ({ parentElement: box }) => box.scrollWidth <= box.clientWidth,
-          ),
+          await table.evaluate((box) => box.scrollWidth <= box.clientWidth),
           "the table of levels is wider than its box at 320px",
         );
         await table.scrollIntoViewIfNeeded();
@@ -1302,6 +1349,7 @@ export const flows = {
 
 /** Flows that fail on purpose in the browser console and are not held to it. */
 export const NOISY_FLOWS = new Set([
+  "progress: a page left open counts again, and says when it could not",
   "reviews: a stranger gets the free cards, and a lost answer can be given again",
   "reviews: unreachable, they offer another try and a sign-in",
   "errors: a failed API shows an error state with retry",
