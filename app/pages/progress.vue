@@ -5,15 +5,19 @@
     >
       <PageHero kicker="Learn" title="Your progress" compact>
         What your reviews add up to across words, kanji, and kana.
-        <NuxtLink
-          :to="LEARN_TODAY_PATH"
-          class="underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
-          >Go to today's reviews</NuxtLink
-        >.
+        <template v-if="!leads">
+          <NuxtLink
+            :to="LEARN_TODAY_PATH"
+            class="underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
+            >Go to today's reviews</NuxtLink
+          >.
+        </template>
       </PageHero>
 
       <div
         v-if="trouble === 'closed'"
+        ref="content"
+        tabindex="-1"
         data-testid="progress-closed"
         class="mt-6 space-y-5"
       >
@@ -43,11 +47,18 @@
           </NuxtLink>
         </div>
       </div>
-      <ReviewTrouble v-else-if="trouble" :trouble="trouble" @retry="load" />
+      <ReviewTrouble
+        v-else-if="trouble"
+        ref="troubleBox"
+        :trouble="trouble"
+        @retry="retry"
+      />
       <PageSkeleton v-else-if="!progress" />
 
       <div
         v-else-if="!progress.answers"
+        ref="content"
+        tabindex="-1"
         data-testid="progress-empty"
         class="mt-6 space-y-5"
       >
@@ -71,36 +82,60 @@
         </div>
       </div>
 
-      <div v-else data-testid="progress" class="mt-4 sm:mt-6 space-y-8">
-        <!-- Section filter tabs -->
+      <div
+        v-else
+        ref="content"
+        tabindex="-1"
+        data-testid="progress"
+        class="mt-4 sm:mt-6 space-y-8"
+      >
+        <!-- The views, as links: the view is in the address and nowhere else.
+             Columns here and below are counted in rem, so larger text takes
+             fewer of them. -->
         <nav
           data-testid="progress-tabs"
           aria-label="Progress sections"
-          class="grid grid-cols-4 gap-1.5 sm:gap-2 text-sm"
+          class="grid grid-cols-[repeat(auto-fit,minmax(4rem,1fr))] gap-1.5 sm:gap-2 text-sm"
         >
-          <button
-            v-for="tab in TABS"
-            :key="tab.id"
-            type="button"
-            :data-testid="`progress-tab-${tab.id}`"
-            :aria-pressed="activeTab === tab.id"
+          <NuxtLink
+            v-for="choice in PROGRESS_VIEWS"
+            :key="choice.id"
+            :to="choice.to"
+            :data-testid="`progress-tab-${choice.id}`"
+            :aria-current="view === choice.id ? 'page' : undefined"
             :class="[
               CHIP,
               'justify-center text-center',
-              activeTab === tab.id ? CHIP_ON : CHIP_OFF,
+              view === choice.id ? CHIP_ON : CHIP_OFF,
             ]"
-            @click="activeTab = tab.id"
+            >{{ choice.label }}</NuxtLink
           >
-            {{ tab.label }}
-          </button>
         </nav>
 
+        <!-- The next step -->
+        <div
+          v-if="view === 'all'"
+          data-testid="progress-next"
+          class="charm p-5 flex flex-wrap items-center justify-between gap-3"
+        >
+          <p class="font-body-serif text-stone-700 dark:text-stone-300">
+            {{ nextStep }}
+          </p>
+          <UButton :to="LEARN_TODAY_PATH" size="md"
+            >Start today's reviews</UButton
+          >
+        </div>
+
         <!-- Primary stats -->
-        <dl class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+        <dl
+          v-if="view === 'all' || view === 'words'"
+          data-testid="progress-totals"
+          class="grid grid-cols-[repeat(auto-fit,minmax(max(8rem,50%-0.5rem),1fr))] sm:grid-cols-4 gap-2 sm:gap-3"
+        >
           <div
             v-for="stat in totals"
             :key="stat.label"
-            class="charm charm--tile px-4 py-3"
+            class="charm charm--tile px-4 py-3 flex flex-col justify-between"
           >
             <dt class="kicker text-stone-600 dark:text-stone-400">
               {{ stat.label }}
@@ -113,13 +148,14 @@
 
         <!-- At-a-glance overview for Words, Kanji, and Kana -->
         <section
-          v-if="activeTab === 'all'"
+          v-if="view === 'all'"
           aria-labelledby="overview-heading"
           class="space-y-3"
         >
           <h2 id="overview-heading" class="section-title below-header">
             At a glance
           </h2>
+          <ProgressKey />
           <div
             data-testid="progress-overview"
             class="grid grid-cols-1 sm:grid-cols-3 gap-3"
@@ -139,7 +175,7 @@
                 <span
                   class="text-xs tabular-nums text-stone-600 dark:text-stone-400"
                 >
-                  {{ percent(card.begun, card.open) }}
+                  {{ percent(card.begun, card.open) }} seen
                 </span>
               </div>
               <div class="space-y-1.5">
@@ -168,7 +204,7 @@
         </section>
 
         <!-- Words section -->
-        <template v-if="activeTab === 'all' || activeTab === 'words'">
+        <template v-if="view === 'words'">
           <section aria-labelledby="known-heading" class="space-y-3">
             <h2 id="known-heading" class="section-title below-header">
               How well you know them
@@ -207,6 +243,7 @@
             <h2 id="levels-heading" class="section-title below-header">
               By JLPT level
             </h2>
+            <ProgressKey />
             <div class="charm charm--tile charm--scroll">
               <table
                 data-testid="progress-levels"
@@ -216,20 +253,31 @@
                   <tr
                     class="text-left text-xs text-stone-600 dark:text-stone-400"
                   >
-                    <th scope="col" class="px-3 py-2 font-semibold">Level</th>
+                    <th scope="col" class="px-2 sm:px-3 py-2 font-semibold">
+                      Level
+                    </th>
                     <th
                       scope="col"
-                      class="px-3 py-2 font-semibold w-28 sm:w-36"
+                      class="px-2 sm:px-3 py-2 font-semibold w-28 sm:w-36"
                     >
                       Progress
                     </th>
-                    <th scope="col" class="px-3 py-2 font-semibold text-right">
+                    <th
+                      scope="col"
+                      class="px-2 sm:px-3 py-2 font-semibold text-right"
+                    >
                       Begun
                     </th>
-                    <th scope="col" class="px-3 py-2 font-semibold text-right">
+                    <th
+                      scope="col"
+                      class="px-2 sm:px-3 py-2 font-semibold text-right"
+                    >
                       Well known
                     </th>
-                    <th scope="col" class="px-3 py-2 font-semibold text-right">
+                    <th
+                      scope="col"
+                      class="px-2 sm:px-3 py-2 font-semibold text-right"
+                    >
                       Words open
                     </th>
                   </tr>
@@ -240,19 +288,26 @@
                     :key="row.level"
                     class="border-t border-stone-300/70 dark:border-stone-700/70"
                   >
-                    <th scope="row" class="px-3 py-2 text-left font-semibold">
+                    <th
+                      scope="row"
+                      class="px-2 sm:px-3 py-2 text-left font-semibold"
+                    >
                       {{ row.level }}
                     </th>
-                    <td class="px-3 py-2">
+                    <td class="px-2 sm:px-3 py-2">
                       <ProgressBar
                         :begun="row.begun"
                         :known="row.known"
                         :open="row.open"
                       />
                     </td>
-                    <td class="px-3 py-2 text-right">{{ row.begun }}</td>
-                    <td class="px-3 py-2 text-right">{{ row.known }}</td>
-                    <td class="px-3 py-2 text-right">{{ row.open }}</td>
+                    <td class="px-2 sm:px-3 py-2 text-right">
+                      {{ row.begun }}
+                    </td>
+                    <td class="px-2 sm:px-3 py-2 text-right">
+                      {{ row.known }}
+                    </td>
+                    <td class="px-2 sm:px-3 py-2 text-right">{{ row.open }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -273,37 +328,40 @@
             <div class="charm charm--tile p-4">
               <p
                 data-testid="progress-day"
-                aria-live="polite"
                 class="text-sm text-stone-700 dark:text-stone-300"
               >
-                {{ shownDay.text }}
+                {{ daySummary(shownDay) }}
               </p>
               <template v-if="days.length">
+                <!-- One control as wide as the chart, not a target per bar: a bar is
+                     narrower than a finger. -->
                 <div
                   data-testid="progress-chart"
-                  role="group"
+                  role="slider"
+                  tabindex="0"
                   :aria-label="`Daily answers for the last ${PROGRESS_DAYS} days`"
-                  class="mt-2 flex h-28 items-stretch overflow-x-auto border-b border-stone-400 dark:border-stone-600"
-                  @pointerleave="pointed = null"
+                  aria-valuemin="1"
+                  :aria-valuemax="days.length"
+                  :aria-valuenow="shownDay + 1"
+                  :aria-valuetext="daySummary(shownDay)"
+                  class="mt-2 flex h-28 touch-pan-y items-stretch cursor-pointer border-b border-stone-400 dark:border-stone-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+                  @pointerdown="onPress"
+                  @pointermove="onMove"
+                  @click="onTap"
+                  @pointerleave="onLeave"
+                  @keydown="onChartKey"
                 >
-                  <button
+                  <span
                     v-for="(day, i) in days"
                     :key="day.label"
-                    type="button"
-                    class="flex min-w-11 flex-1 sm:min-w-0 items-end px-px cursor-pointer hover:bg-stone-500/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary-500"
+                    class="flex min-w-0 flex-1 items-end px-px"
                     :class="pointed === i && 'bg-stone-500/15'"
-                    :aria-label="daySummary(i)"
-                    :aria-pressed="pointed === i"
-                    @pointerenter="pointed = i"
-                    @focus="pointed = i"
-                    @click="pointed = i"
                   >
                     <span
-                      aria-hidden="true"
                       class="block w-full rounded-t bg-primary-500"
                       :style="{ height: day.height }"
                     />
-                  </button>
+                  </span>
                 </div>
                 <div
                   aria-hidden="true"
@@ -312,8 +370,8 @@
                   <span>{{ days[0]!.label }}</span><span>Today</span>
                 </div>
               </template>
-              <details class="mt-2 text-sm">
-                <summary class="tap-row cursor-pointer underline">
+              <details v-if="studied.length" class="mt-2 text-sm">
+                <summary class="cursor-pointer touch:py-3 underline">
                   Show the numbers
                 </summary>
                 <table
@@ -344,10 +402,13 @@
               </details>
             </div>
           </section>
+        </template>
 
+        <!-- What comes next and what is hard, on both views of the words -->
+        <template v-if="view === 'all' || view === 'words'">
           <section aria-labelledby="due-heading" class="space-y-3">
             <h2 id="due-heading" class="section-title below-header">
-              Coming back
+              Due in the next {{ PROGRESS_AHEAD_DAYS }} days
             </h2>
             <ul data-testid="progress-due" class="space-y-1.5 text-sm">
               <li
@@ -401,7 +462,7 @@
 
         <!-- Kanji section -->
         <section
-          v-if="activeTab === 'all' || activeTab === 'kanji'"
+          v-if="view === 'kanji'"
           data-testid="progress-kanji"
           aria-labelledby="kanji-heading"
           class="space-y-3"
@@ -415,6 +476,7 @@
               counts as well known once at least one word using it stays away
               {{ REVIEW_KNOWN_DAYS }} days or longer.
             </p>
+            <ProgressKey />
             <div class="space-y-1.5">
               <div class="flex justify-between gap-3 text-sm tabular-nums">
                 <span class="font-semibold">
@@ -458,7 +520,7 @@
 
         <!-- Kana section -->
         <section
-          v-if="activeTab === 'all' || activeTab === 'kana'"
+          v-if="view === 'kana'"
           data-testid="progress-kana"
           aria-labelledby="kana-heading"
           class="space-y-3"
@@ -472,6 +534,7 @@
               readings of the words you have reviewed. The kana flashcards
               themselves keep nothing.
             </p>
+            <ProgressKey />
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div
                 v-for="script in kanaScripts"
@@ -524,17 +587,22 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, nextTick, ref } from "vue";
+import { useRoute } from "#app";
 import AppShell from "../components/AppShell.vue";
 import JaText from "../components/JaText.vue";
 import PageHero from "../components/PageHero.vue";
 import PageSkeleton from "../components/PageSkeleton.vue";
 import ProgressBar from "../components/ProgressBar.vue";
+import ProgressKey from "../components/ProgressKey.vue";
 import ReviewTrouble from "../components/ReviewTrouble.vue";
 import { usePageSeo } from "../composables/usePageSeo";
 import { useProgress } from "../composables/useProgress";
 import { CHIP, CHIP_OFF, CHIP_ON } from "../utils/chip";
+import { percentText } from "~~/shared/catalogue";
+import { wordNoun } from "~~/shared/count";
 import {
+  PROGRESS_AHEAD_DAYS,
   PROGRESS_DAYS,
   REVIEW_GROWING_DAYS,
   REVIEW_KNOWN_DAYS,
@@ -545,6 +613,7 @@ import {
   LEARN_BROWSE_PATH,
   LEARN_TODAY_PATH,
   PROGRESS_PATH,
+  PROGRESS_VIEWS,
   SECTION_PATHS,
 } from "~~/shared/nav";
 
@@ -555,14 +624,29 @@ import {
  */
 const { progress, trouble, load } = useProgress();
 
-type ProgressTab = "all" | "words" | "kanji" | "kana";
-const TABS: readonly { id: ProgressTab; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "words", label: "Words" },
-  { id: "kanji", label: "Kanji" },
-  { id: "kana", label: "Kana" },
-];
-const activeTab = ref<ProgressTab>("all");
+/** “Try again” leaves the page when pressed, so what it brought takes the
+ *  focus, unless the reader has moved it meanwhile; if it failed again, the
+ *  button does. */
+const content = ref<HTMLElement | null>(null);
+const troubleBox = ref<{ $el: HTMLElement } | null>(null);
+const retry = async () => {
+  await load();
+  await nextTick();
+  if (document.activeElement !== document.body) return;
+  const target =
+    content.value ?? troubleBox.value?.$el.querySelector<HTMLElement>("button");
+  target?.focus({ preventScroll: true });
+};
+
+const route = useRoute();
+/** The view in the address (`?view=kanji`); anything else is all of them. */
+const view = computed(
+  () => PROGRESS_VIEWS.find((v) => v.id === route?.query?.view)?.id ?? "all",
+);
+/** The page opens with the next step, whose link the introduction then drops. */
+const leads = computed(
+  () => view.value === "all" && !trouble.value && !!progress.value?.answers,
+);
 
 const PRACTICE_DECKS = [
   {
@@ -586,14 +670,13 @@ const PRACTICE_DECKS = [
 ] as const;
 
 const share = (n: number, of: number) => `${of ? (100 * n) / of : 0}%`;
-const percent = (n: number, of: number) =>
-  `${of ? Math.round((100 * n) / of) : 0}%`;
+const percent = (n: number, of: number) => percentText(n, of) || "0%";
 
 const totals = computed(() => {
   const p = progress.value!;
   return [
     { label: "Words begun", value: p.words.begun },
-    { label: "Well known", value: p.words.known },
+    { label: "Words well known", value: p.words.known },
     { label: "Answers", value: p.answers },
     { label: "Days studied", value: p.studiedDays },
   ];
@@ -686,17 +769,18 @@ const days = computed(() => {
 const studied = computed(() =>
   days.value.filter((d) => d.answers > 0).reverse(),
 );
+const NO_ANSWERS = `No answers in these ${PROGRESS_DAYS} days`;
 const recentSummary = computed(() => {
   const totalAnswers = days.value.reduce((s, d) => s + d.answers, 0);
   const totalKnew = days.value.reduce((s, d) => s + d.knew, 0);
-  if (!totalAnswers) return "No answers in this window";
+  if (!totalAnswers) return NO_ANSWERS;
   return `${totalAnswers} ${totalAnswers === 1 ? "answer" : "answers"} · ${percent(totalKnew, totalAnswers)} remembered`;
 });
 
 const daySummary = (at: number) => {
   const last = days.value.length - 1;
   const entry = days.value[at];
-  if (!entry) return "No answers in this window";
+  if (!entry) return NO_ANSWERS;
   const { label, answers, knew } = entry;
   const said = answers
     ? `${answers} ${answers === 1 ? "answer" : "answers"}, ${knew} remembered`
@@ -704,12 +788,61 @@ const daySummary = (at: number) => {
   return `${at === last ? "Today" : label}: ${said}`;
 };
 
-/** The day under the pointer, or today. */
+/** How far a finger goes sideways before it is sliding, not tapping. */
+const SLIDE_PX = 6;
+
+/** The day picked on the chart, by pointer or key; today until then. */
 const pointed = ref<number | null>(null);
-const shownDay = computed(() => {
-  if (!days.value.length) return { text: "No answers in this window" };
-  return { text: daySummary(pointed.value ?? days.value.length - 1) };
-});
+const shownDay = computed(() => pointed.value ?? days.value.length - 1);
+const point = (at: number) => {
+  pointed.value = Math.min(days.value.length - 1, Math.max(0, at));
+};
+const pointAt = (event: MouseEvent) => {
+  const { left, width } = (
+    event.currentTarget as HTMLElement
+  ).getBoundingClientRect();
+  if (width)
+    point(Math.floor(((event.clientX - left) / width) * days.value.length));
+};
+/** A finger may be here only to scroll the page, so it picks a day by a tap or
+ *  by sliding more sideways than down; a mouse picks as it moves. */
+const press = { x: 0, y: 0, slides: false };
+const onPress = (event: PointerEvent) => {
+  if (event.pointerType !== "touch") return pointAt(event);
+  Object.assign(press, { x: event.clientX, y: event.clientY, slides: false });
+};
+const onMove = (event: PointerEvent) => {
+  if (event.pointerType === "touch" && !press.slides) {
+    const across = Math.abs(event.clientX - press.x);
+    press.slides =
+      across > SLIDE_PX && across > Math.abs(event.clientY - press.y);
+    if (!press.slides) return;
+  }
+  pointAt(event);
+};
+/** A press made by a script or a screen reader has no place on the chart. */
+const onTap = (event: MouseEvent) => {
+  if (event.detail) pointAt(event);
+};
+/** A mouse that leaves gives today back; a lifted finger keeps its day. */
+const onLeave = (event: PointerEvent) => {
+  if (event.pointerType === "mouse") pointed.value = null;
+};
+const onChartKey = (event: KeyboardEvent) => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const keys: Record<string, number> = {
+    ArrowLeft: shownDay.value - 1,
+    ArrowDown: shownDay.value - 1,
+    ArrowRight: shownDay.value + 1,
+    ArrowUp: shownDay.value + 1,
+    Home: 0,
+    End: days.value.length - 1,
+  };
+  const at = keys[event.key];
+  if (at === undefined) return;
+  event.preventDefault();
+  point(at);
+};
 
 const due = computed(() => {
   const list = progress.value!.due;
@@ -719,6 +852,22 @@ const due = computed(() => {
     count: d.count,
     width: share(d.count, most),
   }));
+});
+
+/** What to do now, from the words due today (those overdue included). New words
+ *  are not in that count, so nothing due is never nothing to do. */
+const nextStep = computed(() => {
+  const list = progress.value!.due;
+  const say = (n: number, when: string) =>
+    `${n} ${wordNoun(n)} ${n === 1 ? "is" : "are"} due ${when}`;
+  const now = list[0]?.count ?? 0;
+  if (now) return `${say(now, "today")}.`;
+  const at = list.findIndex((d) => d.count > 0);
+  const next =
+    at < 0
+      ? ""
+      : `; ${say(list[at]!.count, at === 1 ? "tomorrow" : `on ${dayLabel(list[at]!.date)}`)}`;
+  return `Nothing is due today${next}. New words are not in this count.`;
 });
 
 usePageSeo({
