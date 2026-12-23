@@ -185,10 +185,10 @@ usePageSeo({
         : "Learn with flashcards",
   description: () =>
     kanji.value
-      ? "Flashcards of the kanji the open words use, by school grade: recall the readings and meanings, then check against KANJIDIC2. Nothing is saved."
+      ? "Flashcards of the kanji the open words use, by school grade: recall the readings and meanings, then check against KANJIDIC2."
       : kana.value
-        ? "Flashcards of the hiragana and katakana: choose or type the sound, or turn the card for it, with a way to remember each. Nothing is saved."
-        : "Flashcards of the words NipponDaily has opened, by JLPT level: choose, type or turn the card for the meaning, the reading or the word. Nothing is saved.",
+        ? "Flashcards of the hiragana and katakana: choose or type the sound, or turn the card for it, with a way to remember each."
+        : "Flashcards of the words NipponDaily has opened, by JLPT level: choose, type or turn the card for the meaning, the reading or the word.",
   path: () =>
     kanji.value
       ? KANJI_CARDS_PATH

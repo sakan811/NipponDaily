@@ -44,7 +44,7 @@ A word of the day, new at midnight in Japan (JST) · **Explore** and **Patterns*
     <td width="50%" valign="top"><b>Kana guide</b><br />The kana, with their sounds, to look up while reading.<br /><img src="./.github/gifs/kana.gif" alt="Scrolling the kana guide" /></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><b>Learn</b><br />Flashcards of the open words and the kana: choose, type or turn the card. Nothing is saved.<br /><img src="./.github/gifs/learn.gif" alt="Choosing a flashcard's answer, the next card, the meaning side face up, a sentence for the card, a jump to another set, then a kana card" /></td>
+    <td width="50%" valign="top"><b>Learn</b><br />Flashcards of the open words and the kana: choose, type or turn the card.<br /><img src="./.github/gifs/learn.gif" alt="Choosing a flashcard's answer, the next card, the meaning side face up, a sentence for the card, a jump to another set, then a kana card" /></td>
     <td width="50%" valign="top"></td>
   </tr>
 </table>

@@ -133,8 +133,9 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         one short row per item, and the page's list of links, not that data, is
         what the reader sees. Any other <code>/api</code> path answers the same
         short JSON <code>404</code> as the endpoints do.
-        <code>useReviews</code> and <code>useProgress</code> stand apart: they
-        fetch in the browser only, so the HTML of <code>/learn</code> and
+        <code>useReviews</code>, <code>useProgress</code>,
+        <code>usePracticeSaving</code> and <code>usePractice</code> stand apart:
+        they fetch in the browser only, so the HTML of <code>/learn</code> and
         <code>/progress</code> holds nothing of the owner's.
         <code>useRelatedWords</code> is the one call that passes
         <code>quiet</code>, because its failure must never make the page a
@@ -184,18 +185,20 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         side and the level links, which the Learn page's two views of words,
         <code>LearnToday</code> and <code>LearnBrowse</code>, share with
         <code>FlashMore</code>, the links and sentence under an answer),
-        <code>LearnKanji</code> (its view of the kanji),
-        <code>LearnKana</code> (its view of the kana),
+        <code>PracticeGrade</code> (the owner's “knew it” or “missed” under a
+        free card that was only turned), <code>LearnKanji</code> (its view of
+        the kanji), <code>LearnKana</code> (its view of the kana),
         <code>ReviewTrouble</code> (why something of the owner's could not be
         shown) with <code>SignInAgain</code> (the link that asks for a sign-in
         that ran out), <code>ProgressBar</code> (the dual-layer seen and
         well-known bar on <code>/progress</code>) with
         <code>ProgressKey</code> (what its tones mean),
         <code>ProgressTable</code> (a bar and its numbers for each level or
-        school grade) and <code>ProgressChart</code> (the answers of each day),
-        <code>ExampleList</code> (a word's example sentences with their credit,
-        on its page and on a card), <code>LearnSentence</code> (a card's first
-        sentence, read only when asked for), <code>AppHeader</code>,
+        school grade), <code>ProgressPractice</code> (what the answers on one
+        free deck add up to) and <code>ProgressChart</code> (the reviews of each
+        day), <code>ExampleList</code> (a word's example sentences with their
+        credit, on its page and on a card), <code>LearnSentence</code> (a card's
+        first sentence, read only when asked for), <code>AppHeader</code>,
         <code>AppFooter</code>, <code>AppShell</code> (the header, backdrop and
         footer every page sits in), <code>DocsBook</code> (a docs page),
         <code>DocDiagram</code>, <code>SeasonButton</code>,
@@ -236,9 +239,9 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       They are a view of <code>/learn</code>, whose HTML is the same for
       everyone and holds no data: only whether the server has reviews at all
       (<code>server/middleware/reviews.ts</code>). The data is behind
-      <code>/api/review</code> and, for the progress page,
-      <code>/api/review/progress</code>, which are never cached and let one
-      person through:
+      <code>/api/review</code>, <code>/api/review/practice</code> for the free
+      flashcards and, for the progress page, <code>/api/review/progress</code>,
+      which are never cached and let one person through:
     </p>
     <ol>
       <li>
@@ -258,11 +261,15 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
     </ol>
     <p>
       The database holds a word's day, its place in the schedule and the answers
-      given, never the word's text. <code>shared/review.ts</code> works out the
-      schedule (a plain form of SM-2), and each answer carries an id of its own,
-      so one sent twice counts once. The progress page is counted from the same
-      rows and stores nothing more; what is left today comes from the function
-      the reviews themselves ask, so the two agree. The tables are in
+      given, never the word's text. An answer on a free flashcard is a row of
+      its own (the word's day, the kanji or the kana, and whether it was known)
+      and never moves the schedule; the Learn page asks who is there before it
+      sends one, so a visitor's never leaves their browser.
+      <code>shared/review.ts</code> works out the schedule (a plain form of
+      SM-2), and each answer carries an id of its own, so one sent twice counts
+      once. The progress page is counted from the same rows and stores nothing
+      more; what is left today comes from the function the reviews themselves
+      ask, so the two agree. The tables are in
       <code>supabase/migrations/</code>.
     </p>
 

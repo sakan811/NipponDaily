@@ -3,9 +3,11 @@ import { percentText } from "~~/shared/catalogue";
 import { wordNoun } from "~~/shared/count";
 import { PROGRESS_RECENT_DAYS } from "~~/shared/limits";
 import type { ReviewStage } from "~~/shared/review";
-import type { ProgressPayload } from "~~/types/index";
-
-type Day = ProgressPayload["days"][number];
+import type {
+  DayAnswers,
+  PracticeSummary,
+  ProgressPayload,
+} from "~~/types/index";
 
 /** `n` of `of` as a CSS length. */
 export const share = (n: number, of: number): string =>
@@ -29,7 +31,10 @@ export const dayLabel = (iso: string): string =>
   dayFormat.format(new Date(iso));
 
 /** "6 answers, 5 remembered", or "no answers". */
-export const answersText = ({ answers, knew }: Omit<Day, "date">): string =>
+export const answersText = ({
+  answers,
+  knew,
+}: Omit<DayAnswers, "date">): string =>
   answers
     ? `${answers} ${answers === 1 ? "answer" : "answers"}, ${knew} remembered`
     : "no answers";
@@ -67,27 +72,54 @@ export function nextStep({
   return { left: false, text: `Nothing is left for today.${when}` };
 }
 
+interface Sum {
+  answers: number;
+  knew: number;
+  studied: number;
+}
+
 /** The last days beside as many before them, so a number says which way it
  *  is going. */
-export function recentStats(days: readonly Day[]) {
-  const sum = (list: readonly Day[]) => ({
+export function recentStats(
+  days: readonly DayAnswers[],
+  practice?: readonly DayAnswers[],
+) {
+  const sum = (list: readonly DayAnswers[]) => ({
     answers: list.reduce((n, d) => n + d.answers, 0),
     knew: list.reduce((n, d) => n + d.knew, 0),
     studied: list.filter((d) => d.answers > 0).length,
   });
-  const now = sum(days.slice(-PROGRESS_RECENT_DAYS));
-  const before = sum(
-    days.slice(-2 * PROGRESS_RECENT_DAYS, -PROGRESS_RECENT_DAYS),
-  );
-  const rate = (of: typeof now) =>
-    of.answers ? percent(of.knew, of.answers) : "–";
+  const halves = (list: readonly DayAnswers[]) => [
+    sum(list.slice(-PROGRESS_RECENT_DAYS)),
+    sum(list.slice(-2 * PROGRESS_RECENT_DAYS, -PROGRESS_RECENT_DAYS)),
+  ];
+  const [now, before] = halves(days) as [Sum, Sum];
+  const practised = practice && (halves(practice) as [Sum, Sum]);
+  const rate = (of: Sum) => (of.answers ? percent(of.knew, of.answers) : "–");
   return [
-    { label: "Answers", value: String(now.answers), before: before.answers },
+    { label: "Reviews", value: String(now.answers), before: before.answers },
     { label: "Remembered", value: rate(now), before: rate(before) },
     {
       label: "Days studied",
       value: `${now.studied} of ${PROGRESS_RECENT_DAYS}`,
       before: before.studied,
     },
+    ...(practised
+      ? [
+          {
+            label: "Practice answers",
+            value: String(practised[0].answers),
+            before: practised[1].answers,
+          },
+        ]
+      : []),
   ];
 }
+
+/** What one deck's free answers add up to, in short. */
+export const practiceStats = (p: PracticeSummary) => [
+  { label: "Different cards", value: String(p.cards) },
+  { label: "Known last time", value: percent(p.knewLast, p.cards) },
+  { label: "Answers", value: String(p.answers) },
+  { label: "Remembered", value: percent(p.knew, p.answers) },
+];

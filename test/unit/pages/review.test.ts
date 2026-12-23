@@ -5,7 +5,7 @@ import { useRequestEvent, useRoute } from "#app";
 import LearnPage from "~/app/pages/learn.vue";
 import { REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
 import { LEARN_BROWSE_PATH, PROGRESS_PATH, REVIEW_PATH } from "~~/shared/nav";
-import { REVIEW_BINARY_GRADES } from "~~/shared/review";
+import { REVIEW_GRADES } from "~~/shared/review";
 
 const word = (n: number) => ({
   date: `2010-01-0${n}`,
@@ -149,7 +149,9 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
   it("asks for the level in the address, and again when it changes", async () => {
     const { route } = await open({ level: "N4" });
     const levels = () =>
-      (global as any).$fetch.mock.calls.map((c: any) => c[1].query?.level);
+      (global as any).$fetch.mock.calls
+        .filter((c: any) => c[0] !== "/api/review/practice")
+        .map((c: any) => c[1].query?.level);
     expect(levels()).toEqual(["N4"]);
     route.query = { level: "nope" };
     await flushPromises();
@@ -239,7 +241,7 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
       "max-sm:sr-only",
     );
     expect(wrapper.text()).toContain("Number keys: pick a choice");
-    for (const { label } of REVIEW_BINARY_GRADES)
+    for (const { label } of REVIEW_GRADES)
       expect(wrapper.text()).toContain(label);
     expect(wrapper.text()).not.toContain("1 or 2");
   });

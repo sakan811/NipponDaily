@@ -1,13 +1,19 @@
 import { badGateway } from "./api-response";
 import type { ReviewConfig } from "./review-access";
-import { REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
+import { REVIEW_DB_BEHIND, REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
 import {
   PROGRESS_AHEAD_DAYS,
   PROGRESS_DAYS,
   PROGRESS_HARD_WORDS,
   REVIEW_NEW_PER_DAY,
 } from "~~/shared/limits";
-import type { ReviewCard, ReviewGrade } from "~~/shared/review";
+import {
+  PRACTICE_DECKS,
+  type PracticeDeck,
+  type ReviewCard,
+  type ReviewGrade,
+} from "~~/shared/review";
+import type { DayAnswers } from "~~/types/index";
 
 /** How long the database may take to answer. */
 const TIMEOUT_MS = 8000;
@@ -23,13 +29,13 @@ export interface ReviewState {
 
 /** One request to the database's REST API with the server's secret key. A
  *  failure is logged by its status alone and answered as a `502`, which says
- *  when it was the key that was refused. */
+ *  when it was the key that was refused, or a function not there yet. */
 async function ask<T>(
   config: ReviewConfig,
   path: string,
   body?: Record<string, unknown>,
 ): Promise<T> {
-  let refused = false;
+  let status = 0;
   try {
     const response = await fetch(`${config.supabaseUrl}/rest/v1/${path}`, {
       method: body ? "POST" : "GET",
@@ -40,17 +46,22 @@ async function ask<T>(
       body: body && JSON.stringify(body),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    refused = response.status === 401 || response.status === 403;
-    if (!response.ok) throw new Error(`status ${response.status}`);
+    status = response.status;
+    if (!response.ok) throw new Error(`status ${status}`);
     return (await response.json()) as T;
   } catch (error) {
     console.error("Review database:", (error as Error).message);
-    throw refused
-      ? badGateway(
-          "The review database refused the server's key.",
-          REVIEW_KEY_REFUSED,
-        )
-      : badGateway("The review database did not answer.");
+    if (status === 401 || status === 403)
+      throw badGateway(
+        "The review database refused the server's key.",
+        REVIEW_KEY_REFUSED,
+      );
+    if (status === 404)
+      throw badGateway(
+        "The review database is behind this version.",
+        REVIEW_DB_BEHIND,
+      );
+    throw badGateway("The review database did not answer.");
   }
 }
 
@@ -69,6 +80,16 @@ const isReviewState = (v: unknown): v is ReviewState =>
   isFiniteNumber(v.introducedToday) &&
   (v.nextDue === null || typeof v.nextDue === "string");
 
+const isDayList = (v: unknown): v is DayAnswers[] =>
+  Array.isArray(v) &&
+  v.every(
+    (d) =>
+      isRecord(d) &&
+      typeof d.date === "string" &&
+      isFiniteNumber(d.answers) &&
+      isFiniteNumber(d.knew),
+  );
+
 const isProgressState = (v: unknown): v is ProgressState =>
   isRecord(v) &&
   Array.isArray(v.words) &&
@@ -81,14 +102,7 @@ const isProgressState = (v: unknown): v is ProgressState =>
   ) &&
   isFiniteNumber(v.answers) &&
   isFiniteNumber(v.studiedDays) &&
-  Array.isArray(v.days) &&
-  v.days.every(
-    (d) =>
-      isRecord(d) &&
-      typeof d.date === "string" &&
-      isFiniteNumber(d.answers) &&
-      isFiniteNumber(d.knew),
-  ) &&
+  isDayList(v.days) &&
   Array.isArray(v.due) &&
   v.due.every(
     (d) => isRecord(d) && typeof d.date === "string" && isFiniteNumber(d.count),
@@ -133,7 +147,7 @@ export interface ProgressState {
   words: [date: string, intervalDays: number][];
   answers: number;
   studiedDays: number;
-  days: { date: string; answers: number; knew: number }[];
+  days: DayAnswers[];
   due: { date: string; count: number }[];
   hard: { date: string; times: number }[];
 }
@@ -149,6 +163,59 @@ export const readProgress = async (config: ReviewConfig, today: string) =>
     }),
     isProgressState,
   );
+
+/** What `practice_progress` answers; the card answered last comes first. */
+export interface PracticeState {
+  days: DayAnswers[];
+  cards: [
+    deck: PracticeDeck,
+    card: string,
+    answers: number,
+    knew: number,
+    knewLast: boolean,
+  ][];
+}
+
+const isPracticeState = (v: unknown): v is PracticeState =>
+  isRecord(v) &&
+  isDayList(v.days) &&
+  Array.isArray(v.cards) &&
+  v.cards.every(
+    (c) =>
+      Array.isArray(c) &&
+      c.length === 5 &&
+      PRACTICE_DECKS.includes(c[0]) &&
+      typeof c[1] === "string" &&
+      isFiniteNumber(c[2]) &&
+      isFiniteNumber(c[3]) &&
+      typeof c[4] === "boolean",
+  );
+
+export const readPractice = async (
+  config: ReviewConfig,
+  today: string,
+  days: number,
+) =>
+  expectShape(
+    "rpc/practice_progress",
+    await ask<unknown>(config, "rpc/practice_progress", {
+      p_today: today,
+      p_days: days,
+    }),
+    isPracticeState,
+  );
+
+/** Saves an answer on a free card; false when `id` was saved before. */
+export const savePractice = (
+  config: ReviewConfig,
+  answer: { id: string; deck: PracticeDeck; card: string; knew: boolean },
+) =>
+  ask<boolean>(config, "rpc/record_practice", {
+    p_id: answer.id,
+    p_deck: answer.deck,
+    p_card: answer.card,
+    p_knew: answer.knew,
+  });
 
 /** Where a word stands, or undefined for one never answered. */
 export async function readCard(

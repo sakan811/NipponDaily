@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { badRequest, notFound, ok } from "../utils/api-response";
+import { notFound, ok } from "../utils/api-response";
 import { openDateSchema } from "../utils/http-query";
+import { readJson } from "../utils/owner-body";
 import { requireOwner } from "../utils/review-access";
 import { readCard, saveReview } from "../utils/review-store";
 import { REVIEW_GRADE_IDS, schedule } from "~~/shared/review";
@@ -13,15 +14,14 @@ const answerSchema = z.object({
   grade: z.enum(REVIEW_GRADE_IDS),
 });
 
-/** Saves the owner's answer to one word. Only JSON is read: another site cannot
- *  send that with the owner's sign-in without asking first, and is never told yes. */
+/** Saves the owner's answer to one word. */
 export default defineEventHandler(async (event) => {
   const config = await requireOwner(event);
-  const type = getRequestHeader(event, "content-type") ?? "";
-  if (!/^application\/json\b/i.test(type)) throw badRequest("Send JSON.");
-  const parsed = answerSchema.safeParse(await readBody(event));
-  if (!parsed.success) throw badRequest("Send an id, a date and a grade.");
-  const answer = parsed.data;
+  const answer = await readJson(
+    event,
+    answerSchema,
+    "Send an id, a date and a grade.",
+  );
   if (!entryForDate(answer.date))
     throw notFound("There is no word for that date.");
 

@@ -765,7 +765,37 @@ export const flows = {
     await visible(page.getByTestId("progress-kana"), "filtered kana progress");
     await audited(page, phone, "progress kana tab");
     await shot("progress-kana");
+    await page.getByTestId("progress-practice").scrollIntoViewIfNeeded();
+    await shot("progress-kana-practice");
   },
+
+  "practice: the free cards save the owner's answers, and say when one was not":
+    async ({ page, open, phone, shot }) => {
+      const stub = await stubReviews(page, { count: 2 });
+      await open("/learn?view=today");
+      await visible(page.getByTestId("learn-card"), "the first card");
+      await page.getByTestId("learn-view-kanji").click();
+      await visible(page.getByTestId("practice-saving"), "what is saved");
+      await page.getByTestId("learn-reveal").click();
+      const grade = page.getByTestId("practice-grade");
+      await visible(grade, "the question whether it was known");
+      await audited(page, phone, "a turned kanji card");
+      await shot("practice-kanji");
+      stub.fail = true;
+      await page.getByTestId("practice-good").click();
+      const lost = page.getByTestId("practice-not-saved");
+      await visible(lost, "the note that an answer was not saved");
+      await audited(page, phone, "an unsaved practice answer");
+      await lost.scrollIntoViewIfNeeded();
+      await shot("practice-not-saved");
+      await page.getByTestId("practice-retry").click();
+      await lost.waitFor({ state: "detached", timeout: 6000 });
+      check(stub.practised.length === 1, "the answer was not saved once");
+      await page.getByTestId("learn-view-browse").click();
+      await page.getByTestId("learn-reveal").click();
+      await visible(grade, "the question under a word");
+      await shot("practice-word");
+    },
 
   "progress: a page left open counts again, and says when it could not":
     async ({ page, open, phone, shot }) => {
@@ -1349,6 +1379,7 @@ export const flows = {
 
 /** Flows that fail on purpose in the browser console and are not held to it. */
 export const NOISY_FLOWS = new Set([
+  "practice: the free cards save the owner's answers, and say when one was not",
   "progress: a page left open counts again, and says when it could not",
   "reviews: a stranger gets the free cards, and a lost answer can be given again",
   "reviews: unreachable, they offer another try and a sign-in",

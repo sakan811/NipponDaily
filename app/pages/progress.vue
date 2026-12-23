@@ -4,7 +4,8 @@
       class="relative z-10 container mx-auto page-gutter max-w-3xl pt-3 pb-8 sm:pt-6 flex-1"
     >
       <PageHero kicker="Learn" title="Your progress" compact>
-        What your reviews add up to across words, kanji, and kana.
+        What your reviews and flashcard answers add up to across words, kanji,
+        and kana.
         <template v-if="!leads && trouble !== 'closed'">
           <NuxtLink
             :to="LEARN_TODAY_PATH"
@@ -35,7 +36,7 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <NuxtLink
-            v-for="deck in PRACTICE_DECKS"
+            v-for="deck in CARD_DECKS"
             :key="deck.id"
             :to="deck.to"
             class="charm charm--tile p-4 flex flex-col gap-1 hover:border-primary-500 transition-colors"
@@ -59,7 +60,7 @@
       <PageSkeleton v-else-if="!progress" />
 
       <div
-        v-else-if="!progress.answers"
+        v-else-if="!answered"
         ref="content"
         tabindex="-1"
         data-testid="progress-empty"
@@ -68,15 +69,15 @@
         <div
           class="charm p-5 font-body-serif text-stone-700 dark:text-stone-300"
         >
-          No answers saved yet. Review a few words and your progress across
-          words, kanji, and kana will be counted here.
+          No answers saved yet. Review a few words or practise some cards, and
+          your progress across words, kanji, and kana will be counted here.
         </div>
         <div class="flex flex-wrap gap-2">
           <NuxtLink :to="LEARN_TODAY_PATH" :class="[CHIP, CHIP_ON]"
             >Start today's reviews</NuxtLink
           >
           <NuxtLink
-            v-for="deck in PRACTICE_DECKS"
+            v-for="deck in CARD_DECKS"
             :key="deck.id"
             :to="deck.to"
             :class="[CHIP, CHIP_OFF]"
@@ -142,13 +143,16 @@
               <p class="text-lg">{{ next.text }}</p>
               <p data-testid="progress-today" class="mt-1 text-sm">
                 So far today: {{ answersText(today) }}.
+                <template v-if="practisedToday?.answers">
+                  Flashcard practice: {{ answersText(practisedToday) }}.
+                </template>
               </p>
             </div>
             <UButton v-if="next.left" :to="LEARN_TODAY_PATH" size="md"
               >Start today's reviews</UButton
             >
             <UButton v-else :to="LEARN_BROWSE_PATH" size="md" variant="outline"
-              >Practise more, nothing saved</UButton
+              >Practise more</UButton
             >
           </div>
 
@@ -159,10 +163,13 @@
             </h2>
             <dl
               data-testid="progress-recent"
-              class="grid grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-2 sm:gap-3"
+              class="grid grid-cols-[repeat(auto-fit,minmax(max(8rem,50%-0.5rem),1fr))] sm:grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-2 sm:gap-3"
             >
               <div
-                v-for="stat in recentStats(progress.days)"
+                v-for="stat in recentStats(
+                  progress.days,
+                  progress.practice?.days,
+                )"
                 :key="stat.label"
                 class="charm charm--tile px-3 sm:px-4 py-3 flex flex-col"
               >
@@ -249,6 +256,12 @@
                     ({{ card.known }} well known)
                   </span>
                 </p>
+                <p
+                  v-if="card.practised"
+                  class="text-sm tabular-nums text-stone-600 dark:text-stone-400"
+                >
+                  {{ card.practised }} practised as flashcards
+                </p>
               </div>
               <NuxtLink
                 :to="card.to"
@@ -310,7 +323,7 @@
           <section aria-labelledby="days-heading" class="space-y-3">
             <div class="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="days-heading" class="section-title below-header">
-                Answers in the last {{ PROGRESS_DAYS }} days
+                Reviews in the last {{ PROGRESS_DAYS }} days
               </h2>
               <span
                 class="text-sm tabular-nums text-stone-600 dark:text-stone-400"
@@ -320,6 +333,12 @@
             </div>
             <ProgressChart :days="progress.days" />
           </section>
+          <ProgressPractice
+            deck="word"
+            noun="word"
+            :to="LEARN_BROWSE_PATH"
+            :practice="progress.practice && progress.practice.word"
+          />
         </template>
 
         <!-- What is coming, and what to look at again -->
@@ -447,6 +466,13 @@
             heading="Grade"
             :rows="gradeRows"
           />
+          <ProgressPractice
+            class="pt-5"
+            deck="kanji"
+            noun="kanji"
+            :to="KANJI_CARDS_PATH"
+            :practice="progress.practice && progress.practice.kanji"
+          />
         </section>
 
         <!-- Kana section -->
@@ -463,8 +489,7 @@
             >
               The kana in the spellings and readings of the words you have
               reviewed. One counts as well known once a word using it stays away
-              {{ REVIEW_KNOWN_DAYS }} days or longer. The kana flashcards keep
-              nothing.
+              {{ REVIEW_KNOWN_DAYS }} days or longer.
             </p>
             <ProgressKey />
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -522,6 +547,13 @@
               >
             </div>
           </div>
+          <ProgressPractice
+            class="pt-5"
+            deck="kana"
+            noun="kana"
+            :to="KANA_CARDS_PATH"
+            :practice="progress.practice && progress.practice.kana"
+          />
         </section>
       </div>
     </div>
@@ -538,6 +570,7 @@ import PageSkeleton from "../components/PageSkeleton.vue";
 import ProgressBar from "../components/ProgressBar.vue";
 import ProgressChart from "../components/ProgressChart.vue";
 import ProgressKey from "../components/ProgressKey.vue";
+import ProgressPractice from "../components/ProgressPractice.vue";
 import ProgressTable from "../components/ProgressTable.vue";
 import ReviewTrouble from "../components/ReviewTrouble.vue";
 import { usePageSeo } from "../composables/usePageSeo";
@@ -571,10 +604,10 @@ import {
   PROGRESS_VIEWS,
   SECTION_PATHS,
 } from "~~/shared/nav";
-import { reviewStage } from "~~/shared/review";
+import { PRACTICE_DECKS, reviewStage } from "~~/shared/review";
 
 /**
- * What the owner's saved reviews add up to across words, kanji, and kana. The
+ * What the owner's saved answers add up to across words, kanji, and kana. The
  * page's HTML holds no numbers: the browser asks for them, and only the owner
  * is answered.
  */
@@ -599,12 +632,21 @@ const route = useRoute();
 const view = computed(
   () => PROGRESS_VIEWS.find((v) => v.id === route?.query?.view)?.id ?? "all",
 );
+/** Any answer is saved, in the reviews or on the free cards. */
+const answered = computed(() => {
+  const p = progress.value;
+  const decks = p?.practice;
+  return (
+    !!p?.answers ||
+    (!!decks && PRACTICE_DECKS.some((deck) => decks[deck].answers > 0))
+  );
+});
 /** The page opens with the next step, whose link the introduction then drops. */
 const leads = computed(
-  () => view.value === "all" && !trouble.value && !!progress.value?.answers,
+  () => view.value === "all" && !trouble.value && answered.value,
 );
 
-const PRACTICE_DECKS = [
+const CARD_DECKS = [
   {
     id: "words",
     label: "Words flashcards",
@@ -629,6 +671,7 @@ const next = computed(() => nextStep(progress.value!));
 const today = computed(
   () => progress.value!.days.at(-1) ?? { answers: 0, knew: 0 },
 );
+const practisedToday = computed(() => progress.value!.practice?.days.at(-1));
 const timeText = (at: Date) =>
   at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 
@@ -659,7 +702,7 @@ const totals = computed(() => {
   return [
     { label: "Words seen", value: p.words.begun },
     { label: "Words well known", value: p.words.known },
-    { label: "Answers", value: p.answers },
+    { label: "Reviews", value: p.answers },
     { label: "Days studied", value: p.studiedDays },
   ];
 });
@@ -677,6 +720,7 @@ const overviewCards = computed(() => {
       begun: p.words.begun,
       known: p.words.known,
       open: openWords,
+      practised: p.practice?.word.cards,
       to: LEARN_BROWSE_PATH,
       cta: "Practise words",
     },
@@ -686,6 +730,7 @@ const overviewCards = computed(() => {
       begun: p.kanji.begun,
       known: p.kanji.known,
       open: p.kanji.open,
+      practised: p.practice?.kanji.cards,
       to: KANJI_CARDS_PATH,
       cta: "Practise kanji",
     },
@@ -695,6 +740,7 @@ const overviewCards = computed(() => {
       begun: kanaBegun,
       known: kanaKnown,
       open: kanaOpen,
+      practised: p.practice?.kana.cards,
       to: KANA_CARDS_PATH,
       cta: "Practise kana",
     },
@@ -750,7 +796,7 @@ const due = computed(() => {
 
 usePageSeo({
   title: "Your progress",
-  description: "What your reviews add up to.",
+  description: "What your answers add up to.",
   path: PROGRESS_PATH,
   noindex: true,
 });

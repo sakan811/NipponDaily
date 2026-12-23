@@ -82,6 +82,7 @@
 
     <FlashDeck
       v-else-if="card"
+      ref="deck"
       v-model:revealed="revealed"
       :position="position"
       :total="order.length"
@@ -118,10 +119,14 @@
           :mode="mode"
           :asks="asks"
           :pool="words"
+          @answered="record"
         />
       </template>
       <template #answer>
         <FlashAnswer :word="card" :mode="mode" />
+      </template>
+      <template v-if="asksKnew" #grade>
+        <PracticeGrade @graded="grade" />
       </template>
       <template #more>
         <FlashMore :key="card.date" :word="card" />
@@ -228,12 +233,14 @@ import JaText from "./JaText.vue";
 import LevelPicker from "./LevelPicker.vue";
 import ModePicker from "./ModePicker.vue";
 import PageSkeleton from "./PageSkeleton.vue";
+import PracticeGrade from "./PracticeGrade.vue";
 import StylePicker from "./StylePicker.vue";
 import TrendingFallback from "./TrendingFallback.vue";
 import WordQuiz from "./WordQuiz.vue";
 import { useCardStyle } from "../composables/useCardStyle";
 import { useExplore } from "../composables/useExplore";
 import { useFlashDeck } from "../composables/useFlashDeck";
+import { usePractice } from "../composables/usePractice";
 import { useReviewsOn } from "../composables/useReviews";
 import { FIELD_CLASS } from "../utils/chip";
 import { filterSummary } from "../utils/filter-summary";
@@ -250,8 +257,8 @@ import { LEARN_BROWSE_PATH, SECTION_PATHS } from "~~/shared/nav";
 import type { ExploreFilters, JlptLevel } from "~~/types/index";
 
 /**
- * The Learn page's free practice: any deck of the open words, in any order,
- * with nothing saved.
+ * The Learn page's free practice: any deck of the open words, in any order.
+ * The owner's answers are saved for the progress page; no one else's are.
  */
 const route = useRoute();
 const reviewsOn = useReviewsOn();
@@ -367,6 +374,18 @@ const {
   sameCards: (a, b) => (a === "reading") === (b === "reading"),
 });
 const card = computed(() => cardsIn(mode.value)[index.value]);
+const { record, asksKnew } = usePractice(
+  "word",
+  () => card.value?.date,
+  () => mode.value,
+);
+const deck = ref<{ focusTurn: () => void } | null>(null);
+/** Saves what the reader says of a card they only turned, and moves on. */
+const grade = (knew: boolean) => {
+  record(knew);
+  step(1);
+  deck.value?.focusTurn();
+};
 // After "Go to set" the page changes under the reader's focus: put it on the
 // new set's caption once its first card is in.
 watch(card, async (now) => {

@@ -52,6 +52,37 @@ async function sampleProgress(page: Page) {
       count: (i * 5 + 8) % 13,
     })),
     newLeft: 10,
+    practice: {
+      word: {
+        cards: 40,
+        knewLast: 31,
+        answers: 96,
+        knew: 74,
+        missed: data.words.map((w: { term: string; date: string }) => ({
+          text: w.term,
+          date: w.date,
+        })),
+      },
+      kanji: {
+        cards: 18,
+        knewLast: 12,
+        answers: 33,
+        knew: 21,
+        missed: [..."水火木金土日"].map((text) => ({ text })),
+      },
+      kana: {
+        cards: 60,
+        knewLast: 55,
+        answers: 140,
+        knew: 128,
+        missed: [..."ぬめシツソ"].map((text) => ({ text })),
+      },
+      days: Array.from({ length: PROGRESS_DAYS }, (_, i) => ({
+        date: addDays(today, i - PROGRESS_DAYS + 1),
+        answers: (i * 5) % 17,
+        knew: Math.round(((i * 5) % 17) * 0.7),
+      })),
+    },
     hard: data.words.map((word: object, i: number) => ({
       word,
       times: 6 - i,
@@ -64,18 +95,31 @@ async function sampleProgress(page: Page) {
  * Answers `/api/review` in the browser, in place of the owner's database: the
  * built app under test has none, and a test must not need a sign-in. The words
  * are the app's own, read from Explore. `fail` makes the next answer be lost;
- * `refused` answers as when the database refuses the server's key.
+ * `refused` answers as when the database refuses the server's key; `practised`
+ * holds the answers given on the free cards.
  */
 export async function stubReviews(
   page: Page,
   { count = 3, later = 0 }: { count?: number; later?: number } = {},
 ) {
   const saved: { id: string; date: string; grade: string }[] = [];
-  const stub = { saved, fail: false, refused: false };
+  const practised: { id: string; deck: string; card: string; knew: boolean }[] =
+    [];
+  const stub = { saved, practised, fail: false, refused: false };
   await page.route(/\/api\/review(?:[/?]|$)/, async (route) => {
     const request = route.request();
     if (request.url().endsWith(ROUTES.progress))
       return route.fulfill({ json: { data: await sampleProgress(page) } });
+    if (request.url().endsWith(ROUTES.practice)) {
+      if (request.method() !== "POST")
+        return route.fulfill({ json: { data: { answers: practised.length } } });
+      if (stub.fail) {
+        stub.fail = false;
+        return route.abort();
+      }
+      practised.push(request.postDataJSON());
+      return route.fulfill({ json: { data: { saved: true } } });
+    }
     if (stub.refused)
       return route.fulfill({
         status: 502,

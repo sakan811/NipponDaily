@@ -22,3 +22,6 @@ export const ERROR_COPY = {
 /** The reason a failed review answer carries when the database refused the server's
  *  key: a setting to correct, where any other failure may pass by itself. */
 export const REVIEW_KEY_REFUSED = "key-refused";
+/** The one it carries when the database lacks a function this version asks for:
+ *  a migration still to run. */
+export const REVIEW_DB_BEHIND = "database-behind";

@@ -260,8 +260,9 @@
         </li>
         <li>
           <strong>One exception, the owner's own.</strong> The person who runs a
-          copy can keep a schedule of their own word reviews in a database of
-          theirs, and see their progress (<NuxtLink to="/docs/learning#reviews"
+          copy can keep their own word reviews and flashcard answers in a
+          database of theirs, and see their progress (<NuxtLink
+            to="/docs/learning#reviews"
             >Reviews</NuxtLink
           >). It is off unless they set it up, answers only them, and holds
           nothing about anyone else.

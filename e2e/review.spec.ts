@@ -68,3 +68,32 @@ test("a missed choice is asked again, and the progress page adds it up", async (
   await page.getByTestId("progress-tab-all").click();
   await expect(page.getByTestId("progress-overview")).toBeVisible();
 });
+
+test("the owner's answers on the free cards are saved, chosen or only turned, and reach the progress page", async ({
+  page,
+}) => {
+  const { practised } = await stubReviews(page, { count: 2 });
+  await page.goto("/learn?view=today");
+  await hydrated(page);
+  await expect(page.getByTestId("learn-card")).toBeVisible();
+  await page.getByTestId("learn-view-kana").click();
+  await expect(page.getByTestId("practice-saving")).toContainText("0 so far");
+  await page.getByTestId("quiz-right").click();
+  await expect(page.getByTestId("practice-saving")).toContainText("1 so far");
+  await page.getByTestId("learn-next").click();
+  await page.getByTestId("learn-reveal").click();
+  await page.getByTestId("practice-again").click();
+  await expect(page.getByTestId("learn-position")).toContainText("Card 3 of");
+  await expect
+    .poll(() => practised.map((p) => [p.deck, p.card, p.knew]))
+    .toEqual([
+      ["kana", "あ", true],
+      ["kana", "い", false],
+    ]);
+  await page
+    .getByTestId("practice-saving")
+    .getByRole("link", { name: "your progress" })
+    .click();
+  await page.getByTestId("progress-tab-kana").click();
+  await expect(page.getByTestId("progress-practice")).toBeVisible();
+});
