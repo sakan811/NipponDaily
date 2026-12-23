@@ -4,7 +4,6 @@ import {
   monthLabel,
   percentText,
   rangeMonthsText,
-  rangeText,
   summariseCatalogue,
 } from "~~/shared/catalogue";
 import {
@@ -40,9 +39,8 @@ describe("summariseCatalogue", () => {
     });
   });
 
-  it("formats the range both ways", () => {
+  it("formats the range by month", () => {
     const s = summariseCatalogue(dates, "");
-    expect(rangeText(s)).toBe("2026-03-01 to 2026-03-03");
     expect(rangeMonthsText(s)).toBe("March 2026 to March 2026");
     expect(monthLabel("2027-10")).toBe("October 2027");
     expect(monthLabel("2026-01-15")).toBe("January 2026");

@@ -223,7 +223,6 @@ config.global.stubs = {
     template: '<span class="u-icon" :name="name" />',
     props: ["name", "class", "aria-hidden"],
   },
-  UPage: { template: '<div class="u-page"><slot /></div>' },
   UPageCard: {
     template:
       '<div class="u-page-card"><h3>{{ title }}</h3><p>{{ description }}</p></div>',

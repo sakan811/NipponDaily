@@ -190,7 +190,6 @@
 :root {
   /* The page paper: one canvas value for the shell, body and sticky bars. */
   --canvas: #fdfbf7;
-  --kbd-shadow: rgb(0 0 0 / 0.1);
   /* The soft edge where a sideways-scrolling box holds more. */
   --scroll-shade: rgb(120 113 108 / 0.35);
   /* Outfit has no kana or kanji: the system's Japanese sans comes next, and
@@ -286,7 +285,6 @@
 
 .dark {
   --canvas: #0b0e14;
-  --kbd-shadow: rgb(255 255 255 / 0.05);
   /* Complementary Dark Mode (Midnight Leaves & Evening Plum) */
   --primary-50: #e6f8f3;
   --primary-100: #c1f0e3;

@@ -242,7 +242,6 @@ function referenceExplore(
         level: e.level,
         stratum: e.stratum,
         processes: e.processes,
-        hasParts: e.morphemes.length > 0,
       })),
     facets: {
       level: facet(JLPT_LEVELS, "level", (e) => [e.level]),
