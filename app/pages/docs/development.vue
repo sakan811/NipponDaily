@@ -55,10 +55,10 @@ pnpm dev          # http://localhost:3000</code></pre>
         <code>supabase/migrations/</code> on it, oldest first.
       </li>
       <li>
-        In Cloudflare Zero Trust, add one self-hosted Access application with
-        two paths on the domain, <code>review</code> and
-        <code>api/review</code>, and a policy that allows your email address
-        alone.
+        In Cloudflare Zero Trust, add one self-hosted Access application, with a
+        policy that allows your email address alone. Cover the paths
+        <code>review</code> and <code>api/review</code>, or
+        <a href="#hosting-private">the whole site</a>.
       </li>
       <li>
         Set the <code>NUXT_REVIEW_</code> variables above on the host and deploy
@@ -505,6 +505,27 @@ pnpm dev          # http://localhost:3000</code></pre>
       <NuxtLink to="/docs/architecture#caching">Architecture</NuxtLink>); a
       proxy that rewrites headers must keep it.
     </p>
+
+    <h2 id="hosting-private">Keeping your copy to yourself</h2>
+    <p>
+      The app has no accounts, so a login goes in front of it. With the domain
+      proxied by Cloudflare:
+    </p>
+    <ol>
+      <li>
+        Add a self-hosted Access application for the whole domain that allows
+        your email address alone. If the host renews its own certificate, add a
+        second one for <code>/.well-known/acme-challenge</code> that lets
+        everyone through.
+      </li>
+      <li>
+        Close the ways around it. The host's own address, and a request sent
+        straight to the host, never meet Cloudflare: add a Request Header
+        Transform Rule that sets a secret header, and a firewall rule on the
+        host that refuses any request without it. Keep the secret out of the
+        repository.
+      </li>
+    </ol>
 
     <h2 id="hosting-serverless">Hosting on a serverless host</h2>
     <p>
