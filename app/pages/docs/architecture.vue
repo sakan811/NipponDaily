@@ -108,13 +108,12 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <code>/kanji</code>, <code>/kanji/&lt;character&gt;</code>,
         <code>/kana</code>, <code>/kana/cards</code> (flashcards of the kana),
         <code>/learn</code> (flashcards of the open words, read from
-        <code>/api/explore</code>), <code>/review</code> (the owner's spaced
-        repetition, in no menu and <code>noindex</code>),
-        <code>/docs/*</code> (this book) and a catch-all that answers a real
-        <code>404</code> and is <code>noindex</code>. A page that cannot be
-        rendered at all gives way to <code>app/error.vue</code>, which shows the
-        same <code>ErrorBody</code> with the error's status and none of its
-        details. Old links to <code>/game</code> and
+        <code>/api/explore</code>), and the owner's spaced repetition where it
+        is set up), <code>/docs/*</code> (this book) and a catch-all that
+        answers a real <code>404</code> and is <code>noindex</code>. A page that
+        cannot be rendered at all gives way to <code>app/error.vue</code>, which
+        shows the same <code>ErrorBody</code> with the error's status and none
+        of its details. Old links to <code>/game</code> and
         <code>/vocab/**</code> redirect to <code>/</code>, the old lessons under
         <code>/learn/*/**</code> to <code>/learn</code>, and
         <code>/words</code> itself, which lists no dates, to
@@ -135,7 +134,7 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         what the reader sees. Any other <code>/api</code> path answers the same
         short JSON <code>404</code> as the endpoints do.
         <code>useReviews</code> stands apart: it fetches in the browser only, so
-        the HTML of <code>/review</code> holds nothing of the owner's.
+        the HTML of <code>/learn</code> holds nothing of the owner's.
         <code>useRelatedWords</code> is the one call that passes
         <code>quiet</code>, because its failure must never make the page a
         <code>404</code>. Besides these are <code>usePageSeo</code> (with
@@ -178,20 +177,21 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <code>/learn</code> and <code>/kana/cards</code>, whose state is
         <code>useFlashDeck</code>), <code>FlashAnswer</code> and
         <code>LevelPicker</code> (a card's answer side and the level links,
-        shared by <code>/learn</code> and <code>/review</code>),
-        <code>ExampleList</code> (a word's example sentences with their credit,
-        on its page and on a card), <code>LearnSentence</code> (a card's first
-        sentence, read only when asked for), <code>AppHeader</code>,
-        <code>AppFooter</code>, <code>AppShell</code> (the header, backdrop and
-        footer every page sits in), <code>DocsBook</code> (a docs page),
-        <code>DocDiagram</code>, <code>SeasonButton</code>,
-        <code>BgmControl</code>, <code>SeasonalEffects</code>,
-        <code>TrendingFallback</code> (the generic fetch-error card),
-        <code>OmamoriCharm</code> (the hanging charms of <code>/kana</code>,
-        which swing through <code>useCharmSwing</code>: on a mouse arriving,
-        never on focus or touch, never for a charm that holds controls),
-        <code>CharmCord</code> (the cord and knot a charm hangs from), the
-        book's own parts (<code>DocsContents</code>,
+        which the Learn page's two views, <code>LearnToday</code> and
+        <code>LearnBrowse</code>, share with <code>FlashMore</code>, the links
+        and sentence under an answer), <code>ExampleList</code> (a word's
+        example sentences with their credit, on its page and on a card),
+        <code>LearnSentence</code> (a card's first sentence, read only when
+        asked for), <code>AppHeader</code>, <code>AppFooter</code>,
+        <code>AppShell</code> (the header, backdrop and footer every page sits
+        in), <code>DocsBook</code> (a docs page), <code>DocDiagram</code>,
+        <code>SeasonButton</code>, <code>BgmControl</code>,
+        <code>SeasonalEffects</code>, <code>TrendingFallback</code> (the generic
+        fetch-error card), <code>OmamoriCharm</code> (the hanging charms of
+        <code>/kana</code>, which swing through <code>useCharmSwing</code>: on a
+        mouse arriving, never on focus or touch, never for a charm that holds
+        controls), <code>CharmCord</code> (the cord and knot a charm hangs
+        from), the book's own parts (<code>DocsContents</code>,
         <code>CatalogueRange</code>, <code>RichText</code> for the light markup
         in tables, <code>ColorSwatchBadge</code> and
         <code>ErrorStateHeading</code>), the shared <code>ErrorBody</code> of
@@ -219,14 +219,17 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
 
     <h2 id="reviews">The owner's reviews</h2>
     <p>
-      <code>/review</code> is the same HTML for everyone and holds no data. The
-      data is behind <code>/api/review</code>, which is never cached and lets
-      one person through:
+      They are a view of <code>/learn</code>, whose HTML is the same for
+      everyone and holds no data: only whether the server has reviews at all
+      (<code>server/middleware/reviews.ts</code>). The data is behind
+      <code>/api/review</code>, which is never cached and lets one person
+      through:
     </p>
     <ol>
       <li>
-        Cloudflare Access stands in front of both paths and signs the visitor
-        in, so the app holds no password.
+        Cloudflare Access stands in front of that path and of
+        <code>/review</code>, which only leads to the Learn page once the
+        visitor has signed in, so the app holds no password.
       </li>
       <li>
         <code>server/utils/review-access.ts</code> checks the signed token again

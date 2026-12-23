@@ -1,5 +1,6 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
+import { useRequestEvent, useState } from "#app";
 import type { ReviewGrade } from "~~/shared/review";
 import { ROUTES } from "~~/shared/routes";
 import type {
@@ -8,6 +9,17 @@ import type {
   ReviewSaved,
   ReviewWord,
 } from "~~/types/index";
+
+/**
+ * Whether this server has the owner's reviews set up. The server says so with
+ * every page (`server/middleware/reviews.ts`), so the Learn page knows without
+ * asking; it is the same for everyone, and says nothing of who is reading.
+ */
+export const useReviewsOn = () =>
+  useState<boolean>(
+    "reviews-on",
+    () => useRequestEvent()?.context.reviewsOn === true,
+  );
 
 /** Why the reviews are not on screen: closed to this visitor (or not set up),
  *  signed out or offline, or the database behind them failed or refused the

@@ -583,7 +583,7 @@ export const flows = {
     shot,
   }) => {
     const { saved } = await stubReviews(page, { count: 2 });
-    await open("/review?level=N5");
+    await open("/learn?view=today&level=N5");
     await visible(page.getByTestId("learn-card"), "the first card");
     await audited(page, phone, "face down");
     await shot("front");
@@ -622,19 +622,27 @@ export const flows = {
     await page.getByTestId("learn-reveal").click();
     await good.click();
     await visible(page.getByTestId("review-done"), "the end of the day");
+    await page.getByTestId("learn-view-browse").click();
+    await visible(page.getByTestId("learn-next"), "the free cards");
+    await audited(page, phone, "browse");
+    await shot("browse");
+    await page.getByTestId("learn-view-today").click();
+    await visible(page.getByTestId("review-done"), "the reviews again");
     check(saved.length === 2, `${saved.length} answers were saved, not 2`);
     await audited(page, phone, "done");
     await shot("done");
   },
 
-  "reviews: a stranger is turned away, and a lost answer can be given again":
+  "reviews: a stranger gets the free cards, and a lost answer can be given again":
     async ({ page, open, phone, shot }) => {
-      await open("/review");
-      await visible(page.getByTestId("review-trouble"), "the private note");
-      await audited(page, phone, "private");
-      await shot("private");
+      await open("/learn?view=today");
+      await visible(page.getByTestId("learn-next"), "the free cards");
+      check(
+        (await page.getByTestId("learn-views").count()) === 0,
+        "a stranger is offered the reviews",
+      );
       const stub = await stubReviews(page, { count: 2 });
-      await open("/review");
+      await open("/learn?view=today");
       const prompt = page.getByTestId("learn-prompt");
       const first = await prompt.textContent();
       await page.getByTestId("learn-reveal").click();
@@ -651,7 +659,7 @@ export const flows = {
       await page.getByTestId("review-not-saved").waitFor({ state: "detached" });
       check(stub.saved.length === 1, "the answer was not saved once");
       stub.refused = true;
-      await open("/review");
+      await open("/learn?view=today");
       const note = page.getByTestId("review-trouble");
       await visible(note, "the refused key's note");
       check(
@@ -943,7 +951,7 @@ export const flows = {
 
 /** Flows that fail on purpose in the browser console and are not held to it. */
 export const NOISY_FLOWS = new Set([
-  "reviews: a stranger is turned away, and a lost answer can be given again",
+  "reviews: a stranger gets the free cards, and a lost answer can be given again",
   "errors: a failed API shows an error state with retry",
   "errors: a future day and an unknown page are 404s",
   "errors: a page that breaks gives way to a charm with a way home",

@@ -8,6 +8,7 @@ import {
   PUBLIC_FILE_CACHE_CONTROL,
 } from "./shared/endpoints";
 import { onServerlessHost } from "./shared/host";
+import { LEARN_TODAY_PATH, REVIEW_PATH } from "./shared/nav";
 import { seasonBootScript } from "./shared/seasons";
 import { FAVICON_SWAP_GLOBAL, faviconSwapScript } from "./shared/favicons";
 import { STORAGE_KEYS } from "./shared/storage-keys";
@@ -159,6 +160,8 @@ export default defineNuxtConfig({
     "/words": { redirect: { to: "/explore", statusCode: 302 } },
     "/game": { redirect: { to: "/", statusCode: 302 } },
     "/learn/*/**": { redirect: { to: "/learn", statusCode: 302 } },
+    // Reviews are part of the Learn page; this address is for the sign-in.
+    [REVIEW_PATH]: { redirect: { to: LEARN_TODAY_PATH, statusCode: 302 } },
     "/vocab/**": { redirect: { to: "/", statusCode: 302 } },
     // The background music: a browser keeps a track for a week. Not immutable,
     // since the file names are not hashed.
@@ -184,7 +187,7 @@ export default defineNuxtConfig({
     // reachable through Cloudflare alone: the rate limiter then counts by
     // CF-Connecting-IP.
     trustCfConnectingIp: false,
-    // Server only. The owner's spaced repetition (`/review`): off unless all
+    // Server only. The owner's spaced repetition (on `/learn`): off unless all
     // five are set (NUXT_REVIEW_SUPABASE_URL and so on, see `.env.example`).
     review: {
       supabaseUrl: "",

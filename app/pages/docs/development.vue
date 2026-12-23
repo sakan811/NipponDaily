@@ -66,8 +66,9 @@ pnpm dev          # http://localhost:3000</code></pre>
         the publishable one, the page says the database refused the key.
       </li>
       <li>
-        Open <code>/review</code> on the domain. On the host's own address it
-        says it is private, which is right.
+        Open <code>/review</code> on the domain: it signs you in and leads to
+        the Learn page's reviews. On the host's own address you get the free
+        flashcards, which is right.
       </li>
     </ol>
 

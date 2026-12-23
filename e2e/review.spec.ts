@@ -6,7 +6,7 @@ test("the owner's reviews: turn, answer, ask a forgotten word again, finish", as
   page,
 }) => {
   const { saved } = await stubReviews(page, { count: 2 });
-  await page.goto("/review");
+  await page.goto("/learn?view=today");
   await hydrated(page);
   const prompt = page.getByTestId("learn-prompt");
   const first = await prompt.innerText();
@@ -32,9 +32,10 @@ test("the owner's reviews: turn, answer, ask a forgotten word again, finish", as
 
 // The refusal is a 404 the browser reports as a console error, so this one
 // does not use the fixture that forbids them.
-plain("anyone else is told the reviews are private", async ({ page }) => {
-  await page.goto("/review");
+plain("anyone else gets the free cards", async ({ page }) => {
+  await page.goto("/learn?view=today");
   await hydrated(page);
-  await expect(page.getByTestId("review-trouble")).toContainText("private");
-  await expect(page.getByTestId("learn-card")).toHaveCount(0);
+  await expect(page.getByTestId("learn-card")).toBeVisible();
+  await expect(page.getByTestId("learn-next")).toBeVisible();
+  await expect(page.getByTestId("learn-views")).toHaveCount(0);
 });
