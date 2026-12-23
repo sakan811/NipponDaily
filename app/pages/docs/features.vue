@@ -1,8 +1,8 @@
 <template>
   <DocsBook slug="features">
     <template #lede>
-      The sections and behaviours a reader gets, each described once. What the
-      app is and the principles these follow are in
+      What the app does, each part described once. What the app is and the
+      principles these follow are in
       <NuxtLink to="/docs/core-theme">Core theme</NuxtLink>. The front page
       opens a word of the day and maps the sections of the site; the header
       marks the section you are in, and the phone menu says what each holds.
@@ -51,7 +51,7 @@ const { catalogue } = useCatalogue();
 
 const wordsFeature = computed(() => {
   const base =
-    "The front page shows one word, the same for every reader, and a new one opens at midnight in Japan (JST), all from the JLPT " +
+    "The front page shows one word, picked by the date alone, and a new one opens at midnight in Japan (JST), all from the JLPT " +
     JLPT_RANGE +
     " vocabulary. A search box under it sends you to Explore for the words that match, and a map of the site's sections follows. Each section shows what its source holds for the word and otherwise says the data is missing.";
   const c = catalogue.value;
@@ -210,6 +210,13 @@ const features = computed<Feature[]>(() => [
     see: { to: "/docs/learning", label: "Learning" },
   },
   {
+    title: "Your Progress",
+    description:
+      "With the reviews set up, `/progress` opens with what is left today, says how the last days compare with those before, and counts the words, kanji and kana you have seen and know well, by JLPT level and school grade.",
+    group: READING,
+    see: { to: "/docs/learning#progress", label: "Learning" },
+  },
+  {
     title: `${CountWord(SEASON_IDS.length)} Seasons`,
     description: `The site follows the date in Japan: ${seasonsText}. Each one changes the palette, the shapes of cards, buttons and badges, and the falling petals, bubbles and fireflies, leaves or snow.`,
     group: SEASONS,
@@ -238,7 +245,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Nothing Stored About You",
     description:
-      "No accounts, no tracking. The site fetches words and counts (the season is worked out in your browser), and sends nothing about you back. Only your colour mode, season choice and music volume are remembered, in your own browser. The one private part, the reviews on `/learn` and what they add up to on `/progress`, keeps the site owner's own answers and opens for nobody else.",
+      "No accounts, no tracking. The site fetches words and counts (the season is worked out in your browser), and sends nothing about you back. Only your colour mode, season choice and music volume are remembered, in your own browser. The one part that keeps anything, the reviews on `/learn` and your progress on `/progress`, is off until you set it up on a copy of your own, and then opens for you alone.",
     group: PRIVACY,
   },
   {

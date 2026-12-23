@@ -31,14 +31,14 @@ export const DOC_CHAPTERS: readonly DocChapter[] = [
     part: "The idea",
     title: "Core theme",
     summary:
-      "What the app is, a web app of JLPT linguistic data to browse daily, and the principles every feature is checked against.",
+      "What the app is, one person's study app of JLPT linguistic data shared as source code, and the principles every feature is checked against.",
   },
   {
     slug: "features",
     part: "The idea",
     title: "Core features",
     summary:
-      "What a reader gets: a word of the day, the linguistic data of every word to explore, patterns across the words, the evidence behind every claim, and no tracking.",
+      "What the app does: a word of the day, the linguistic data of every word to explore, patterns across the words, the evidence behind every claim, and no tracking.",
   },
   {
     slug: "learning",

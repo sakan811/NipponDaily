@@ -147,7 +147,7 @@ const menuLinks = computed<readonly NavSection[]>(() =>
         {
           to: PROGRESS_PATH,
           label: "Your progress",
-          summary: "What your reviews add up to.",
+          summary: "What is left today, and what your reviews add up to.",
           icon: "i-heroicons-user",
         },
       ]

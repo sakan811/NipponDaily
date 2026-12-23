@@ -3,17 +3,18 @@
     <template #lede>
       How to learn with NipponDaily: pick a level, find words to start with,
       check yourself with flashcards, and read the pitch accent (where the voice
-      rises and falls). The app keeps nothing about a reader meanwhile. What
-      each term means is in
+      rises and falls). All of that keeps nothing about you; the reviews, if you
+      set them up on a copy of your own, keep your answers and show your
+      progress. What each term means is in
       <NuxtLink to="/docs/reading">Reading a word page</NuxtLink>.
     </template>
 
     <h2 id="level">Study one level</h2>
     <p>
-      The front page opens one word a day, the same for everyone. Above it,
-      level links ({{ levelLinks }}) show today's word from that level alone.
-      The date alone picks it, so every reader at a level sees the same word,
-      and the level is kept in the address (<code>/?level={{ firstLevel }}</code
+      The front page opens one word a day. Above it, level links ({{
+        levelLinks
+      }}) show today's word from that level alone. The date alone picks it, and
+      the level is kept in the address (<code>/?level={{ firstLevel }}</code
       >) and nowhere else. What a level is, is under
       <NuxtLink to="/docs/reading#level">The JLPT level</NuxtLink>; how the word
       is chosen is in <NuxtLink to="/docs/words">Daily words</NuxtLink>.
@@ -132,18 +133,19 @@
       or a new tab starts at the first card; the page says so.
     </p>
 
-    <h2 id="reviews">Reviews, for the site's owner</h2>
+    <h2 id="reviews">Reviews, on your own copy</h2>
     <p>
-      The person who runs the site can also learn by spaced repetition: a word
-      they know comes back after a growing number of days, and a word they
-      forgot comes back the same day. Beside “Words” (the flashcards above),
-      “Kanji” and “Kana”, the Learn page then has “Today”, the reviews, which it
-      opens with. A level, a set or an Explore search in the address always
-      opens “Words”. The reviews answer only the owner, and are off, with no
-      “Today”, unless the server is set up for them (<NuxtLink
+      On a copy you run, you can also learn by spaced repetition: a word you
+      know comes back after a growing number of days, and a word you forgot
+      comes back the same day. Beside “Words” (the flashcards above), “Kanji”
+      and “Kana”, the Learn page then has “Today”, the reviews, which it opens
+      with. A level, a set or an Explore search in the address always opens
+      “Words”. The reviews answer only you, the copy's owner, and are off, with
+      no “Today”, unless the server is set up for them (<NuxtLink
         to="/docs/development#reviews"
         >Setting up the reviews</NuxtLink
-      >). For everyone else nothing is kept, as above.
+      >). Anyone else who opens your copy gets the flashcards, and nothing is
+      kept for them.
     </p>
     <ul>
       <li>
@@ -186,25 +188,26 @@
     <h3 id="progress">Progress</h3>
     <p>
       The person button in the header (on a phone, “Your progress” in the menu)
-      opens what the answers add up to across words, kanji, and kana. Its views
-      ({{ progressViews }}) are links, so the view is in the address (<code>{{
-        progressKanjiPath
-      }}</code
+      opens what is left today and what your answers add up to across words,
+      kanji and kana. It counts again when you come back to it, and says so if
+      that fails. Its views ({{ progressViews }}) are links, so the view is in
+      the address (<code>{{ progressKanjiPath }}</code
       >) and nowhere else.
     </p>
     <ul>
       <li>
-        “{{ progressView.all }}” opens with the next step: how many words are
-        due today, those overdue included, and a link to the reviews. New words
-        are not in that count, so the link stays when nothing is due. Under it
-        are the totals, an “At a glance” card each for words, kanji and kana,
-        the words due in the next {{ PROGRESS_AHEAD_DAYS }} days and those
-        forgotten most often. In every view, a bar of two tones is pale for what
-        you have seen and solid for what you know well (away
-        {{ REVIEW_KNOWN_DAYS }} days or longer), and a line by it says so.
+        “{{ progressView.all }}” is for what to do next. It opens with what is
+        left today (the words due, those overdue included, and the new words
+        still to come, up to {{ REVIEW_NEW_PER_DAY }} a day) and what you have
+        answered so far. When nothing is left it says when the next word is due.
+        Under it are the last {{ PROGRESS_RECENT_DAYS }} days beside the
+        {{ PROGRESS_RECENT_DAYS }} before them, an “At a glance” card each for
+        words, kanji and kana, the words due in the next
+        {{ PROGRESS_AHEAD_DAYS }} days, and those forgotten most often, each
+        with how well you know it now.
       </li>
       <li>
-        “{{ progressView.words }}” has the same totals and lists, how well you
+        “{{ progressView.words }}” has the totals since you began, how well you
         know the words, each level's share, and a chart of the answers of the
         last {{ PROGRESS_DAYS }} days. Point at a day, tap it or slide sideways
         along the chart to read it, or use the arrow keys, Home and End; “Show
@@ -212,12 +215,18 @@
       </li>
       <li>
         “{{ progressView.kanji }}” and “{{ progressView.kana }}” count the
-        distinct kanji and kana appearing in the reviewed words.
+        distinct kanji and kana in the reviewed words: the kanji by school grade
+        too, and the kana with a list of those not seen yet.
+      </li>
+      <li>
+        In every view a bar is pale for what you have seen and solid for what
+        you know well (away {{ REVIEW_KNOWN_DAYS }} days or longer), with a key
+        beside it. The name of a level or grade opens its flashcards.
       </li>
     </ul>
     <p>
       It counts the reviews alone: the free cards, the kanji and kana among
-      them, keep nothing. Like the reviews, it answers only the owner.
+      them, keep nothing. Like the reviews, it answers only you.
     </p>
 
     <h2 id="kana">Learn the kana</h2>
@@ -305,6 +314,7 @@ import {
   LEARN_SET_SIZE,
   PROGRESS_AHEAD_DAYS,
   PROGRESS_DAYS,
+  PROGRESS_RECENT_DAYS,
   REVIEW_KNOWN_DAYS,
   REVIEW_MAX_INTERVAL_DAYS,
   REVIEW_NEW_PER_DAY,

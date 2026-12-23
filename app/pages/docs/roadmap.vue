@@ -9,7 +9,8 @@
       Any item follows the
       <NuxtLink to="/docs/core-theme">principles</NuxtLink> and the
       <NuxtLink to="/docs/architecture">import rule</NuxtLink>: read open days
-      only, derive rather than claim, and store nothing about a reader.
+      only, derive rather than claim, and store nothing about a reader but the
+      owner's own reviews.
     </p>
 
     <p>Nothing is open.</p>

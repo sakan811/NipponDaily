@@ -1,9 +1,10 @@
 <template>
   <DocsBook slug="development">
     <template #lede>
-      Everything for working on the code: setup, environment, commands, tests,
-      releases, hosting behind Cloudflare or a serverless host, and the rules
-      that keep these docs true. Use <strong>pnpm</strong> only.
+      Everything for running a copy of your own and working on the code: setup,
+      environment, commands, tests, releases, hosting behind Cloudflare or a
+      serverless host, and the rules that keep these docs true. Use
+      <strong>pnpm</strong> only.
     </template>
 
     <h2>Setup</h2>
@@ -46,8 +47,8 @@ pnpm dev          # http://localhost:3000</code></pre>
 
     <h2 id="reviews">Setting up the reviews</h2>
     <p>
-      Optional, for the site's owner alone. The site's domain must go through
-      Cloudflare's proxy.
+      Optional, and for one person: you, on the copy you run. The site's domain
+      must go through Cloudflare's proxy.
     </p>
     <ol>
       <li>
@@ -511,8 +512,8 @@ pnpm dev          # http://localhost:3000</code></pre>
 
     <h2 id="hosting-private">Keeping your copy to yourself</h2>
     <p>
-      The app has no accounts, so a login goes in front of it. With the domain
-      proxied by Cloudflare:
+      The app is made for one person and has no accounts, so a login goes in
+      front of it. With the domain proxied by Cloudflare:
     </p>
     <ol>
       <li>
