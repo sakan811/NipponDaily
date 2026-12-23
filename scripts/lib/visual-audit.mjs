@@ -97,7 +97,7 @@ export const auditPage = (ctx) => {
   const controls = all.filter(
     (el) =>
       el.matches(
-        "a[href], button, input, select, textarea, summary, [role=button]",
+        "a[href], button, input, select, textarea, summary, [role=button], [role=slider]",
       ) && visible(el),
   );
   // Sorted by top edge, so each control is compared only with those that start above its bottom.

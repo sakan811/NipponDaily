@@ -11,7 +11,7 @@
  */
 import { stubReviews } from "../../e2e/review-stub.ts";
 import { ERROR_COPY } from "../../shared/error-copy.ts";
-import { NAV_SECTIONS } from "../../shared/nav.ts";
+import { NAV_SECTIONS, PROGRESS_VIEWS } from "../../shared/nav.ts";
 import { STORAGE_KEYS } from "../../shared/storage-keys.ts";
 import { EXPLORE_SORT_IDS } from "../../shared/word-labels.ts";
 import { auditPage } from "./visual-audit.mjs";
@@ -50,6 +50,22 @@ const openMenu = async (page, phone) => {
     page.getByRole("navigation", { name: "Main menu" }),
     "phone menu",
   );
+};
+
+/** Unfolds the rows that set how the cards ask, which a phone folds. */
+const openCardOptions = async (page, phone) => {
+  const toggle = page.getByTestId("learn-options");
+  check(
+    (await toggle.isVisible()) === phone,
+    "the card options fold on a phone, and only there",
+  );
+  if (!phone) return;
+  check(
+    !(await page.getByTestId("learn-styles").isVisible()),
+    "the card options start open on a phone",
+  );
+  await toggle.click();
+  await visible(page.getByTestId("learn-styles"), "the card options");
 };
 
 export const flows = {
@@ -651,6 +667,13 @@ export const flows = {
       await page.getByTestId("review-good").click();
       await visible(page.getByTestId("review-not-saved"), "the warning");
       check(
+        await page.getByTestId("review-not-saved").evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return r.top >= 0 && r.bottom <= innerHeight;
+        }),
+        "the warning that an answer was not saved is off the screen",
+      );
+      check(
         (await prompt.textContent()) === first,
         "the card went though its answer was lost",
       );
@@ -691,6 +714,7 @@ export const flows = {
     await page.keyboard.press("1");
     await visible(page.getByTestId("learn-answer"), "the kana's answer");
     await page.getByTestId("learn-next").click();
+    await openCardOptions(page, phone);
     await page.getByTestId("learn-style-type").click();
     const box = page.getByTestId("quiz-typed");
     await box.fill("i");
@@ -725,10 +749,11 @@ export const flows = {
     else await page.getByTestId("progress-button").click();
     await visible(page.getByTestId("progress"), "the progress");
     await visible(page.getByTestId("progress-overview"), "the overview cards");
-    await visible(page.getByTestId("progress-kanji"), "kanji progress");
-    await visible(page.getByTestId("progress-kana"), "kana progress");
+    await visible(page.getByTestId("progress-next"), "the next step");
     await audited(page, phone, "progress");
     await shot("progress");
+    await page.getByTestId("progress-due").scrollIntoViewIfNeeded();
+    await shot("progress-lower");
     await page.getByTestId("progress-tab-kanji").click();
     await visible(
       page.getByTestId("progress-kanji"),
@@ -738,14 +763,212 @@ export const flows = {
     await page.getByTestId("progress-tab-kana").click();
     await visible(page.getByTestId("progress-kana"), "filtered kana progress");
     await audited(page, phone, "progress kana tab");
-    await page.getByTestId("progress-tab-all").click();
-    await page.getByTestId("progress-due").scrollIntoViewIfNeeded();
-    await shot("progress-lower");
+  },
+
+  "progress: a view is an address, and its chart reads by key and by finger":
+    async ({ page, open, phone, shot }) => {
+      const loads = [];
+      page.on("request", (r) => {
+        if (r.url().endsWith("/api/review/progress")) loads.push(r.url());
+      });
+      await stubReviews(page, { count: 2 });
+      // By way of the reviews: the server under test has none set up, so the
+      // page opened by its address says it is closed.
+      await open("/learn?view=today");
+      await visible(page.getByTestId("learn-card"), "the first card");
+      await page
+        .getByTestId(phone ? "learn-progress-link" : "progress-button")
+        .click();
+      await page.getByTestId("progress-tab-words").click();
+      const { to } = PROGRESS_VIEWS.find((v) => v.id === "words");
+      await page.waitForURL((u) => u.pathname + u.search === to);
+      const chart = page.getByTestId("progress-chart");
+      await visible(chart, "the daily chart");
+      await page.goBack();
+      await visible(page.getByTestId("progress-overview"), "All, on Back");
+      await page.goForward();
+      await visible(chart, "the daily chart, on Forward");
+      await audited(page, phone, "progress words view");
+      check(
+        await chart.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+        "the chart's days do not fit its width",
+      );
+      const day = page.getByTestId("progress-day");
+      const said = async () => (await day.textContent())?.trim() ?? "";
+      await chart.focus();
+      await page.keyboard.press("Home");
+      const first = await said();
+      check(
+        !/^Today/.test(first),
+        `Home did not reach the first day: ${first}`,
+      );
+      await page.keyboard.press("End");
+      check(/^Today/.test(await said()), "End did not reach today");
+      const box = await chart.boundingBox();
+      const at = [box.x + 2, box.y + box.height / 2];
+      if (phone) await page.touchscreen.tap(...at);
+      else await page.mouse.move(...at);
+      check((await said()) === first, "the chart did not follow the pointer");
+      if (phone) {
+        const cdp = await page.context().newCDPSession(page);
+        const touch = (type, x, y) =>
+          cdp.send("Input.dispatchTouchEvent", {
+            type,
+            touchPoints: type === "touchEnd" ? [] : [{ x, y }],
+          });
+        const from = await page.evaluate(() => scrollY);
+        const x = box.x + box.width / 2;
+        await touch("touchStart", x, at[1]);
+        for (let i = 1; i <= 10; i++) {
+          await touch("touchMove", x, at[1] - i * 15);
+          await page.waitForTimeout(20);
+        }
+        await touch("touchEnd");
+        check(
+          (await page.evaluate(() => scrollY)) > from,
+          "a finger on the chart did not scroll the page",
+        );
+        check(
+          (await said()) === first,
+          "scrolling the page from the chart picked a day",
+        );
+        await chart.scrollIntoViewIfNeeded();
+      }
+      await shot("progress-chart");
+      if (phone) {
+        const size = page.viewportSize();
+        await page.setViewportSize({ width: 320, height: size.height });
+        const table = page.getByTestId("progress-levels");
+        check(
+          await table.evaluate(
+            ({ parentElement: box }) => box.scrollWidth <= box.clientWidth,
+          ),
+          "the table of levels is wider than its box at 320px",
+        );
+        await table.scrollIntoViewIfNeeded();
+        await shot("levels-narrow");
+        await page.setViewportSize(size);
+        await page.evaluate(() => {
+          document.documentElement.style.fontSize = "200%";
+          scrollTo(0, 0);
+        });
+        const spilt = await page
+          .locator(
+            "[data-testid=progress-tabs] > *, [data-testid=progress-totals] > *",
+          )
+          .evaluateAll((els) =>
+            els
+              .filter((el) => el.scrollWidth > el.clientWidth + 1)
+              .map((el) => el.textContent.trim()),
+          );
+        await shot("large-text");
+        await page.evaluate(
+          () => (document.documentElement.style.fontSize = ""),
+        );
+        check(!spilt.length, `larger text spills out of ${spilt.join(", ")}`);
+      }
+      await page.evaluate(() => scrollTo(0, 60));
+      const before = await page.evaluate(() => scrollY);
+      await page.getByTestId("progress-tab-all").evaluate((el) => el.click());
+      await visible(page.getByTestId("progress-overview"), "the overview");
+      check(
+        (await page.evaluate(() => scrollY)) === before,
+        "changing the view moved the page",
+      );
+      check(loads.length === 1, `the numbers were read ${loads.length} times`);
+    },
+
+  "reviews: keys work the control in focus, and the end says what to do next":
+    async ({ page, open, phone, shot }) => {
+      await stubReviews(page, { count: 2 });
+      await open("/learn?view=today");
+      await visible(page.getByTestId("quiz-choices"), "the choices");
+      const prompt = page.getByTestId("learn-prompt");
+      const first = await prompt.textContent();
+      await page.getByTestId("learn-reveal").focus();
+      await page.keyboard.press("1");
+      await visible(page.getByTestId("review-next"), "Next");
+      const sentence = page.getByTestId("learn-sentence-show");
+      await sentence.focus();
+      await page.keyboard.press("Enter");
+      await visible(page.getByTestId("learn-sentence"), "the sentence");
+      check(
+        (await prompt.textContent()) === first,
+        "Enter on “Show a sentence” moved to the next card",
+      );
+      await page.getByTestId("review-next").focus();
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(
+        (was) =>
+          document.querySelector("[data-testid=learn-prompt]")?.textContent !==
+          was,
+        first,
+      );
+      check(
+        /Card 2 of/.test(
+          (await page.getByTestId("learn-position").textContent()) ?? "",
+        ),
+        "Enter on Next moved by more than one card",
+      );
+      // Right answers from here on; a missed word comes round once more.
+      const done = page.getByTestId("review-done");
+      for (let i = 0; i < 4 && !(await done.count()); i++) {
+        await page.getByTestId("quiz-right").click();
+        await page.getByTestId("review-next").click();
+        await page.waitForTimeout(300);
+      }
+      await visible(done, "the end of the session");
+      check(
+        /You answered \d+ cards/.test((await done.textContent()) ?? ""),
+        "the end does not say how many cards were answered",
+      );
+      await visible(
+        page.getByTestId("review-done-practise"),
+        "the free practice link",
+      );
+      await audited(page, phone, "finished");
+      await shot("finished");
+      check(
+        (await page.getByTestId("learn-progress-link").count()) === 0,
+        "the end offers the progress twice",
+      );
+    },
+
+  "reviews: unreachable, they offer another try and a sign-in": async ({
+    page,
+    open,
+    phone,
+    shot,
+  }) => {
+    await page.route(/\/api\/review(?:[/?]|$)/, (route) => route.abort());
+    await open("/learn?view=today");
+    await visible(page.getByTestId("review-sign-in"), "the sign-in link");
+    await audited(page, phone, "unreachable");
+    await shot("unreachable");
+    await page.unroute(/\/api\/review(?:[/?]|$)/);
+    await stubReviews(page, { count: 2 });
+    await page.getByTestId("review-retry").click();
+    await visible(page.getByTestId("learn-card"), "the reviews, tried again");
+    await page.route("**/api/review/progress", (route) => route.abort());
+    await page
+      .getByTestId(phone ? "learn-progress-link" : "progress-button")
+      .click();
+    await visible(page.getByTestId("review-trouble"), "the progress's trouble");
+    await page.unroute("**/api/review/progress");
+    await page.getByTestId("review-retry").click();
+    const progress = page.getByTestId("progress");
+    await visible(progress, "the progress, tried again");
+    check(
+      await progress.evaluate((el) => el === document.activeElement),
+      "focus was lost when “Try again” went",
+    );
+    await shot("progress-retried");
   },
 
   "learn: kanji flashcards show grades, reveal details, and link to kanji page":
     async ({ page, open, phone, shot }) => {
-      await open("/learn?view=kanji");
+      const res = await open("/learn?view=kanji");
+      check(res?.status() === 200, `the kanji cards answered ${res?.status()}`);
       await visible(page.getByTestId("learn-card"), "the first kanji card");
       await visible(page.getByTestId("kanji-grades"), "the grade filter");
       await audited(page, phone, "kanji flashcards");
@@ -755,6 +978,18 @@ export const flows = {
         "the kanji meanings",
       );
       await visible(page.getByTestId("kanji-open-page"), "the kanji page link");
+      check(
+        await page
+          .getByTestId("learn-answer")
+          .evaluate((dl) => [...dl.children].every((c) => c.tagName === "DIV")),
+        "the kanji answer's list holds more than its groups",
+      );
+      check(
+        !/Number keys/.test(
+          (await page.getByTestId("learn-help").textContent()) ?? "",
+        ),
+        "the kanji cards, which offer no choices, name number keys",
+      );
       await audited(page, phone, "kanji flashcard answer");
       await shot("kanji-answer");
       await page.getByTestId("learn-next").click();
@@ -764,11 +999,29 @@ export const flows = {
         ),
         "next did not advance the kanji deck",
       );
+      // One primary grade is a deck of its own, and its address holds it.
+      await page
+        .getByTestId("kanji-grades")
+        .getByRole("link", { name: "Grade 1", exact: true })
+        .click();
+      await page.waitForURL(/grade=1$/, { timeout: 8000 });
+      await page.reload();
+      check(/grade=1$/.test(page.url()), "a reload lost the grade");
+      await page.getByTestId("learn-reveal").click();
+      await visible(page.getByTestId("kanji-answer-meaning"), "its answer");
+      check(
+        /grade 1 /.test(
+          (await page.getByTestId("learn-answer").textContent()) ?? "",
+        ),
+        "the grade 1 deck deals another grade",
+      );
+      await shot("kanji-grade-1");
     },
 
   "learn: a word's level, turn a card, step, shuffle": async ({
     page,
     open,
+    phone,
     shot,
   }) => {
     await open("/words/2009-10-27");
@@ -793,7 +1046,9 @@ export const flows = {
       (await page.getByTestId("learn-answer").count()) === 0,
       "the next card is not face down",
     );
+    await openCardOptions(page, phone);
     await page.getByTestId("learn-mode-meaning").click();
+    await audited(page, phone, "the card options, open");
     await page.getByTestId("learn-shuffle").click();
     check(
       /Card 1 of/.test((await position.textContent()) ?? ""),
@@ -1048,6 +1303,7 @@ export const flows = {
 /** Flows that fail on purpose in the browser console and are not held to it. */
 export const NOISY_FLOWS = new Set([
   "reviews: a stranger gets the free cards, and a lost answer can be given again",
+  "reviews: unreachable, they offer another try and a sign-in",
   "errors: a failed API shows an error state with retry",
   "errors: a future day and an unknown page are 404s",
   "errors: a page that breaks gives way to a charm with a way home",

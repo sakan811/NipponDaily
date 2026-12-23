@@ -31,6 +31,9 @@ test("a word page links to flashcards at its level, which turn, step and keep no
   await page.keyboard.press("ArrowLeft");
   await expect(position).toContainText("Card 1 of");
 
+  // A phone folds the rows that set how the cards ask.
+  const options = page.getByTestId("learn-options");
+  if (await options.isVisible()) await options.click();
   await page.getByTestId("learn-mode-meaning").click();
   await expect(page.getByTestId("learn-mode-meaning")).toHaveAttribute(
     "aria-pressed",
