@@ -143,19 +143,11 @@
                 </span>
               </div>
               <div class="space-y-1.5">
-                <div
-                  aria-hidden="true"
-                  class="relative charm-bar h-2 w-full bg-stone-200/70 dark:bg-stone-800 overflow-hidden"
-                >
-                  <span
-                    class="absolute inset-y-0 left-0 bg-primary-500/35"
-                    :style="{ width: share(card.begun, card.open) }"
-                  />
-                  <span
-                    class="absolute inset-y-0 left-0 bg-primary-500"
-                    :style="{ width: share(card.known, card.open) }"
-                  />
-                </div>
+                <ProgressBar
+                  :begun="card.begun"
+                  :known="card.known"
+                  :open="card.open"
+                />
                 <p
                   class="text-sm tabular-nums text-stone-700 dark:text-stone-300"
                 >
@@ -252,19 +244,11 @@
                       {{ row.level }}
                     </th>
                     <td class="px-3 py-2">
-                      <span
-                        aria-hidden="true"
-                        class="relative block charm-bar h-2 bg-stone-200/70 dark:bg-stone-800 overflow-hidden"
-                      >
-                        <span
-                          class="absolute inset-y-0 left-0 bg-primary-500/35"
-                          :style="{ width: share(row.begun, row.open) }"
-                        />
-                        <span
-                          class="absolute inset-y-0 left-0 bg-primary-500"
-                          :style="{ width: share(row.known, row.open) }"
-                        />
-                      </span>
+                      <ProgressBar
+                        :begun="row.begun"
+                        :known="row.known"
+                        :open="row.open"
+                      />
                     </td>
                     <td class="px-3 py-2 text-right">{{ row.begun }}</td>
                     <td class="px-3 py-2 text-right">{{ row.known }}</td>
@@ -289,37 +273,45 @@
             <div class="charm charm--tile p-4">
               <p
                 data-testid="progress-day"
+                aria-live="polite"
                 class="text-sm text-stone-700 dark:text-stone-300"
               >
                 {{ shownDay.text }}
               </p>
-              <!-- The table below says the same to a screen reader. -->
-              <div
-                aria-hidden="true"
-                data-testid="progress-chart"
-                class="mt-2 flex h-28 items-stretch border-b border-stone-400 dark:border-stone-600"
-                @pointerleave="pointed = null"
-              >
-                <span
-                  v-for="(day, i) in days"
-                  :key="day.label"
-                  class="flex flex-1 items-end px-px cursor-pointer hover:bg-stone-500/10"
-                  :class="pointed === i && 'bg-stone-500/15'"
-                  @pointerenter="pointed = i"
-                  @click="pointed = i"
+              <template v-if="days.length">
+                <div
+                  data-testid="progress-chart"
+                  role="group"
+                  :aria-label="`Daily answers for the last ${PROGRESS_DAYS} days`"
+                  class="mt-2 flex h-28 items-stretch overflow-x-auto border-b border-stone-400 dark:border-stone-600"
+                  @pointerleave="pointed = null"
                 >
-                  <span
-                    class="block w-full rounded-t bg-primary-500"
-                    :style="{ height: day.height }"
-                  />
-                </span>
-              </div>
-              <div
-                aria-hidden="true"
-                class="mt-1 flex justify-between text-xs text-stone-600 dark:text-stone-400"
-              >
-                <span>{{ days[0]!.label }}</span><span>Today</span>
-              </div>
+                  <button
+                    v-for="(day, i) in days"
+                    :key="day.label"
+                    type="button"
+                    class="flex min-w-11 flex-1 sm:min-w-0 items-end px-px cursor-pointer hover:bg-stone-500/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary-500"
+                    :class="pointed === i && 'bg-stone-500/15'"
+                    :aria-label="daySummary(i)"
+                    :aria-pressed="pointed === i"
+                    @pointerenter="pointed = i"
+                    @focus="pointed = i"
+                    @click="pointed = i"
+                  >
+                    <span
+                      aria-hidden="true"
+                      class="block w-full rounded-t bg-primary-500"
+                      :style="{ height: day.height }"
+                    />
+                  </button>
+                </div>
+                <div
+                  aria-hidden="true"
+                  class="mt-1 flex justify-between text-xs text-stone-600 dark:text-stone-400"
+                >
+                  <span>{{ days[0]!.label }}</span><span>Today</span>
+                </div>
+              </template>
               <details class="mt-2 text-sm">
                 <summary class="tap-row cursor-pointer underline">
                   Show the numbers
@@ -400,7 +392,7 @@
                 ></span>
                 <span
                   class="shrink-0 text-sm tabular-nums text-stone-600 dark:text-stone-400"
-                  >{{ times }} times</span
+                  >{{ times === 1 ? "1 time" : `${times} times` }}</span
                 >
               </li>
             </ul>
@@ -433,23 +425,12 @@
                   {{ percent(progress.kanji.begun, progress.kanji.open) }}
                 </span>
               </div>
-              <div
-                aria-hidden="true"
-                class="relative charm-bar h-2.5 w-full bg-stone-200/70 dark:bg-stone-800 overflow-hidden"
-              >
-                <span
-                  class="absolute inset-y-0 left-0 bg-primary-500/35"
-                  :style="{
-                    width: share(progress.kanji.begun, progress.kanji.open),
-                  }"
-                />
-                <span
-                  class="absolute inset-y-0 left-0 bg-primary-500"
-                  :style="{
-                    width: share(progress.kanji.known, progress.kanji.open),
-                  }"
-                />
-              </div>
+              <ProgressBar
+                :begun="progress.kanji.begun"
+                :known="progress.kanji.known"
+                :open="progress.kanji.open"
+                height-class="h-2.5"
+              />
               <p
                 class="text-xs tabular-nums text-stone-600 dark:text-stone-400"
               >
@@ -506,19 +487,11 @@
                     }})
                   </span>
                 </div>
-                <div
-                  aria-hidden="true"
-                  class="relative charm-bar h-2 w-full bg-stone-200/70 dark:bg-stone-800 overflow-hidden"
-                >
-                  <span
-                    class="absolute inset-y-0 left-0 bg-primary-500/35"
-                    :style="{ width: share(script.begun, script.open) }"
-                  />
-                  <span
-                    class="absolute inset-y-0 left-0 bg-primary-500"
-                    :style="{ width: share(script.known, script.open) }"
-                  />
-                </div>
+                <ProgressBar
+                  :begun="script.begun"
+                  :known="script.known"
+                  :open="script.open"
+                />
                 <p
                   class="text-xs tabular-nums text-stone-600 dark:text-stone-400"
                 >
@@ -556,6 +529,7 @@ import AppShell from "../components/AppShell.vue";
 import JaText from "../components/JaText.vue";
 import PageHero from "../components/PageHero.vue";
 import PageSkeleton from "../components/PageSkeleton.vue";
+import ProgressBar from "../components/ProgressBar.vue";
 import ReviewTrouble from "../components/ReviewTrouble.vue";
 import { usePageSeo } from "../composables/usePageSeo";
 import { useProgress } from "../composables/useProgress";
@@ -716,19 +690,25 @@ const recentSummary = computed(() => {
   const totalAnswers = days.value.reduce((s, d) => s + d.answers, 0);
   const totalKnew = days.value.reduce((s, d) => s + d.knew, 0);
   if (!totalAnswers) return "No answers in this window";
-  return `${totalAnswers} answers · ${percent(totalKnew, totalAnswers)} remembered`;
+  return `${totalAnswers} ${totalAnswers === 1 ? "answer" : "answers"} · ${percent(totalKnew, totalAnswers)} remembered`;
 });
+
+const daySummary = (at: number) => {
+  const last = days.value.length - 1;
+  const entry = days.value[at];
+  if (!entry) return "No answers in this window";
+  const { label, answers, knew } = entry;
+  const said = answers
+    ? `${answers} ${answers === 1 ? "answer" : "answers"}, ${knew} remembered`
+    : "no answers";
+  return `${at === last ? "Today" : label}: ${said}`;
+};
 
 /** The day under the pointer, or today. */
 const pointed = ref<number | null>(null);
 const shownDay = computed(() => {
-  const last = days.value.length - 1;
-  const at = pointed.value ?? last;
-  const { label, answers, knew } = days.value[at]!;
-  const said = answers
-    ? `${answers} ${answers === 1 ? "answer" : "answers"}, ${knew} remembered`
-    : "no answers";
-  return { text: `${at === last ? "Today" : label}: ${said}` };
+  if (!days.value.length) return { text: "No answers in this window" };
+  return { text: daySummary(pointed.value ?? days.value.length - 1) };
 });
 
 const due = computed(() => {

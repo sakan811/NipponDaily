@@ -11,16 +11,20 @@ export function useProgress() {
   const progress = ref<ProgressPayload | null>(null);
   const reviewsOn = useReviewsOn();
   const trouble = ref<ReviewTrouble | null>(reviewsOn.value ? null : "closed");
+  /** The newest load; an older one that answers late is dropped. */
+  let run = 0;
   const load = async () => {
+    const mine = ++run;
     trouble.value = null;
     try {
       const { data } = await $fetch<ApiResponse<ProgressPayload>>(
         ROUTES.progress,
         { redirect: "error" },
       );
+      if (mine !== run) return;
       progress.value = data;
     } catch (error) {
-      trouble.value = troubleOf(error);
+      if (mine === run) trouble.value = troubleOf(error);
     }
   };
   onMounted(() => {
