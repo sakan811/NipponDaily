@@ -146,16 +146,19 @@
     </p>
     <ul>
       <li>
-        Answer or turn the card, then say how well you knew it:
-        {{ gradesText }}. After a wrong answer “{{ REVIEW_GRADES[0].label }}”
-        stands out, but the choice stays yours. The keys 1 to
-        {{ REVIEW_GRADES.length }} do the same. “Show a sentence” works as on
-        the other cards.
+        When you choose or type an answer, the review saves it automatically
+        (right moves the word ahead, wrong asks it again today) and shows a
+        single “Next” button so you can move on right away. Enter or Space moves
+        on too.
       </li>
       <li>
-        “{{ REVIEW_GRADES[0].label }}” asks the word once more today and starts
-        its days over. The others put it off, each further than the one before,
-        and never past {{ REVIEW_MAX_INTERVAL_DAYS }} days.
+        When you only turn the card, pick {{ gradesText }} (keys 1 and 2). “Show
+        a sentence” works as on the other cards.
+      </li>
+      <li>
+        “{{ REVIEW_BINARY_GRADES[0].label }}” asks the word once more today and
+        starts its days over. “{{ REVIEW_BINARY_GRADES[1].label }}” puts it off
+        further each time, and never past {{ REVIEW_MAX_INTERVAL_DAYS }} days.
       </li>
       <li>
         Up to {{ REVIEW_NEW_PER_DAY }} new words join a day, from the level in
@@ -272,7 +275,7 @@ import {
   KANJI_CARDS_PATH,
   SECTION_PATHS,
 } from "~~/shared/nav";
-import { REVIEW_GRADES } from "~~/shared/review";
+import { REVIEW_BINARY_GRADES } from "~~/shared/review";
 import {
   KANJI_TERMS,
   KANJI_UNGRADED_LABEL,
@@ -281,7 +284,7 @@ import {
 import { MORA_NOTE } from "../../utils/pitch";
 import { CARD_STYLES, LEARN_MODES } from "../../utils/learn";
 
-const gradesText = andList(REVIEW_GRADES.map((g) => `“${g.label}”`));
+const gradesText = andList(REVIEW_BINARY_GRADES.map((g) => `“${g.label}”`));
 
 const levelLinks = ["All", ...JLPT_LEVELS].join(", ");
 const firstLevel = JLPT_LEVELS[0];
