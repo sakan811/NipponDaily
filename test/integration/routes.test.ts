@@ -8,7 +8,11 @@ import {
   AUDIO_CACHE_CONTROL,
   PUBLIC_FILE_CACHE_CONTROL,
 } from "~~/shared/endpoints";
-import { SECTION_PATHS, SITE_MAP_SECTIONS } from "~~/shared/nav";
+import {
+  KANJI_CARDS_PATH,
+  SECTION_PATHS,
+  SITE_MAP_SECTIONS,
+} from "~~/shared/nav";
 
 /**
  * The one place the whole app runs: Nuxt builds into a throwaway directory,
@@ -136,6 +140,14 @@ describe("what must not be served", () => {
     expect(learn).not.toContain("learn-view-today");
     expect(learn).not.toContain("progress-button");
     expect(await html("/progress")).toMatch(/noindex/);
+  });
+
+  it("the kanji cards answer 200 with a card, and a bad kanji page stays a 404", async () => {
+    // The cards ask for no kanji until their index is in.
+    const res = await fetch(KANJI_CARDS_PATH);
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain('data-testid="learn-card"');
+    expect(await status("/kanji/x")).toBe(404);
   });
 
   it("an unknown page is a real 404 and noindex", async () => {
