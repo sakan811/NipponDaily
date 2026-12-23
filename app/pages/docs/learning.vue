@@ -135,11 +135,12 @@
     <p>
       The person who runs the site can also learn by spaced repetition: a word
       they know comes back after a growing number of days, and a word they
-      forgot comes back the same day. Beside “Words” (the flashcards above) and
-      “Kana”, the Learn page then has “Today”, the reviews, which it opens with.
-      A level, a set or an Explore search in the address always opens “Words”.
-      The reviews answer only the owner, and are off, with no “Today”, unless
-      the server is set up for them (<NuxtLink to="/docs/development#reviews"
+      forgot comes back the same day. Beside “Words” (the flashcards above),
+      “Kanji” and “Kana”, the Learn page then has “Today”, the reviews, which it
+      opens with. A level, a set or an Explore search in the address always
+      opens “Words”. The reviews answer only the owner, and are off, with no
+      “Today”, unless the server is set up for them (<NuxtLink
+        to="/docs/development#reviews"
         >Setting up the reviews</NuxtLink
       >). For everyone else nothing is kept, as above.
     </p>
@@ -169,12 +170,13 @@
     <h3 id="progress">Progress</h3>
     <p>
       The person button in the header (on a phone, “Your progress” in the menu)
-      opens what the answers add up to: the words begun and well known (away
-      {{ REVIEW_KNOWN_DAYS }} days or longer), each level's share, the answers
-      of the last {{ PROGRESS_DAYS }} days, the words due in the next
-      {{ PROGRESS_AHEAD_DAYS }} and those forgotten most often. It counts the
-      reviews alone: the free cards, the kana among them, keep nothing. Like the
-      reviews, it answers only the owner.
+      opens what the answers add up to across words, kanji, and kana: the words
+      begun and well known (away {{ REVIEW_KNOWN_DAYS }} days or longer), each
+      level's share with progress bars, the distinct kanji and kana appearing in
+      the reviewed words, the answers of the last {{ PROGRESS_DAYS }} days, the
+      words due in the next {{ PROGRESS_AHEAD_DAYS }} and those forgotten most
+      often. It counts the reviews alone: the free cards, the kanji and kana
+      among them, keep nothing. Like the reviews, it answers only the owner.
     </p>
 
     <h2 id="kana">Learn the kana</h2>
@@ -191,6 +193,12 @@
     </p>
 
     <h2 id="kanji">Learn the kanji</h2>
+    <p>
+      “Kanji” on the Learn page (<code>{{ kanjiCardsPath }}</code
+      >) deals the kanji as flashcards by school grade, with the character or
+      its KANJIDIC2 meanings face up. They work as the word cards do, and keep
+      nothing.
+    </p>
     <p>
       A kanji page gives KANJIDIC2's on'yomi and kun'yomi, then every word so
       far written with it. A “Hide the readings” switch under “Test yourself”
@@ -259,7 +267,11 @@ import {
   REVIEW_MAX_INTERVAL_DAYS,
   REVIEW_NEW_PER_DAY,
 } from "~~/shared/limits";
-import { KANA_CARDS_PATH, SECTION_PATHS } from "~~/shared/nav";
+import {
+  KANA_CARDS_PATH,
+  KANJI_CARDS_PATH,
+  SECTION_PATHS,
+} from "~~/shared/nav";
 import { REVIEW_GRADES } from "~~/shared/review";
 import {
   KANJI_TERMS,
@@ -275,6 +287,7 @@ const levelLinks = ["All", ...JLPT_LEVELS].join(", ");
 const firstLevel = JLPT_LEVELS[0];
 const learnPath = SECTION_PATHS.learn;
 const kanaPath = KANA_CARDS_PATH;
+const kanjiCardsPath = KANJI_CARDS_PATH;
 const stylesText = andList(CARD_STYLES.map((s) => `“${s.label}”`));
 const styleLabel = Object.fromEntries(
   CARD_STYLES.map((s) => [s.id, s.label]),
