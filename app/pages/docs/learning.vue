@@ -3,9 +3,9 @@
     <template #lede>
       How to learn with NipponDaily: pick a level, find words to start with,
       check yourself with flashcards, and read the pitch accent (where the voice
-      rises and falls). All of that keeps nothing about you; the reviews, if you
-      set them up on a copy of your own, keep your answers and show your
-      progress. What each term means is in
+      rises and falls). All of that keeps nothing about you, unless you set up
+      the reviews on a copy of your own: then your answers are kept for you
+      alone and add up to your progress. What each term means is in
       <NuxtLink to="/docs/reading">Reading a word page</NuxtLink>.
     </template>
 
@@ -125,12 +125,13 @@
       </li>
     </ul>
     <p>
-      Nothing is saved: no score, no tally of what you knew, no progress. Your
-      place (the card, the order and the side facing up, for each deck and set,
-      and the way to answer) is held only in the tab's memory while you move
-      about the site, so a word's page and Back return you to it with the card
-      face down. It is never in the address, a cookie or storage, and a reload
-      or a new tab starts at the first card; the page says so.
+      Nothing is saved (no score, no tally of what you knew) unless this is your
+      own copy with <a href="#practice">the reviews set up</a>. Your place (the
+      card, the order and the side facing up, for each deck and set, and the way
+      to answer) is held only in the tab's memory while you move about the site,
+      so a word's page and Back return you to it with the card face down. It is
+      never in the address, a cookie or storage, and a reload or a new tab
+      starts at the first card; the page says so.
     </p>
 
     <h2 id="reviews">Reviews, on your own copy</h2>
@@ -160,9 +161,9 @@
         a sentence” works as on the other cards.
       </li>
       <li>
-        “{{ REVIEW_BINARY_GRADES[0].label }}” asks the word once more today and
-        starts its days over. “{{ REVIEW_BINARY_GRADES[1].label }}” puts it off
-        further each time, and never past {{ REVIEW_MAX_INTERVAL_DAYS }} days.
+        “{{ REVIEW_GRADES[0].label }}” asks the word once more today and starts
+        its days over. “{{ REVIEW_GRADES[1].label }}” puts it off further each
+        time, and never past {{ REVIEW_MAX_INTERVAL_DAYS }} days.
       </li>
       <li>
         Up to {{ REVIEW_NEW_PER_DAY }} new words join a day, from the level in
@@ -225,8 +226,22 @@
       </li>
     </ul>
     <p>
-      It counts the reviews alone: the free cards, the kanji and kana among
-      them, keep nothing. Like the reviews, it answers only you.
+      Seen, well known and due come from the reviews alone. What you answer on
+      the free flashcards is under “Flashcard practice” in the view of what they
+      teach: how many different cards you answered, how many you knew the last
+      time, and those you missed. The first view adds the last days' practice.
+      Like the reviews, the page answers only you.
+    </p>
+
+    <h3 id="practice">Answers on the free flashcards</h3>
+    <p>
+      Once you are signed in, the “Words”, “Kanji” and “Kana” cards save your
+      answers too, and the line under the deck says so. A chosen or typed answer
+      is saved as it is given; after a card you only turned, pick
+      {{ gradesText }} (keys 1 and 2), or “Next” to leave it out. They never
+      change when a word comes back in the reviews. An answer that could not be
+      sent waits in the tab, with “Try again”. Anyone else's answers stay in
+      their browser.
     </p>
 
     <h2 id="kana">Learn the kana</h2>
@@ -239,7 +254,7 @@
       >) deals the same kana as flashcards: hiragana, katakana (<code
         >{{ kanaPath }}&amp;script=katakana</code
       >) or both, with the kana or its sound face up. They work as the word
-      cards do, and keep as little.
+      cards do.
     </p>
 
     <h2 id="kanji">Learn the kanji</h2>
@@ -247,8 +262,8 @@
       “Kanji” on the Learn page (<code>{{ kanjiCardsPath }}</code
       >) deals the kanji as flashcards by school grade, each primary grade a
       deck of its own (<code>{{ kanjiCardsPath }}&amp;grade=1</code>), with the
-      character or its KANJIDIC2 meanings face up. They work as the word cards
-      do, and keep nothing.
+      character or its KANJIDIC2 meanings face up. They are turned, not answered
+      from choices, and otherwise work as the word cards do.
     </p>
     <p>
       A kanji page gives KANJIDIC2's on'yomi and kun'yomi, then every word so
@@ -325,7 +340,7 @@ import {
   PROGRESS_VIEWS,
   SECTION_PATHS,
 } from "~~/shared/nav";
-import { REVIEW_BINARY_GRADES } from "~~/shared/review";
+import { REVIEW_GRADES } from "~~/shared/review";
 import {
   KANJI_TERMS,
   KANJI_UNGRADED_LABEL,
@@ -334,7 +349,7 @@ import {
 import { MORA_NOTE } from "../../utils/pitch";
 import { CARD_STYLES, LEARN_MODES } from "../../utils/learn";
 
-const gradesText = andList(REVIEW_BINARY_GRADES.map((g) => `“${g.label}”`));
+const gradesText = andList(REVIEW_GRADES.map((g) => `“${g.label}”`));
 
 const progressViews = andList(PROGRESS_VIEWS.map((v) => `“${v.label}”`));
 const progressView = Object.fromEntries(

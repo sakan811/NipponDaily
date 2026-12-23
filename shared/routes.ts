@@ -22,7 +22,9 @@ export const ROUTES = {
   catalogue: "/api/catalogue",
   /** The owner's spaced repetition; off unless configured. */
   review: "/api/review",
-  /** What those reviews add up to. */
+  /** The owner's answers on the free flashcards. */
+  practice: "/api/review/practice",
+  /** What the reviews and those answers add up to. */
   progress: "/api/review/progress",
   sitemap: "/sitemap.xml",
   shareImage: "/og.png",

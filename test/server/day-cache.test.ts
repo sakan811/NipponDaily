@@ -113,6 +113,9 @@ describe("isDayCacheable", () => {
       "/favicon-light.ico",
       "/light/site.webmanifest",
       "/music/spring.mp3",
+      "/api/review",
+      "/api/review/practice",
+      "/api/review/progress",
     ])
       expect(isDayCacheable(path), path).toBe(false);
   });

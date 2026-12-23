@@ -205,14 +205,14 @@ const features = computed<Feature[]>(() => [
   {
     title: "Learn With It",
     description:
-      "Today's word at your JLPT level, starting points in Explore, flashcards of the open words and the kana at `/learn` (by level, or from an Explore search) that let you choose the answer, type it or turn the card, a card's sentence on request, any set opened by its number, the arrow keys to move between cards, a “Test yourself” switch on kanji, the kanji index by school grade and the pitch accent explained as you read it. Nothing is saved.",
+      "Today's word at your JLPT level, starting points in Explore, flashcards of the open words and the kana at `/learn` (by level, or from an Explore search) that let you choose the answer, type it or turn the card, a card's sentence on request, any set opened by its number, the arrow keys to move between cards, a “Test yourself” switch on kanji, the kanji index by school grade and the pitch accent explained as you read it. Nothing about a visitor is saved.",
     group: READING,
     see: { to: "/docs/learning", label: "Learning" },
   },
   {
     title: "Your Progress",
     description:
-      "With the reviews set up, `/progress` opens with what is left today, says how the last days compare with those before, and counts the words, kanji and kana you have seen and know well, by JLPT level and school grade.",
+      "With the reviews set up, `/progress` opens with what is left today, says how the last days compare with those before, counts the words, kanji and kana you have seen and know well, by JLPT level and school grade, and adds up what you answer on the free flashcards.",
     group: READING,
     see: { to: "/docs/learning#progress", label: "Learning" },
   },

@@ -11,21 +11,18 @@ import {
   REVIEW_MAX_INTERVAL_DAYS,
 } from "./limits";
 
-/** The answers a reader can give, hardest first. */
+/** The answers a reader can give: the two choices under a card that was only
+ *  turned, and what a right or wrong quiz answer is saved as. */
 export const REVIEW_GRADES = [
-  { id: "again", label: "Again" },
-  { id: "hard", label: "Hard" },
-  { id: "good", label: "Good" },
-  { id: "easy", label: "Easy" },
+  { id: "again", label: "Missed" },
+  { id: "good", label: "Knew it" },
 ] as const;
 
 export type ReviewGrade = (typeof REVIEW_GRADES)[number]["id"];
 
-/** The two choices shown when self-grading a card in flip mode. */
-export const REVIEW_BINARY_GRADES = [
-  { id: "again", label: "Missed" },
-  { id: "good", label: "Knew it" },
-] as const satisfies readonly { id: ReviewGrade; label: string }[];
+/** The free decks whose answers are kept for the owner, apart from the schedule. */
+export const PRACTICE_DECKS = ["word", "kanji", "kana"] as const;
+export type PracticeDeck = (typeof PRACTICE_DECKS)[number];
 
 export const REVIEW_GRADE_IDS = REVIEW_GRADES.map((g) => g.id) as [
   ReviewGrade,
@@ -56,31 +53,20 @@ export const reviewStage = (days: number): ReviewStage =>
 
 const FIRST_EASE = 2.5;
 const MIN_EASE = 1.3;
-const EASE_STEP: Record<ReviewGrade, number> = {
-  again: -0.2,
-  hard: -0.15,
-  good: 0,
-  easy: 0.15,
-};
+/** What a miss takes off the ease. */
+const MISS_EASE = 0.2;
 /** The first two intervals, before the ease takes over. */
-const FIRST_DAYS = { hard: 1, good: 1, easy: 4 } as const;
-const SECOND_DAYS = { hard: 3, good: 6, easy: 8 } as const;
-const HARD_GROWTH = 1.2;
-const EASY_BONUS = 1.3;
+const FIRST_DAYS = 1;
+const SECOND_DAYS = 6;
+/** A known word stays away at least this much longer than last time. */
+const MIN_GROWTH = 1.2;
 
-function nextInterval(
-  card: ReviewCard,
-  grade: Exclude<ReviewGrade, "again">,
-): number {
-  if (card.reps === 0) return FIRST_DAYS[grade];
+function nextInterval(card: ReviewCard): number {
+  if (card.reps === 0) return FIRST_DAYS;
   const last = card.intervalDays;
-  // A known word never comes back sooner than last time.
-  if (card.reps === 1) return Math.max(last + 1, SECOND_DAYS[grade]);
-  const hard = Math.max(last + 1, Math.round(last * HARD_GROWTH));
-  if (grade === "hard") return hard;
-  const good = Math.max(hard + 1, Math.round(last * card.ease));
-  if (grade === "good") return good;
-  return Math.max(good + 1, Math.round(last * card.ease * EASY_BONUS));
+  if (card.reps === 1) return Math.max(last + 1, SECOND_DAYS);
+  const least = Math.max(last + 1, Math.round(last * MIN_GROWTH)) + 1;
+  return Math.max(least, Math.round(last * card.ease));
 }
 
 /** The card after an answer on `today`; no card yet means a new word. */
@@ -96,26 +82,19 @@ export function schedule(
     reps: 0,
     lapses: 0,
   };
-  const ease = Math.max(
-    MIN_EASE,
-    Math.round((from.ease + EASE_STEP[grade]) * 100) / 100,
-  );
   if (grade === "again")
     return {
       dueOn: today,
       intervalDays: 0,
-      ease,
+      ease: Math.max(MIN_EASE, Math.round((from.ease - MISS_EASE) * 100) / 100),
       reps: 0,
       lapses: from.lapses + (from.reps > 0 ? 1 : 0),
     };
-  const intervalDays = Math.min(
-    REVIEW_MAX_INTERVAL_DAYS,
-    nextInterval(from, grade),
-  );
+  const intervalDays = Math.min(REVIEW_MAX_INTERVAL_DAYS, nextInterval(from));
   return {
     dueOn: addDays(today, intervalDays),
     intervalDays,
-    ease,
+    ease: from.ease,
     reps: from.reps + 1,
     lapses: from.lapses,
   };

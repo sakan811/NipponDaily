@@ -40,6 +40,7 @@
 
     <FlashDeck
       v-if="card"
+      ref="deck"
       v-model:revealed="revealed"
       :position="position"
       :total="order.length"
@@ -67,6 +68,7 @@
           v-model:revealed="revealed"
           hint="Sound, in romaji"
           :is-right="(typed) => isSound(typed, card!.kana)"
+          @answered="record"
         />
         <FlashQuiz
           v-else
@@ -74,6 +76,7 @@
           v-model:revealed="revealed"
           :choices="choices"
           :lang="mode === 'kana' ? undefined : 'ja'"
+          @answered="record"
         />
       </template>
       <template #answer>
@@ -98,6 +101,9 @@
           </dd>
         </div>
       </template>
+      <template v-if="asksKnew" #grade>
+        <PracticeGrade @graded="grade" />
+      </template>
     </FlashDeck>
 
     <FlashHelp keys :choices="asks === 'choose'" />
@@ -105,7 +111,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useRoute } from "#app";
 import CardOptions from "./CardOptions.vue";
 import FlashDeck from "./FlashDeck.vue";
@@ -113,16 +119,19 @@ import FlashHelp from "./FlashHelp.vue";
 import FlashQuiz from "./FlashQuiz.vue";
 import JaText from "./JaText.vue";
 import ModePicker from "./ModePicker.vue";
+import PracticeGrade from "./PracticeGrade.vue";
 import StylePicker from "./StylePicker.vue";
 import { useCardStyle } from "../composables/useCardStyle";
 import { useFlashDeck } from "../composables/useFlashDeck";
+import { usePractice } from "../composables/usePractice";
 import { KANA_SCRIPTS, kanaCards } from "../data/kana-guide";
 import { CHIP, CHIP_OFF, CHIP_ON } from "../utils/chip";
 import { KANA_MODES, type KanaMode } from "../utils/learn";
 import { isSound, kanaChoices } from "../utils/quiz";
 import { KANA_CARDS_PATH } from "~~/shared/nav";
 
-/** The Learn page's kana cards: the kana or its sound, with nothing saved. */
+/** The Learn page's kana cards: the kana or its sound. The owner's
+ *  answers are saved for the progress page; no one else's are. */
 const route = useRoute();
 /** The script in the address (`?script=katakana`); anything else is both. */
 const script = computed(() =>
@@ -156,6 +165,18 @@ const {
   size: () => cards.value.length,
 });
 const card = computed(() => cards.value[index.value]);
+const { record, asksKnew } = usePractice(
+  "kana",
+  () => card.value?.kana,
+  () => mode.value,
+);
+const deck = ref<{ focusTurn: () => void } | null>(null);
+/** Saves what the reader says of a card they only turned, and moves on. */
+const grade = (knew: boolean) => {
+  record(knew);
+  step(1);
+  deck.value?.focusTurn();
+};
 // A sound is written in both scripts, so the front says which it asks for.
 const promptLabel = computed(() =>
   mode.value === "kana"

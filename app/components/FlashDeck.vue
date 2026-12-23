@@ -74,7 +74,8 @@
         id="learn-answer"
         ref="answerBox"
         aria-live="polite"
-        class="w-full scroll-mt-28 scroll-mb-28"
+        class="w-full scroll-mt-28"
+        :class="$slots.grade ? 'scroll-mb-40' : 'scroll-mb-28'"
       >
         <dl
           v-if="revealed"
@@ -102,6 +103,9 @@
       ]"
       class="grid bg-(--canvas) sm:py-2 max-sm:border-t max-sm:border-dashed max-sm:border-(--charm-stitch) max-sm:pt-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]"
     >
+      <div v-if="revealed && $slots.grade" class="col-span-full">
+        <slot name="grade" />
+      </div>
       <slot name="steps">
         <UButton
           data-testid="learn-prev"
@@ -179,7 +183,8 @@ import CharmCord from "./CharmCord.vue";
  * sides through slots, and the deck's state from `useFlashDeck`; the `ask`
  * slot holds a question to answer before the card is turned (`FlashQuiz`). A page whose
  * deck is not walked freely (the reviews) fills the `steps` slot with its own
- * buttons: they show once the card is turned, and there is no shuffling.
+ * buttons: they show once the card is turned, and there is no shuffling. The
+ * `grade` slot asks, in the same bar, whether a turned card was known.
  */
 defineProps<{
   position: number;

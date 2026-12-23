@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { REVIEW_MAX_INTERVAL_DAYS } from "~~/shared/limits";
-import {
-  REVIEW_GRADE_IDS,
-  schedule,
-  type ReviewCard,
-  type ReviewGrade,
-} from "~~/shared/review";
+import { schedule, type ReviewCard, type ReviewGrade } from "~~/shared/review";
 
 const TODAY = "2026-12-30";
 const after = (...grades: ReviewGrade[]) =>
@@ -38,20 +33,20 @@ describe("the review schedule", () => {
     expect(after("again", "again").lapses).toBe(0);
   });
 
-  it("puts a word off further the better it was known", () => {
-    for (const card of [after("good", "good"), after("hard", "hard", "hard")]) {
-      const days = REVIEW_GRADE_IDS.map(
-        (g) => schedule(card, g, TODAY).intervalDays,
-      );
-      expect(days).toEqual([...new Set(days)].sort((a, b) => a - b));
-      expect(days[1]).toBeGreaterThan(card.intervalDays);
+  it("puts a known word off further each time, however low its ease", () => {
+    let card = after("again", "again", "again", "again", "again", "again");
+    expect(card.ease).toBe(1.3);
+    for (let i = 0; i < 8; i++) {
+      const next = schedule(card, "good", TODAY);
+      expect(next.intervalDays).toBeGreaterThan(card.intervalDays);
+      card = next;
     }
   });
 
   it("keeps the ease and the interval within bounds", () => {
-    const hard = after(...Array<ReviewGrade>(40).fill("again"));
-    expect(hard.ease).toBe(1.3);
-    const easy = after(...Array<ReviewGrade>(40).fill("easy"));
-    expect(easy.intervalDays).toBe(REVIEW_MAX_INTERVAL_DAYS);
+    const missed = after(...Array<ReviewGrade>(40).fill("again"));
+    expect(missed.ease).toBe(1.3);
+    const known = after(...Array<ReviewGrade>(40).fill("good"));
+    expect(known.intervalDays).toBe(REVIEW_MAX_INTERVAL_DAYS);
   });
 });

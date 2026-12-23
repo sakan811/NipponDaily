@@ -1,4 +1,5 @@
 import type { PitchType } from "../app/utils/pitch";
+import type { PracticeDeck } from "../shared/review";
 
 export interface ApiResponse<T = unknown> {
   success: boolean;
@@ -312,8 +313,6 @@ export interface WordSummary {
   level: JlptLevel;
   stratum?: WordStratum;
   processes: WordProcess[];
-  /** Whether its "Taken apart" row shows any parts. */
-  hasParts: boolean;
 }
 
 /** A coarse group of JMdict part-of-speech tags (see POS_GROUPS in
@@ -623,6 +622,29 @@ export interface KanaCoverage extends ScriptCoverage {
   unseen: string[];
 }
 
+/** The answers of one day (Japan), and how many were known. */
+export interface DayAnswers {
+  date: string;
+  answers: number;
+  knew: number;
+}
+
+/** What the answers on one free deck add up to. */
+export interface PracticeSummary {
+  /** Distinct cards answered, and how many were known the last time. */
+  cards: number;
+  knewLast: number;
+  answers: number;
+  knew: number;
+  /** The cards missed the last time, newest first; a word names its day. */
+  missed: { text: string; date?: string }[];
+}
+
+/** What GET /api/review/practice returns, to the owner alone. */
+export interface PracticeToday {
+  answers: number;
+}
+
 export interface ProgressPayload {
   /** The words begun, by how long they now stay away. */
   words: { begun: number; learning: number; growing: number; known: number };
@@ -637,7 +659,7 @@ export interface ProgressPayload {
   answers: number;
   studiedDays: number;
   /** The last days up to today, each with its answers and how many were known. */
-  days: { date: string; answers: number; knew: number }[];
+  days: DayAnswers[];
   /** Today and the days after it, each with the words that come back. */
   due: { date: string; count: number }[];
   /** The first day after today with a word due, however far off. */
@@ -647,6 +669,10 @@ export interface ProgressPayload {
   /** The words forgotten most often, with how often, and the days each stays
    *  away now. */
   hard: { word: ReviewWord; times: number; days: number }[];
+  /** The answers on the free flashcards, apart from everything above; null
+   *  while the database has no place for them yet. */
+  practice:
+    (Record<PracticeDeck, PracticeSummary> & { days: DayAnswers[] }) | null;
 }
 
 /** What POST /api/review returns. */

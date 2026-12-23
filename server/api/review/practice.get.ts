@@ -1,0 +1,14 @@
+import { ok } from "../../utils/api-response";
+import { requireOwner } from "../../utils/review-access";
+import { readPractice } from "../../utils/review-store";
+import { todayJst } from "~~/shared/words";
+import type { PracticeToday } from "~~/types/index";
+
+/** Whether the free cards may save here, asked before any answer is sent: only
+ *  the owner is answered, with how many they gave today. */
+export default defineEventHandler(async (event) => {
+  const config = await requireOwner(event);
+  const { days } = await readPractice(config, todayJst(), 1);
+  const payload: PracticeToday = { answers: days[0]?.answers ?? 0 };
+  return ok(payload);
+});

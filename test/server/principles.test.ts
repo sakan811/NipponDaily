@@ -151,11 +151,11 @@ describe("No reader data", () => {
     );
     // The owner's reviews read the sign-in token and the body's type.
     expect(readers).toEqual([
-      "server/api/review.post.ts",
       "server/middleware/bot-guard.ts",
       "server/middleware/rate-limit.ts",
       "server/middleware/response-cache.ts",
       "server/plugins/response-headers.ts",
+      "server/utils/owner-body.ts",
       "server/utils/review-access.ts",
     ]);
   });

@@ -62,6 +62,7 @@
 
     <FlashDeck
       v-else-if="summary"
+      ref="deck"
       v-model:revealed="revealed"
       :position="position"
       :total="order.length"
@@ -185,6 +186,9 @@
         </div>
       </template>
 
+      <template v-if="asksKnew && detail && !detailLoading" #grade>
+        <PracticeGrade @graded="grade" />
+      </template>
       <template v-if="detail && !detailLoading" #more>
         <div
           class="w-full border-t border-dashed border-(--charm-stitch) pt-3 space-y-2 text-sm"
@@ -226,13 +230,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { useRoute } from "#app";
 import FlashDeck from "./FlashDeck.vue";
 import FlashHelp from "./FlashHelp.vue";
 import ModePicker from "./ModePicker.vue";
 import PageSkeleton from "./PageSkeleton.vue";
+import PracticeGrade from "./PracticeGrade.vue";
 import RichText from "./RichText.vue";
+import { usePractice } from "../composables/usePractice";
 import TrendingFallback from "./TrendingFallback.vue";
 import { useFlashDeck } from "../composables/useFlashDeck";
 import { useKanji, useKanjiIndex } from "../composables/useKanji";
@@ -248,7 +254,8 @@ import {
   kanjiGradeLabel,
 } from "~~/shared/word-labels";
 
-/** The Learn page's kanji cards: character or meaning face up, nothing saved. */
+/** The Learn page's kanji cards: character or meaning face up. The
+ *  owner's answers are saved for the progress page; no one else's are. */
 const route = useRoute();
 const {
   index,
@@ -298,6 +305,18 @@ const {
 });
 
 const summary = computed(() => filtered.value[cardIndex.value]);
+const { record, asksKnew } = usePractice(
+  "kanji",
+  () => summary.value?.char,
+  () => mode.value,
+);
+const deck = ref<{ focusTurn: () => void } | null>(null);
+/** Saves what the reader says of a card they turned, and moves on. */
+const grade = (knew: boolean) => {
+  record(knew);
+  step(1);
+  deck.value?.focusTurn();
+};
 const {
   kanji: detail,
   loading: detailLoading,

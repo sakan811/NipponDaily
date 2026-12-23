@@ -19,7 +19,7 @@ import {
   SITEMAP_RECENT_DAYS,
   STROKE_SQUARE,
 } from "./limits";
-import { REVIEW_GRADE_IDS } from "./review";
+import { PRACTICE_DECKS, REVIEW_GRADE_IDS } from "./review";
 import { ROUTES } from "./routes";
 import { countWord } from "./count";
 import {
@@ -205,11 +205,11 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     method: "GET",
     path: ROUTES.progress,
     returns:
-      "What the owner's saved answers add up to: `{ words, levels, kanji, kana, answers, studiedDays, days, due, nextDue, newLeft, hard }`, the words begun by how well they are known and by level, the distinct kanji (by school grade too) and kana of the reviewed words, with the kana not seen yet, the answers of the last " +
+      "What the owner's saved answers add up to: `{ words, levels, kanji, kana, answers, studiedDays, days, due, nextDue, newLeft, hard, practice }`, the words begun by how well they are known and by level, the distinct kanji (by school grade too) and kana of the reviewed words, with the kana not seen yet, the answers of the last " +
       PROGRESS_DAYS +
       " days, the words due in the next " +
       PROGRESS_AHEAD_DAYS +
-      " and the first day due after today, the new words left today, and the words forgotten most often with the days each stays away now. The same `404` and `403` as the reviews, and never cached.",
+      " and the first day due after today, the new words left today, and the words forgotten most often with the days each stays away now. `practice` holds the answers on the free flashcards for each deck (`word`, `kanji`, `kana`) and by day, or `null` while the database lacks the table for them. The same `404` and `403` as the reviews, and never cached.",
   },
   {
     method: "POST",
@@ -218,6 +218,20 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
       "Saves the owner's answer to one word, sent as JSON: `{ id, date, grade }`, where `id` is a new UUID (a repeated one changes nothing) and `grade` is " +
       choicesText(REVIEW_GRADE_IDS) +
       ". Answers `{ date, again }`, `again` being whether the word is asked once more today. The same `404` and `403` as reading it.",
+  },
+  {
+    method: "GET",
+    path: ROUTES.practice,
+    returns:
+      "Whether the free flashcards may save: `{ answers }`, how many the owner gave today. The Learn page asks it before it sends any answer. The same `404` and `403` as the reviews, and never cached.",
+  },
+  {
+    method: "POST",
+    path: ROUTES.practice,
+    returns:
+      "Saves the owner's answer to one free flashcard, sent as JSON: `{ id, deck, card, knew }`, where `id` is a new UUID (a repeated one changes nothing), `deck` is " +
+      choicesText(PRACTICE_DECKS) +
+      " and `card` is a word's day, a kanji of the open words or a kana. It never changes the review schedule. A card no deck holds is a `400`.",
   },
   {
     method: "GET",

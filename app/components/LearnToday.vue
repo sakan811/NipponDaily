@@ -85,7 +85,7 @@
           </UButton>
           <template v-else>
             <UButton
-              v-for="(grade, i) in REVIEW_BINARY_GRADES"
+              v-for="(grade, i) in REVIEW_GRADES"
               :key="grade.id"
               :data-testid="`review-${grade.id}`"
               class="tap-target justify-center px-1!"
@@ -140,7 +140,7 @@
             :to="LEARN_BROWSE_PATH"
             data-testid="review-done-practise"
             class="tap-row underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
-            >Practise more words, nothing saved</NuxtLink
+            >Practise more words</NuxtLink
           >
         </p>
       </div>
@@ -189,7 +189,7 @@ import { wordNoun } from "~~/shared/count";
 import { isJlptLevel } from "~~/shared/jlpt";
 import { REVIEW_NEW_PER_DAY } from "~~/shared/limits";
 import { LEARN_BROWSE_PATH, PROGRESS_PATH } from "~~/shared/nav";
-import { REVIEW_BINARY_GRADES, type ReviewGrade } from "~~/shared/review";
+import { REVIEW_GRADES, type ReviewGrade } from "~~/shared/review";
 
 /**
  * The Learn page's reviews, for the site's owner: the words due today and the
@@ -256,7 +256,7 @@ const nextText = computed(() =>
       : `The next word is due in ${nextInDays.value} days`,
 );
 
-const gradeNames = REVIEW_BINARY_GRADES.map((g) => g.label).join(" / ");
+const gradeNames = REVIEW_GRADES.map((g) => g.label).join(" / ");
 
 const deck = ref<{ focusTurn: () => void } | null>(null);
 const finished = ref<HTMLElement | null>(null);
@@ -322,7 +322,7 @@ const onKey = (event: KeyboardEvent) => {
     }
     return;
   }
-  const grade = REVIEW_BINARY_GRADES[Number(event.key) - 1];
+  const grade = REVIEW_GRADES[Number(event.key) - 1];
   if (!grade) return;
   event.preventDefault();
   void give(grade.id);

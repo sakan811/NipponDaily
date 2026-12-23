@@ -59,6 +59,28 @@ const payload = (over = {}) => ({
       days: 30,
     },
   ],
+  practice: {
+    word: {
+      cards: 3,
+      knewLast: 2,
+      answers: 8,
+      knew: 6,
+      missed: [{ text: "水", date: "2010-01-02" }],
+    },
+    kanji: {
+      cards: 2,
+      knewLast: 1,
+      answers: 2,
+      knew: 1,
+      missed: [{ text: "火" }],
+    },
+    kana: { cards: 0, knewLast: 0, answers: 0, knew: 0, missed: [] },
+    days: Array.from({ length: PROGRESS_DAYS }, (_, i) => ({
+      date: addDays(TODAY, i - PROGRESS_DAYS + 1),
+      answers: i === PROGRESS_DAYS - 1 ? 10 : 0,
+      knew: i === PROGRESS_DAYS - 1 ? 7 : 0,
+    })),
+  },
   ...over,
 });
 
@@ -98,8 +120,8 @@ describe("The owner's progress (/progress)", () => {
       "/api/review/progress",
       { redirect: "error" },
     );
-    expect(find("progress-today").text()).toBe(
-      "So far today: 6 answers, 5 remembered.",
+    expect(find("progress-today").text().replace(/\s+/g, " ")).toBe(
+      "So far today: 6 answers, 5 remembered. Flashcard practice: 10 answers, 7 remembered.",
     );
     expect(find("progress-due").text()).toContain("Tomorrow");
     expect(wrapper.text()).toContain(
@@ -113,6 +135,49 @@ describe("The owner's progress (/progress)", () => {
     expect(find("progress-overview-words").text()).toContain("5% seen");
     expect(find("progress-overview-kanji").text()).toContain("6 of 50 seen");
     expect(find("progress-overview-kana").text()).toContain("19 of 76 seen");
+  });
+
+  it("shows each free deck's answers in the view of what it teaches", async () => {
+    answer(() => ({ data: payload() }));
+    const all = await open();
+    expect(all.find("progress-overview-words").text()).toContain(
+      "3 practised as flashcards",
+    );
+    expect(all.find("progress-overview-kana").text()).not.toContain(
+      "practised",
+    );
+    expect(all.find("progress-recent").text()).toContain("Practice answers");
+
+    const words = await open({ view: "words" });
+    expect(words.find("progress-practice").text()).toContain("67%");
+    expect(
+      words.find("progress-practice-missed").find("a").attributes("href"),
+    ).toBe("/words/2010-01-02");
+    const kanji = await open({ view: "kanji" });
+    expect(
+      kanji.find("progress-practice-missed").find("a").attributes("href"),
+    ).toBe(`/kanji/${encodeURIComponent("火")}`);
+    const kana = await open({ view: "kana" });
+    expect(kana.find("progress-practice").exists()).toBe(false);
+    expect(kana.wrapper.text()).toContain("No answers yet.");
+  });
+
+  it("shows practice alone, before any review", async () => {
+    answer(() => ({ data: payload({ answers: 0 }) }));
+    const { find } = await open();
+    expect(find("progress-empty").exists()).toBe(false);
+    expect(find("progress-next").exists()).toBe(true);
+  });
+
+  it("says when the database has no place for practice yet", async () => {
+    answer(() => ({ data: payload({ practice: null }) }));
+    const { find } = await open({ view: "kana" });
+    expect(find("progress-practice-off").text()).toContain(
+      "supabase/migrations/",
+    );
+    expect((await open()).find("progress-recent").text()).not.toContain(
+      "Practice answers",
+    );
   });
 
   it("explains the two-tone bars on every view that draws them", async () => {
@@ -250,6 +315,7 @@ describe("The owner's progress (/progress)", () => {
           days: Array.from({ length: PROGRESS_DAYS }, (_, i) =>
             at(i, ...(counts[PROGRESS_DAYS - 1 - i] ?? ([0, 0] as const))),
           ),
+          practice: null,
         }),
       }));
       const { find } = await open();
@@ -411,7 +477,7 @@ describe("The owner's progress (/progress)", () => {
   });
 
   it("says so before the first answer", async () => {
-    answer(() => ({ data: payload({ answers: 0 }) }));
+    answer(() => ({ data: payload({ answers: 0, practice: null }) }));
     expect((await open()).find("progress-empty").exists()).toBe(true);
   });
 
@@ -490,7 +556,7 @@ describe("The owner's progress (/progress)", () => {
   it("moves focus to what a retry brought, and never on a first load", async () => {
     for (const [data, id] of [
       [payload(), "progress"],
-      [payload({ answers: 0 }), "progress-empty"],
+      [payload({ answers: 0, practice: null }), "progress-empty"],
     ] as const) {
       answer(() => ({ data }));
       await open();

@@ -124,6 +124,8 @@ describe("what must not be served", () => {
       ["/api/review", {}],
       ["/api/review", { method: "POST" }],
       ["/api/review/progress", {}],
+      ["/api/review/practice", {}],
+      ["/api/review/practice", { method: "POST" }],
     ] as const) {
       const res = await fetch(path, init);
       expect(res.status).toBe(404);
