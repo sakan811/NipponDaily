@@ -210,7 +210,7 @@
           index="09"
           title="Progress closed, empty and failure states"
           component="pages/progress.vue · components/ReviewTrouble.vue"
-          trigger="On <code>/progress</code>, a 403 or 404 from <code>GET /api/review/progress</code> renders the closed state (<code>progress-closed</code>) with links to the open flashcard decks. Zero saved answers renders the empty state (<code>progress-empty</code>) with links to start reviewing or open a practice deck. Any other request failure renders <code>ReviewTrouble</code> with a “Try again” button (which retries the fetch, or reloads the review address to re-authenticate when unreachable)."
+          trigger="On <code>/progress</code>, a 403 or 404 from <code>GET /api/review/progress</code> renders the closed state (<code>progress-closed</code>) with links to the open flashcard decks. Zero saved answers renders the empty state (<code>progress-empty</code>) with links to start reviewing or open a practice deck. Any other request failure renders <code>ReviewTrouble</code> with a “Try again” button, which asks again and, once answered, moves focus to what it brought; when the reviews could not be reached at all it adds “Sign in again”, a link to <code>/review</code>. On <code>/learn</code> the same card stands in for the reviews, and an answer that was not saved says so in the bar of buttons that stays on screen, with the same link beside the message."
         />
         <div
           class="charm p-5 space-y-3 font-body-serif text-stone-600 dark:text-stone-400"
