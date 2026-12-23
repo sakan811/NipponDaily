@@ -73,7 +73,8 @@
     <h3 id="flashcards-styles">Ways to answer</h3>
     <p>
       “Answer” sets how every deck asks, words, kana and reviews alike:
-      {{ stylesText }}.
+      {{ stylesText }}. On a phone the word and kana decks fold “Face up” and
+      “Answer” behind one “Card options” button, which names what is chosen.
     </p>
     <ul>
       <li>
@@ -149,7 +150,8 @@
         When you choose or type an answer, the review saves it automatically
         (right moves the word ahead, wrong asks it again today) and shows a
         single “Next” button so you can move on right away. Enter or Space moves
-        on too.
+        on too, unless a link or another button has focus, which keeps its own
+        keys.
       </li>
       <li>
         When you only turn the card, pick {{ gradesText }} (keys 1 and 2). “Show
@@ -162,27 +164,60 @@
       </li>
       <li>
         Up to {{ REVIEW_NEW_PER_DAY }} new words join a day, from the level in
-        the address. A word already begun comes back whatever its level.
+        the address, which “New words from” picks. A word already begun comes
+        back whatever its level.
       </li>
       <li>
         Each answer is saved as it is given, so the reviews go on from any
         device. The day turns at midnight in Japan, like the rest of the site.
+      </li>
+      <li>
+        After the last card the page says how many cards you answered and links
+        to your progress and to the free cards. When more words are due than one
+        session deals, “Review the rest” brings them.
+      </li>
+      <li>
+        When an answer is not saved, the card stays and can be answered again,
+        and the bar of buttons at the foot of the screen says so. “Sign in
+        again” is offered beside it when the reviews could not be reached.
       </li>
     </ul>
 
     <h3 id="progress">Progress</h3>
     <p>
       The person button in the header (on a phone, “Your progress” in the menu)
-      opens what the answers add up to across words, kanji, and kana, with
-      section filter tabs (<code>All</code>, <code>Words</code>,
-      <code>Kanji</code>, and <code>Kana</code>) and “At a glance” overview
-      cards on the <code>All</code> tab: the words begun and well known (away
-      {{ REVIEW_KNOWN_DAYS }} days or longer), each level's share with progress
-      bars, the distinct kanji and kana appearing in the reviewed words, the
-      answers of the last {{ PROGRESS_DAYS }} days, the words due in the next
-      {{ PROGRESS_AHEAD_DAYS }} and those forgotten most often. It counts the
-      reviews alone: the free cards, the kanji and kana among them, keep
-      nothing. Like the reviews, it answers only the owner.
+      opens what the answers add up to across words, kanji, and kana. Its views
+      ({{ progressViews }}) are links, so the view is in the address (<code>{{
+        progressKanjiPath
+      }}</code
+      >) and nowhere else.
+    </p>
+    <ul>
+      <li>
+        “{{ progressView.all }}” opens with the next step: how many words are
+        due today, those overdue included, and a link to the reviews. New words
+        are not in that count, so the link stays when nothing is due. Under it
+        are the totals, an “At a glance” card each for words, kanji and kana,
+        the words due in the next {{ PROGRESS_AHEAD_DAYS }} days and those
+        forgotten most often. In every view, a bar of two tones is pale for what
+        you have seen and solid for what you know well (away
+        {{ REVIEW_KNOWN_DAYS }} days or longer), and a line by it says so.
+      </li>
+      <li>
+        “{{ progressView.words }}” has the same totals and lists, how well you
+        know the words, each level's share, and a chart of the answers of the
+        last {{ PROGRESS_DAYS }} days. Point at a day, tap it or slide sideways
+        along the chart to read it, or use the arrow keys, Home and End; “Show
+        the numbers” has them all as a table.
+      </li>
+      <li>
+        “{{ progressView.kanji }}” and “{{ progressView.kana }}” count the
+        distinct kanji and kana appearing in the reviewed words.
+      </li>
+    </ul>
+    <p>
+      It counts the reviews alone: the free cards, the kanji and kana among
+      them, keep nothing. Like the reviews, it answers only the owner.
     </p>
 
     <h2 id="kana">Learn the kana</h2>
@@ -201,9 +236,10 @@
     <h2 id="kanji">Learn the kanji</h2>
     <p>
       “Kanji” on the Learn page (<code>{{ kanjiCardsPath }}</code
-      >) deals the kanji as flashcards by school grade, with the character or
-      its KANJIDIC2 meanings face up. They work as the word cards do, and keep
-      nothing.
+      >) deals the kanji as flashcards by school grade, each primary grade a
+      deck of its own (<code>{{ kanjiCardsPath }}&amp;grade=1</code>), with the
+      character or its KANJIDIC2 meanings face up. They work as the word cards
+      do, and keep nothing.
     </p>
     <p>
       A kanji page gives KANJIDIC2's on'yomi and kun'yomi, then every word so
@@ -276,6 +312,7 @@ import {
 import {
   KANA_CARDS_PATH,
   KANJI_CARDS_PATH,
+  PROGRESS_VIEWS,
   SECTION_PATHS,
 } from "~~/shared/nav";
 import { REVIEW_BINARY_GRADES } from "~~/shared/review";
@@ -288,6 +325,12 @@ import { MORA_NOTE } from "../../utils/pitch";
 import { CARD_STYLES, LEARN_MODES } from "../../utils/learn";
 
 const gradesText = andList(REVIEW_BINARY_GRADES.map((g) => `“${g.label}”`));
+
+const progressViews = andList(PROGRESS_VIEWS.map((v) => `“${v.label}”`));
+const progressView = Object.fromEntries(
+  PROGRESS_VIEWS.map((v) => [v.id, v.label]),
+) as Record<(typeof PROGRESS_VIEWS)[number]["id"], string>;
+const progressKanjiPath = PROGRESS_VIEWS.find((v) => v.id === "kanji")!.to;
 
 const levelLinks = ["All", ...JLPT_LEVELS].join(", ");
 const firstLevel = JLPT_LEVELS[0];

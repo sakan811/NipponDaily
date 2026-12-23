@@ -177,29 +177,33 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <code>ModePicker</code> and <code>FlashHelp</code> (the flashcards of
         <code>/learn</code>, whose state is <code>useFlashDeck</code>),
         <code>StylePicker</code> (how the cards ask, kept in
-        <code>useCardStyle</code>), <code>FlashQuiz</code> and
-        <code>WordQuiz</code> (the choices or the box a card is answered in,
-        built by <code>app/utils/quiz.ts</code>), <code>FlashAnswer</code> and
-        <code>LevelPicker</code> (a card's answer side and the level links,
-        which the Learn page's two views of words, <code>LearnToday</code> and
-        <code>LearnBrowse</code>, share with <code>FlashMore</code>, the links
-        and sentence under an answer), <code>LearnKanji</code> (its view of the
-        kanji), <code>LearnKana</code> (its view of the kana),
+        <code>useCardStyle</code>), <code>CardOptions</code> (folds both on a
+        phone), <code>FlashQuiz</code> and <code>WordQuiz</code> (the choices or
+        the box a card is answered in, built by <code>app/utils/quiz.ts</code>),
+        <code>FlashAnswer</code> and <code>LevelPicker</code> (a card's answer
+        side and the level links, which the Learn page's two views of words,
+        <code>LearnToday</code> and <code>LearnBrowse</code>, share with
+        <code>FlashMore</code>, the links and sentence under an answer),
+        <code>LearnKanji</code> (its view of the kanji),
+        <code>LearnKana</code> (its view of the kana),
         <code>ReviewTrouble</code> (why something of the owner's could not be
-        shown), <code>ProgressBar</code> (the dual-layer seen and well-known bar
-        on <code>/progress</code>), <code>ExampleList</code> (a word's example
-        sentences with their credit, on its page and on a card),
-        <code>LearnSentence</code> (a card's first sentence, read only when
-        asked for), <code>AppHeader</code>, <code>AppFooter</code>,
-        <code>AppShell</code> (the header, backdrop and footer every page sits
-        in), <code>DocsBook</code> (a docs page), <code>DocDiagram</code>,
-        <code>SeasonButton</code>, <code>BgmControl</code>,
-        <code>SeasonalEffects</code>, <code>TrendingFallback</code> (the generic
-        fetch-error card), <code>OmamoriCharm</code> (the hanging charms of
-        <code>/kana</code>, which swing through <code>useCharmSwing</code>: on a
-        mouse arriving, never on focus or touch, never for a charm that holds
-        controls), <code>CharmCord</code> (the cord and knot a charm hangs
-        from), the book's own parts (<code>DocsContents</code>,
+        shown) with <code>SignInAgain</code> (the link that asks for a sign-in
+        that ran out), <code>ProgressBar</code> (the dual-layer seen and
+        well-known bar on <code>/progress</code>) with
+        <code>ProgressKey</code> (what its tones mean),
+        <code>ExampleList</code> (a word's example sentences with their credit,
+        on its page and on a card), <code>LearnSentence</code> (a card's first
+        sentence, read only when asked for), <code>AppHeader</code>,
+        <code>AppFooter</code>, <code>AppShell</code> (the header, backdrop and
+        footer every page sits in), <code>DocsBook</code> (a docs page),
+        <code>DocDiagram</code>, <code>SeasonButton</code>,
+        <code>BgmControl</code>, <code>SeasonalEffects</code>,
+        <code>TrendingFallback</code> (the generic fetch-error card),
+        <code>OmamoriCharm</code> (the hanging charms of <code>/kana</code>,
+        which swing through <code>useCharmSwing</code>: on a mouse arriving,
+        never on focus or touch, never for a charm that holds controls),
+        <code>CharmCord</code> (the cord and knot a charm hangs from), the
+        book's own parts (<code>DocsContents</code>,
         <code>CatalogueRange</code>, <code>RichText</code> for the light markup
         in tables, <code>ColorSwatchBadge</code> and
         <code>ErrorStateHeading</code>), the shared <code>ErrorBody</code> of
