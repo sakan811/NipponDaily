@@ -8,6 +8,8 @@
 
 **A web app of linguistic data on JLPT words, with the sources behind every claim.** It is made to browse a little each day: the front page opens a word of the day, and every word comes from the JLPT <!-- docs:begin levels -->N5–N1<!-- docs:end levels --> lists, shown with what its sources say: the reading, meaning, pitch accent, example sentences and kanji. Where a dictionary records how the word was built, the entry shows that too: its morphemes, its layer of the vocabulary (<!-- docs:begin strata -->和語 Native Japanese, 漢語 Sino-Japanese, 外来語 Loanword, 混種語 Hybrid<!-- docs:end strata -->), the processes that shaped it, and the Wiktionary lines behind every claim. The rest is there to explore, by searching and filtering the words. No accounts, no tracking.
 
+It is one person's study app, shared as source code. There is no service to join: to use it, [run a copy of your own](#quick-start).
+
 <p align="center">
   <img src="./.github/showcase.gif" alt="A tour of NipponDaily: the word of the day and its entry, a search and a level filter in Explore, a kanji's stroke order, then dark mode and a change of season" />
 </p>
@@ -60,7 +62,7 @@ pnpm dev               # http://localhost:3000
 pnpm check-qa          # lint, format, type-check, build and test
 ```
 
-The app is made to be cloned and run on your own machine: the words come with the code, so it needs no account, key or database. Only the optional [reviews](app/pages/docs/learning.vue), a private spaced repetition for whoever runs a copy, need a server set up for them.
+A copy is yours alone and runs on your own machine: the words come with the code, so it needs no account, key or database. Only the optional [reviews](app/pages/docs/learning.vue), a spaced repetition that keeps your answers and shows your progress, need a server set up for them.
 
 <!-- docs:begin stack -->Built with [Nuxt 4](https://nuxt.com/) (Vue 3, TypeScript), [Tailwind CSS 4](https://tailwindcss.com/) and [Vitest](https://vitest.dev/).<!-- docs:end stack -->
 

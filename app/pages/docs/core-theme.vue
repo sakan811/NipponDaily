@@ -13,6 +13,13 @@
 
     <h2>What the app is</h2>
     <p>
+      NipponDaily is one person's study app, shared as source code. There is no
+      service to join: whoever wants it runs a copy, and that copy is theirs
+      (<NuxtLink to="/docs/development">Development</NuxtLink>). In these docs
+      “you” and “the reader” are whoever has the app open, and “the owner” is
+      the one person who runs that copy.
+    </p>
+    <p>
       The layers are <JaText :text="strataText" />; the processes are
       compounding, rendaku, clipping, ateji and the like. Reading
       <em>across</em> the words, by counting and grouping what the entries
@@ -117,12 +124,12 @@
     <h3>The front page: a word of the day</h3>
     <p>
       The front page shows one word, and which word depends only on the date
-      (and on the level in the address, if a reader picks one), so any reader
-      gets the same complete page. It is a way in, not the whole app: a reader
-      may open it daily, or never, and go straight to Explore, or to a search
-      box under the word that only asks Explore for its answer. A word's own
-      page is at <code>/words/&lt;date&gt;</code>, its permanent link; nothing
-      in the app lists, steps through or shows dates.
+      (and on the level in the address, if a reader picks one), so the page is
+      complete on every visit. It is a way in, not the whole app: a reader may
+      open it daily, or never, and go straight to Explore, or to a search box
+      under the word that only asks Explore for its answer. A word's own page is
+      at <code>/words/&lt;date&gt;</code>, its permanent link; nothing in the
+      app lists, steps through or shows dates.
     </p>
     <p>
       The front page also maps the sections of the site, each with a one-line
@@ -241,19 +248,20 @@
       <h3>Privacy</h3>
       <ul>
         <li>
-          <strong>No reader data.</strong> No accounts, no progress, no streaks.
-          Nothing about a reader is stored by the app: only a colour mode, a
-          season pick and a music volume stay, in the reader's own browser. The
-          server sees a request only to answer it (a page, a day, a search) and
-          records nothing of it; the rate limiter's count per address is kept in
-          memory and written nowhere (<NuxtLink to="/docs/api">API</NuxtLink>).
-          The site is the same for everyone.
+          <strong>No reader data.</strong> No accounts and no streaks, and no
+          progress but the owner's own. Nothing about a reader is stored by the
+          app: only a colour mode, a season pick and a music volume stay, in the
+          reader's own browser. The server sees a request only to answer it (a
+          page, a day, a search) and records nothing of it; the rate limiter's
+          count per address is kept in memory and written nowhere (<NuxtLink
+            to="/docs/api"
+            >API</NuxtLink
+          >). Without the reviews below, a page is the same whoever opens it.
         </li>
         <li>
-          <strong>One exception, the owner's own.</strong> The person who runs
-          the site can keep a schedule of their own word reviews in a database
-          of theirs, and see what it adds up to (<NuxtLink
-            to="/docs/learning#reviews"
+          <strong>One exception, the owner's own.</strong> The person who runs a
+          copy can keep a schedule of their own word reviews in a database of
+          theirs, and see their progress (<NuxtLink to="/docs/learning#reviews"
             >Reviews</NuxtLink
           >). It is off unless they set it up, answers only them, and holds
           nothing about anyone else.
@@ -348,7 +356,7 @@ const clocks: Required<DiagramSpec> = {
     },
     {
       id: "page",
-      label: "Same page for\nevery reader",
+      label: "Same page on\nevery visit",
       col: 2,
       row: 1.9,
       kind: "check",

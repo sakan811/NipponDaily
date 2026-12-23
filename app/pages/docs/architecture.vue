@@ -191,6 +191,8 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         that ran out), <code>ProgressBar</code> (the dual-layer seen and
         well-known bar on <code>/progress</code>) with
         <code>ProgressKey</code> (what its tones mean),
+        <code>ProgressTable</code> (a bar and its numbers for each level or
+        school grade) and <code>ProgressChart</code> (the answers of each day),
         <code>ExampleList</code> (a word's example sentences with their credit,
         on its page and on a card), <code>LearnSentence</code> (a card's first
         sentence, read only when asked for), <code>AppHeader</code>,
@@ -259,7 +261,8 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       given, never the word's text. <code>shared/review.ts</code> works out the
       schedule (a plain form of SM-2), and each answer carries an id of its own,
       so one sent twice counts once. The progress page is counted from the same
-      rows and stores nothing more. The tables are in
+      rows and stores nothing more; what is left today comes from the function
+      the reviews themselves ask, so the two agree. The tables are in
       <code>supabase/migrations/</code>.
     </p>
 

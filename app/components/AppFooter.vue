@@ -2,8 +2,8 @@
   <UFooter class="charm-hem relative z-10">
     <template #left>
       <p class="text-xs text-stone-600 dark:text-stone-400 font-sans">
-        &copy; {{ FIRST_YEAR }} - {{ year }} NipponDaily. Released under the
-        Apache-2.0 License.
+        &copy; {{ FIRST_YEAR }} - {{ year }} NipponDaily. One person's study
+        app, its source released under the Apache-2.0 License.
       </p>
     </template>
     <template #right>

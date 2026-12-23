@@ -354,8 +354,9 @@
           winner. The words are the JLPT {{ JLPT_RANGE }} vocabulary, and a
           section with no source behind it says so instead of guessing. The
           site's colours follow the seasons — {{ seasonsText }} — and the season
-          button in the header lets you pick your own. Nothing about you is sent
-          or saved on a server.
+          button in the header lets you pick your own. Nothing about you is
+          saved on a server, unless you set up the reviews on a copy of your
+          own.
         </p>
       </section>
 
@@ -372,9 +373,10 @@
           </h2>
           <div class="rule-double max-w-[120px] mx-auto" />
           <p class="text-sm text-stone-700 dark:text-stone-300 font-sans">
-            A short book on everything behind the front page: the idea, how the
-            site is built, how every entry is made and checked, and how to work
-            on it.
+            NipponDaily is one person's study app, shared as source code for
+            anyone to run a copy of. This short book covers it: the idea, how it
+            is built, how every entry is made and checked, and how to work on
+            it.
           </p>
         </div>
 

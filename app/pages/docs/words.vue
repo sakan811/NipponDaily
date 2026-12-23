@@ -67,9 +67,9 @@
       UTC to the date in Japan, so a new word opens at midnight there. With no
       <code>date</code>, <code>GET /api/daily-word</code> serves today's word:
       it always has one and never serves a word that has not opened. After the
-      catalogue's last day the words repeat from the first, in order, the same
-      for every reader. An explicit <code>date</code> serves that day's word;
-      when each request fails is in <NuxtLink to="/docs/api">API</NuxtLink>.
+      catalogue's last day the words repeat from the first, in order. An
+      explicit <code>date</code> serves that day's word; when each request fails
+      is in <NuxtLink to="/docs/api">API</NuxtLink>.
     </p>
     <p>
       A reader who studies one level can ask for
@@ -78,11 +78,10 @@
       <NuxtLink to="/docs/learning#level">Learning</NuxtLink>).
       <code>levelEntryForDate()</code> draws from that level's words that have
       opened, in catalogue order, by the number of days since the first word
-      modulo the size of that pool. The date alone decides it, so every reader
-      at the level sees the same word and nothing about a reader is stored: the
-      level lives in the address. The pool grows by the level's words until the
-      catalogue's last day, so the step from one day to the next is not a fixed
-      cycle until then.
+      modulo the size of that pool. The date alone decides it, so nothing about
+      a reader is stored: the level lives in the address. The pool grows by the
+      level's words until the catalogue's last day, so the step from one day to
+      the next is not a fixed cycle until then.
     </p>
 
     <DocDiagram
