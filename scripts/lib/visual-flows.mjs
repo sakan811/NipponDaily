@@ -724,11 +724,47 @@ export const flows = {
     if (phone) await page.getByTestId("learn-progress-link").click();
     else await page.getByTestId("progress-button").click();
     await visible(page.getByTestId("progress"), "the progress");
+    await visible(page.getByTestId("progress-overview"), "the overview cards");
+    await visible(page.getByTestId("progress-kanji"), "kanji progress");
+    await visible(page.getByTestId("progress-kana"), "kana progress");
     await audited(page, phone, "progress");
     await shot("progress");
+    await page.getByTestId("progress-tab-kanji").click();
+    await visible(
+      page.getByTestId("progress-kanji"),
+      "filtered kanji progress",
+    );
+    await audited(page, phone, "progress kanji tab");
+    await page.getByTestId("progress-tab-kana").click();
+    await visible(page.getByTestId("progress-kana"), "filtered kana progress");
+    await audited(page, phone, "progress kana tab");
+    await page.getByTestId("progress-tab-all").click();
     await page.getByTestId("progress-due").scrollIntoViewIfNeeded();
     await shot("progress-lower");
   },
+
+  "learn: kanji flashcards show grades, reveal details, and link to kanji page":
+    async ({ page, open, phone, shot }) => {
+      await open("/learn?view=kanji");
+      await visible(page.getByTestId("learn-card"), "the first kanji card");
+      await visible(page.getByTestId("kanji-grades"), "the grade filter");
+      await audited(page, phone, "kanji flashcards");
+      await page.getByTestId("learn-reveal").click();
+      await visible(
+        page.getByTestId("kanji-answer-meaning"),
+        "the kanji meanings",
+      );
+      await visible(page.getByTestId("kanji-open-page"), "the kanji page link");
+      await audited(page, phone, "kanji flashcard answer");
+      await shot("kanji-answer");
+      await page.getByTestId("learn-next").click();
+      check(
+        /Card 2 of/.test(
+          (await page.getByTestId("learn-position").textContent()) ?? "",
+        ),
+        "next did not advance the kanji deck",
+      );
+    },
 
   "learn: a word's level, turn a card, step, shuffle": async ({
     page,

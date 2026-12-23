@@ -15,6 +15,11 @@ async function sampleProgress(page: Page) {
       { level: "N5", begun: 52, known: 12, open: 400 },
       { level: "N4", begun: 12, known: 1, open: 380 },
     ],
+    kanji: { begun: 48, known: 11, open: 320 },
+    kana: {
+      hiragana: { begun: 38, known: 19, open: 46 },
+      katakana: { begun: 14, known: 4, open: 46 },
+    },
     answers: 412,
     studiedDays: 24,
     days: Array.from({ length: PROGRESS_DAYS }, (_, i) => {
