@@ -177,6 +177,12 @@ describe("one owner per fact", () => {
     ).toEqual([]);
   });
 
+  it("the progress views' addresses are built only in shared/nav.ts", () => {
+    expect(
+      typedOutside(code, ["shared/nav.ts"], /(?:PROGRESS_PATH\}|\/progress)\?/),
+    ).toEqual([]);
+  });
+
   it("the section paths are quoted only in shared/nav.ts", () => {
     // Links, page metadata, the sitemap and the docs paths read SECTION_PATHS
     // (and PROGRESS_PATH); a quoted section path anywhere else is a second

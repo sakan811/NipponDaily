@@ -96,6 +96,12 @@ describe("percentText", () => {
     expect(percentText(2, 3)).toBe("67%");
     expect(percentText(0, 0)).toBe("");
   });
+
+  it("says a few of many are under 1%, and none are 0%", () => {
+    expect(percentText(1, 1000)).toBe("under 1%");
+    expect(percentText(0, 1000)).toBe("0%");
+    expect(percentText(1, 100)).toBe("1%");
+  });
 });
 
 describe("data sources", () => {

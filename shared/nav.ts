@@ -30,6 +30,14 @@ export const KANA_CARDS_PATH = `${SECTION_PATHS.learn}?view=kana`;
 /** What the owner's reviews add up to. Like the reviews, for the owner alone. */
 export const PROGRESS_PATH = "/progress";
 
+/** The progress page's views, as links: the plain address is all of them. */
+export const PROGRESS_VIEWS = [
+  { id: "all", label: "All", to: PROGRESS_PATH },
+  { id: "words", label: "Words", to: `${PROGRESS_PATH}?view=words` },
+  { id: "kanji", label: "Kanji", to: `${PROGRESS_PATH}?view=kanji` },
+  { id: "kana", label: "Kana", to: `${PROGRESS_PATH}?view=kana` },
+] as const;
+
 /** The address a sign-in can stand in front of while the site stays open to
  *  everyone. It leads to the reviews. */
 export const REVIEW_PATH = "/review";

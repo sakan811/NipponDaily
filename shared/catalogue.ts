@@ -58,9 +58,12 @@ export function coverageOf(entries: readonly CoverageEntry[]): Coverage {
   };
 }
 
-/** "73%": `n` of `total`, rounded to a whole percent; "" when there are no words. */
+/** "73%": `n` of `total`, rounded to a whole percent; "under 1%" for a few that
+ *  would round to none, and "" when there are no words. */
 export function percentText(n: number, total: number): string {
-  return total > 0 ? `${Math.round((100 * n) / total)}%` : "";
+  if (total <= 0) return "";
+  const percent = Math.round((100 * n) / total);
+  return n > 0 && percent === 0 ? "under 1%" : `${percent}%`;
 }
 
 const MONTH_NAMES = [

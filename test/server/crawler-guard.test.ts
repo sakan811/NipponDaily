@@ -5,6 +5,7 @@ import {
   filtersFromQuery,
   PAGE_QUERY_KEYS,
 } from "~~/shared/explore-query";
+import { PROGRESS_VIEWS } from "~~/shared/nav";
 import { SCRAPER_AGENTS, robotsTxt } from "~~/shared/sitemap";
 import { cleanPagePath, isScraper } from "../../server/utils/page-query";
 
@@ -15,6 +16,10 @@ describe("cleanPagePath", () => {
     expect(cleanPagePath("/kanji?by=grade&q=a")).toBeUndefined();
     expect(cleanPagePath("/learn?set=2&level=N5")).toBeUndefined();
     expect(cleanPagePath("/learn?view=kana&script=katakana")).toBeUndefined();
+    expect(cleanPagePath("/learn?view=kanji&grade=8")).toBeUndefined();
+    // Every progress view survives a reload.
+    for (const { to } of PROGRESS_VIEWS)
+      expect(cleanPagePath(to)).toBeUndefined();
     expect(cleanPagePath("/og.png?date=2026-12-01")).toBeUndefined();
   });
 
