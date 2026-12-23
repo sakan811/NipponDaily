@@ -17,6 +17,12 @@ export const REVIEW_GRADES = [
 
 export type ReviewGrade = (typeof REVIEW_GRADES)[number]["id"];
 
+/** The two choices shown when self-grading a card in flip mode. */
+export const REVIEW_BINARY_GRADES = [
+  { id: "again", label: "Missed" },
+  { id: "good", label: "Knew it" },
+] as const satisfies readonly { id: ReviewGrade; label: string }[];
+
 export const REVIEW_GRADE_IDS = REVIEW_GRADES.map((g) => g.id) as [
   ReviewGrade,
   ...ReviewGrade[],

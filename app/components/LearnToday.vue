@@ -42,7 +42,7 @@
             :asks="asks"
             :pool="pool"
             :seed="String(done)"
-            @answered="right = $event"
+            @answered="onAnswered"
           />
         </template>
         <template #answer>
@@ -53,19 +53,34 @@
         </template>
         <template #steps>
           <UButton
-            v-for="(grade, i) in REVIEW_GRADES"
-            :key="grade.id"
-            :data-testid="`review-${grade.id}`"
-            class="tap-target justify-center px-1!"
-            :color="grade.id === suggested ? 'primary' : 'neutral'"
-            :variant="grade.id === suggested ? 'solid' : 'outline'"
-            :aria-keyshortcuts="String(i + 1)"
-            :loading="saving === grade.id"
-            :disabled="!!saving && saving !== grade.id"
-            @click="give(grade.id)"
+            v-if="right !== null"
+            data-testid="review-next"
+            class="tap-target justify-center col-span-full"
+            color="primary"
+            variant="solid"
+            icon="i-heroicons-arrow-right"
+            trailing
+            :loading="!!saving"
+            @click="next"
           >
-            {{ grade.label }}
+            {{ saveTrouble ? "Try again" : "Next" }}
           </UButton>
+          <template v-else>
+            <UButton
+              v-for="(grade, i) in REVIEW_BINARY_GRADES"
+              :key="grade.id"
+              :data-testid="`review-${grade.id}`"
+              class="tap-target justify-center px-1!"
+              :color="grade.id === 'good' ? 'primary' : 'neutral'"
+              :variant="grade.id === 'good' ? 'solid' : 'outline'"
+              :aria-keyshortcuts="String(i + 1)"
+              :loading="saving === grade.id"
+              :disabled="!!saving && saving !== grade.id"
+              @click="give(grade.id)"
+            >
+              {{ grade.label }}
+            </UButton>
+          </template>
         </template>
         <template #end>This is the last card for now.</template>
 
@@ -119,8 +134,8 @@
         The level picks the new words, up to {{ REVIEW_NEW_PER_DAY }} a day; a
         word you have begun comes back whatever its level.
         <span class="touch:hidden"
-          >Enter or Space: show the answer. 1 to {{ REVIEW_GRADES.length }}:
-          pick a choice, then say how well you knew it.</span
+          >Enter or Space: show the answer, or move on. 1 or 2: pick a choice,
+          or choose Missed / Knew it.</span
         >
       </p>
     </template>
@@ -150,7 +165,7 @@ import { wordNoun } from "~~/shared/count";
 import { isJlptLevel } from "~~/shared/jlpt";
 import { REVIEW_NEW_PER_DAY } from "~~/shared/limits";
 import { PROGRESS_PATH } from "~~/shared/nav";
-import { REVIEW_GRADES, type ReviewGrade } from "~~/shared/review";
+import { REVIEW_BINARY_GRADES, type ReviewGrade } from "~~/shared/review";
 
 /**
  * The Learn page's reviews, for the site's owner: the words due today and the
@@ -178,6 +193,8 @@ const {
   saveTrouble,
   load,
   answer,
+  record,
+  advance,
 } = useReviews(() => level.value);
 
 watch(loading, (now) => {
@@ -193,16 +210,19 @@ const shown = computed(() =>
 const revealed = ref(false);
 /** Whether the card's question was answered right; null when it was only turned. */
 const right = ref<boolean | null>(null);
-watch([word, done], () => (revealed.value = false));
+/** Tracks the in-flight auto-save when a quiz question is answered. */
+let autoSaving: Promise<boolean> | null = null;
+watch([word, done], () => {
+  revealed.value = false;
+  autoSaving = null;
+});
 watch(revealed, (shown) => {
-  if (!shown) right.value = null;
+  if (!shown && autoSaving === null) right.value = null;
 });
 const style = useCardStyle();
 const asks = computed(() =>
   word.value ? wordStyle(style.value, "term", word.value) : "flip",
 );
-/** The answer that stands out: a miss is asked again. The reader still says. */
-const suggested = computed(() => (right.value === false ? "again" : "good"));
 
 const nextText = computed(() =>
   nextInDays.value === undefined
@@ -214,16 +234,41 @@ const nextText = computed(() =>
 
 const deck = ref<{ focusTurn: () => void } | null>(null);
 const finished = ref<HTMLElement | null>(null);
-/** Saves the answer; the buttons then go, so focus moves to the next card, or
- *  to the closing words. */
-const give = async (grade: ReviewGrade) => {
-  if (!(await answer(grade))) return;
+const focusAfterMove = async () => {
   await nextTick();
   if (deck.value) deck.value.focusTurn();
   else finished.value?.focus();
 };
 
-/** The number keys answer a turned card. */
+/** Quiz answers auto-grade immediately (right → good, wrong → again) while
+ *  keeping the answer visible until the reader advances. */
+const onAnswered = (was: boolean) => {
+  right.value = was;
+  autoSaving = record(was ? "good" : "again");
+};
+
+/** Advances after an auto-graded quiz card, retrying if the save failed. */
+const next = async () => {
+  if (right.value === null) return;
+  const grade: ReviewGrade = right.value ? "good" : "again";
+  const ok = autoSaving ? await autoSaving : await record(grade);
+  if (!ok) {
+    autoSaving = record(grade);
+    return;
+  }
+  autoSaving = null;
+  if (!advance()) return;
+  await focusAfterMove();
+};
+
+/** Saves a self-graded answer (flip mode); focus moves to the next card, or
+ *  to the closing words. */
+const give = async (grade: ReviewGrade) => {
+  if (!(await answer(grade))) return;
+  await focusAfterMove();
+};
+
+/** Keys: Enter/Space advances an auto-graded card; 1/2 grade a turned flip card. */
 const onKey = (event: KeyboardEvent) => {
   if (
     !revealed.value ||
@@ -234,7 +279,14 @@ const onKey = (event: KeyboardEvent) => {
     event.metaKey
   )
     return;
-  const grade = REVIEW_GRADES[Number(event.key) - 1];
+  if (right.value !== null) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      void next();
+    }
+    return;
+  }
+  const grade = REVIEW_BINARY_GRADES[Number(event.key) - 1];
   if (!grade) return;
   event.preventDefault();
   void give(grade.id);
