@@ -184,6 +184,15 @@ export default defineNuxtConfig({
     // reachable through Cloudflare alone: the rate limiter then counts by
     // CF-Connecting-IP.
     trustCfConnectingIp: false,
+    // Server only. The owner's spaced repetition (`/review`): off unless all
+    // five are set (NUXT_REVIEW_SUPABASE_URL and so on, see `.env.example`).
+    review: {
+      supabaseUrl: "",
+      supabaseSecretKey: "",
+      accessIssuer: "",
+      accessAudience: "",
+      ownerEmail: "",
+    },
     public: {
       // The site's canonical origin, for absolute canonical/Open Graph URLs and
       // the sitemap. Optional: without it the origin of the request is used.

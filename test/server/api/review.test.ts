@@ -1,0 +1,238 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  createLocalJWKSet,
+  exportJWK,
+  generateKeyPair,
+  SignJWT,
+  type JWTPayload,
+} from "jose";
+import { isOwnerToken, reviewConfigOf } from "~/server/utils/review-access";
+import { REVIEW_NEW_PER_DAY } from "~~/shared/limits";
+import { openWords } from "~~/shared/words";
+
+const CONFIG = {
+  supabaseUrl: "https://db.test",
+  supabaseSecretKey: "secret",
+  accessIssuer: "https://team.test",
+  accessAudience: "aud",
+  ownerEmail: "owner@test.example",
+};
+const NOW = "2012-10-09T12:00:00Z";
+const TODAY = "2012-10-09";
+const ID = "7b0f3f5e-0f0e-4d1c-9b57-0d5d0c6f3a11";
+
+const signer = await generateKeyPair("RS256");
+const stranger = await generateKeyPair("RS256");
+const JWKS = {
+  keys: [{ ...(await exportJWK(signer.publicKey)), kid: "k", alg: "RS256" }],
+};
+
+const token = (
+  claims: JWTPayload = {},
+  { key = signer.privateKey, expires = "2012-10-09T13:00:00Z" } = {},
+) =>
+  new SignJWT({ email: CONFIG.ownerEmail, ...claims })
+    .setProtectedHeader({ alg: "RS256", kid: "k" })
+    .setIssuer(claims.iss ?? CONFIG.accessIssuer)
+    .setAudience((claims.aud as string) ?? CONFIG.accessAudience)
+    .setExpirationTime(new Date(expires))
+    .sign(key);
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(NOW));
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe("who may open the reviews", () => {
+  const allowed = (t?: string) =>
+    isOwnerToken(t, CONFIG, createLocalJWKSet(JWKS as any));
+
+  it("lets the owner in, whatever the case of the email", async () => {
+    expect(await allowed(await token())).toBe(true);
+    expect(await allowed(await token({ email: "Owner@Test.example" }))).toBe(
+      true,
+    );
+  });
+
+  it("refuses everyone else", async () => {
+    const refused = {
+      none: undefined,
+      garbage: "a.b.c",
+      "another person": await token({ email: "other@test.example" }),
+      "no email (a service token)": await token({ email: undefined }),
+      "another app": await token({ aud: "other" }),
+      "another team": await token({ iss: "https://evil.test" }),
+      "another key": await token({}, { key: stranger.privateKey }),
+      expired: await token({}, { expires: "2012-10-09T11:00:00Z" }),
+    };
+    for (const [why, t] of Object.entries(refused))
+      expect(await allowed(t), why).toBe(false);
+  });
+
+  it("is off when any setting is missing", () => {
+    expect(reviewConfigOf(CONFIG)).toEqual(CONFIG);
+    expect(reviewConfigOf(undefined)).toBeUndefined();
+    for (const key of Object.keys(CONFIG))
+      expect(reviewConfigOf({ ...CONFIG, [key]: " " }), key).toBeUndefined();
+  });
+});
+
+describe("/api/review", () => {
+  /** Every request to the database, and what it answers by path. */
+  let calls: { url: string; body?: any; headers: any }[];
+  let answers: Record<string, unknown>;
+  let headers: Record<string, string | undefined>;
+  let review: unknown;
+
+  beforeEach(async () => {
+    calls = [];
+    answers = {};
+    review = CONFIG;
+    headers = {
+      "cf-access-jwt-assertion": await token(),
+      "content-type": "application/json",
+    };
+    vi.stubGlobal("setResponseHeader", vi.fn());
+    vi.stubGlobal("useRuntimeConfig", () => ({ public: {}, review }));
+    vi.stubGlobal("getRequestHeader", (_: unknown, k: string) => headers[k]);
+    vi.stubGlobal(
+      "getQuery",
+      vi.fn(() => ({})),
+    );
+    vi.stubGlobal("fetch", async (input: any, init: any = {}) => {
+      const url = String(input);
+      if (url.endsWith("/cdn-cgi/access/certs")) return Response.json(JWKS);
+      const path = url.replace(`${CONFIG.supabaseUrl}/rest/v1/`, "");
+      const name = path.split("?")[0]!;
+      calls.push({
+        url: path,
+        body: init.body && JSON.parse(init.body),
+        headers: init.headers,
+      });
+      const answer = answers[name];
+      return answer instanceof Response ? answer : Response.json(answer);
+    });
+  });
+
+  const failure = (p: Promise<unknown>): Promise<any> =>
+    p.then(
+      () => undefined,
+      (e) => e,
+    );
+  const get = async (query = {}) => {
+    (globalThis as any).getQuery.mockReturnValue(query);
+    return (await import("~/server/api/review.get")).default({} as any);
+  };
+  const post = async (body: unknown) => {
+    vi.stubGlobal("readBody", async () => body);
+    return (await import("~/server/api/review.post")).default({} as any);
+  };
+  const state = (over = {}) => ({
+    due: [],
+    dueCount: 0,
+    seen: [],
+    introducedToday: 0,
+    nextDue: null,
+    ...over,
+  });
+
+  it("asks the database nothing for a stranger, or when it is not set up", async () => {
+    const body = { id: ID, date: TODAY, grade: "good" };
+    headers["cf-access-jwt-assertion"] = undefined;
+    expect((await failure(get()))?.statusCode).toBe(403);
+    expect((await failure(post(body)))?.statusCode).toBe(403);
+    review = { ...CONFIG, supabaseSecretKey: "" };
+    expect((await failure(get()))?.statusCode).toBe(404);
+    expect((await failure(post(body)))?.statusCode).toBe(404);
+    expect(calls).toEqual([]);
+  });
+
+  it("deals the due words, then the day's new ones of the level", async () => {
+    const [first, second] = openWords(TODAY);
+    answers["rpc/review_state"] = state({
+      due: [second!.date],
+      dueCount: 1,
+      seen: [first!.date, second!.date],
+      introducedToday: 3,
+      nextDue: "2012-10-12",
+    });
+    const { data } = await get({ level: "N5" });
+
+    expect(data.due.map((w: any) => w.term)).toEqual([second!.term]);
+    expect(data.fresh).toHaveLength(REVIEW_NEW_PER_DAY - 3);
+    for (const w of data.fresh) {
+      expect(w.level).toBe("N5");
+      expect(w.date <= TODAY).toBe(true);
+      expect([first!.date, second!.date]).not.toContain(w.date);
+    }
+    expect(data.nextInDays).toBe(3);
+    expect(calls[0]!.headers.apikey).toBe(CONFIG.supabaseSecretKey);
+    expect(calls[0]!.body.p_today).toBe(TODAY);
+  });
+
+  it("brings in no new word once the day's are begun", async () => {
+    answers["rpc/review_state"] = state({
+      introducedToday: REVIEW_NEW_PER_DAY + 1,
+    });
+    expect((await get()).data.fresh).toEqual([]);
+  });
+
+  it("saves an answer with the schedule it leads to", async () => {
+    const date = openWords(TODAY)[0]!.date;
+    answers.review_cards = [
+      { due_on: TODAY, interval_days: 6, ease: "2.50", reps: 2, lapses: 0 },
+    ];
+    answers["rpc/record_review"] = true;
+    const { data } = await post({ id: ID, date, grade: "good" });
+
+    expect(data).toEqual({ date, again: false });
+    expect(calls.at(-1)!.body).toMatchObject({
+      p_id: ID,
+      p_word_date: date,
+      p_grade: "good",
+      p_due_on: "2012-10-24",
+      p_interval_days: 15,
+      p_reps: 3,
+    });
+  });
+
+  it("reports where the first try left the word when an answer is sent twice", async () => {
+    const date = openWords(TODAY)[0]!.date;
+    answers.review_cards = [
+      { due_on: TODAY, interval_days: 0, ease: 2.3, reps: 0, lapses: 0 },
+    ];
+    answers["rpc/record_review"] = false;
+    expect((await post({ id: ID, date, grade: "good" })).data.again).toBe(true);
+  });
+
+  it("refuses a bad answer before it reaches the database", async () => {
+    const good = { id: ID, date: TODAY, grade: "good" };
+    for (const body of [
+      undefined,
+      {},
+      { ...good, id: "1" },
+      { ...good, grade: "best" },
+      { ...good, date: "2012-10-10" },
+      { ...good, date: `${TODAY}&select=*` },
+    ])
+      expect((await failure(post(body)))?.statusCode).toBe(400);
+    headers["content-type"] = "text/plain";
+    expect((await failure(post(good)))?.statusCode).toBe(400);
+    expect(calls).toEqual([]);
+  });
+
+  it("answers a 502 without the database's words when it fails", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    answers["rpc/review_state"] = new Response("secret detail", {
+      status: 500,
+    });
+    const error = await failure(get());
+    expect(error.statusCode).toBe(502);
+    expect(JSON.stringify([error, log.mock.calls])).not.toContain("secret");
+    log.mockRestore();
+  });
+});

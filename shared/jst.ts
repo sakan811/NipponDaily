@@ -22,6 +22,14 @@ export const toJst = (date: Date): Date =>
 export const jstDate = (now: Date = new Date()): string =>
   toJst(now).toISOString().slice(0, 10);
 
+/** Whole days from `from` to `to` (both YYYY-MM-DD). */
+export const daysBetween = (from: string, to: string): number =>
+  Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
+
+/** The YYYY-MM-DD date `days` after `date`. */
+export const addDays = (date: string, days: number): string =>
+  new Date(Date.parse(date) + days * DAY_MS).toISOString().slice(0, 10);
+
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /** A real YYYY-MM-DD calendar date (no 2026-02-30). */

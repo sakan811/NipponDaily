@@ -38,6 +38,17 @@ describe("method guard", () => {
     expect((await run("HEAD", "/")).thrown).toBeUndefined();
   });
 
+  it("lets an answer through to the owner's reviews, and no other method", async () => {
+    expect((await run("POST", "/api/review")).thrown).toBeUndefined();
+    for (const [method, path] of [
+      ["OPTIONS", "/api/review"],
+      ["PUT", "/api/review"],
+      ["POST", "/api/review/"],
+      ["POST", "/api/reviews"],
+    ] as const)
+      expect((await run(method, path)).thrown?.statusCode).toBe(404);
+  });
+
   it("answers the short JSON 404 for any other method on /api", async () => {
     for (const method of ["POST", "OPTIONS", "PUT", "DELETE"]) {
       for (const path of ["/api/daily-word", "/api/nope", "/api"]) {

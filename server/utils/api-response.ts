@@ -19,6 +19,10 @@ export const notFound = (message: string) =>
 export const forbidden = (message: string) =>
   httpError(403, "Forbidden", message);
 
+/** The `502` an answer gets when a service behind the server failed. */
+export const badGateway = (message: string) =>
+  httpError(502, "Bad Gateway", message);
+
 /** The `405` a method the route does not serve gets. */
 export const methodNotAllowed = (message: string) =>
   httpError(405, "Method Not Allowed", message);

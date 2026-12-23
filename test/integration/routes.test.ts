@@ -115,6 +115,16 @@ describe("what must not be served", () => {
     expect(await status("/words/2005-05-10")).toBe(404);
   });
 
+  it("the owner's reviews are off unless set up, and never cached", async () => {
+    for (const init of [{}, { method: "POST" }]) {
+      const res = await fetch("/api/review", init);
+      expect(res.status).toBe(404);
+      expect(res.headers.get("cache-control")).toBe("no-store");
+      expect(res.headers.get("cdn-cache-control")).toBeNull();
+    }
+    expect(await html("/review")).toMatch(/noindex/);
+  });
+
   it("an unknown page is a real 404 and noindex", async () => {
     const res = await fetch("/no-such-page");
     expect(res.status).toBe(404);

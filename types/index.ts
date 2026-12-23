@@ -588,6 +588,34 @@ export interface RelatedPayload {
   soundAlikes: SoundAlike[];
 }
 
+/** What a review card shows of a word. */
+export interface ReviewWord {
+  date: string;
+  term: string;
+  kana: string;
+  meaning: string;
+  level: JlptLevel;
+}
+
+/** What GET /api/review returns: today's reviews. */
+export interface ReviewPayload {
+  /** Words asked before that are due, longest due first. */
+  due: ReviewWord[];
+  /** New words, as many as the day still allows. */
+  fresh: ReviewWord[];
+  /** Every due word, when a session does not hold them all. */
+  dueCount: number;
+  /** Days until the next word is due, when one is waiting. */
+  nextInDays?: number;
+}
+
+/** What POST /api/review returns. */
+export interface ReviewSaved {
+  date: string;
+  /** The word is asked once more today. */
+  again: boolean;
+}
+
 // --- SITE THEME ---
 
 /**

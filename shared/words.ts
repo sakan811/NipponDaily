@@ -9,7 +9,7 @@
  * To add a month, follow "Adding and fixing words"
  * (app/pages/docs/authoring.vue), then add its import below.
  */
-import { DAY_MS, jstDate } from "./jst";
+import { daysBetween, jstDate } from "./jst";
 import { restoredMonth, type StoredEntry } from "./stored-words";
 import posReference from "~~/data/reference/pos.json";
 import type {
@@ -594,11 +594,6 @@ export function entryForDate(date: string): WordEntry | undefined {
  *  ones with nothing to show). */
 export function latestEntryOnOrBefore(date: string): WordEntry | undefined {
   return WORD_ENTRIES[countOnOrBefore(WORD_ENTRIES, date) - 1];
-}
-
-/** Whole days from `from` to `to` (both YYYY-MM-DD). */
-function daysBetween(from: string, to: string): number {
-  return Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
 }
 
 /** The word for a day with no entry of its own and the lap it falls on.

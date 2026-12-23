@@ -44,6 +44,32 @@ pnpm dev          # http://localhost:3000</code></pre>
       </table>
     </div>
 
+    <h2 id="reviews">Setting up the reviews</h2>
+    <p>
+      Optional, for the site's owner alone. The site's domain must go through
+      Cloudflare's proxy.
+    </p>
+    <ol>
+      <li>
+        Create a Supabase project and run the files in
+        <code>supabase/migrations/</code> on it, oldest first.
+      </li>
+      <li>
+        In Cloudflare Zero Trust, add one self-hosted Access application with
+        two paths on the domain, <code>review</code> and
+        <code>api/review</code>, and a policy that allows your email address
+        alone.
+      </li>
+      <li>
+        Set the <code>NUXT_REVIEW_</code> variables above on the host and deploy
+        again.
+      </li>
+      <li>
+        Open <code>/review</code> on the domain. On the host's own address it
+        says it is private, which is right.
+      </li>
+    </ol>
+
     <h2>Commands</h2>
     <div class="table-wrap charm charm--tile charm--scroll">
       <table>
@@ -662,6 +688,26 @@ const env = [
   {
     name: "NUXT_TRUST_CF_CONNECTING_IP",
     use: "Set `true` only when the server is reachable through Cloudflare alone: the rate limiter then counts by `CF-Connecting-IP`. Off by default, because the header can be forged on any other route; without it, Cloudflare's public edge addresses stand in for visitors, so many share one count.",
+  },
+  {
+    name: "NUXT_REVIEW_SUPABASE_URL",
+    use: "The owner's reviews, off unless this and the four below are all set: the address of the Supabase project.",
+  },
+  {
+    name: "NUXT_REVIEW_SUPABASE_SECRET_KEY",
+    use: "The project's secret key. It opens the whole database, so keep it on the server.",
+  },
+  {
+    name: "NUXT_REVIEW_ACCESS_ISSUER",
+    use: "The Cloudflare Access team address, with its `https://`.",
+  },
+  {
+    name: "NUXT_REVIEW_ACCESS_AUDIENCE",
+    use: "The audience tag of the Access application.",
+  },
+  {
+    name: "NUXT_REVIEW_OWNER_EMAIL",
+    use: "The one email address let in.",
   },
   {
     name: "SERVERLESS",

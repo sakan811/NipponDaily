@@ -26,7 +26,7 @@ Principles in `core-theme.vue`. Agents: `.claude/README.md`.
 7. **Never hand-edit generated data** (`data/words/`, `data/reference/`). Fix the source or parser and regenerate.
 8. **AI never supplies** a reading, meaning, level, layer, morpheme split or etymology. It may pick words, draft headlines and write code. Hand such a fix to a human.
 9. **Cite what you show.** A page that shows a source's data shows its credit line from `shared/sources.ts`, never retyped; add it in the same change.
-10. **Nothing leaves the app.** No export, download, analytics, form, or third-party script, font or embed.
+10. **Nothing leaves the app.** No export, download, analytics, form or third-party script, font, embed (not `/review`).
 
 ### Visual and device compatibility
 

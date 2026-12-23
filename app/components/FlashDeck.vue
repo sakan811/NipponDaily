@@ -69,32 +69,39 @@
     <!-- On a phone the answer can push these below the fold, so they stick
              to the bottom of the screen, clear of the home bar. -->
     <div
+      v-if="!$slots.steps || revealed"
       data-testid="learn-steps"
-      class="grid grid-cols-2 gap-3 max-sm:sticky max-sm:bottom-0 max-sm:z-20 max-sm:bg-(--canvas) max-sm:border-t max-sm:border-dashed max-sm:border-(--charm-stitch) max-sm:pt-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+      :class="$slots.steps ? 'grid-cols-4 gap-2' : 'grid-cols-2 gap-3'"
+      class="grid max-sm:sticky max-sm:bottom-0 max-sm:z-20 max-sm:bg-(--canvas) max-sm:border-t max-sm:border-dashed max-sm:border-(--charm-stitch) max-sm:pt-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]"
     >
-      <UButton
-        data-testid="learn-prev"
-        class="tap-target justify-center"
-        color="neutral"
-        variant="outline"
-        icon="i-heroicons-arrow-left"
-        @click="move(() => $emit('step', -1))"
-      >
-        Previous
-      </UButton>
-      <UButton
-        data-testid="learn-next"
-        class="tap-target justify-center"
-        color="primary"
-        variant="solid"
-        icon="i-heroicons-arrow-right"
-        trailing
-        @click="move(() => $emit('step', 1))"
-      >
-        Next
-      </UButton>
+      <slot name="steps">
+        <UButton
+          data-testid="learn-prev"
+          class="tap-target justify-center"
+          color="neutral"
+          variant="outline"
+          icon="i-heroicons-arrow-left"
+          @click="move(() => $emit('step', -1))"
+        >
+          Previous
+        </UButton>
+        <UButton
+          data-testid="learn-next"
+          class="tap-target justify-center"
+          color="primary"
+          variant="solid"
+          icon="i-heroicons-arrow-right"
+          trailing
+          @click="move(() => $emit('step', 1))"
+        >
+          Next
+        </UButton>
+      </slot>
     </div>
-    <div class="flex flex-wrap items-center justify-center gap-2">
+    <div
+      v-if="!$slots.steps"
+      class="flex flex-wrap items-center justify-center gap-2"
+    >
       <UButton
         data-testid="learn-shuffle"
         class="tap-target"
@@ -141,12 +148,14 @@ import CharmCord from "./CharmCord.vue";
 /**
  * A deck of flashcards on screen: the caption, the card with its turn button,
  * and the buttons that move through the deck. The page supplies the card's two
- * sides through slots, and the deck's state from `useFlashDeck`.
+ * sides through slots, and the deck's state from `useFlashDeck`. A page whose
+ * deck is not walked freely (the reviews) fills the `steps` slot with its own
+ * buttons: they show once the card is turned, and there is no shuffling.
  */
 defineProps<{
   position: number;
   total: number;
-  shuffled: boolean;
+  shuffled?: boolean;
   /** The question the front asks, and what it shows, for a screen reader. */
   promptLabel: string;
   promptText: string;
@@ -167,6 +176,8 @@ const move = (act: () => void) => {
   act();
   void nextTick(() => revealButton.value?.$el?.focus({ preventScroll: true }));
 };
+/** For a page with its own buttons, which leave the screen when pressed. */
+defineExpose({ focusTurn: () => move(() => {}) });
 
 /** An arrow turns the card, except in a text box in the deck (the set box),
  *  where it moves the caret. */

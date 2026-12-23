@@ -12,9 +12,12 @@ import {
   EXPLORE_PAGE_SIZE,
   MAX_EXPLORE_LIMIT,
   RELATED_LIMIT,
+  REVIEW_NEW_PER_DAY,
+  REVIEW_SESSION_LIMIT,
   SITEMAP_RECENT_DAYS,
   STROKE_SQUARE,
 } from "./limits";
+import { REVIEW_GRADE_IDS } from "./review";
 import { ROUTES } from "./routes";
 import { countWord } from "./count";
 import {
@@ -93,8 +96,7 @@ export const OG_CACHE_CONTROL =
 export const PAST_DAY_CACHE_DAYS = 30;
 
 export interface ApiEndpoint {
-  /** Always GET today. */
-  method: "GET";
+  method: "GET" | "POST";
   path: string;
   /** The query string, as written in a URL. */
   query?: string;
@@ -185,6 +187,25 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     path: ROUTES.catalogue,
     returns:
       "`{ first, last, total, open, coverage }`: the first and last day of the written catalogue, how many words it holds and how many have opened, and in `coverage` how many of the open words carry a layer, a pitch accent, example sentences, parts, processes and a quoted origin. The word range and the coverage table quoted in the docs come from this.",
+  },
+  {
+    method: "GET",
+    path: ROUTES.review,
+    query: "?level=N5",
+    returns:
+      "The owner's spaced repetition, off (`404`) unless the server is set up for it, a `403` for anyone but the owner, and never cached. `{ due, fresh, dueCount, nextInDays }`: the words due today, oldest first (at most " +
+      REVIEW_SESSION_LIMIT +
+      "), and the day's new words, up to " +
+      REVIEW_NEW_PER_DAY +
+      " a day, of `level` when it is given.",
+  },
+  {
+    method: "POST",
+    path: ROUTES.review,
+    returns:
+      "Saves the owner's answer to one word, sent as JSON: `{ id, date, grade }`, where `id` is a new UUID (a repeated one changes nothing) and `grade` is " +
+      choicesText(REVIEW_GRADE_IDS) +
+      ". Answers `{ date, again }`, `again` being whether the word is asked once more today. The same `404` and `403` as reading it.",
   },
   {
     method: "GET",
