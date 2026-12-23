@@ -60,6 +60,8 @@ pnpm dev               # http://localhost:3000
 pnpm check-qa          # lint, format, type-check, build and test
 ```
 
+The app is made to be cloned and run on your own machine: the words come with the code, so it needs no account, key or database. Only the optional [reviews](app/pages/docs/learning.vue), a private spaced repetition for whoever runs a copy, need a server set up for them.
+
 <!-- docs:begin stack -->Built with [Nuxt 4](https://nuxt.com/) (Vue 3, TypeScript), [Tailwind CSS 4](https://tailwindcss.com/) and [Vitest](https://vitest.dev/).<!-- docs:end stack -->
 
 ## Documentation
