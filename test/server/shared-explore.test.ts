@@ -79,7 +79,6 @@ describe("exploreWords", () => {
     expect(result.count).toBe(
       open.filter((e) => e.morphemes.some((m) => m.text === "日")).length,
     );
-    expect(result.words.every((w) => w.hasParts)).toBe(true);
   });
 
   it("searches the term, the reading and the meaning", () => {
@@ -287,7 +286,6 @@ describe("exploreWords", () => {
     expect(Object.keys(first!).sort()).toEqual(
       [
         "date",
-        "hasParts",
         "kana",
         "level",
         "meaning",

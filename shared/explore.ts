@@ -112,7 +112,6 @@ const summaryOf = (e: WordEntry): WordSummary => ({
   level: e.level,
   stratum: e.stratum,
   processes: e.processes,
-  hasParts: e.morphemes.length > 0,
 });
 
 /** The filters that narrow Explore: the six facets, and the part and text. */

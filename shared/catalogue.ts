@@ -103,11 +103,6 @@ export function monthLabel(isoOrMonth: string): string {
   return `${name} ${isoOrMonth.slice(0, 4)}`.trim();
 }
 
-/** "2026-01-01 to 2027-10-31" */
-export function rangeText(s: Pick<CatalogueSummary, "first" | "last">): string {
-  return `${s.first} to ${s.last}`;
-}
-
 /** "January 2026 to October 2027" */
 export function rangeMonthsText(
   s: Pick<CatalogueSummary, "first" | "last">,
