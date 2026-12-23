@@ -18,3 +18,7 @@ export const ERROR_COPY = {
   detail:
     "The page could not be shown. This is usually temporary, so trying again often works.",
 } as const;
+
+/** The reason a failed review answer carries when the database refused the server's
+ *  key: a setting to correct, where any other failure may pass by itself. */
+export const REVIEW_KEY_REFUSED = "key-refused";

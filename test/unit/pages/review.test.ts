@@ -3,6 +3,7 @@ import { reactive } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
 import { useRoute } from "#app";
 import ReviewPage from "~/app/pages/review.vue";
+import { REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
 
 const word = (n: number) => ({
   date: `2010-01-0${n}`,
@@ -143,6 +144,14 @@ describe("Review page (/review)", () => {
     failing({});
     expect((await open()).find("review-trouble").text()).toContain("sign in");
     failing({ statusCode: 502 });
-    expect((await open()).find("review-trouble").text()).toContain("database");
+    const failed = (await open()).find("review-trouble").text();
+    expect(failed).toContain("paused");
+    failing({
+      statusCode: 502,
+      data: { data: { reason: REVIEW_KEY_REFUSED } },
+    });
+    const refused = (await open()).find("review-trouble").text();
+    expect(refused).toContain("secret key");
+    expect(refused).not.toContain("paused");
   });
 });
