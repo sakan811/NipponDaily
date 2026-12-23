@@ -186,19 +186,20 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         and sentence under an answer), <code>LearnKanji</code> (its view of the
         kanji), <code>LearnKana</code> (its view of the kana),
         <code>ReviewTrouble</code> (why something of the owner's could not be
-        shown), <code>ExampleList</code> (a word's example sentences with their
-        credit, on its page and on a card), <code>LearnSentence</code> (a card's
-        first sentence, read only when asked for), <code>AppHeader</code>,
-        <code>AppFooter</code>, <code>AppShell</code> (the header, backdrop and
-        footer every page sits in), <code>DocsBook</code> (a docs page),
-        <code>DocDiagram</code>, <code>SeasonButton</code>,
-        <code>BgmControl</code>, <code>SeasonalEffects</code>,
-        <code>TrendingFallback</code> (the generic fetch-error card),
-        <code>OmamoriCharm</code> (the hanging charms of <code>/kana</code>,
-        which swing through <code>useCharmSwing</code>: on a mouse arriving,
-        never on focus or touch, never for a charm that holds controls),
-        <code>CharmCord</code> (the cord and knot a charm hangs from), the
-        book's own parts (<code>DocsContents</code>,
+        shown), <code>ProgressBar</code> (the dual-layer seen and well-known bar
+        on <code>/progress</code>), <code>ExampleList</code> (a word's example
+        sentences with their credit, on its page and on a card),
+        <code>LearnSentence</code> (a card's first sentence, read only when
+        asked for), <code>AppHeader</code>, <code>AppFooter</code>,
+        <code>AppShell</code> (the header, backdrop and footer every page sits
+        in), <code>DocsBook</code> (a docs page), <code>DocDiagram</code>,
+        <code>SeasonButton</code>, <code>BgmControl</code>,
+        <code>SeasonalEffects</code>, <code>TrendingFallback</code> (the generic
+        fetch-error card), <code>OmamoriCharm</code> (the hanging charms of
+        <code>/kana</code>, which swing through <code>useCharmSwing</code>: on a
+        mouse arriving, never on focus or touch, never for a charm that holds
+        controls), <code>CharmCord</code> (the cord and knot a charm hangs
+        from), the book's own parts (<code>DocsContents</code>,
         <code>CatalogueRange</code>, <code>RichText</code> for the light markup
         in tables, <code>ColorSwatchBadge</code> and
         <code>ErrorStateHeading</code>), the shared <code>ErrorBody</code> of

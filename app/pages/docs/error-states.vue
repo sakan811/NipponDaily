@@ -63,7 +63,7 @@
         <ErrorStateHeading
           index="03"
           title="Loading skeletons"
-          component="pages/index.vue · pages/words/[date].vue · pages/parts/index.vue · pages/parts/[text].vue · pages/kanji/index.vue · pages/kanji/[char].vue · pages/explore.vue · pages/patterns.vue · components/LearnBrowse.vue"
+          component="pages/index.vue · pages/words/[date].vue · pages/parts/index.vue · pages/parts/[text].vue · pages/kanji/index.vue · pages/kanji/[char].vue · pages/explore.vue · pages/patterns.vue · pages/progress.vue · components/LearnBrowse.vue"
           trigger="Shown while the page's data is still being fetched in the browser: when a reader moves to another day, part or kanji, picks a level on the front page, or retries after a failure. It replaces what was on screen, so a word never sits under the wrong day or level. Explore is the exception: after a filter change its last list stays, dimmed and marked busy, with “Finding the words…” in place of the count, so the filters do not jump while the reader types; “Show more” keeps the list as it is and spins and disables its button. A first visit is rendered on the server with its data already in the HTML, so it normally shows no skeleton. The page never renders an empty frame. Each skeleton carries a visually hidden “Loading…” status, so a screen reader hears that something is on its way."
         />
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -203,6 +203,28 @@
           <span class="underline">Try again</span>
         </div>
       </section>
+
+      <!-- 9. Progress closed, empty, and failure states -->
+      <section id="progress-states" class="scroll-mt-24 space-y-3">
+        <ErrorStateHeading
+          index="09"
+          title="Progress closed, empty and failure states"
+          component="pages/progress.vue · components/ReviewTrouble.vue"
+          trigger="On <code>/progress</code>, a 403 or 404 from <code>GET /api/review/progress</code> renders the closed state (<code>progress-closed</code>) with links to the open flashcard decks. Zero saved answers renders the empty state (<code>progress-empty</code>) with links to start reviewing or open a practice deck. Any other request failure renders <code>ReviewTrouble</code> with a “Try again” button (which retries the fetch, or reloads the review address to re-authenticate when unreachable)."
+        />
+        <div
+          class="charm p-5 space-y-3 font-body-serif text-stone-600 dark:text-stone-400"
+        >
+          <p>
+            There is no progress to show here: only the owner's reviews are
+            saved, and they are not open to you or not set up.
+          </p>
+          <p>
+            No answers saved yet. Review a few words and your progress across
+            words, kanji, and kana will be counted here.
+          </p>
+        </div>
+      </section>
     </div>
     <p>
       Next, <NuxtLink to="/docs/data-integrity">Data integrity</NuxtLink> says
@@ -257,6 +279,7 @@ const sections = [
   { id: "explore-empty", label: "06 Explore empty" },
   { id: "learn-empty", label: "07 Learn empty" },
   { id: "learn-sentence", label: "08 Card sentence" },
+  { id: "progress-states", label: "09 Progress states" },
 ];
 
 const badRequestSample = JSON.stringify(
