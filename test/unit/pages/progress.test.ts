@@ -134,6 +134,12 @@ describe("The owner's progress (/progress)", () => {
     }));
     const { find } = await open();
     expect(find("progress-overview-kanji").text()).toContain("under 1% seen");
+    // Its bar shows a sliver of seen, and nothing well known.
+    const tones = find("progress-overview-kanji").findAll(".charm-bar > span");
+    expect(tones.map((t) => t.attributes("style"))).toEqual([
+      expect.stringContaining("min-width: 0.75rem"),
+      expect.stringMatching(/^width: 0%; min-width: 0(?:px)?;$/),
+    ]);
   });
 
   it("shows on each view only what is its own", async () => {
