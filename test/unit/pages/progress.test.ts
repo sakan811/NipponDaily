@@ -9,6 +9,11 @@ const TODAY = "2012-10-09";
 const payload = (over = {}) => ({
   words: { begun: 4, learning: 2, growing: 1, known: 1 },
   levels: [{ level: "N5", begun: 4, known: 1, open: 80 }],
+  kanji: { begun: 6, known: 2, open: 50 },
+  kana: {
+    hiragana: { begun: 15, known: 5, open: 46 },
+    katakana: { begun: 4, known: 1, open: 30 },
+  },
   answers: 9,
   studiedDays: 2,
   days: Array.from({ length: PROGRESS_DAYS }, (_, i) => ({
@@ -77,6 +82,31 @@ describe("The owner's progress (/progress)", () => {
     expect(find("progress-hard").find("a").attributes("href")).toBe(
       "/words/2010-01-01",
     );
+    expect(find("progress-overview").exists()).toBe(true);
+    expect(find("progress-overview-words").text()).toContain("4 of 80 seen");
+    expect(find("progress-overview-kanji").text()).toContain("6 of 50 seen");
+    expect(find("progress-overview-kana").text()).toContain("19 of 76 seen");
+    expect(find("progress-kanji").text()).toContain("6 of 50 kanji seen");
+    expect(find("progress-kana-hiragana").text()).toContain("15 / 46");
+    expect(find("progress-kana-katakana").text()).toContain("4 / 30");
+  });
+
+  it("filters between All, Words, Kanji, and Kana tabs", async () => {
+    answer(() => ({ data: payload() }));
+    const { find } = await open();
+    await find("progress-tab-kanji").trigger("click");
+    expect(find("progress-kanji").exists()).toBe(true);
+    expect(find("progress-kana").exists()).toBe(false);
+    expect(find("progress-levels").exists()).toBe(false);
+
+    await find("progress-tab-kana").trigger("click");
+    expect(find("progress-kana").exists()).toBe(true);
+    expect(find("progress-kanji").exists()).toBe(false);
+
+    await find("progress-tab-words").trigger("click");
+    expect(find("progress-levels").exists()).toBe(true);
+    expect(find("progress-kanji").exists()).toBe(false);
+    expect(find("progress-kana").exists()).toBe(false);
   });
 
   it("names the day pointed at", async () => {
