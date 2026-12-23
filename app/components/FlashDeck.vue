@@ -67,11 +67,16 @@
     </div>
 
     <!-- On a phone the answer can push these below the fold, so they stick
-             to the bottom of the screen, clear of the home bar. -->
+             to the bottom of the screen, clear of the home bar. A
+             page's own steps wrap when the reader's text is large. -->
     <div
       v-if="!$slots.steps || revealed"
       data-testid="learn-steps"
-      :class="$slots.steps ? 'grid-cols-4 gap-2' : 'grid-cols-2 gap-3'"
+      :class="
+        $slots.steps
+          ? 'grid-cols-[repeat(auto-fit,minmax(3.75rem,1fr))] gap-2'
+          : 'grid-cols-2 gap-3'
+      "
       class="grid max-sm:sticky max-sm:bottom-0 max-sm:z-20 max-sm:bg-(--canvas) max-sm:border-t max-sm:border-dashed max-sm:border-(--charm-stitch) max-sm:pt-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]"
     >
       <slot name="steps">

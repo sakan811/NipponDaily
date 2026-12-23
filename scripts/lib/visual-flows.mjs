@@ -9,10 +9,12 @@
  * renamed control fails here and there together. The seasons are read from the
  * season menu itself, the sections from `shared/nav.ts`.
  */
+import { stubReviews } from "../../e2e/review-stub.ts";
 import { ERROR_COPY } from "../../shared/error-copy.ts";
 import { NAV_SECTIONS } from "../../shared/nav.ts";
 import { STORAGE_KEYS } from "../../shared/storage-keys.ts";
 import { EXPLORE_SORT_IDS } from "../../shared/word-labels.ts";
+import { auditPage } from "./visual-audit.mjs";
 
 const check = (ok, msg) => {
   if (!ok) throw new Error(msg);
@@ -30,6 +32,15 @@ const html = (page, attr) =>
   page.evaluate((a) => document.documentElement.getAttribute(a), attr);
 const isDark = (page) =>
   page.evaluate(() => document.documentElement.classList.contains("dark"));
+
+/** Runs the page sweep's checks where a flow has got to, for a page the sweep
+ *  cannot reach by its address alone. */
+const audited = async (page, phone, what) => {
+  const errors = (await page.evaluate(auditPage, { phone })).filter(
+    (f) => f.level === "error",
+  );
+  check(!errors.length, `${what}: ${JSON.stringify(errors[0])}`);
+};
 
 /** Opens the phone menu when the nav lives in it. */
 const openMenu = async (page, phone) => {
@@ -565,6 +576,82 @@ export const flows = {
     );
   },
 
+  "reviews: turn a card, answer it, reach the end": async ({
+    page,
+    open,
+    phone,
+    shot,
+  }) => {
+    const { saved } = await stubReviews(page, { count: 2 });
+    await open("/review?level=N5");
+    await visible(page.getByTestId("learn-card"), "the first card");
+    await audited(page, phone, "face down");
+    await shot("front");
+    await page.getByTestId("learn-reveal").click();
+    const good = page.getByTestId("review-good");
+    await visible(good, "the answers");
+    await audited(page, phone, "turned");
+    check(
+      await good.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top >= 0 && r.bottom <= innerHeight;
+      }),
+      "the answers are off the screen once the card is turned",
+    );
+    await shot("turned");
+    if (phone) {
+      await page.evaluate(
+        () => (document.documentElement.style.fontSize = "200%"),
+      );
+      const over = await page.getByTestId("learn-steps").evaluate((el) => {
+        const edge = el.getBoundingClientRect().right;
+        return Math.max(
+          ...[...el.children].map(
+            (b) => b.getBoundingClientRect().right - edge,
+          ),
+        );
+      });
+      await shot("large-text");
+      await page.evaluate(() => (document.documentElement.style.fontSize = ""));
+      check(
+        over <= 1,
+        `larger text pushes the answers ${over}px past the card`,
+      );
+    }
+    await good.click();
+    await page.getByTestId("learn-reveal").click();
+    await good.click();
+    await visible(page.getByTestId("review-done"), "the end of the day");
+    check(saved.length === 2, `${saved.length} answers were saved, not 2`);
+    await audited(page, phone, "done");
+    await shot("done");
+  },
+
+  "reviews: a stranger is turned away, and a lost answer can be given again":
+    async ({ page, open, phone, shot }) => {
+      await open("/review");
+      await visible(page.getByTestId("review-trouble"), "the private note");
+      await audited(page, phone, "private");
+      await shot("private");
+      const stub = await stubReviews(page, { count: 2 });
+      await open("/review");
+      const prompt = page.getByTestId("learn-prompt");
+      const first = await prompt.textContent();
+      await page.getByTestId("learn-reveal").click();
+      stub.fail = true;
+      await page.getByTestId("review-good").click();
+      await visible(page.getByTestId("review-not-saved"), "the warning");
+      check(
+        (await prompt.textContent()) === first,
+        "the card went though its answer was lost",
+      );
+      await audited(page, phone, "not saved");
+      await shot("not-saved");
+      await page.getByTestId("review-good").click();
+      await page.getByTestId("review-not-saved").waitFor({ state: "detached" });
+      check(stub.saved.length === 1, "the answer was not saved once");
+    },
+
   "learn: a word's level, turn a card, step, shuffle": async ({
     page,
     open,
@@ -846,6 +933,7 @@ export const flows = {
 
 /** Flows that fail on purpose in the browser console and are not held to it. */
 export const NOISY_FLOWS = new Set([
+  "reviews: a stranger is turned away, and a lost answer can be given again",
   "errors: a failed API shows an error state with retry",
   "errors: a future day and an unknown page are 404s",
   "errors: a page that breaks gives way to a charm with a way home",
