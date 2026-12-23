@@ -618,15 +618,21 @@ export interface ScriptCoverage {
   open: number;
 }
 
+export interface KanaCoverage extends ScriptCoverage {
+  /** The kana of open words that no begun word has, in kana order. */
+  unseen: string[];
+}
+
 export interface ProgressPayload {
   /** The words begun, by how long they now stay away. */
   words: { begun: number; learning: number; growing: number; known: number };
   /** Each level's words begun and well known, of those that have opened. */
   levels: { level: JlptLevel; begun: number; known: number; open: number }[];
-  /** Distinct kanji appearing in begun/known words, of those in open words. */
-  kanji: ScriptCoverage;
+  /** Distinct kanji appearing in begun/known words, of those in open words, and
+   *  the same by school grade (`kanjiGradeGroup`), in teaching order. */
+  kanji: ScriptCoverage & { grades: (ScriptCoverage & { group: number })[] };
   /** Distinct hiragana and katakana appearing in begun/known words, of open words. */
-  kana: { hiragana: ScriptCoverage; katakana: ScriptCoverage };
+  kana: { hiragana: KanaCoverage; katakana: KanaCoverage };
   /** Every answer given, and the days with at least one. */
   answers: number;
   studiedDays: number;
@@ -634,8 +640,13 @@ export interface ProgressPayload {
   days: { date: string; answers: number; knew: number }[];
   /** Today and the days after it, each with the words that come back. */
   due: { date: string; count: number }[];
-  /** The words forgotten most often, with how often. */
-  hard: { word: ReviewWord; times: number }[];
+  /** The first day after today with a word due, however far off. */
+  nextDue?: string;
+  /** The new words the reviews still offer today. */
+  newLeft: number;
+  /** The words forgotten most often, with how often, and the days each stays
+   *  away now. */
+  hard: { word: ReviewWord; times: number; days: number }[];
 }
 
 /** What POST /api/review returns. */

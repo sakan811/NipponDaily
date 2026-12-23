@@ -5,6 +5,7 @@ import {
   PROGRESS_AHEAD_DAYS,
   PROGRESS_DAYS,
   PROGRESS_HARD_WORDS,
+  REVIEW_NEW_PER_DAY,
 } from "~~/shared/limits";
 import type { ReviewCard, ReviewGrade } from "~~/shared/review";
 
@@ -108,6 +109,10 @@ const expectShape = <T>(
   }
   return value;
 };
+
+/** How many more new words a day takes once `introduced` have joined it. */
+export const newWordsLeft = (introduced: number): number =>
+  Math.max(0, REVIEW_NEW_PER_DAY - introduced);
 
 export const readState = async (
   config: ReviewConfig,

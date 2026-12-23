@@ -4,17 +4,35 @@ import { reactive } from "vue";
 import { useRequestEvent, useRoute } from "#app";
 import ProgressPage from "~/app/pages/progress.vue";
 import { addDays } from "~~/shared/jst";
-import { PROGRESS_AHEAD_DAYS, PROGRESS_DAYS } from "~~/shared/limits";
-import { LEARN_TODAY_PATH, PROGRESS_VIEWS, REVIEW_PATH } from "~~/shared/nav";
+import {
+  PROGRESS_AHEAD_DAYS,
+  PROGRESS_DAYS,
+  PROGRESS_RECENT_DAYS,
+} from "~~/shared/limits";
+import {
+  KANJI_CARDS_PATH,
+  LEARN_BROWSE_PATH,
+  LEARN_TODAY_PATH,
+  PROGRESS_VIEWS,
+  REVIEW_PATH,
+} from "~~/shared/nav";
 
 const TODAY = "2012-10-09";
 const payload = (over = {}) => ({
   words: { begun: 4, learning: 2, growing: 1, known: 1 },
   levels: [{ level: "N5", begun: 4, known: 1, open: 80 }],
-  kanji: { begun: 6, known: 2, open: 50 },
+  kanji: {
+    begun: 6,
+    known: 2,
+    open: 50,
+    grades: [
+      { group: 1, begun: 5, known: 2, open: 30 },
+      { group: 99, begun: 1, known: 0, open: 20 },
+    ],
+  },
   kana: {
-    hiragana: { begun: 15, known: 5, open: 46 },
-    katakana: { begun: 4, known: 1, open: 30 },
+    hiragana: { begun: 15, known: 5, open: 46, unseen: ["ぬ", "へ"] },
+    katakana: { begun: 4, known: 1, open: 30, unseen: [] },
   },
   answers: 9,
   studiedDays: 2,
@@ -27,6 +45,7 @@ const payload = (over = {}) => ({
     date: addDays(TODAY, i),
     count: i,
   })),
+  newLeft: 0,
   hard: [
     {
       word: {
@@ -37,6 +56,7 @@ const payload = (over = {}) => ({
         level: "N5",
       },
       times: 3,
+      days: 30,
     },
   ],
   ...over,
@@ -78,9 +98,9 @@ describe("The owner's progress (/progress)", () => {
       "/api/review/progress",
       { redirect: "error" },
     );
-    const totals = wrapper.findAll("dd").map((d) => d.text());
-    expect(totals).toEqual(["4", "1", "9", "2"]);
-    expect(find("progress-totals").text()).toContain("Words well known");
+    expect(find("progress-today").text()).toBe(
+      "So far today: 6 answers, 5 remembered.",
+    );
     expect(find("progress-due").text()).toContain("Tomorrow");
     expect(wrapper.text()).toContain(
       `Due in the next ${PROGRESS_AHEAD_DAYS} days`,
@@ -88,6 +108,7 @@ describe("The owner's progress (/progress)", () => {
     expect(find("progress-hard").find("a").attributes("href")).toBe(
       "/words/2010-01-01",
     );
+    expect(find("progress-hard").text()).toContain("3 times · well known");
     expect(find("progress-overview-words").text()).toContain("4 of 80 seen");
     expect(find("progress-overview-words").text()).toContain("5% seen");
     expect(find("progress-overview-kanji").text()).toContain("6 of 50 seen");
@@ -101,13 +122,15 @@ describe("The owner's progress (/progress)", () => {
       expect(wrapper.findAll('[data-testid="progress-key"]'), id).toHaveLength(
         1,
       );
-      expect(wrapper.text()).toContain("Pale: seen. Solid: well known.");
+      expect(wrapper.find('[data-testid="progress-key"]').text()).toContain(
+        "Not seen yet",
+      );
     }
   });
 
   it("says a small share is under 1%, not none", async () => {
     answer(() => ({
-      data: payload({ kanji: { begun: 1, known: 0, open: 900 } }),
+      data: payload({ kanji: { begun: 1, known: 0, open: 900, grades: [] } }),
     }));
     const { find } = await open();
     expect(find("progress-overview-kanji").text()).toContain("under 1% seen");
@@ -116,6 +139,7 @@ describe("The owner's progress (/progress)", () => {
   it("shows on each view only what is its own", async () => {
     const parts = [
       "next",
+      "recent",
       "totals",
       "overview",
       "stages",
@@ -124,12 +148,13 @@ describe("The owner's progress (/progress)", () => {
       "due",
       "hard",
       "kanji",
+      "grades",
       "kana",
     ];
     const shown = {
-      all: ["next", "totals", "overview", "due", "hard"],
-      words: ["totals", "stages", "levels", "chart", "due", "hard"],
-      kanji: ["kanji"],
+      all: ["next", "recent", "overview", "due", "hard"],
+      words: ["totals", "stages", "levels", "chart"],
+      kanji: ["kanji", "grades"],
       kana: ["kana"],
     };
     answer(() => ({ data: payload() }));
@@ -154,42 +179,128 @@ describe("The owner's progress (/progress)", () => {
     expect(find("progress-tab-kanji").attributes("aria-current")).toBe("page");
     expect(find("progress-tab-all").attributes("aria-current")).toBeUndefined();
     expect(find("progress-kanji").text()).toContain("6 of 50 kanji seen");
+    const grades = find("progress-grades").findAll("tbody a");
+    expect(grades.map((a) => a.text())).toEqual(["Grade 1", "Ungraded"]);
+    expect(grades[0]!.attributes("href")).toBe(`${KANJI_CARDS_PATH}&grade=1`);
 
     route.query = { view: "kana" };
     await flushPromises();
     expect(find("progress-kana-hiragana").text()).toContain("15 / 46");
     expect(find("progress-kana-katakana").text()).toContain("4 / 30");
+    expect(find("progress-unseen-hiragana").text()).toContain("ぬ へ");
+    expect(find("progress-unseen-katakana").exists()).toBe(false);
     expect((global as any).$fetch).toHaveBeenCalledTimes(1);
   });
 
-  it("leads with the next step, and never says there is nothing to do", async () => {
-    const counts = (...due: number[]) => ({
-      data: payload({
-        due: due.map((count, i) => ({ date: addDays(TODAY, i), count })),
-      }),
-    });
-    const said = async (...due: number[]) => {
-      answer(() => counts(...due));
+  it("leads with what is left today, as it stands", async () => {
+    const said = async (due: number[], newLeft = 0, nextDue?: string) => {
+      answer(() => ({
+        data: payload({
+          due: due.map((count, i) => ({ date: addDays(TODAY, i), count })),
+          newLeft,
+          nextDue,
+        }),
+      }));
       const { find, wrapper } = await open();
       const next = find("progress-next");
-      expect(next.find(".u-button").attributes("to")).toBe(LEARN_TODAY_PATH);
+      // Nothing left leads to the free cards, not to reviews that are not there.
+      expect(next.find(".u-button").attributes("to")).toBe(
+        due[0] || newLeft ? LEARN_TODAY_PATH : LEARN_BROWSE_PATH,
+      );
       // The introduction's link to the same place gives way to it.
       expect(wrapper.text()).not.toContain("Go to today's reviews");
       return next.find("p").text();
     };
-    expect(await said(12, 3)).toBe("12 words are due today.");
-    expect(await said(1, 3)).toBe("1 word is due today.");
-    expect(await said(0, 1)).toBe(
-      "Nothing is due today; 1 word is due tomorrow. New words are not in this count.",
+    expect(await said([12, 3])).toBe("12 words are due today.");
+    expect(await said([1, 3], 10)).toBe(
+      "1 word is due today, and 10 new words are ready.",
     );
-    expect(await said(0, 0, 4)).toBe(
-      "Nothing is due today; 4 words are due on Oct 11. New words are not in this count.",
+    expect(await said([0, 3], 1)).toBe(
+      "Nothing is due today. 1 new word is ready.",
     );
-    expect(await said(0, 0)).toBe(
-      "Nothing is due today. New words are not in this count.",
+    expect(await said([0, 1])).toBe(
+      "Nothing is left for today. 1 word is due tomorrow.",
     );
+    expect(await said([0, 0, 4])).toBe(
+      "Nothing is left for today. 4 words are due on Oct 11.",
+    );
+    expect(await said([0, 0], 0, "2012-11-03")).toBe(
+      "Nothing is left for today. The next word is due on Nov 3.",
+    );
+    expect(await said([0, 0])).toBe("Nothing is left for today.");
     const { wrapper } = await open({ view: "kanji" });
     expect(wrapper.text()).toContain("Go to today's reviews");
+  });
+
+  it("sets the last days beside as many before them", async () => {
+    const at = (i: number, answers: number, knew: number) => ({
+      date: addDays(TODAY, i - PROGRESS_DAYS + 1),
+      answers,
+      knew,
+    });
+    const recent = async (counts: Record<number, [number, number]>) => {
+      answer(() => ({
+        data: payload({
+          days: Array.from({ length: PROGRESS_DAYS }, (_, i) =>
+            at(i, ...(counts[PROGRESS_DAYS - 1 - i] ?? ([0, 0] as const))),
+          ),
+        }),
+      }));
+      const { find } = await open();
+      return find("progress-recent")
+        .findAll("dd")
+        .map((d) => d.text());
+    };
+    const n = PROGRESS_RECENT_DAYS;
+    // The keys are days ago: the edges of both spans, and the day past them.
+    expect(
+      await recent({
+        0: [6, 5],
+        [n - 1]: [4, 4],
+        [n]: [2, 1],
+        [2 * n]: [9, 9],
+      }),
+    ).toEqual([
+      "10",
+      `Previous ${n} days: 2`,
+      "90%",
+      `Previous ${n} days: 50%`,
+      `2 of ${n}`,
+      `Previous ${n} days: 1`,
+    ]);
+    expect((await recent({}))[2]).toBe("–");
+  });
+
+  it("counts again when the reader comes back, and says when that failed", async () => {
+    answer(() => ({ data: payload() }));
+    const { find } = await open();
+    const comeBack = async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+      await flushPromises();
+    };
+    answer(() => ({ data: payload({ newLeft: 4 }) }));
+    await comeBack();
+    expect(find("progress-next").text()).toContain("4 new words");
+
+    answer(() => {
+      throw { statusCode: 502 };
+    });
+    await comeBack();
+    expect(find("progress-next").text()).toContain("4 new words");
+    expect(find("progress-stale").text()).toContain("Counted at");
+    answer(() => ({ data: payload({ newLeft: 2 }) }));
+    await find("progress-stale").find("button").trigger("click");
+    await flushPromises();
+    expect(find("progress-stale").exists()).toBe(false);
+    expect(find("progress-next").text()).toContain("2 new words");
+
+    // Turned away, it no longer shows the numbers it had.
+    answer(() => {
+      throw { statusCode: 403 };
+    });
+    await comeBack();
+    expect(find("progress").exists()).toBe(false);
+    expect(find("progress-closed").exists()).toBe(true);
   });
 
   it("reads the daily chart as one control, by key and by pointer", async () => {
@@ -273,19 +384,23 @@ describe("The owner's progress (/progress)", () => {
               level: "N5",
             },
             times: 1,
+            days: 0,
           },
         ],
       }),
     }));
-    const { find, wrapper } = await open({ view: "words" });
+    const { wrapper } = await open({ view: "words" });
     expect(wrapper.text()).toContain("1 answer · 100% remembered");
-    expect(find("progress-hard").text()).toContain("1 time");
-    expect(find("progress-hard").text()).not.toContain("1 times");
+    const { find } = await open();
+    expect(find("progress-hard").text()).toContain("1 time · learning");
   });
 
   it("asks for nothing where no reviews are set up", async () => {
     setUp(false);
-    expect((await open()).find("progress-closed").exists()).toBe(true);
+    const { find, wrapper } = await open();
+    expect(find("progress-closed").exists()).toBe(true);
+    // No link to reviews that are not there.
+    expect(wrapper.text()).not.toContain("Go to today's reviews");
     expect((global as any).$fetch).not.toHaveBeenCalled();
   });
 

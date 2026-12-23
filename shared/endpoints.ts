@@ -205,11 +205,11 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     method: "GET",
     path: ROUTES.progress,
     returns:
-      "What the owner's saved answers add up to: `{ words, levels, kanji, kana, answers, studiedDays, days, due, hard }`, the words begun by how well they are known and by level, the distinct kanji and kana coverage across reviewed words, the answers of the last " +
+      "What the owner's saved answers add up to: `{ words, levels, kanji, kana, answers, studiedDays, days, due, nextDue, newLeft, hard }`, the words begun by how well they are known and by level, the distinct kanji (by school grade too) and kana of the reviewed words, with the kana not seen yet, the answers of the last " +
       PROGRESS_DAYS +
       " days, the words due in the next " +
       PROGRESS_AHEAD_DAYS +
-      " and those forgotten most often. The same `404` and `403` as the reviews, and never cached.",
+      " and the first day due after today, the new words left today, and the words forgotten most often with the days each stays away now. The same `404` and `403` as the reviews, and never cached.",
   },
   {
     method: "POST",

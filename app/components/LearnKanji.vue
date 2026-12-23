@@ -237,15 +237,13 @@ import TrendingFallback from "./TrendingFallback.vue";
 import { useFlashDeck } from "../composables/useFlashDeck";
 import { useKanji, useKanjiIndex } from "../composables/useKanji";
 import { CHIP, CHIP_OFF, CHIP_ON } from "../utils/chip";
-import { KANJI_MODES, type KanjiMode } from "../utils/learn";
+import { KANJI_DECKS, KANJI_MODES, type KanjiMode } from "../utils/learn";
 import { kanjiPath } from "../utils/seo";
 import { wordNoun } from "~~/shared/count";
 import { KANJI_CARDS_PATH } from "~~/shared/nav";
 import { SOURCES } from "~~/shared/sources";
 import {
-  KANJI_PRIMARY_GRADES,
   KANJI_TERMS,
-  KANJI_UNGRADED_GROUP,
   kanjiGradeGroup,
   kanjiGradeLabel,
 } from "~~/shared/word-labels";
@@ -259,45 +257,25 @@ const {
   refresh: refreshIndex,
 } = useKanjiIndex();
 
-/** A deck for each group of the kanji index; `numbered` is a primary grade,
- *  whose chip is the number alone. */
-const GRADE_FILTERS: readonly {
-  id: string;
-  label: string;
-  group?: number;
-  numbered?: boolean;
-}[] = [
-  { id: "all", label: "All" },
-  ...KANJI_PRIMARY_GRADES.map((grade) => ({
-    id: String(grade),
-    label: String(grade),
-    group: grade,
-    numbered: true,
-  })),
-  { id: "8", label: "Secondary", group: 8 },
-  { id: "9", label: "Names", group: 9 },
-  { id: "other", label: "Ungraded", group: KANJI_UNGRADED_GROUP },
-];
-
 const gradeId = computed(() => {
   const raw = route?.query?.grade;
   const text = Array.isArray(raw) ? raw[0] : raw;
-  return GRADE_FILTERS.find((g) => g.id === text)?.id ?? "all";
+  return KANJI_DECKS.find((g) => g.id === text)?.id ?? "all";
 });
 
 const gradeChoices = computed(() =>
-  GRADE_FILTERS.map((g) => ({
+  KANJI_DECKS.map((g) => ({
     id: g.id,
     label: g.label,
     numbered: g.numbered,
-    to: g.id === "all" ? KANJI_CARDS_PATH : `${KANJI_CARDS_PATH}&grade=${g.id}`,
+    to: g.to,
     current: gradeId.value === g.id,
   })),
 );
 
 const filtered = computed(() => {
   const list = index.value?.kanji ?? [];
-  const group = GRADE_FILTERS.find((g) => g.id === gradeId.value)?.group;
+  const group = KANJI_DECKS.find((g) => g.id === gradeId.value)?.group;
   return group ? list.filter((k) => kanjiGradeGroup(k.grade) === group) : list;
 });
 

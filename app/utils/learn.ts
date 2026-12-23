@@ -1,3 +1,9 @@
+import { KANJI_CARDS_PATH } from "~~/shared/nav";
+import {
+  KANJI_PRIMARY_GRADES,
+  KANJI_UNGRADED_GROUP,
+} from "~~/shared/word-labels";
+
 /**
  * The flashcards' modes, for the Learn page and the kana cards: which side of a flashcard faces up, and the
  * question its front asks. Written once, so the page and the Learning chapter
@@ -26,6 +32,29 @@ export const KANJI_MODES = [
 ] as const;
 
 export type KanjiMode = (typeof KANJI_MODES)[number]["id"];
+
+/** A deck for each group of the kanji index, with its address; `numbered` is a
+ *  primary grade, whose label is the number alone. */
+export const KANJI_DECKS: readonly {
+  id: string;
+  label: string;
+  to: string;
+  group?: number;
+  numbered?: boolean;
+}[] = [
+  { id: "all", label: "All", to: KANJI_CARDS_PATH },
+  ...[
+    ...KANJI_PRIMARY_GRADES.map((grade) => ({
+      id: String(grade),
+      label: String(grade),
+      group: grade,
+      numbered: true,
+    })),
+    { id: "8", label: "Secondary", group: 8 },
+    { id: "9", label: "Names", group: 9 },
+    { id: "other", label: "Ungraded", group: KANJI_UNGRADED_GROUP },
+  ].map((deck) => ({ ...deck, to: `${KANJI_CARDS_PATH}&grade=${deck.id}` })),
+];
 
 /** How a card asks for its answer. */
 export const CARD_STYLES = [

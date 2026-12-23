@@ -5,7 +5,11 @@
  * the review page and the tests share it.
  */
 import { addDays } from "./jst";
-import { REVIEW_MAX_INTERVAL_DAYS } from "./limits";
+import {
+  REVIEW_GROWING_DAYS,
+  REVIEW_KNOWN_DAYS,
+  REVIEW_MAX_INTERVAL_DAYS,
+} from "./limits";
 
 /** The answers a reader can give, hardest first. */
 export const REVIEW_GRADES = [
@@ -40,6 +44,15 @@ export interface ReviewCard {
   /** How often it was forgotten after being known. */
   lapses: number;
 }
+
+/** How well a word is known, by the days it now stays away. */
+export type ReviewStage = "learning" | "growing" | "known";
+export const reviewStage = (days: number): ReviewStage =>
+  days >= REVIEW_KNOWN_DAYS
+    ? "known"
+    : days >= REVIEW_GROWING_DAYS
+      ? "growing"
+      : "learning";
 
 const FIRST_EASE = 2.5;
 const MIN_EASE = 1.3;

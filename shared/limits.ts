@@ -130,4 +130,6 @@ export const REVIEW_KNOWN_DAYS = 21;
  *  forgotten most often. */
 export const PROGRESS_DAYS = 30;
 export const PROGRESS_AHEAD_DAYS = 7;
+/** The recent days it sums up, set beside as many before them. */
+export const PROGRESS_RECENT_DAYS = 7;
 export const PROGRESS_HARD_WORDS = 10;

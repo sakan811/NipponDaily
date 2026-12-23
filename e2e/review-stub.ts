@@ -15,10 +15,27 @@ async function sampleProgress(page: Page) {
       { level: "N5", begun: 52, known: 12, open: 400 },
       { level: "N4", begun: 12, known: 1, open: 380 },
     ],
-    kanji: { begun: 48, known: 11, open: 320 },
+    kanji: {
+      begun: 48,
+      known: 11,
+      open: 320,
+      grades: [
+        { group: 1, begun: 30, known: 9, open: 76 },
+        { group: 2, begun: 12, known: 2, open: 120 },
+        { group: 8, begun: 6, known: 0, open: 110 },
+        { group: 99, begun: 0, known: 0, open: 14 },
+      ],
+    },
     kana: {
-      hiragana: { begun: 38, known: 19, open: 46 },
-      katakana: { begun: 14, known: 4, open: 46 },
+      hiragana: { begun: 42, known: 19, open: 46, unseen: [..."ぬへむゆ"] },
+      katakana: {
+        begun: 14,
+        known: 4,
+        open: 46,
+        unseen: [
+          ..."アウエオキケサシセソチツテトナニヌネノハヒヘホマミムメモヤユヨワ",
+        ],
+      },
     },
     answers: 412,
     studiedDays: 24,
@@ -34,7 +51,12 @@ async function sampleProgress(page: Page) {
       date: addDays(today, i),
       count: (i * 5 + 8) % 13,
     })),
-    hard: data.words.map((word: object, i: number) => ({ word, times: 6 - i })),
+    newLeft: 10,
+    hard: data.words.map((word: object, i: number) => ({
+      word,
+      times: 6 - i,
+      days: i * 10,
+    })),
   };
 }
 
