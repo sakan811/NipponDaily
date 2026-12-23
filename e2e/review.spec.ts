@@ -52,5 +52,14 @@ test("a missed choice is asked again, and the progress page adds it up", async (
   await expect.poll(() => saved.map((s) => s.grade)).toEqual(["again"]);
   await page.getByTestId("learn-progress-link").click();
   await expect(page.getByTestId("progress")).toBeVisible();
+  await expect(page.getByTestId("progress-overview")).toBeVisible();
+  await expect(page.getByTestId("progress-kanji")).toBeVisible();
+  await expect(page.getByTestId("progress-kana")).toBeVisible();
   await expect(page.getByTestId("progress-hard")).toBeVisible();
+  await page.getByTestId("progress-tab-kanji").click();
+  await expect(page.getByTestId("progress-kanji")).toBeVisible();
+  await expect(page.getByTestId("progress-levels")).toHaveCount(0);
+  await page.getByTestId("progress-tab-kana").click();
+  await expect(page.getByTestId("progress-kana")).toBeVisible();
+  await page.getByTestId("progress-tab-all").click();
 });
