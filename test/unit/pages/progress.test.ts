@@ -112,8 +112,39 @@ describe("The owner's progress (/progress)", () => {
   it("names the day pointed at", async () => {
     answer(() => ({ data: payload() }));
     const { find } = await open();
-    await find("progress-chart").findAll(":scope > span")[3]!.trigger("click");
+    const bars = find("progress-chart").findAll(":scope > button");
+    await bars[3]!.trigger("click");
     expect(find("progress-day").text()).toBe("Sep 13: 3 answers, 1 remembered");
+    await bars[4]!.trigger("focus");
+    expect(find("progress-day").text()).toBe("Sep 14: no answers");
+  });
+
+  it("pluralizes singular answer and forgotten counts", async () => {
+    answer(() => ({
+      data: payload({
+        days: Array.from({ length: PROGRESS_DAYS }, (_, i) => ({
+          date: addDays(TODAY, i - PROGRESS_DAYS + 1),
+          answers: i === PROGRESS_DAYS - 1 ? 1 : 0,
+          knew: i === PROGRESS_DAYS - 1 ? 1 : 0,
+        })),
+        hard: [
+          {
+            word: {
+              date: "2010-01-01",
+              term: "語",
+              kana: "ご",
+              meaning: "word",
+              level: "N5",
+            },
+            times: 1,
+          },
+        ],
+      }),
+    }));
+    const { find, wrapper } = await open();
+    expect(wrapper.text()).toContain("1 answer · 100% remembered");
+    expect(find("progress-hard").text()).toContain("1 time");
+    expect(find("progress-hard").text()).not.toContain("1 times");
   });
 
   it("asks for nothing where no reviews are set up", async () => {
@@ -125,6 +156,42 @@ describe("The owner's progress (/progress)", () => {
   it("says so before the first answer", async () => {
     answer(() => ({ data: payload({ answers: 0 }) }));
     expect((await open()).find("progress-empty").exists()).toBe(true);
+  });
+
+  it("handles an empty days array without throwing", async () => {
+    answer(() => ({ data: payload({ days: [] }) }));
+    const { find } = await open();
+    expect(find("progress-chart").exists()).toBe(false);
+    expect(find("progress-day").text()).toBe("No answers in this window");
+  });
+
+  it("ignores a late failed response after a newer retry succeeds", async () => {
+    let rejectFirst!: (err: unknown) => void;
+    let resolveSecond!: (value: unknown) => void;
+    (global as any).$fetch
+      .mockImplementationOnce(
+        () =>
+          new Promise((_, reject) => {
+            rejectFirst = reject;
+          }),
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveSecond = resolve;
+          }),
+      );
+    const wrapper = mount(ProgressPage);
+    mounted.push(wrapper);
+    // Start a second load via retry/composable or directly on setup vm.
+    const { load } = (wrapper.vm as any).$.setupState;
+    const second = load();
+    resolveSecond({ data: payload() });
+    await second;
+    rejectFirst({ statusCode: 502 });
+    await flushPromises();
+    expect(wrapper.find('[data-testid="review-trouble"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="progress"]').exists()).toBe(true);
   });
 
   it("shows a stranger no numbers, and tells the owner what went wrong", async () => {

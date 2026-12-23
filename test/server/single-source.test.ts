@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NAV_SECTIONS } from "~~/shared/nav";
+import { NAV_SECTIONS, PROGRESS_PATH } from "~~/shared/nav";
 import { STORAGE_KEYS } from "~~/shared/storage-keys";
 import { read, walk } from "../helpers/repo";
 
@@ -100,6 +100,16 @@ describe("one owner per fact", () => {
     ).toEqual([]);
   });
 
+  it("the progress and review thresholds are set only in shared/limits.ts", () => {
+    expect(
+      typedOutside(
+        code,
+        ["shared/limits.ts"],
+        /(?:PROGRESS_DAYS|PROGRESS_AHEAD_DAYS|PROGRESS_HARD_WORDS|REVIEW_GROWING_DAYS|REVIEW_KNOWN_DAYS)\s*=/,
+      ),
+    ).toEqual([]);
+  });
+
   it("the response cache's bounds are set only in shared/limits.ts, and its lifetime is the header's", () => {
     expect(
       typedOutside(code, ["shared/limits.ts"], /RESPONSE_CACHE_MAX_\w+\s*=/),
@@ -168,11 +178,13 @@ describe("one owner per fact", () => {
   });
 
   it("the section paths are quoted only in shared/nav.ts", () => {
-    // Links, page metadata, the sitemap and the docs paths read SECTION_PATHS;
-    // a quoted section path anywhere else is a second copy. Comments and the
-    // chapters' prose (which name a path in backticks) may mention one.
+    // Links, page metadata, the sitemap and the docs paths read SECTION_PATHS
+    // (and PROGRESS_PATH); a quoted section path anywhere else is a second
+    // copy. Comments and the chapters' prose (which name a path in backticks)
+    // may mention one.
+    const paths = [...NAV_SECTIONS.map((s) => s.to), PROGRESS_PATH];
     const quoted = new RegExp(
-      `["']/(?:${NAV_SECTIONS.map((s) => s.to.slice(1)).join("|")})["']`,
+      `["']/(?:${paths.map((p) => p.slice(1)).join("|")})["']`,
     );
     const inCode = (f: string) =>
       read(f)
