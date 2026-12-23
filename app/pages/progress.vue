@@ -161,7 +161,7 @@
                 >
                   <strong class="font-semibold">{{ card.begun }}</strong> of
                   {{ card.open }} seen
-                  <span class="text-stone-500 dark:text-stone-400">
+                  <span class="text-stone-600 dark:text-stone-400">
                     ({{ card.known }} well known)
                   </span>
                 </p>
@@ -193,7 +193,7 @@
                   <span class="tabular-nums font-semibold"
                     >{{ stage.count }}
                     <span
-                      class="text-xs font-normal text-stone-500 dark:text-stone-400"
+                      class="text-xs font-normal text-stone-600 dark:text-stone-400"
                       >({{ percent(stage.count, progress.words.begun) }})</span
                     ></span
                   >

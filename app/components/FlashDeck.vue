@@ -20,7 +20,7 @@
         <span
           v-if="total > 1"
           aria-hidden="true"
-          class="text-xs tabular-nums text-stone-500 dark:text-stone-400"
+          class="text-xs tabular-nums text-stone-600 dark:text-stone-400"
           >{{ Math.round(((position + 1) / total) * 100) }}%</span
         >
       </div>
