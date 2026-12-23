@@ -80,6 +80,8 @@ const NEVER = [/^\/_/];
 /** A page, an API answer, the sitemap or robots.txt, as opposed to a file. */
 export function isDayCacheable(path: string): boolean {
   if (NEVER.some((re) => re.test(path))) return false;
+  // The owner's reviews are nobody else's to be served.
+  if (path === ROUTES.review) return false;
   if (path.startsWith(API_PREFIX)) return true;
   if ([ROUTES.sitemap, ROUTES.robots].some((route) => route === path))
     return true;

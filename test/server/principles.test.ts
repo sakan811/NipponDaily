@@ -98,6 +98,15 @@ describe("Nothing leaves the app", () => {
     ).toEqual([]);
   });
 
+  it("reaches another service only for the owner's reviews", () => {
+    expect(
+      offenders(SERVER, /(?<![$.\w])fetch\(|createRemoteJWKSet\(/),
+    ).toEqual([
+      "server/utils/review-access.ts",
+      "server/utils/review-store.ts",
+    ]);
+  });
+
   it("writes nothing on the server outside its own process", () => {
     expect(
       offenders(
@@ -140,11 +149,14 @@ describe("No reader data", () => {
         code(f),
       ),
     );
+    // The owner's reviews read the sign-in token and the body's type.
     expect(readers).toEqual([
+      "server/api/review.post.ts",
       "server/middleware/bot-guard.ts",
       "server/middleware/rate-limit.ts",
       "server/middleware/response-cache.ts",
       "server/plugins/response-headers.ts",
+      "server/utils/review-access.ts",
     ]);
   });
 });

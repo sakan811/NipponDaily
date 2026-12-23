@@ -4,9 +4,9 @@ import { API_PREFIX } from "~~/shared/routes";
 import { WORD_ENTRIES } from "~~/shared/words";
 
 /** Every JSON endpoint, as its handler module. */
-const JSON_ROUTES = API_ENDPOINTS.map((e) => e.path).filter((p) =>
-  p.startsWith(API_PREFIX),
-);
+const JSON_ROUTES = API_ENDPOINTS.filter((e) => e.method === "GET")
+  .map((e) => e.path)
+  .filter((p) => p.startsWith(API_PREFIX));
 
 /** Query values a hostile client sends to any parameter. */
 const HOSTILE: Record<string, unknown>[] = [
@@ -32,7 +32,10 @@ const thrownBy = (fn: () => unknown): any => {
 };
 
 describe("hostile query input on every JSON endpoint", () => {
-  beforeEach(() => vi.useFakeTimers());
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal("setResponseHeader", vi.fn());
+  });
   afterEach(() => vi.useRealTimers());
 
   it.each(JSON_ROUTES)(

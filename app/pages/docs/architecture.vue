@@ -23,7 +23,9 @@
       <li>
         <strong>The server stores nothing.</strong> The words are in-repo data
         and the season is worked out from the date in the browser, so the app
-        needs no datastore and no required configuration.
+        needs no datastore and no required configuration. The one exception is
+        optional: the owner's reviews keep their schedule in a Supabase database
+        (<a href="#reviews">below</a>).
       </li>
       <li>
         <strong>Nothing about a reader is stored by the app.</strong>
@@ -106,15 +108,17 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <code>/kanji</code>, <code>/kanji/&lt;character&gt;</code>,
         <code>/kana</code>, <code>/kana/cards</code> (flashcards of the kana),
         <code>/learn</code> (flashcards of the open words, read from
-        <code>/api/explore</code>), <code>/docs/*</code> (this book) and a
-        catch-all that answers a real <code>404</code> and is
-        <code>noindex</code>. A page that cannot be rendered at all gives way to
-        <code>app/error.vue</code>, which shows the same
-        <code>ErrorBody</code> with the error's status and none of its details.
-        Old links to <code>/game</code> and <code>/vocab/**</code> redirect to
-        <code>/</code>, the old lessons under <code>/learn/*/**</code> to
-        <code>/learn</code>, and <code>/words</code> itself, which lists no
-        dates, to <code>/explore</code> (<code>routeRules</code> in
+        <code>/api/explore</code>), <code>/review</code> (the owner's spaced
+        repetition, in no menu and <code>noindex</code>),
+        <code>/docs/*</code> (this book) and a catch-all that answers a real
+        <code>404</code> and is <code>noindex</code>. A page that cannot be
+        rendered at all gives way to <code>app/error.vue</code>, which shows the
+        same <code>ErrorBody</code> with the error's status and none of its
+        details. Old links to <code>/game</code> and
+        <code>/vocab/**</code> redirect to <code>/</code>, the old lessons under
+        <code>/learn/*/**</code> to <code>/learn</code>, and
+        <code>/words</code> itself, which lists no dates, to
+        <code>/explore</code> (<code>routeRules</code> in
         <code>nuxt.config.ts</code>).
       </li>
       <li>
@@ -130,6 +134,8 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         one short row per item, and the page's list of links, not that data, is
         what the reader sees. Any other <code>/api</code> path answers the same
         short JSON <code>404</code> as the endpoints do.
+        <code>useReviews</code> stands apart: it fetches in the browser only, so
+        the HTML of <code>/review</code> holds nothing of the owner's.
         <code>useRelatedWords</code> is the one call that passes
         <code>quiet</code>, because its failure must never make the page a
         <code>404</code>. Besides these are <code>usePageSeo</code> (with
@@ -170,19 +176,22 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         around a word, part or kanji page), <code>FlashDeck</code>,
         <code>FaceUpPicker</code> and <code>FlashHelp</code> (the flashcards of
         <code>/learn</code> and <code>/kana/cards</code>, whose state is
-        <code>useFlashDeck</code>), <code>ExampleList</code> (a word's example
-        sentences with their credit, on its page and on a card),
-        <code>LearnSentence</code> (a card's first sentence, read only when
-        asked for), <code>AppHeader</code>, <code>AppFooter</code>,
-        <code>AppShell</code> (the header, backdrop and footer every page sits
-        in), <code>DocsBook</code> (a docs page), <code>DocDiagram</code>,
-        <code>SeasonButton</code>, <code>BgmControl</code>,
-        <code>SeasonalEffects</code>, <code>TrendingFallback</code> (the generic
-        fetch-error card), <code>OmamoriCharm</code> (the hanging charms of
-        <code>/kana</code>, which swing through <code>useCharmSwing</code>: on a
-        mouse arriving, never on focus or touch, never for a charm that holds
-        controls), <code>CharmCord</code> (the cord and knot a charm hangs
-        from), the book's own parts (<code>DocsContents</code>,
+        <code>useFlashDeck</code>), <code>FlashAnswer</code> and
+        <code>LevelPicker</code> (a card's answer side and the level links,
+        shared by <code>/learn</code> and <code>/review</code>),
+        <code>ExampleList</code> (a word's example sentences with their credit,
+        on its page and on a card), <code>LearnSentence</code> (a card's first
+        sentence, read only when asked for), <code>AppHeader</code>,
+        <code>AppFooter</code>, <code>AppShell</code> (the header, backdrop and
+        footer every page sits in), <code>DocsBook</code> (a docs page),
+        <code>DocDiagram</code>, <code>SeasonButton</code>,
+        <code>BgmControl</code>, <code>SeasonalEffects</code>,
+        <code>TrendingFallback</code> (the generic fetch-error card),
+        <code>OmamoriCharm</code> (the hanging charms of <code>/kana</code>,
+        which swing through <code>useCharmSwing</code>: on a mouse arriving,
+        never on focus or touch, never for a charm that holds controls),
+        <code>CharmCord</code> (the cord and knot a charm hangs from), the
+        book's own parts (<code>DocsContents</code>,
         <code>CatalogueRange</code>, <code>RichText</code> for the light markup
         in tables, <code>ColorSwatchBadge</code> and
         <code>ErrorStateHeading</code>), the shared <code>ErrorBody</code> of
@@ -208,11 +217,41 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       </li>
     </ul>
 
+    <h2 id="reviews">The owner's reviews</h2>
+    <p>
+      <code>/review</code> is the same HTML for everyone and holds no data. The
+      data is behind <code>/api/review</code>, which is never cached and lets
+      one person through:
+    </p>
+    <ol>
+      <li>
+        Cloudflare Access stands in front of both paths and signs the visitor
+        in, so the app holds no password.
+      </li>
+      <li>
+        <code>server/utils/review-access.ts</code> checks the signed token again
+        on every request (its signature, issuer, audience, expiry and email),
+        because the host's own address does not pass through Access.
+      </li>
+      <li>
+        <code>server/utils/review-store.ts</code> asks the database with a key
+        only the server holds. The tables refuse every other key.
+      </li>
+    </ol>
+    <p>
+      The database holds a word's day, its place in the schedule and the answers
+      given, never the word's text. <code>shared/review.ts</code> works out the
+      schedule (a plain form of SM-2), and each answer carries an id of its own,
+      so one sent twice counts once. The tables are in
+      <code>supabase/migrations/</code>.
+    </p>
+
     <h2 id="caching">Caching</h2>
     <p>
-      The site has no per-reader state, so every successful page and API answer
-      is the same for everyone until the next midnight in Japan, when the day's
-      word opens. <code>server/plugins/day-cache.ts</code> marks each successful
+      The owner's reviews aside, the site has no per-reader state, so every
+      successful page and API answer is the same for everyone until the next
+      midnight in Japan, when the day's word opens.
+      <code>server/plugins/day-cache.ts</code> marks each successful
       <code>GET</code> with <code>s-maxage</code> set to the seconds left until
       then (<code>server/utils/day-cache.ts</code>), so a CDN serves it without
       running the app and the copy expires at the moment a new word opens. It
@@ -640,6 +679,10 @@ const sharedModules = [
   {
     file: "host.ts",
     role: "`onServerlessHost()`: whether the app runs where a CDN fronts short-lived instances, read by the build and the response cache.",
+  },
+  {
+    file: "review.ts",
+    role: "Spaced repetition: the answers and when each brings a word back.",
   },
   {
     file: "routes.ts",

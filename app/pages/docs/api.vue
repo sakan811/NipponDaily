@@ -16,7 +16,10 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="endpoint in API_ENDPOINTS" :key="endpoint.path">
+          <tr
+            v-for="endpoint in API_ENDPOINTS"
+            :key="`${endpoint.method} ${endpoint.path}`"
+          >
             <td>
               <code>{{ endpoint.method }} {{ endpoint.path }}</code
               ><template v-if="endpoint.query"
@@ -33,8 +36,9 @@
       </table>
     </div>
     <p>
-      A successful answer is cached until midnight in Japan, or longer for a day
-      that has passed (<NuxtLink to="/docs/architecture#caching"
+      A successful answer, the owner's reviews aside, is cached until midnight
+      in Japan, or longer for a day that has passed (<NuxtLink
+        to="/docs/architecture#caching"
         >Caching</NuxtLink
       >, which also covers the in-process copy and its headers). A day's words
       are served only once it is open (<NuxtLink to="/docs/words"

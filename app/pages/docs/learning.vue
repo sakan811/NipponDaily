@@ -3,7 +3,7 @@
     <template #lede>
       How to learn with NipponDaily: pick a level, find words to start with,
       check yourself with flashcards, and read the pitch accent (where the voice
-      rises and falls). The app keeps nothing about you while you do it. What
+      rises and falls). The app keeps nothing about a reader meanwhile. What
       each term means is in
       <NuxtLink to="/docs/reading">Reading a word page</NuxtLink>.
     </template>
@@ -109,6 +109,37 @@
       the first card; the page says so.
     </p>
 
+    <h2 id="reviews">Reviews, for the site's owner</h2>
+    <p>
+      The person who runs the site can also learn by spaced repetition at
+      <code>{{ REVIEW_PATH }}</code
+      >: a word they know comes back after a growing number of days, and a word
+      they forgot comes back the same day. The page is private. It is in no
+      menu, answers only its owner, and is off unless the server is set up for
+      it (<NuxtLink to="/docs/development#reviews"
+        >Setting up the reviews</NuxtLink
+      >). For everyone else nothing is kept, as above.
+    </p>
+    <ul>
+      <li>
+        Turn the card, then say how well you knew it: {{ gradesText }}. The keys
+        1 to {{ REVIEW_GRADES.length }} do the same.
+      </li>
+      <li>
+        “{{ REVIEW_GRADES[0].label }}” asks the word once more today and starts
+        its days over. The others put it off, each further than the one before,
+        and never past {{ REVIEW_MAX_INTERVAL_DAYS }} days.
+      </li>
+      <li>
+        Up to {{ REVIEW_NEW_PER_DAY }} new words join a day, from the level in
+        the address. A word already begun comes back whatever its level.
+      </li>
+      <li>
+        Each answer is saved as it is given, so the reviews go on from any
+        device. The day turns at midnight in Japan, like the rest of the site.
+      </li>
+    </ul>
+
     <h2 id="kana">Learn the kana</h2>
     <p>
       The kana guide (<code>/kana</code>) sets each hiragana beside its katakana
@@ -182,8 +213,13 @@ import DocsBook from "../../components/DocsBook.vue";
 import JaText from "../../components/JaText.vue";
 import { JLPT_LEVELS } from "~~/shared/jlpt";
 import { andList } from "~~/shared/count";
-import { LEARN_SET_SIZE } from "~~/shared/limits";
-import { SECTION_PATHS } from "~~/shared/nav";
+import {
+  LEARN_SET_SIZE,
+  REVIEW_MAX_INTERVAL_DAYS,
+  REVIEW_NEW_PER_DAY,
+} from "~~/shared/limits";
+import { REVIEW_PATH, SECTION_PATHS } from "~~/shared/nav";
+import { REVIEW_GRADES } from "~~/shared/review";
 import {
   KANJI_TERMS,
   KANJI_UNGRADED_LABEL,
@@ -191,6 +227,8 @@ import {
 } from "~~/shared/word-labels";
 import { MORA_NOTE } from "../../utils/pitch";
 import { LEARN_MODES } from "../../utils/learn";
+
+const gradesText = andList(REVIEW_GRADES.map((g) => `“${g.label}”`));
 
 const levelLinks = ["All", ...JLPT_LEVELS].join(", ");
 const firstLevel = JLPT_LEVELS[0];

@@ -23,6 +23,10 @@ export const HOME_PATH = "/";
 /** The kana flashcards, a page under the kana guide. */
 export const KANA_CARDS_PATH = `${SECTION_PATHS.kana}/cards`;
 
+/** The owner's spaced repetition. In no menu, map or sitemap: it answers only
+ *  its owner, and only where the server is set up for it. */
+export const REVIEW_PATH = "/review";
+
 export interface NavSection {
   to: string;
   label: string;

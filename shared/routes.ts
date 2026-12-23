@@ -20,6 +20,8 @@ export const ROUTES = {
   patterns: "/api/patterns",
   related: "/api/related",
   catalogue: "/api/catalogue",
+  /** The owner's spaced repetition; off unless configured. */
+  review: "/api/review",
   sitemap: "/sitemap.xml",
   shareImage: "/og.png",
   robots: "/robots.txt",

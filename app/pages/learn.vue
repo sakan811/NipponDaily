@@ -9,33 +9,11 @@
 
       <!-- The level is in the address, so nothing about the reader is stored. -->
       <div class="mt-2 sm:mt-4 space-y-1.5 sm:space-y-2 text-sm">
-        <nav
-          data-testid="learn-levels"
-          aria-label="Cards by JLPT level"
-          class="sm:flex sm:items-center sm:gap-3"
-        >
-          <span
-            class="kicker sm:w-20 sm:shrink-0 max-sm:sr-only text-stone-600 dark:text-stone-400"
-            >Level</span
-          >
-          <!-- Six equal cells on a phone keep every chip at touch size inside
-               the narrowest screen; wider screens let them sit at their own width. -->
-          <div class="grid grid-cols-6 gap-1 sm:flex sm:flex-1 sm:gap-2">
-            <NuxtLink
-              v-for="choice in levelChoices"
-              :key="choice.label"
-              :to="choice.to"
-              :data-testid="`learn-level-${choice.label}`"
-              :aria-current="choice.current ? 'page' : undefined"
-              :class="[
-                CHIP,
-                'min-w-0 sm:flex-1 justify-center text-center sm:max-w-16 px-1',
-                choice.current ? CHIP_ON : CHIP_OFF,
-              ]"
-              >{{ choice.label }}</NuxtLink
-            >
-          </div>
-        </nav>
+        <LevelPicker
+          label="Cards by JLPT level"
+          :picked="filters.level"
+          :link-to="levelLink"
+        />
 
         <FaceUpPicker :modes="LEARN_MODES" :mode="mode" @pick="setMode" />
       </div>
@@ -130,38 +108,7 @@
           </p>
         </template>
         <template #answer>
-          <div v-if="mode !== 'term'" class="min-w-0 max-w-full">
-            <dt class="kicker text-stone-600 dark:text-stone-400">Word</dt>
-            <dd
-              data-testid="learn-term"
-              lang="ja"
-              class="text-4xl font-serif text-stone-900 dark:text-white break-all"
-            >
-              {{ card.term }}
-            </dd>
-          </div>
-          <div v-if="mode !== 'reading'" class="min-w-0 max-w-full">
-            <dt class="kicker text-stone-600 dark:text-stone-400">Reading</dt>
-            <dd
-              data-testid="learn-kana"
-              lang="ja"
-              class="text-xl font-serif text-primary-600 dark:text-primary-400 break-all"
-            >
-              {{ card.kana }}
-            </dd>
-          </div>
-          <div v-if="mode !== 'meaning'" class="min-w-0 max-w-full">
-            <dt class="kicker text-stone-600 dark:text-stone-400">Meaning</dt>
-            <dd
-              data-testid="learn-meaning"
-              :class="[
-                'font-body-serif text-stone-900 dark:text-white break-words [overflow-wrap:anywhere]',
-                mode === 'term' ? 'text-2xl' : 'text-lg',
-              ]"
-            >
-              <JaText :text="card.meaning" />
-            </dd>
-          </div>
+          <FlashAnswer :word="card" :mode="mode" />
         </template>
         <template #more>
           <div class="flex flex-wrap items-center justify-center gap-x-4">
@@ -295,24 +242,26 @@ import { computed, nextTick, ref, watch } from "vue";
 import { navigateTo, useRoute } from "#app";
 import AppShell from "../components/AppShell.vue";
 import FaceUpPicker from "../components/FaceUpPicker.vue";
+import FlashAnswer from "../components/FlashAnswer.vue";
 import FlashDeck from "../components/FlashDeck.vue";
 import FlashHelp from "../components/FlashHelp.vue";
 import JaText from "../components/JaText.vue";
 import LearnSentence from "../components/LearnSentence.vue";
+import LevelPicker from "../components/LevelPicker.vue";
 import PageHero from "../components/PageHero.vue";
 import PageSkeleton from "../components/PageSkeleton.vue";
 import TrendingFallback from "../components/TrendingFallback.vue";
 import { useExplore } from "../composables/useExplore";
 import { useFlashDeck } from "../composables/useFlashDeck";
 import { usePageSeo } from "../composables/usePageSeo";
-import { CHIP, CHIP_OFF, CHIP_ON, FIELD_CLASS } from "../utils/chip";
+import { FIELD_CLASS } from "../utils/chip";
 import { filterSummary } from "../utils/filter-summary";
 import { LEARN_MODES, type LearnMode } from "../utils/learn";
 import { explorePath, learnPath } from "../utils/seo";
 import { activeFilterKeys, filtersFromQuery } from "~~/shared/explore-query";
-import { JLPT_LEVELS } from "~~/shared/jlpt";
 import { LEARN_SET_SIZE } from "~~/shared/limits";
 import { KANA_CARDS_PATH, SECTION_PATHS } from "~~/shared/nav";
+import type { JlptLevel } from "~~/types/index";
 
 const route = useRoute();
 
@@ -338,21 +287,8 @@ const setLink = (n: number) => learnPath(filters.value, n);
 
 // Choosing a level starts that level's first set; every level in the address
 // counts as picked, as Explore can send several.
-const levelChoices = computed(() => {
-  const picked = filters.value.level;
-  return [
-    {
-      label: "All",
-      to: learnPath({ ...filters.value, level: undefined }),
-      current: !picked?.length,
-    },
-    ...JLPT_LEVELS.map((level) => ({
-      label: level,
-      to: learnPath({ ...filters.value, level: [level] }),
-      current: !!picked?.includes(level),
-    })),
-  ];
-});
+const levelLink = (level?: JlptLevel) =>
+  learnPath({ ...filters.value, level: level && [level] });
 
 // Only open words come back: the API never returns an upcoming one.
 const { result, loading, error, refresh } = useExplore(

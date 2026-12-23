@@ -13,6 +13,7 @@ import type {
 import { PITCH_TYPES } from "../app/utils/pitch";
 import type { PitchType } from "../app/utils/pitch";
 import { JLPT_LEVELS } from "./jlpt";
+import { REVIEW_PATH } from "./nav";
 import { ROUTES } from "./routes";
 import { MAX_PART_LENGTH, MAX_QUERY_LENGTH } from "./limits";
 import {
@@ -52,6 +53,7 @@ export const PAGE_QUERY_KEYS: Readonly<Record<string, readonly string[]>> = {
   "/": ["level"],
   "/explore": EXPLORE_QUERY_KEYS,
   "/learn": [...EXPLORE_QUERY_KEYS, "set"],
+  [REVIEW_PATH]: ["level"],
   "/kanji": ["q", "by"],
   "/parts": ["q"],
   "/kana/cards": ["script"],

@@ -123,8 +123,14 @@ describe("endpoints", () => {
     readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap((d) =>
       d.isDirectory()
         ? routes(join(dir, d.name), `${prefix}${d.name}/`)
-        : d.name.endsWith(".get.ts")
-          ? [`${prefix}${d.name.replace(/\.get\.ts$/, "")}`]
+        : /\.(?:get|post)\.ts$/.test(d.name)
+          ? [
+              d.name.replace(
+                /^(.*)\.(get|post)\.ts$/,
+                (_, name: string, method: string) =>
+                  `${method.toUpperCase()} ${prefix}${name}`,
+              ),
+            ]
           : [],
     );
   const routeFiles = [
@@ -133,14 +139,16 @@ describe("endpoints", () => {
   ].sort();
 
   it("shared/endpoints.ts lists exactly the routes the server has", () => {
-    expect(API_ENDPOINTS.map((e) => e.path).sort()).toEqual(routeFiles);
+    expect(API_ENDPOINTS.map((e) => `${e.method} ${e.path}`).sort()).toEqual(
+      routeFiles,
+    );
   });
 
   it.each(DOC_FILES)("%s names only routes that exist", (file) => {
     for (const m of read(file).matchAll(
       /GET (\/api\/[a-z-]+(?:\/[a-z-]+)*)/g,
     )) {
-      expect(routeFiles, `${file}: ${m[0]}`).toContain(m[1]);
+      expect(routeFiles, `${file}: ${m[0]}`).toContain(m[0]);
     }
   });
 });

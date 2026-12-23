@@ -250,16 +250,23 @@
           The site is the same for everyone.
         </li>
         <li>
+          <strong>One exception, the owner's own.</strong> The person who runs
+          the site can keep a schedule of their own word reviews in a database
+          of theirs (<NuxtLink to="/docs/learning#reviews">Reviews</NuxtLink>).
+          It is off unless they set it up, answers only them, and holds nothing
+          about anyone else.
+        </li>
+        <li>
           <strong>Nothing leaves the app.</strong> Everything the app offers is
           read in the app. It exports nothing (no download, no file for another
           tool), sends nothing about a reader to anyone (no analytics, no
           sign-in, no form that collects anything; the search box only asks the
           app for its answer), loads no third-party script, font or embed, and
           keeps the data it shows committed beside the code. The server keeps
-          nothing outside its own process. A link to a source is a citation the
-          reader may follow, not something the app sends. A page that other
-          sites preview is still served by the app, and no one is told who read
-          it.
+          nothing outside its own process, the owner's reviews aside. A link to
+          a source is a citation the reader may follow, not something the app
+          sends. A page that other sites preview is still served by the app, and
+          no one is told who read it.
         </li>
       </ul>
     </div>
