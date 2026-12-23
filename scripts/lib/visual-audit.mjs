@@ -104,6 +104,15 @@ export const auditPage = (ctx) => {
   const boxes = controls
     .map((el) => ({ el, r: el.getBoundingClientRect() }))
     .sort((a, b) => a.r.top - b.r.top);
+  // Once the page is scrolled, its content passes under a bar that stays put
+  // (the header, the flashcards' buttons), and scrolling on clears it. At the top
+  // of the page the same overlap hides a control from the start, so it counts.
+  const stays = (el) => {
+    for (let e = el; e; e = e.parentElement)
+      if (/^(sticky|fixed)$/.test(css(e).position)) return true;
+    return false;
+  };
+  const passing = (a, b) => scrollY > 0 && stays(a) !== stays(b);
   let overlaps = 0;
   for (let i = 0; i < boxes.length && overlaps < 5; i++)
     for (
@@ -122,7 +131,9 @@ export const auditPage = (ctx) => {
       if (
         w > 4 &&
         h > 4 &&
-        (w * h) / Math.min(a.r.width * a.r.height, b.r.width * b.r.height) > 0.3
+        (w * h) / Math.min(a.r.width * a.r.height, b.r.width * b.r.height) >
+          0.3 &&
+        !passing(a.el, b.el)
       ) {
         overlaps++;
         add("overlap", "error", `overlaps ${sel(b.el)}`, sel(a.el));

@@ -1,14 +1,22 @@
 <template>
   <div>
     <!-- The level is in the address, so nothing about the reader is stored. -->
-    <div class="mt-2 sm:mt-4 space-y-1.5 sm:space-y-2 text-sm">
+    <div class="mt-1.5 sm:mt-2 space-y-1.5 sm:space-y-2 text-sm">
       <LevelPicker
         label="Cards by JLPT level"
         :picked="filters.level"
         :link-to="levelLink"
       />
 
-      <FaceUpPicker :modes="LEARN_MODES" :mode="mode" @pick="setMode" />
+      <ModePicker
+        name="mode"
+        label="Face up"
+        group="Which side faces up"
+        :modes="LEARN_MODES"
+        :mode="mode"
+        @pick="setMode"
+      />
+      <StylePicker />
     </div>
 
     <p
@@ -99,6 +107,16 @@
         >
           {{ mode === "reading" ? card.kana : card.term }}
         </p>
+      </template>
+      <template v-if="asks !== 'flip'" #ask>
+        <WordQuiz
+          :key="`${card.date}:${mode}:${asks}`"
+          v-model:revealed="revealed"
+          :word="card"
+          :mode="mode"
+          :asks="asks"
+          :pool="words"
+        />
       </template>
       <template #answer>
         <FlashAnswer :word="card" :mode="mode" />
@@ -193,44 +211,39 @@
     </FlashDeck>
 
     <FlashHelp :keys="!!card" />
-    <p class="mt-2 text-sm text-stone-700 dark:text-stone-300">
-      New to kana?
-      <NuxtLink
-        :to="KANA_CARDS_PATH"
-        data-testid="learn-kana-link"
-        class="tap-row underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
-        >Start with the kana cards</NuxtLink
-      >
-    </p>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
 import { navigateTo, useRoute } from "#app";
-import FaceUpPicker from "./FaceUpPicker.vue";
 import FlashAnswer from "./FlashAnswer.vue";
 import FlashDeck from "./FlashDeck.vue";
 import FlashHelp from "./FlashHelp.vue";
 import FlashMore from "./FlashMore.vue";
 import JaText from "./JaText.vue";
 import LevelPicker from "./LevelPicker.vue";
+import ModePicker from "./ModePicker.vue";
 import PageSkeleton from "./PageSkeleton.vue";
+import StylePicker from "./StylePicker.vue";
 import TrendingFallback from "./TrendingFallback.vue";
+import WordQuiz from "./WordQuiz.vue";
+import { useCardStyle } from "../composables/useCardStyle";
 import { useExplore } from "../composables/useExplore";
 import { useFlashDeck } from "../composables/useFlashDeck";
 import { useReviewsOn } from "../composables/useReviews";
 import { FIELD_CLASS } from "../utils/chip";
 import { filterSummary } from "../utils/filter-summary";
-import { LEARN_MODES, type LearnMode } from "../utils/learn";
+import {
+  LEARN_MODES,
+  wordQuestion,
+  wordStyle,
+  type LearnMode,
+} from "../utils/learn";
 import { explorePath, learnPath } from "../utils/seo";
 import { activeFilterKeys, filtersFromQuery } from "~~/shared/explore-query";
 import { LEARN_SET_SIZE } from "~~/shared/limits";
-import {
-  KANA_CARDS_PATH,
-  LEARN_BROWSE_PATH,
-  SECTION_PATHS,
-} from "~~/shared/nav";
+import { LEARN_BROWSE_PATH, SECTION_PATHS } from "~~/shared/nav";
 import type { ExploreFilters, JlptLevel } from "~~/types/index";
 
 /**
@@ -368,9 +381,11 @@ const firstWord = computed(() => (setNo.value - 1) * LEARN_SET_SIZE + 1);
 const lastWord = computed(() => firstWord.value + words.value.length - 1);
 /** A set past the last: the deck has words, but none in this set. */
 const beyond = computed(() => !words.value.length && !!result.value?.count);
-const promptLabel = computed(
-  () => LEARN_MODES.find((m) => m.id === mode.value)!.prompt,
+const style = useCardStyle();
+const asks = computed(() =>
+  card.value ? wordStyle(style.value, mode.value, card.value) : "flip",
 );
+const promptLabel = computed(() => wordQuestion(mode.value, asks.value));
 
 const promptText = computed(() =>
   !card.value

@@ -4,16 +4,22 @@
       class="relative z-10 container mx-auto page-gutter max-w-3xl pt-3 pb-6 sm:pt-6 flex-1"
     >
       <PageHero v-if="today" kicker="Learn" title="Today's reviews" compact>
-        Say what the word means, turn the card, then say how well you knew it.
+        Say what the word means, check, then say how well you knew it.
+      </PageHero>
+      <PageHero v-else-if="kana" kicker="Learn" title="Kana flashcards" compact>
+        Say the sound, then check.
+        <NuxtLink
+          :to="SECTION_PATHS.kana"
+          class="underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
+          >See them all in the chart</NuxtLink
+        >.
       </PageHero>
       <PageHero v-else kicker="Learn" title="Flashcards" compact>
-        Say the answer, then turn the card to check.
+        Say the answer, then check.
       </PageHero>
 
-      <!-- Only where the reviews are set up: for everyone else there is one
-           kind of card, and nothing to choose. -->
+      <!-- “Today” is there only where the reviews are set up. -->
       <nav
-        v-if="today || reviewsOn"
         data-testid="learn-views"
         aria-label="Which cards"
         class="mt-2 sm:mt-4 text-sm sm:flex sm:items-center sm:gap-3"
@@ -22,7 +28,10 @@
           class="kicker sm:w-20 sm:shrink-0 max-sm:sr-only text-stone-600 dark:text-stone-400"
           >Cards</span
         >
-        <div class="grid grid-cols-2 gap-1.5 sm:gap-2 sm:flex-1">
+        <div
+          class="grid gap-1.5 sm:gap-2 sm:flex-1"
+          :class="views.length > 2 ? 'grid-cols-3' : 'grid-cols-2'"
+        >
           <NuxtLink
             v-for="choice in views"
             :key="choice.id"
@@ -40,6 +49,7 @@
       </nav>
 
       <LearnToday v-if="today" @opened="onOpened" @trouble="onTrouble" />
+      <LearnKana v-else-if="kana" />
       <LearnBrowse v-else />
     </div>
   </AppShell>
@@ -50,14 +60,20 @@ import { computed, ref } from "vue";
 import { useRoute } from "#app";
 import AppShell from "../components/AppShell.vue";
 import LearnBrowse from "../components/LearnBrowse.vue";
+import LearnKana from "../components/LearnKana.vue";
 import LearnToday from "../components/LearnToday.vue";
 import PageHero from "../components/PageHero.vue";
 import { usePageSeo } from "../composables/usePageSeo";
-import { useReviewsOn, type ReviewTrouble } from "../composables/useReviews";
+import { useReviewsOn } from "../composables/useReviews";
 import { CHIP, CHIP_OFF, CHIP_ON } from "../utils/chip";
+import type { ReviewTrouble } from "../utils/review-trouble";
 import { learnPath, learnTodayPath } from "../utils/seo";
 import { isJlptLevel } from "~~/shared/jlpt";
-import { LEARN_BROWSE_PATH, SECTION_PATHS } from "~~/shared/nav";
+import {
+  KANA_CARDS_PATH,
+  LEARN_BROWSE_PATH,
+  SECTION_PATHS,
+} from "~~/shared/nav";
 
 const route = useRoute();
 const reviewsOn = useReviewsOn();
@@ -70,11 +86,13 @@ let opened = false;
  *  is not signed in: they get the free cards, and can still pick Today. */
 const away = ref(false);
 
+const kana = computed(() => route?.query?.view === "kana");
+
 /** The plain address opens the reviews where they are set up. A deck in the
  *  address (a level, a set, an Explore search) is free practice. */
 const today = computed(() => {
   const query = route?.query ?? {};
-  if (closed.value || query.view === "browse") return false;
+  if (closed.value || kana.value || query.view === "browse") return false;
   if (query.view === "today") return true;
   return reviewsOn.value && !away.value && !Object.keys(query).length;
 });
@@ -91,30 +109,45 @@ const onTrouble = (why: ReviewTrouble) => {
     away.value = true;
 };
 
-/** The two views, keeping the level when it is a single one. */
+/** The views, the two of words keeping the level when it is a single one. */
 const views = computed(() => {
   const raw = route?.query?.level;
   const level = isJlptLevel(raw) ? raw : undefined;
+  const offered = today.value || reviewsOn.value;
+  // The plain address is the reviews' where there are any.
+  const every = offered ? LEARN_BROWSE_PATH : SECTION_PATHS.learn;
   return [
-    {
-      id: "today",
-      label: "Today",
-      to: learnTodayPath(level),
-      current: today.value,
-    },
+    ...(offered
+      ? [
+          {
+            id: "today",
+            label: "Today",
+            to: learnTodayPath(level),
+            current: today.value,
+          },
+        ]
+      : []),
     {
       id: "browse",
-      label: "Browse",
-      to: level ? learnPath({ level: [level] }) : LEARN_BROWSE_PATH,
-      current: !today.value,
+      label: "Words",
+      to: level ? learnPath({ level: [level] }) : every,
+      current: !today.value && !kana.value,
+    },
+    {
+      id: "kana",
+      label: "Kana",
+      to: KANA_CARDS_PATH,
+      current: kana.value,
     },
   ];
 });
 
 usePageSeo({
-  title: "Learn with flashcards",
-  description:
-    "Flashcards of the words NipponDaily has opened, by JLPT level: the word, its reading or its meaning face up, and the rest on the back. Nothing is saved.",
-  path: SECTION_PATHS.learn,
+  title: () => (kana.value ? "Kana flashcards" : "Learn with flashcards"),
+  description: () =>
+    kana.value
+      ? "Flashcards of the hiragana and katakana: choose or type the sound, or turn the card for it, with a way to remember each. Nothing is saved."
+      : "Flashcards of the words NipponDaily has opened, by JLPT level: choose, type or turn the card for the meaning, the reading or the word. Nothing is saved.",
+  path: () => (kana.value ? KANA_CARDS_PATH : SECTION_PATHS.learn),
 });
 </script>

@@ -1,0 +1,118 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { flushPromises, mount } from "@vue/test-utils";
+import { useRequestEvent } from "#app";
+import ProgressPage from "~/app/pages/progress.vue";
+import { addDays } from "~~/shared/jst";
+import { PROGRESS_AHEAD_DAYS, PROGRESS_DAYS } from "~~/shared/limits";
+
+const TODAY = "2012-10-09";
+const payload = (over = {}) => ({
+  words: { begun: 4, learning: 2, growing: 1, known: 1 },
+  levels: [{ level: "N5", begun: 4, known: 1, open: 80 }],
+  answers: 9,
+  studiedDays: 2,
+  days: Array.from({ length: PROGRESS_DAYS }, (_, i) => ({
+    date: addDays(TODAY, i - PROGRESS_DAYS + 1),
+    answers: i === PROGRESS_DAYS - 1 ? 6 : i === 3 ? 3 : 0,
+    knew: i === PROGRESS_DAYS - 1 ? 5 : i === 3 ? 1 : 0,
+  })),
+  due: Array.from({ length: PROGRESS_AHEAD_DAYS }, (_, i) => ({
+    date: addDays(TODAY, i),
+    count: i,
+  })),
+  hard: [
+    {
+      word: {
+        date: "2010-01-01",
+        term: "語",
+        kana: "ご",
+        meaning: "word",
+        level: "N5",
+      },
+      times: 3,
+    },
+  ],
+  ...over,
+});
+
+const mounted: { unmount: () => void }[] = [];
+const open = async () => {
+  const wrapper = mount(ProgressPage);
+  mounted.push(wrapper);
+  await flushPromises();
+  return {
+    wrapper,
+    find: (id: string) => wrapper.find(`[data-testid="${id}"]`),
+  };
+};
+/** Whether the server says the reviews are set up. */
+const setUp = (on: boolean) =>
+  vi
+    .mocked(useRequestEvent)
+    .mockReturnValue({ context: { reviewsOn: on } } as any);
+const answer = (act: () => unknown) =>
+  (global as any).$fetch.mockImplementation(async () => act());
+
+describe("The owner's progress (/progress)", () => {
+  beforeEach(() => {
+    (global as any).clearStates();
+    (global as any).$fetch.mockReset();
+    setUp(true);
+  });
+  afterEach(() => mounted.splice(0).forEach((w) => w.unmount()));
+
+  it("shows what the answers add up to", async () => {
+    answer(() => ({ data: payload() }));
+    const { find, wrapper } = await open();
+    expect((global as any).$fetch).toHaveBeenCalledWith(
+      "/api/review/progress",
+      { redirect: "error" },
+    );
+    const totals = wrapper.findAll("dd").map((d) => d.text());
+    expect(totals).toEqual(["4", "1", "9", "2"]);
+    expect(find("progress-levels").text()).toContain("80");
+    expect(find("progress-day").text()).toBe("Today: 6 answers, 5 remembered");
+    expect(find("progress-days").findAll("tbody tr")).toHaveLength(2);
+    expect(find("progress-due").text()).toContain("Tomorrow");
+    expect(find("progress-hard").find("a").attributes("href")).toBe(
+      "/words/2010-01-01",
+    );
+  });
+
+  it("names the day pointed at", async () => {
+    answer(() => ({ data: payload() }));
+    const { find } = await open();
+    await find("progress-chart").findAll(":scope > span")[3]!.trigger("click");
+    expect(find("progress-day").text()).toBe("Sep 13: 3 answers, 1 remembered");
+  });
+
+  it("asks for nothing where no reviews are set up", async () => {
+    setUp(false);
+    expect((await open()).find("progress-closed").exists()).toBe(true);
+    expect((global as any).$fetch).not.toHaveBeenCalled();
+  });
+
+  it("says so before the first answer", async () => {
+    answer(() => ({ data: payload({ answers: 0 }) }));
+    expect((await open()).find("progress-empty").exists()).toBe(true);
+  });
+
+  it("shows a stranger no numbers, and tells the owner what went wrong", async () => {
+    answer(() => {
+      throw { statusCode: 403 };
+    });
+    const { find } = await open();
+    expect(find("progress-closed").exists()).toBe(true);
+    expect(find("progress").exists()).toBe(false);
+
+    answer(() => {
+      throw { statusCode: 502 };
+    });
+    const failed = await open();
+    expect(failed.find("review-trouble").text()).toContain("did not answer");
+    answer(() => ({ data: payload() }));
+    await failed.find("review-retry").trigger("click");
+    await flushPromises();
+    expect(failed.find("progress").exists()).toBe(true);
+  });
+});

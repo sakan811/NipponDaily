@@ -7,7 +7,13 @@ import {
   type JWTPayload,
 } from "jose";
 import { isOwnerToken, reviewConfigOf } from "~/server/utils/review-access";
-import { REVIEW_NEW_PER_DAY } from "~~/shared/limits";
+import {
+  PROGRESS_AHEAD_DAYS,
+  PROGRESS_DAYS,
+  REVIEW_CHOICE_POOL,
+  REVIEW_KNOWN_DAYS,
+  REVIEW_NEW_PER_DAY,
+} from "~~/shared/limits";
 import { REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
 import { openWords } from "~~/shared/words";
 
@@ -128,6 +134,8 @@ describe("/api/review", () => {
     (globalThis as any).getQuery.mockReturnValue(query);
     return (await import("~/server/api/review.get")).default({} as any);
   };
+  const progress = async () =>
+    (await import("~/server/api/review/progress.get")).default({} as any);
   const post = async (body: unknown) => {
     vi.stubGlobal("readBody", async () => body);
     return (await import("~/server/api/review.post")).default({} as any);
@@ -141,13 +149,60 @@ describe("/api/review", () => {
     ...over,
   });
 
+  it("sends other open words for the wrong choices, never one that is asked", async () => {
+    answers["rpc/review_state"] = state();
+    const { data } = await get({ level: "N5" });
+    const asked = data.fresh.map((w: any) => w.date);
+    expect(data.others).toHaveLength(REVIEW_CHOICE_POOL);
+    for (const w of data.others) {
+      expect(w.level).toBe("N5");
+      expect(w.date <= TODAY).toBe(true);
+      expect(asked).not.toContain(w.date);
+    }
+  });
+
+  it("adds up the saved answers, with every day and level in its place", async () => {
+    const [first, second] = openWords(TODAY);
+    answers["rpc/review_progress"] = {
+      words: [
+        [first!.date, REVIEW_KNOWN_DAYS],
+        [second!.date, 0],
+        ["1999-01-01", 5],
+      ],
+      answers: 7,
+      studiedDays: 2,
+      days: [{ date: TODAY, answers: 4, knew: 3 }],
+      due: [{ date: "2012-10-10", count: 1 }],
+      hard: [
+        { date: second!.date, times: 2 },
+        { date: "1999-01-01", times: 2 },
+      ],
+    };
+    const { data } = await progress();
+    expect(data.words).toEqual({ begun: 2, learning: 1, growing: 0, known: 1 });
+    const sum = (key: "begun" | "known" | "open") =>
+      data.levels.reduce((n: number, l: any) => n + l[key], 0);
+    expect(sum("begun")).toBe(2);
+    expect(sum("known")).toBe(1);
+    expect(sum("open")).toBe(openWords(TODAY).length);
+    expect(data.days).toHaveLength(PROGRESS_DAYS);
+    expect(data.days.at(-1)).toEqual({ date: TODAY, answers: 4, knew: 3 });
+    expect(data.days[0]).toMatchObject({ date: "2012-09-10", answers: 0 });
+    expect(data.due).toHaveLength(PROGRESS_AHEAD_DAYS);
+    expect(data.due[1]).toEqual({ date: "2012-10-10", count: 1 });
+    expect(data.hard).toHaveLength(1);
+    expect(data.hard[0].word.term).toBe(second!.term);
+  });
+
   it("asks the database nothing for a stranger, or when it is not set up", async () => {
     const body = { id: ID, date: TODAY, grade: "good" };
     headers["cf-access-jwt-assertion"] = undefined;
     expect((await failure(get()))?.statusCode).toBe(403);
+    expect((await failure(progress()))?.statusCode).toBe(403);
     expect((await failure(post(body)))?.statusCode).toBe(403);
     review = { ...CONFIG, supabaseSecretKey: "" };
     expect((await failure(get()))?.statusCode).toBe(404);
+    expect((await failure(progress()))?.statusCode).toBe(404);
     expect((await failure(post(body)))?.statusCode).toBe(404);
     expect(calls).toEqual([]);
   });

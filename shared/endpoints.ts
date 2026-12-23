@@ -12,6 +12,8 @@ import {
   EXPLORE_PAGE_SIZE,
   MAX_EXPLORE_LIMIT,
   RELATED_LIMIT,
+  PROGRESS_AHEAD_DAYS,
+  PROGRESS_DAYS,
   REVIEW_NEW_PER_DAY,
   REVIEW_SESSION_LIMIT,
   SITEMAP_RECENT_DAYS,
@@ -197,7 +199,17 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
       REVIEW_SESSION_LIMIT +
       "), and the day's new words, up to " +
       REVIEW_NEW_PER_DAY +
-      " a day, of `level` when it is given.",
+      " a day, of `level` when it is given. `others` holds other open words of the same levels, for the wrong choices of a multiple-choice card.",
+  },
+  {
+    method: "GET",
+    path: ROUTES.progress,
+    returns:
+      "What the owner's saved answers add up to: `{ words, levels, answers, studiedDays, days, due, hard }`, the words begun by how well they are known and by level, the answers of the last " +
+      PROGRESS_DAYS +
+      " days, the words due in the next " +
+      PROGRESS_AHEAD_DAYS +
+      " and those forgotten most often. The same `404` and `403` as the reviews, and never cached.",
   },
   {
     method: "POST",

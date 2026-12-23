@@ -31,6 +31,11 @@ const thrownBy = (fn: () => unknown): any => {
   }
 };
 
+/** Every GET endpoint by its file, those in a folder too. */
+const HANDLERS = import.meta.glob<{ default: (event: any) => unknown }>(
+  "../../../server/api/**/*.get.ts",
+);
+
 describe("hostile query input on every JSON endpoint", () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -43,7 +48,9 @@ describe("hostile query input on every JSON endpoint", () => {
     async (path) => {
       vi.setSystemTime(new Date("2010-02-12T12:00:00Z"));
       const handler = (
-        await import(`~/server/api/${path.slice(API_PREFIX.length)}.get.ts`)
+        await HANDLERS[
+          `../../../server/api/${path.slice(API_PREFIX.length)}.get.ts`
+        ]!()
       ).default;
       for (const query of HOSTILE) {
         (global as any).getQuery.mockReturnValue(query);

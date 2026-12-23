@@ -8,7 +8,9 @@ const PAGES = [
   ["/parts", "Parts"],
   ["/kanji", "Kanji"],
   ["/kana", "Kana"],
-  ["/kana/cards", "Kana"],
+  ["/learn?view=kana", "Kana"],
+  ["/progress", "Your progress"],
+
   ["/learn", "Learn"],
   ["/docs", "Docs"],
 ] as const;

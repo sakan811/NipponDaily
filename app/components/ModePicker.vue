@@ -1,13 +1,13 @@
 <template>
   <div
     role="group"
-    aria-label="Which side faces up"
-    data-testid="learn-modes"
+    :aria-label="group"
+    :data-testid="`learn-${name}s`"
     class="sm:flex sm:items-center sm:gap-3"
   >
     <span
       class="kicker sm:w-20 sm:shrink-0 max-sm:sr-only text-stone-600 dark:text-stone-400"
-      >Face up</span
+      >{{ label }}</span
     >
     <div
       class="grid gap-1.5 sm:gap-2 sm:flex-1"
@@ -17,7 +17,7 @@
         v-for="m in modes"
         :key="m.id"
         type="button"
-        :data-testid="`learn-mode-${m.id}`"
+        :data-testid="`learn-${name}-${m.id}`"
         :aria-pressed="mode === m.id"
         :class="[
           CHIP,
@@ -26,11 +26,14 @@
         ]"
         @click="$emit('pick', m.id)"
       >
-        <!-- Each side of the arrow stays whole: on one line where it fits, two
+        <!-- Each side of an arrow stays whole: on one line where it fits, two
              lines broken before the arrow where it does not. -->
-        <span class="whitespace-nowrap">{{ m.label.split(" → ")[0] }}</span
-        >{{ " "
-        }}<span class="whitespace-nowrap">→ {{ m.label.split(" → ")[1] }}</span>
+        <span
+          v-for="(part, i) in m.label.split(' → ')"
+          :key="part"
+          class="whitespace-nowrap"
+          >{{ i ? `→ ${part}` : part }}</span
+        >
       </button>
     </div>
   </div>
@@ -39,8 +42,12 @@
 <script setup lang="ts" generic="M extends string">
 import { CHIP, CHIP_OFF, CHIP_ON } from "../utils/chip";
 
-/** The chips that choose which side of a deck's flashcards faces up. */
+/** A row of chips that chooses one way to use a deck of flashcards: which side
+ *  faces up (`mode`), or how a card asks (`style`). */
 defineProps<{
+  name: "mode" | "style";
+  label: string;
+  group: string;
   modes: readonly { id: M; label: string }[];
   mode: M;
 }>();

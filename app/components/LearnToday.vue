@@ -1,28 +1,15 @@
 <template>
   <div>
-    <div
-      v-if="shown"
-      data-testid="review-trouble"
-      role="status"
-      class="charm mt-10 space-y-3 p-5 font-body-serif text-stone-700 dark:text-stone-300"
-    >
-      <p>{{ TROUBLE_TEXT[shown] }}</p>
-      <UButton
-        data-testid="review-retry"
-        size="md"
-        @click="shown === 'unreachable' ? signIn() : load()"
-      >
-        Try again
-      </UButton>
-    </div>
+    <ReviewTrouble v-if="shown" :trouble="shown" @retry="load" />
 
     <template v-else>
-      <div class="mt-2 sm:mt-4 text-sm">
+      <div class="mt-1.5 sm:mt-2 space-y-1.5 sm:space-y-2 text-sm">
         <LevelPicker
           label="New words by JLPT level"
           :picked="level ? [level] : []"
           :link-to="learnTodayPath"
         />
+        <StylePicker />
       </div>
 
       <PageSkeleton v-if="loading" deck />
@@ -33,7 +20,7 @@
         v-model:revealed="revealed"
         :position="done"
         :total="total"
-        :prompt-label="PROMPT"
+        :prompt-label="wordQuestion('term', asks)"
         :prompt-text="word.term"
         prompt-lang="ja"
       >
@@ -45,6 +32,18 @@
           >
             {{ word.term }}
           </p>
+        </template>
+        <template v-if="asks !== 'flip'" #ask>
+          <WordQuiz
+            :key="`${word.date}:${done}:${asks}`"
+            v-model:revealed="revealed"
+            :word="word"
+            mode="term"
+            :asks="asks"
+            :pool="pool"
+            :seed="String(done)"
+            @answered="right = $event"
+          />
         </template>
         <template #answer>
           <FlashAnswer :word="word" mode="term" />
@@ -58,8 +57,8 @@
             :key="grade.id"
             :data-testid="`review-${grade.id}`"
             class="tap-target justify-center px-1!"
-            :color="grade.id === 'good' ? 'primary' : 'neutral'"
-            :variant="grade.id === 'good' ? 'solid' : 'outline'"
+            :color="grade.id === suggested ? 'primary' : 'neutral'"
+            :variant="grade.id === suggested ? 'solid' : 'outline'"
             :aria-keyshortcuts="String(i + 1)"
             :loading="saving === grade.id"
             :disabled="!!saving && saving !== grade.id"
@@ -108,12 +107,20 @@
         </UButton>
       </div>
 
-      <p class="mt-4 text-sm text-stone-600 dark:text-stone-400">
+      <p class="mt-4 text-sm">
+        <NuxtLink
+          :to="PROGRESS_PATH"
+          data-testid="learn-progress-link"
+          class="tap-row underline underline-offset-2 text-stone-700 dark:text-stone-300 hover:text-primary-600 dark:hover:text-primary-400"
+          >See your progress</NuxtLink
+        >
+      </p>
+      <p class="mt-2 text-sm text-stone-600 dark:text-stone-400">
         The level picks the new words, up to {{ REVIEW_NEW_PER_DAY }} a day; a
         word you have begun comes back whatever its level.
         <span class="touch:hidden"
           >Enter or Space: show the answer. 1 to {{ REVIEW_GRADES.length }}:
-          answer.</span
+          pick a choice, then say how well you knew it.</span
         >
       </p>
     </template>
@@ -128,31 +135,29 @@ import FlashDeck from "./FlashDeck.vue";
 import FlashMore from "./FlashMore.vue";
 import LevelPicker from "./LevelPicker.vue";
 import PageSkeleton from "./PageSkeleton.vue";
-import { useReviews, type ReviewTrouble } from "../composables/useReviews";
-import { LEARN_MODES } from "../utils/learn";
+import ReviewTrouble from "./ReviewTrouble.vue";
+import StylePicker from "./StylePicker.vue";
+import WordQuiz from "./WordQuiz.vue";
+import { useCardStyle } from "../composables/useCardStyle";
+import { useReviews } from "../composables/useReviews";
+import { wordQuestion, wordStyle } from "../utils/learn";
+import {
+  TROUBLE_TEXT,
+  type ReviewTrouble as Trouble,
+} from "../utils/review-trouble";
 import { learnTodayPath } from "../utils/seo";
 import { wordNoun } from "~~/shared/count";
 import { isJlptLevel } from "~~/shared/jlpt";
 import { REVIEW_NEW_PER_DAY } from "~~/shared/limits";
-import { REVIEW_PATH } from "~~/shared/nav";
+import { PROGRESS_PATH } from "~~/shared/nav";
 import { REVIEW_GRADES, type ReviewGrade } from "~~/shared/review";
-
-const PROMPT = LEARN_MODES.find((m) => m.id === "term")!.prompt;
-const TROUBLE_TEXT = {
-  unreachable:
-    "The reviews could not be reached. You may be offline, or need to sign in again.",
-  failed:
-    "The review database did not answer. It may be paused; try again shortly.",
-  refused:
-    "The review database refused this site's key. Check the secret key in the hosting settings, then deploy again.",
-} as const;
 
 /**
  * The Learn page's reviews, for the site's owner: the words due today and the
  * day's new ones, each answer saved. Tells the page when they opened, or why
  * they did not.
  */
-const emit = defineEmits<{ opened: []; trouble: [why: ReviewTrouble] }>();
+const emit = defineEmits<{ opened: []; trouble: [why: Trouble] }>();
 
 const route = useRoute();
 /** Which level new words come from: in the address, as on the Learn page. */
@@ -164,6 +169,7 @@ const {
   loading,
   trouble,
   word,
+  pool,
   done,
   total,
   later,
@@ -185,7 +191,18 @@ const shown = computed(() =>
 );
 
 const revealed = ref(false);
+/** Whether the card's question was answered right; null when it was only turned. */
+const right = ref<boolean | null>(null);
 watch([word, done], () => (revealed.value = false));
+watch(revealed, (shown) => {
+  if (!shown) right.value = null;
+});
+const style = useCardStyle();
+const asks = computed(() =>
+  word.value ? wordStyle(style.value, "term", word.value) : "flip",
+);
+/** The answer that stands out: a miss is asked again. The reader still says. */
+const suggested = computed(() => (right.value === false ? "again" : "good"));
 
 const nextText = computed(() =>
   nextInDays.value === undefined
@@ -194,10 +211,6 @@ const nextText = computed(() =>
       ? "The next word is due tomorrow"
       : `The next word is due in ${nextInDays.value} days`,
 );
-
-/** A full load of the address the sign-in stands in front of, which leads back
- *  here, so a sign-in that ran out is asked for again. */
-const signIn = () => window.location.assign(REVIEW_PATH);
 
 const deck = ref<{ focusTurn: () => void } | null>(null);
 const finished = ref<HTMLElement | null>(null);
@@ -214,6 +227,7 @@ const give = async (grade: ReviewGrade) => {
 const onKey = (event: KeyboardEvent) => {
   if (
     !revealed.value ||
+    event.defaultPrevented ||
     event.repeat ||
     event.altKey ||
     event.ctrlKey ||
