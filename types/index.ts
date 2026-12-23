@@ -612,11 +612,21 @@ export interface ReviewPayload {
 }
 
 /** What GET /api/review/progress returns: what the saved answers add up to. */
+export interface ScriptCoverage {
+  begun: number;
+  known: number;
+  open: number;
+}
+
 export interface ProgressPayload {
   /** The words begun, by how long they now stay away. */
   words: { begun: number; learning: number; growing: number; known: number };
   /** Each level's words begun and well known, of those that have opened. */
   levels: { level: JlptLevel; begun: number; known: number; open: number }[];
+  /** Distinct kanji appearing in begun/known words, of those in open words. */
+  kanji: ScriptCoverage;
+  /** Distinct hiragana and katakana appearing in begun/known words, of open words. */
+  kana: { hiragana: ScriptCoverage; katakana: ScriptCoverage };
   /** Every answer given, and the days with at least one. */
   answers: number;
   studiedDays: number;

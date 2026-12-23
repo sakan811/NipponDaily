@@ -31,3 +31,13 @@ export const JAPANESE_CHARS = `぀-ヿ${KANJI_CHARS}々ー`;
  *  everything else alone (wanakana would also turn romaji into kana). */
 export const katakanaToHiragana = (text: string): string =>
   text.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+
+/** The distinct hiragana characters (ぁ–ん) in `text`. */
+export const distinctHiragana = (text: string): string[] => [
+  ...new Set(text.match(/[ぁ-ん]/g) ?? []),
+];
+
+/** The distinct katakana characters (ァ–ヶ) in `text`. */
+export const distinctKatakana = (text: string): string[] => [
+  ...new Set(text.match(/[ァ-ヶ]/g) ?? []),
+];

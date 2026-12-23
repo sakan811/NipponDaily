@@ -192,6 +192,14 @@ describe("/api/review", () => {
     expect(data.due[1]).toEqual({ date: "2012-10-10", count: 1 });
     expect(data.hard).toHaveLength(1);
     expect(data.hard[0].word.term).toBe(second!.term);
+    expect(data.kanji.open).toBeGreaterThanOrEqual(data.kanji.begun);
+    expect(data.kanji.begun).toBeGreaterThanOrEqual(data.kanji.known);
+    expect(data.kana.hiragana.open).toBeGreaterThanOrEqual(
+      data.kana.hiragana.begun,
+    );
+    expect(data.kana.katakana.open).toBeGreaterThanOrEqual(
+      data.kana.katakana.begun,
+    );
   });
 
   it("asks the database nothing for a stranger, or when it is not set up", async () => {
