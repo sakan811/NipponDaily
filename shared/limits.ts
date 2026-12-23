@@ -117,3 +117,17 @@ export const REVIEW_SESSION_LIMIT = 100;
 
 /** The longest a reviewed word stays away, in days. */
 export const REVIEW_MAX_INTERVAL_DAYS = 365;
+
+/** The other words sent with the reviews, to draw wrong choices from. */
+export const REVIEW_CHOICE_POOL = 60;
+
+/** A reviewed word that stays away this many days is on its way, and from the
+ *  second number on it counts as well known. */
+export const REVIEW_GROWING_DAYS = 7;
+export const REVIEW_KNOWN_DAYS = 21;
+
+/** What the progress page looks at: days back, days ahead, and the words
+ *  forgotten most often. */
+export const PROGRESS_DAYS = 30;
+export const PROGRESS_AHEAD_DAYS = 7;
+export const PROGRESS_HARD_WORDS = 10;

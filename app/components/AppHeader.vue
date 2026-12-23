@@ -67,6 +67,17 @@
           >
         </nav>
         <div class="header-controls flex items-center">
+          <!-- On a phone the menu holds it. -->
+          <NuxtLink
+            v-if="reviewsOn"
+            :to="PROGRESS_PATH"
+            aria-label="Your progress"
+            data-testid="progress-button"
+            :class="route.path === PROGRESS_PATH && ACTIVE_CLASS"
+            class="tap-target season-chip hidden @3xl/header:inline-flex items-center justify-center border border-transparent p-1.5 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+          >
+            <UIcon name="i-heroicons-user" class="h-5 w-5" />
+          </NuxtLink>
           <BgmControl />
           <SeasonButton />
           <UColorModeButton
@@ -82,7 +93,7 @@
         aria-label="Main menu"
       >
         <NuxtLink
-          v-for="link in NAV_SECTIONS"
+          v-for="link in menuLinks"
           :key="link.to"
           :to="link.to"
           :class="
@@ -111,14 +122,37 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted } from "vue";
+import { computed, ref, watch, onMounted } from "vue";
 import { preloadRouteComponents, useRoute } from "#app";
 
-import { NAV_SECTIONS, inSection } from "~~/shared/nav";
+import { useReviewsOn } from "../composables/useReviews";
+import {
+  NAV_SECTIONS,
+  PROGRESS_PATH,
+  inSection,
+  type NavSection,
+} from "~~/shared/nav";
 
 /** Marks the section the reader is in (its sub-pages too), so they can tell where they are. */
 const ACTIVE_CLASS =
   "text-primary-600 dark:text-primary-400 border-primary-500! bg-primary-500/8";
+
+const reviewsOn = useReviewsOn();
+/** The phone menu's links: the sections and, where there are reviews, what they
+ *  add up to. */
+const menuLinks = computed<readonly NavSection[]>(() =>
+  reviewsOn.value
+    ? [
+        ...NAV_SECTIONS,
+        {
+          to: PROGRESS_PATH,
+          label: "Your progress",
+          summary: "What your reviews add up to.",
+          icon: "i-heroicons-user",
+        },
+      ]
+    : NAV_SECTIONS,
+);
 
 const menuOpen = ref(false);
 const route = useRoute();

@@ -116,8 +116,12 @@ describe("what must not be served", () => {
   });
 
   it("the owner's reviews are off unless set up, and never cached", async () => {
-    for (const init of [{}, { method: "POST" }]) {
-      const res = await fetch("/api/review", init);
+    for (const [path, init] of [
+      ["/api/review", {}],
+      ["/api/review", { method: "POST" }],
+      ["/api/review/progress", {}],
+    ] as const) {
+      const res = await fetch(path, init);
       expect(res.status).toBe(404);
       expect(res.headers.get("cache-control")).toBe("no-store");
       expect(res.headers.get("cdn-cache-control")).toBeNull();
@@ -125,8 +129,13 @@ describe("what must not be served", () => {
     const old = await fetch("/review", { redirect: "manual" });
     expect(old.status).toBe(302);
     expect(old.headers.get("location")).toBe("/learn?view=today");
-    // Not set up: the plain page is the free cards, with no choice of view.
-    expect(await html("/learn")).not.toContain("learn-views");
+    const kana = await fetch("/kana/cards", { redirect: "manual" });
+    expect(kana.headers.get("location")).toBe("/learn?view=kana");
+    // Not set up: the plain page is the free cards, with no sign of reviews.
+    const learn = await html("/learn");
+    expect(learn).not.toContain("learn-view-today");
+    expect(learn).not.toContain("progress-button");
+    expect(await html("/progress")).toMatch(/noindex/);
   });
 
   it("an unknown page is a real 404 and noindex", async () => {

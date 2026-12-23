@@ -52,13 +52,14 @@ pnpm dev          # http://localhost:3000</code></pre>
     <ol>
       <li>
         Create a Supabase project and run the files in
-        <code>supabase/migrations/</code> on it, oldest first.
+        <code>supabase/migrations/</code> on it, oldest first; after an update,
+        run any new one before you deploy.
       </li>
       <li>
         In Cloudflare Zero Trust, add one self-hosted Access application, with a
         policy that allows your email address alone. Cover the paths
-        <code>review</code> and <code>api/review</code>, or
-        <a href="#hosting-private">the whole site</a>.
+        <code>review</code> and <code>api/review</code> (which covers what is
+        under it), or <a href="#hosting-private">the whole site</a>.
       </li>
       <li>
         Set the <code>NUXT_REVIEW_</code> variables above on the host and deploy

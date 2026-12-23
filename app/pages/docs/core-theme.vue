@@ -252,9 +252,11 @@
         <li>
           <strong>One exception, the owner's own.</strong> The person who runs
           the site can keep a schedule of their own word reviews in a database
-          of theirs (<NuxtLink to="/docs/learning#reviews">Reviews</NuxtLink>).
-          It is off unless they set it up, answers only them, and holds nothing
-          about anyone else.
+          of theirs, and see what it adds up to (<NuxtLink
+            to="/docs/learning#reviews"
+            >Reviews</NuxtLink
+          >). It is off unless they set it up, answers only them, and holds
+          nothing about anyone else.
         </li>
         <li>
           <strong>Nothing leaves the app.</strong> Everything the app offers is

@@ -14,7 +14,7 @@ describe("cleanPagePath", () => {
     expect(cleanPagePath("/explore?level=N5&process=rendaku")).toBeUndefined();
     expect(cleanPagePath("/kanji?by=grade&q=a")).toBeUndefined();
     expect(cleanPagePath("/learn?set=2&level=N5")).toBeUndefined();
-    expect(cleanPagePath("/kana/cards?script=katakana")).toBeUndefined();
+    expect(cleanPagePath("/learn?view=kana&script=katakana")).toBeUndefined();
     expect(cleanPagePath("/og.png?date=2026-12-01")).toBeUndefined();
   });
 

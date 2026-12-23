@@ -37,5 +37,20 @@ plain("anyone else gets the free cards", async ({ page }) => {
   await hydrated(page);
   await expect(page.getByTestId("learn-card")).toBeVisible();
   await expect(page.getByTestId("learn-next")).toBeVisible();
-  await expect(page.getByTestId("learn-views")).toHaveCount(0);
+  await expect(page.getByTestId("learn-view-today")).toHaveCount(0);
+});
+
+test("a missed choice is asked again, and the progress page adds it up", async ({
+  page,
+}) => {
+  const { saved } = await stubReviews(page, { count: 2 });
+  await page.goto("/learn?view=today");
+  await hydrated(page);
+  await page.getByTestId("quiz-wrong").first().click();
+  await expect(page.getByTestId("quiz-verdict")).toHaveText("Not this time.");
+  await page.getByTestId("review-again").click();
+  await expect.poll(() => saved.map((s) => s.grade)).toEqual(["again"]);
+  await page.getByTestId("learn-progress-link").click();
+  await expect(page.getByTestId("progress")).toBeVisible();
+  await expect(page.getByTestId("progress-hard")).toBeVisible();
 });

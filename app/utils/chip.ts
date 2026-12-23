@@ -17,6 +17,9 @@ export const CHIP = "season-chip tap-row border px-3 py-1";
 /** A chip that is on or is the current page. */
 export const CHIP_ON =
   "border-primary-500 bg-primary-500/10 text-primary-700 dark:text-primary-300";
+/** An answer offered on a card, before one is picked; picked right it is CHIP_ON. */
+export const CHOICE =
+  "season-chip tap-target flex w-full items-center justify-center gap-1.5 border px-3 py-1.5 text-center leading-snug break-words [overflow-wrap:anywhere] transition-colors";
 /** A chip that is off. */
 export const CHIP_OFF =
   "border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300 hover:border-primary-500 hover:text-primary-700 dark:hover:text-primary-300";

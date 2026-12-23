@@ -1,0 +1,160 @@
+<template>
+  <div class="w-full max-w-lg space-y-2">
+    <div
+      v-if="choices"
+      role="group"
+      aria-label="Choose the answer"
+      data-testid="quiz-choices"
+      class="grid grid-cols-2 gap-2"
+    >
+      <!-- Kept focusable once answered, so the keyboard keeps its place. -->
+      <button
+        v-for="(choice, i) in choices"
+        :key="choice.text"
+        type="button"
+        :data-testid="choice.right ? 'quiz-right' : 'quiz-wrong'"
+        :aria-disabled="revealed"
+        :aria-keyshortcuts="String(i + 1)"
+        :class="[
+          CHOICE,
+          lang === 'ja'
+            ? 'font-serif text-xl'
+            : 'font-body-serif text-sm sm:text-base',
+          look(choice),
+        ]"
+        @click="pick(choice)"
+      >
+        <UIcon
+          v-if="revealed && (choice.right || choice === picked)"
+          :name="choice.right ? 'i-heroicons-check' : 'i-heroicons-x-mark'"
+          class="h-4 w-4"
+        />
+        <span :lang="lang">{{ choice.text }}</span>
+      </button>
+    </div>
+    <form
+      v-else
+      class="flex items-center justify-center gap-2"
+      @submit.prevent="check"
+    >
+      <label class="sr-only" for="quiz-typed">{{ hint }}</label>
+      <input
+        id="quiz-typed"
+        v-model="typed"
+        data-testid="quiz-typed"
+        data-deck-focus
+        type="text"
+        autocomplete="off"
+        autocapitalize="none"
+        autocorrect="off"
+        spellcheck="false"
+        :maxlength="MAX_QUERY_LENGTH"
+        :placeholder="hint"
+        :readonly="revealed"
+        class="tap-target min-w-0 flex-1 px-3 py-1 text-center text-base"
+        :class="FIELD_CLASS"
+      />
+      <UButton
+        v-if="!revealed"
+        type="submit"
+        data-testid="quiz-check"
+        class="tap-target"
+        color="primary"
+        variant="solid"
+        size="sm"
+      >
+        Check
+      </UButton>
+    </form>
+    <p
+      role="status"
+      data-testid="quiz-verdict"
+      class="text-sm empty:-mt-2"
+      :class="
+        right === false
+          ? 'text-error-600 dark:text-error-400'
+          : 'text-primary-700 dark:text-primary-300'
+      "
+    >
+      {{ right === null ? "" : right ? "Right." : "Not this time." }}
+    </p>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
+import { CHIP_ON, CHOICE, FIELD_CLASS } from "../utils/chip";
+import { MAX_QUERY_LENGTH } from "~~/shared/limits";
+import type { Choice } from "../utils/quiz";
+
+/**
+ * A card's question, between its front and its turn button: choices to pick
+ * from, or, without any, a box to type in. An answer turns the card and says
+ * whether it was right; turning the card back asks again. Mount it by card.
+ */
+const props = defineProps<{
+  choices?: Choice[];
+  /** The language of the choices, when it is not the page's. */
+  lang?: string;
+  /** What to type, and whether what was typed is it. */
+  hint?: string;
+  isRight?: (typed: string) => boolean;
+}>();
+const emit = defineEmits<{ answered: [right: boolean] }>();
+const revealed = defineModel<boolean>("revealed", { required: true });
+
+/** Shallow, so it stays the same object as the one in the list. */
+const picked = shallowRef<Choice | null>(null);
+const typed = ref("");
+const right = ref<boolean | null>(null);
+watch(revealed, (shown) => {
+  if (shown) return;
+  picked.value = null;
+  typed.value = "";
+  right.value = null;
+});
+
+const answer = (was: boolean) => {
+  right.value = was;
+  revealed.value = true;
+  emit("answered", was);
+};
+const pick = (choice: Choice) => {
+  if (revealed.value) return;
+  picked.value = choice;
+  answer(choice.right);
+};
+const check = () => {
+  if (revealed.value || !typed.value.trim()) return;
+  answer(props.isRight?.(typed.value) ?? false);
+};
+
+const look = (choice: Choice): string => {
+  if (!revealed.value)
+    return "cursor-pointer border-stone-500 bg-white dark:bg-stone-900/50 text-stone-900 dark:text-white hover:border-primary-500";
+  if (choice.right) return CHIP_ON;
+  return choice === picked.value
+    ? "border-error-500 text-error-600 dark:text-error-400"
+    : "border-stone-300 dark:border-stone-700 text-stone-600 dark:text-stone-400";
+};
+
+/** The number keys pick a choice, except while typing in a box. */
+const onKey = (event: KeyboardEvent) => {
+  if (
+    revealed.value ||
+    event.defaultPrevented ||
+    event.repeat ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    (event.target as HTMLElement | null)?.closest?.("input, textarea, select")
+  )
+    return;
+  const choice = props.choices?.[Number(event.key) - 1];
+  if (!choice) return;
+  event.preventDefault();
+  pick(choice);
+};
+onMounted(() => document.addEventListener("keydown", onKey));
+onUnmounted(() => document.removeEventListener("keydown", onKey));
+</script>

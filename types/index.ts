@@ -607,6 +607,25 @@ export interface ReviewPayload {
   dueCount: number;
   /** Days until the next word is due, when one is waiting. */
   nextInDays?: number;
+  /** Other open words of the same levels, to draw wrong choices from. */
+  others: ReviewWord[];
+}
+
+/** What GET /api/review/progress returns: what the saved answers add up to. */
+export interface ProgressPayload {
+  /** The words begun, by how long they now stay away. */
+  words: { begun: number; learning: number; growing: number; known: number };
+  /** Each level's words begun and well known, of those that have opened. */
+  levels: { level: JlptLevel; begun: number; known: number; open: number }[];
+  /** Every answer given, and the days with at least one. */
+  answers: number;
+  studiedDays: number;
+  /** The last days up to today, each with its answers and how many were known. */
+  days: { date: string; answers: number; knew: number }[];
+  /** Today and the days after it, each with the words that come back. */
+  due: { date: string; count: number }[];
+  /** The words forgotten most often, with how often. */
+  hard: { word: ReviewWord; times: number }[];
 }
 
 /** What POST /api/review returns. */

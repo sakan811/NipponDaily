@@ -43,7 +43,12 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
   beforeEach(() => {
     (global as any).clearStates();
     setUp(true);
-    payload = { due: [word(1)], fresh: [word(2)], dueCount: 1 };
+    payload = {
+      due: [word(1)],
+      fresh: [word(2)],
+      dueCount: 1,
+      others: [3, 4, 5].map(word),
+    };
     posted = [];
     onPost = () => {};
     (global as any).$fetch.mockReset();
@@ -88,7 +93,7 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
   });
 
   it("asks a forgotten word again at the end, face down even when alone", async () => {
-    payload = { due: [word(1)], fresh: [], dueCount: 1 };
+    payload = { due: [word(1)], fresh: [], dueCount: 1, others: [] };
     const { find, press } = await open();
     await press("learn-reveal");
     await press("review-again");
@@ -115,7 +120,8 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
   });
 
   it("answers a turned card by its number key", async () => {
-    await open();
+    const { press } = await open();
+    await press("learn-style-flip");
     const key = async (k: string) => {
       document.dispatchEvent(new KeyboardEvent("keydown", { key: k }));
       await flushPromises();
@@ -139,10 +145,10 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
   });
 
   it("says when the next word is due, and offers the rest of a long day", async () => {
-    payload = { due: [], fresh: [], dueCount: 0, nextInDays: 1 };
+    payload = { due: [], fresh: [], dueCount: 0, nextInDays: 1, others: [] };
     const quiet = await open();
     expect(quiet.find("review-done").text()).toContain("due tomorrow");
-    payload = { due: [], fresh: [], dueCount: 5 };
+    payload = { due: [], fresh: [], dueCount: 5, others: [] };
     const busy = await open();
     expect(busy.find("review-more").exists()).toBe(true);
   });
@@ -175,7 +181,8 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
       const { find } = await open(query);
       expect(find("learn-prompt").text()).toBe("語9");
       expect(find("review-trouble").exists()).toBe(false);
-      expect(find("learn-views").exists()).toBe(false);
+      expect(find("learn-view-today").exists()).toBe(false);
+      expect(find("learn-view-kana").exists()).toBe(true);
     }
   });
 
@@ -193,7 +200,8 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     setUp(false);
     const { find } = await open({});
     expect(find("learn-prompt").text()).toBe("語9");
-    expect(find("learn-views").exists()).toBe(false);
+    expect(find("learn-view-today").exists()).toBe(false);
+    expect(find("learn-view-kana").exists()).toBe(true);
     expect((global as any).$fetch).not.toHaveBeenLastCalledWith(
       "/api/review",
       expect.anything(),
@@ -209,7 +217,7 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     // The plain address is the reviews', so no link to a deck may be it.
     const links = wrapper.findAll("main a, section a, nav a");
     const decks = links.filter((a) =>
-      ["All", "Browse"].includes(a.text().trim()),
+      ["All", "Words"].includes(a.text().trim()),
     );
     expect(decks.length).toBeGreaterThan(1);
     for (const a of decks) expect(a.attributes("href")).not.toBe("/learn");
@@ -224,5 +232,43 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     await press("review-good");
     await press("learn-reveal");
     expect(find("learn-sentence").exists()).toBe(false);
+  });
+
+  it("asks a word as a choice, and suggests asking a missed one again", async () => {
+    const { find, press, wrapper } = await open();
+    expect(wrapper.findAll('[data-testid="quiz-wrong"]')).toHaveLength(3);
+    expect(find("quiz-right").text()).toBe("word 1");
+    await press("quiz-wrong");
+    expect(find("quiz-verdict").text()).toBe("Not this time.");
+    // The one picked is marked, and the right one.
+    const marks = wrapper
+      .findAll('[data-testid="quiz-wrong"]')
+      .map((c) => c.classes("border-error-500"));
+    expect(marks).toEqual([true, false, false]);
+    expect(find("quiz-right").classes("border-primary-500")).toBe(true);
+    expect(find("learn-answer").exists()).toBe(true);
+    expect(posted).toHaveLength(0);
+    const again = find("review-again").html();
+    await press("review-good");
+    // The reader has the last word.
+    expect(posted[0]!.grade).toBe("good");
+    await press("quiz-right");
+    expect(find("quiz-verdict").text()).toBe("Right.");
+    expect(find("review-again").html()).not.toBe(again);
+  });
+
+  it("uses a number key for the choice first and for the grade after", async () => {
+    const { find } = await open();
+    const key = async (k: string) => {
+      document.dispatchEvent(
+        new KeyboardEvent("keydown", { key: k, cancelable: true }),
+      );
+      await flushPromises();
+    };
+    await key("1");
+    expect(find("learn-answer").exists()).toBe(true);
+    expect(posted).toHaveLength(0);
+    await key("1");
+    expect(posted.map((p) => p.grade)).toEqual(["again"]);
   });
 });

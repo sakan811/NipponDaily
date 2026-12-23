@@ -20,13 +20,14 @@ export const SECTION_PATHS = {
 /** The front page: today's word. */
 export const HOME_PATH = "/";
 
-/** The kana flashcards, a page under the kana guide. */
-export const KANA_CARDS_PATH = `${SECTION_PATHS.kana}/cards`;
-
-/** The Learn page's two views, by name: the owner's reviews, where the server
- *  is set up for them, and the free practice everyone has. */
+/** The Learn page's views, by name: the owner's reviews, where the server is
+ *  set up for them, and the free practice everyone has, words and kana. */
 export const LEARN_TODAY_PATH = `${SECTION_PATHS.learn}?view=today`;
 export const LEARN_BROWSE_PATH = `${SECTION_PATHS.learn}?view=browse`;
+export const KANA_CARDS_PATH = `${SECTION_PATHS.learn}?view=kana`;
+
+/** What the owner's reviews add up to. Like the reviews, for the owner alone. */
+export const PROGRESS_PATH = "/progress";
 
 /** The address a sign-in can stand in front of while the site stays open to
  *  everyone. It leads to the reviews. */
@@ -51,7 +52,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
   {
     to: SECTION_PATHS.learn,
     label: "Learn",
-    summary: "Flashcards to test yourself, at your level.",
+    summary: "Flashcards of the words and the kana, at your level.",
     icon: "i-heroicons-rectangle-stack",
   },
   {

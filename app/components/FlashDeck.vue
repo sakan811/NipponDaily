@@ -22,6 +22,7 @@
     </p>
 
     <div
+      ref="card"
       data-testid="learn-card"
       class="charm charm--featured mt-5! px-5 py-4 sm:px-10 sm:py-5 min-h-44 flex flex-col items-center justify-center gap-3 text-center"
     >
@@ -30,14 +31,15 @@
         {{ promptLabel }}
       </p>
       <slot name="prompt" />
+      <slot name="ask" />
 
       <!-- One button that stays mounted and in place, so focus stays on it. -->
       <UButton
         ref="revealButton"
         data-testid="learn-reveal"
         class="tap-target"
-        :variant="revealed ? 'outline' : 'solid'"
-        :color="revealed ? 'neutral' : 'primary'"
+        :variant="revealed || $slots.ask ? 'outline' : 'solid'"
+        :color="revealed || $slots.ask ? 'neutral' : 'primary'"
         size="md"
         aria-controls="learn-answer"
         :aria-expanded="revealed"
@@ -66,7 +68,7 @@
       <slot v-if="revealed" name="more" />
     </div>
 
-    <!-- On a phone the answer can push these below the fold, so they stick
+    <!-- The answer can push these below the fold, so they stick
              to the bottom of the screen, clear of the home bar. A
              page's own steps wrap when the reader's text is large. -->
     <div
@@ -77,7 +79,7 @@
           ? 'grid-cols-[repeat(auto-fit,minmax(3.75rem,1fr))] gap-2'
           : 'grid-cols-2 gap-3'
       "
-      class="grid max-sm:sticky max-sm:bottom-0 max-sm:z-20 max-sm:bg-(--canvas) max-sm:border-t max-sm:border-dashed max-sm:border-(--charm-stitch) max-sm:pt-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+      class="grid sticky bottom-0 z-20 bg-(--canvas) sm:py-2 max-sm:border-t max-sm:border-dashed max-sm:border-(--charm-stitch) max-sm:pt-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]"
     >
       <slot name="steps">
         <UButton
@@ -153,7 +155,8 @@ import CharmCord from "./CharmCord.vue";
 /**
  * A deck of flashcards on screen: the caption, the card with its turn button,
  * and the buttons that move through the deck. The page supplies the card's two
- * sides through slots, and the deck's state from `useFlashDeck`. A page whose
+ * sides through slots, and the deck's state from `useFlashDeck`; the `ask`
+ * slot holds a question to answer before the card is turned (`FlashQuiz`). A page whose
  * deck is not walked freely (the reviews) fills the `steps` slot with its own
  * buttons: they show once the card is turned, and there is no shuffling.
  */
@@ -175,11 +178,18 @@ const emit = defineEmits<{
 const revealed = defineModel<boolean>("revealed", { required: true });
 
 /** Focus goes to the turn button after a move, so Enter or Space turns the
- *  card and the arrow keys still reach the deck. */
+ *  card and the arrow keys still reach the deck; or to the box a card is
+ *  answered in, so typing goes on. */
+const card = ref<HTMLElement | null>(null);
 const revealButton = ref<{ $el?: HTMLElement } | null>(null);
 const move = (act: () => void) => {
   act();
-  void nextTick(() => revealButton.value?.$el?.focus({ preventScroll: true }));
+  void nextTick(() =>
+    (
+      card.value?.querySelector<HTMLElement>("[data-deck-focus]") ??
+      revealButton.value?.$el
+    )?.focus({ preventScroll: true }),
+  );
 };
 /** For a page with its own buttons, which leave the screen when pressed. */
 defineExpose({ focusTurn: () => move(() => {}) });

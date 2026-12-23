@@ -51,10 +51,9 @@ export const EXPLORE_QUERY_KEYS = [
 export const PAGE_QUERY_KEYS: Readonly<Record<string, readonly string[]>> = {
   "/": ["level"],
   "/explore": EXPLORE_QUERY_KEYS,
-  "/learn": [...EXPLORE_QUERY_KEYS, "set", "view"],
+  "/learn": [...EXPLORE_QUERY_KEYS, "set", "view", "script"],
   "/kanji": ["q", "by"],
   "/parts": ["q"],
-  "/kana/cards": ["script"],
   [ROUTES.shareImage]: ["date"],
 };
 

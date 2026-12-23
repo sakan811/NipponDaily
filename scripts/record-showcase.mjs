@@ -86,7 +86,7 @@ const clips = {
     await open("/learn?level=N5");
     await page.getByTestId("learn-card").waitFor();
     await pause(1500);
-    await page.getByTestId("learn-reveal").click();
+    await page.getByTestId("quiz-right").click();
     await pause(1800);
     await page.getByTestId("learn-next").click();
     await pause(1200);
@@ -99,6 +99,10 @@ const clips = {
     await page.getByTestId("learn-set-jump").fill("2");
     await pause(800);
     await page.getByTestId("learn-set-go").click();
+    await pause(1800);
+    await page.getByTestId("learn-view-kana").click();
+    await pause(1500);
+    await page.getByTestId("quiz-right").click();
     await pause(1800);
   },
   kanji: async ({ open, pause }) => {

@@ -1,6 +1,6 @@
 import { computed, onMounted, ref, watch } from "vue";
-import { REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
 import { useRequestEvent, useState } from "#app";
+import { troubleOf, type ReviewTrouble } from "../utils/review-trouble";
 import type { ReviewGrade } from "~~/shared/review";
 import { ROUTES } from "~~/shared/routes";
 import type {
@@ -21,24 +21,6 @@ export const useReviewsOn = () =>
     () => useRequestEvent()?.context.reviewsOn === true,
   );
 
-/** Why the reviews are not on screen: closed to this visitor (or not set up),
- *  signed out or offline, or the database behind them failed or refused the
- *  server's key. */
-export type ReviewTrouble = "closed" | "unreachable" | "failed" | "refused";
-
-function troubleOf(error: unknown): ReviewTrouble {
-  const failure = error as {
-    statusCode?: number;
-    data?: { data?: { reason?: string } };
-  } | null;
-  const status = failure?.statusCode;
-  if (status === 403 || status === 404) return "closed";
-  if (failure?.data?.data?.reason === REVIEW_KEY_REFUSED) return "refused";
-  // No status: offline, or the sign-in ran out and the request was sent to the
-  // sign-in page, which a script may not follow.
-  return status ? "failed" : "unreachable";
-}
-
 /**
  * The owner's reviews of the day: the words left to ask, and saving an answer.
  * Fetched in the browser only, never while the server renders, so the page's
@@ -48,6 +30,8 @@ export function useReviews(level: () => string | undefined) {
   const loading = ref(true);
   const trouble = ref<ReviewTrouble | null>(null);
   const queue = ref<ReviewWord[]>([]);
+  /** Words to draw wrong choices from: the session's own, and some others. */
+  const pool = ref<ReviewWord[]>([]);
   const done = ref(0);
   /** Due words this session does not hold. */
   const later = ref(0);
@@ -69,6 +53,7 @@ export function useReviews(level: () => string | undefined) {
       });
       if (mine !== run) return;
       queue.value = [...data.due, ...data.fresh];
+      pool.value = [...queue.value, ...data.others];
       later.value = data.dueCount - data.due.length;
       nextInDays.value = data.nextInDays;
       done.value = 0;
@@ -118,6 +103,7 @@ export function useReviews(level: () => string | undefined) {
     loading,
     trouble,
     word: computed(() => queue.value[0]),
+    pool,
     done,
     total: computed(() => done.value + queue.value.length),
     later,

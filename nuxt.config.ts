@@ -8,7 +8,7 @@ import {
   PUBLIC_FILE_CACHE_CONTROL,
 } from "./shared/endpoints";
 import { onServerlessHost } from "./shared/host";
-import { LEARN_TODAY_PATH, REVIEW_PATH } from "./shared/nav";
+import { KANA_CARDS_PATH, LEARN_TODAY_PATH, REVIEW_PATH } from "./shared/nav";
 import { seasonBootScript } from "./shared/seasons";
 import { FAVICON_SWAP_GLOBAL, faviconSwapScript } from "./shared/favicons";
 import { STORAGE_KEYS } from "./shared/storage-keys";
@@ -160,6 +160,8 @@ export default defineNuxtConfig({
     "/words": { redirect: { to: "/explore", statusCode: 302 } },
     "/game": { redirect: { to: "/", statusCode: 302 } },
     "/learn/*/**": { redirect: { to: "/learn", statusCode: 302 } },
+    // The kana cards moved into the Learn page.
+    "/kana/cards": { redirect: { to: KANA_CARDS_PATH, statusCode: 302 } },
     // Reviews are part of the Learn page; this address is for the sign-in.
     [REVIEW_PATH]: { redirect: { to: LEARN_TODAY_PATH, statusCode: 302 } },
     "/vocab/**": { redirect: { to: "/", statusCode: 302 } },

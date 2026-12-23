@@ -1,6 +1,11 @@
 import { badGateway } from "./api-response";
 import type { ReviewConfig } from "./review-access";
 import { REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
+import {
+  PROGRESS_AHEAD_DAYS,
+  PROGRESS_DAYS,
+  PROGRESS_HARD_WORDS,
+} from "~~/shared/limits";
 import type { ReviewCard, ReviewGrade } from "~~/shared/review";
 
 /** How long the database may take to answer. */
@@ -52,6 +57,24 @@ export const readState = (config: ReviewConfig, today: string, limit: number) =>
   ask<ReviewState>(config, "rpc/review_state", {
     p_today: today,
     p_limit: limit,
+  });
+
+/** What `review_progress` answers; a word is its day and its interval. */
+export interface ProgressState {
+  words: [date: string, intervalDays: number][];
+  answers: number;
+  studiedDays: number;
+  days: { date: string; answers: number; knew: number }[];
+  due: { date: string; count: number }[];
+  hard: { date: string; times: number }[];
+}
+
+export const readProgress = (config: ReviewConfig, today: string) =>
+  ask<ProgressState>(config, "rpc/review_progress", {
+    p_today: today,
+    p_days: PROGRESS_DAYS,
+    p_ahead: PROGRESS_AHEAD_DAYS,
+    p_hard: PROGRESS_HARD_WORDS,
   });
 
 /** Where a word stands, or undefined for one never answered. */

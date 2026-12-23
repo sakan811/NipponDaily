@@ -205,7 +205,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Learn With It",
     description:
-      "Today's word at your JLPT level, starting points in Explore, flashcards of the open words at `/learn` (by level, or from an Explore search), a card's sentence on request, any set opened by its number, the arrow keys to move between cards, a “Test yourself” switch on kanji, the kanji index by school grade and the pitch accent explained as you read it. Nothing is saved.",
+      "Today's word at your JLPT level, starting points in Explore, flashcards of the open words and the kana at `/learn` (by level, or from an Explore search) that let you choose the answer, type it or turn the card, a card's sentence on request, any set opened by its number, the arrow keys to move between cards, a “Test yourself” switch on kanji, the kanji index by school grade and the pitch accent explained as you read it. Nothing is saved.",
     group: READING,
     see: { to: "/docs/learning", label: "Learning" },
   },
@@ -232,13 +232,13 @@ const features = computed<Feature[]>(() => [
   {
     title: "Kana Reference",
     description:
-      "A hiragana/katakana chart with romaji and shape mnemonics at `/kana`, laid out as 学業守 omamori charms. Each kana in the main chart links to the words that use it in Explore, opens its stroke order (KanjiVG) on request, and a chart at the top jumps to each one. The example words in the sections below show their pitch accent. `/kana/cards` turns the same chart into flashcards, kana or sound face up.",
+      "A hiragana/katakana chart with romaji and shape mnemonics at `/kana`, laid out as 学業守 omamori charms. Each kana in the main chart links to the words that use it in Explore, opens its stroke order (KanjiVG) on request, and a chart at the top jumps to each one. The example words in the sections below show their pitch accent. The Learn page turns the same chart into flashcards, kana or sound face up.",
     group: SEASONS,
   },
   {
     title: "Nothing Stored About You",
     description:
-      "No accounts, no tracking. The site fetches words and counts (the season is worked out in your browser), and sends nothing about you back. Only your colour mode, season choice and music volume are remembered, in your own browser. The one private part, the reviews on `/learn`, keeps the site owner's own answers and opens for nobody else.",
+      "No accounts, no tracking. The site fetches words and counts (the season is worked out in your browser), and sends nothing about you back. Only your colour mode, season choice and music volume are remembered, in your own browser. The one private part, the reviews on `/learn` and what they add up to on `/progress`, keeps the site owner's own answers and opens for nobody else.",
     group: PRIVACY,
   },
   {

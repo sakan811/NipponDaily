@@ -70,17 +70,39 @@
         points to the next set.
       </li>
     </ul>
+    <h3 id="flashcards-styles">Ways to answer</h3>
+    <p>
+      “Answer” sets how every deck asks, words, kana and reviews alike:
+      {{ stylesText }}.
+    </p>
+    <ul>
+      <li>
+        “{{ styleLabel.choose }}” shows a few answers to pick from, by tap or by
+        the number keys. The wrong ones are other cards' own answers, from the
+        same deck and near in level, and never one that could also be right (a
+        shared meaning, spelling or reading).
+      </li>
+      <li>
+        “{{ styleLabel.type }}” asks for the reading, typed in kana or in
+        romaji; for a kana, its sound. A card that already shows the reading, or
+        that asks for a kana by its sound, offers choices instead.
+      </li>
+      <li>
+        “{{ styleLabel.flip }}” only turns the card. “Show the answer” does so
+        in every style.
+      </li>
+    </ul>
     <h3 id="flashcards-cards">Using the cards</h3>
     <ul>
       <li>
         Choose which side faces up: {{ modesText }}. Say the answer to yourself,
-        then tap “Show the answer” for the rest of the card (the side that faced
-        up is not repeated), its level, a link to the word's own page and a
-        “Show a sentence” button, which asks for that word's first example
-        sentence only when pressed, with its Tatoeba credit, and “Try again” if
-        it fails. A word spelled in kana alone is left out of “Reading → word”,
-        since its reading would give the answer away. The cards show only what
-        the word's entry already says.
+        then answer in the style you picked or tap “Show the answer” for the
+        rest of the card (the side that faced up is not repeated), its level, a
+        link to the word's own page and a “Show a sentence” button, which asks
+        for that word's first example sentence only when pressed, with its
+        Tatoeba credit, and “Try again” if it fails. A word spelled in kana
+        alone is left out of “Reading → word”, since its reading would give the
+        answer away. The cards show only what the word's entry already says.
       </li>
       <li>
         “Next” and “Previous” move through the deck. The left and right arrow
@@ -102,31 +124,32 @@
     </ul>
     <p>
       Nothing is saved: no score, no tally of what you knew, no progress. Your
-      place (the card, the order and the side facing up, for each deck and set)
-      is held only in the tab's memory while you move about the site, so a
-      word's page and Back return you to it with the card face down. It is never
-      in the address, a cookie or storage, and a reload or a new tab starts at
-      the first card; the page says so.
+      place (the card, the order and the side facing up, for each deck and set,
+      and the way to answer) is held only in the tab's memory while you move
+      about the site, so a word's page and Back return you to it with the card
+      face down. It is never in the address, a cookie or storage, and a reload
+      or a new tab starts at the first card; the page says so.
     </p>
 
     <h2 id="reviews">Reviews, for the site's owner</h2>
     <p>
       The person who runs the site can also learn by spaced repetition: a word
       they know comes back after a growing number of days, and a word they
-      forgot comes back the same day. The Learn page then has two views, “Today”
-      (the reviews, which it opens with) and “Browse” (the flashcards above). A
-      level, a set or an Explore search in the address always opens “Browse”.
-      The reviews answer only the owner, and are off, with no choice of view,
-      unless the server is set up for them (<NuxtLink
-        to="/docs/development#reviews"
+      forgot comes back the same day. Beside “Words” (the flashcards above) and
+      “Kana”, the Learn page then has “Today”, the reviews, which it opens with.
+      A level, a set or an Explore search in the address always opens “Words”.
+      The reviews answer only the owner, and are off, with no “Today”, unless
+      the server is set up for them (<NuxtLink to="/docs/development#reviews"
         >Setting up the reviews</NuxtLink
       >). For everyone else nothing is kept, as above.
     </p>
     <ul>
       <li>
-        Turn the card, then say how well you knew it: {{ gradesText }}. The keys
-        1 to {{ REVIEW_GRADES.length }} do the same. “Show a sentence” works as
-        on the other cards.
+        Answer or turn the card, then say how well you knew it:
+        {{ gradesText }}. After a wrong answer “{{ REVIEW_GRADES[0].label }}”
+        stands out, but the choice stays yours. The keys 1 to
+        {{ REVIEW_GRADES.length }} do the same. “Show a sentence” works as on
+        the other cards.
       </li>
       <li>
         “{{ REVIEW_GRADES[0].label }}” asks the word once more today and starts
@@ -143,16 +166,28 @@
       </li>
     </ul>
 
+    <h3 id="progress">Progress</h3>
+    <p>
+      The person button in the header (on a phone, “Your progress” in the menu)
+      opens what the answers add up to: the words begun and well known (away
+      {{ REVIEW_KNOWN_DAYS }} days or longer), each level's share, the answers
+      of the last {{ PROGRESS_DAYS }} days, the words due in the next
+      {{ PROGRESS_AHEAD_DAYS }} and those forgotten most often. It counts the
+      reviews alone: the free cards, the kana among them, keep nothing. Like the
+      reviews, it answers only the owner.
+    </p>
+
     <h2 id="kana">Learn the kana</h2>
     <p>
       The kana guide (<code>/kana</code>) sets each hiragana beside its katakana
       with a way to remember its shape, under a chart whose every sound jumps to
       its own card, with each kana's stroke order one tap away (drawn a stroke
       at a time, from KanjiVG) and the pitch accent of the example words in the
-      sections below, and <code>/kana/cards</code> deals the same kana as
-      flashcards: hiragana, katakana (<code>/kana/cards?script=katakana</code>)
-      or both, with the kana or its sound face up. They work as the word cards
-      do, and keep as little.
+      sections below, and “Kana” on the Learn page (<code>{{ kanaPath }}</code
+      >) deals the same kana as flashcards: hiragana, katakana (<code
+        >{{ kanaPath }}&amp;script=katakana</code
+      >) or both, with the kana or its sound face up. They work as the word
+      cards do, and keep as little.
     </p>
 
     <h2 id="kanji">Learn the kanji</h2>
@@ -218,10 +253,13 @@ import { JLPT_LEVELS } from "~~/shared/jlpt";
 import { andList } from "~~/shared/count";
 import {
   LEARN_SET_SIZE,
+  PROGRESS_AHEAD_DAYS,
+  PROGRESS_DAYS,
+  REVIEW_KNOWN_DAYS,
   REVIEW_MAX_INTERVAL_DAYS,
   REVIEW_NEW_PER_DAY,
 } from "~~/shared/limits";
-import { SECTION_PATHS } from "~~/shared/nav";
+import { KANA_CARDS_PATH, SECTION_PATHS } from "~~/shared/nav";
 import { REVIEW_GRADES } from "~~/shared/review";
 import {
   KANJI_TERMS,
@@ -229,13 +267,18 @@ import {
   kanjiGradeLabel,
 } from "~~/shared/word-labels";
 import { MORA_NOTE } from "../../utils/pitch";
-import { LEARN_MODES } from "../../utils/learn";
+import { CARD_STYLES, LEARN_MODES } from "../../utils/learn";
 
 const gradesText = andList(REVIEW_GRADES.map((g) => `“${g.label}”`));
 
 const levelLinks = ["All", ...JLPT_LEVELS].join(", ");
 const firstLevel = JLPT_LEVELS[0];
 const learnPath = SECTION_PATHS.learn;
+const kanaPath = KANA_CARDS_PATH;
+const stylesText = andList(CARD_STYLES.map((s) => `“${s.label}”`));
+const styleLabel = Object.fromEntries(
+  CARD_STYLES.map((s) => [s.id, s.label]),
+) as Record<(typeof CARD_STYLES)[number]["id"], string>;
 const modesText = andList(LEARN_MODES.map((m) => `“${m.label}”`));
 const gradeFirst = kanjiGradeLabel(1);
 const gradeSecondary = kanjiGradeLabel(8);

@@ -61,7 +61,8 @@ export const flows = {
         name: phone ? "Main menu" : "Main",
       });
       await nav
-        .getByRole("link", { name: s.label, exact: false })
+        // From the start: a summary may name another section.
+        .getByRole("link", { name: new RegExp(`^${s.label}\\b`) })
         .first()
         .click();
       await page.waitForURL((u) => u.pathname.startsWith(s.to), {
@@ -638,7 +639,7 @@ export const flows = {
       await open("/learn?view=today");
       await visible(page.getByTestId("learn-next"), "the free cards");
       check(
-        (await page.getByTestId("learn-views").count()) === 0,
+        (await page.getByTestId("learn-view-today").count()) === 0,
         "a stranger is offered the reviews",
       );
       const stub = await stubReviews(page, { count: 2 });
@@ -669,6 +670,65 @@ export const flows = {
       await audited(page, phone, "refused key");
       await shot("refused-key");
     },
+
+  "learn: choose, type and turn, for words and kana": async ({
+    page,
+    open,
+    phone,
+    shot,
+  }) => {
+    await open("/learn?level=N5");
+    await visible(page.getByTestId("quiz-choices"), "the choices");
+    await audited(page, phone, "word choices");
+    await shot("word-choices");
+    await page.getByTestId("quiz-wrong").first().click();
+    await visible(page.getByTestId("learn-answer"), "the answer");
+    await audited(page, phone, "a wrong choice");
+    await shot("wrong-choice");
+    await page.getByTestId("learn-view-kana").click();
+    await visible(page.getByTestId("quiz-choices"), "the kana's choices");
+    await shot("kana-choices");
+    await page.keyboard.press("1");
+    await visible(page.getByTestId("learn-answer"), "the kana's answer");
+    await page.getByTestId("learn-next").click();
+    await page.getByTestId("learn-style-type").click();
+    const box = page.getByTestId("quiz-typed");
+    await box.fill("i");
+    await box.press("Enter");
+    check(
+      /Right/.test(
+        (await page.getByTestId("quiz-verdict").textContent()) ?? "",
+      ),
+      "the right sound was not taken",
+    );
+    await audited(page, phone, "typed");
+    await shot("kana-typed");
+    await page.getByTestId("learn-next").click();
+    check(
+      await box.evaluate((el) => el === document.activeElement),
+      "the box lost focus on the next card",
+    );
+    await page.getByTestId("learn-style-flip").click();
+    check((await box.count()) === 0, "a card to turn still asks for typing");
+  },
+
+  "progress: the header button leads to what the reviews add up to": async ({
+    page,
+    open,
+    phone,
+    shot,
+  }) => {
+    await stubReviews(page, { count: 2 });
+    await open("/learn?view=today");
+    await visible(page.getByTestId("learn-card"), "the first card");
+    if (phone) await page.getByTestId("learn-progress-link").click();
+    else await page.getByTestId("progress-button").click();
+    await visible(page.getByTestId("progress"), "the progress");
+    await audited(page, phone, "progress");
+    await shot("progress");
+    await page.getByTestId("progress-due").scrollIntoViewIfNeeded();
+    await shot("progress-lower");
+  },
 
   "learn: a word's level, turn a card, step, shuffle": async ({
     page,
