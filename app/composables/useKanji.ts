@@ -34,12 +34,15 @@ export function useKanjiIndex() {
   return { index, ...rest };
 }
 
-/** GET /api/kanji-detail?char= — one kanji and the open words written with it. */
+/** GET /api/kanji-detail?char= — one kanji and the open words written with it.
+ *  Nothing is asked while `char` is empty: the kanji cards have none until
+ *  their index is in, and a refused request would make the page a 404. */
 export function useKanji(char: MaybeRefOrGetter<string>) {
   const { data, ...rest } = useApiData<KanjiDetail>({
     key: () => `kanji:${toValue(char)}`,
     path: ROUTES.kanjiDetail,
     query: () => ({ char: toValue(char) }),
+    skip: () => !toValue(char),
     label: "kanji",
     failed: "Failed to load this kanji. Please try again.",
     errors: {
