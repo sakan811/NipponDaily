@@ -31,7 +31,7 @@ const PATTERNS: { name: string; re: RegExp; exempt?: string[] }[] = [
   { name: "agent folder", re: /\.claude\b/i },
   {
     name: "vendor or model name",
-    re: /\b(?:claude|anthropic|LLM|MCP)\b/i,
+    re: /\b(?:claude|anthropic|copilot|chatgpt|openai|gemini|LLM|MCP)\b/i,
     // robots.txt user agents are product behaviour
     exempt: ["shared/sitemap.ts"],
   },
@@ -39,8 +39,9 @@ const PATTERNS: { name: string; re: RegExp; exempt?: string[] }[] = [
   { name: "email address", re: /[\w.+-]+@[\w-]+\.[a-z]{2,}/i },
   {
     name: "key-like string",
-    re: /\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[\w-]{10,})\b/,
+    re: /\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[\w-]{10,}|sb_secret_\w{8,}|eyJ[\w-]{10,}\.eyJ[\w-]{10,})\b|-----BEGIN [A-Z ]*PRIVATE KEY-----/,
   },
+  { name: "database address", re: /\b[a-z0-9]{20}\.supabase\.co\b/i },
 ];
 
 const ROOTS = [
@@ -50,6 +51,7 @@ const ROOTS = [
   "package.json",
   "public",
   ".github",
+  ".env.example",
 ];
 const TEXT = new Set([
   ".vue",
@@ -64,6 +66,8 @@ const TEXT = new Set([
   ".html",
   ".txt",
   ".svg",
+  ".webmanifest",
+  ".example",
 ]);
 const SKIP_DIRS = new Set(["node_modules", ".nuxt", ".output"]);
 // generated data, skipped by full relative path
@@ -90,6 +94,13 @@ describe("public text stays free of private tooling", () => {
 
   it("scans files", () => {
     expect(found.length).toBeGreaterThan(20);
+  });
+
+  it("gives every variable of .env.example no value", () => {
+    const set = readFileSync(join(ROOT, ".env.example"), "utf8")
+      .split("\n")
+      .filter((line) => /^\s*[^#\s]/.test(line) && !/^\w+=""$/.test(line));
+    expect(set).toEqual([]);
   });
 
   it.each(PATTERNS)("has no $name", ({ re, exempt }) => {

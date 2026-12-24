@@ -1,12 +1,12 @@
 <template>
   <DocsBook slug="core-theme">
     <template #lede>
-      NipponDaily is a web app of linguistic data on the JLPT
-      {{ JLPT_RANGE }} words, made to browse a little each day. Every word comes
-      with what its sources say: its reading, meaning, pitch accent, example
-      sentences and kanji and, where a dictionary records how it was built, its
-      morphemes, its layer of the vocabulary, the processes that shaped it and
-      the Wiktionary lines that back every claim. Each term is defined in
+      NipponDaily is a web app about the {{ JLPT_RANGE }} words of the JLPT,
+      made to browse a little each day. Every word comes with what its sources
+      say: its reading, meaning, pitch accent, example sentences and kanji and,
+      where a dictionary records how it was built, its morphemes, its layer of
+      the vocabulary, the processes that shaped it and the Wiktionary lines that
+      back every claim. Each term is defined in
       <NuxtLink to="/docs/reading">Reading a word page</NuxtLink>. The front
       page opens one word of the day; the rest is there to explore.
     </template>
@@ -25,14 +25,11 @@
       <em>across</em> the words, by counting and grouping what the entries
       already say, shows the patterns in the language itself.
     </p>
-    <p>
-      A wrong reading, meaning or origin is a bug, so every claim comes from a
-      cited source and none is written from memory.
-    </p>
 
     <h3>Automation and citation</h3>
     <p>
-      The app is meant to be checked, not trusted. <strong>Automation:</strong>
+      The app is meant to be checked, not trusted: a wrong reading, meaning or
+      origin is a bug. <strong>Automation:</strong>
       every reading, meaning and origin is built by scripts from the sources and
       verified by tests, so none depends on what a person remembers.
       <strong>Source citation:</strong> every claim about a word names where it
@@ -91,7 +88,11 @@
           <tr v-for="row in coverageRows" :key="row.part">
             <td>{{ row.part }}</td>
             <td>{{ row.source }}</td>
-            <td>{{ row.count }} of {{ row.words }} ({{ row.percent }})</td>
+            <td>
+              {{ formatCount(row.count) }} of {{ formatCount(row.words) }} ({{
+                row.percent
+              }})
+            </td>
           </tr>
         </tbody>
       </table>
@@ -291,7 +292,7 @@ import { computed } from "vue";
 import { useCatalogue } from "../../composables/useCatalogue";
 import type { DiagramSpec } from "../../utils/diagram";
 import { percentText } from "~~/shared/catalogue";
-import { andList, countWord } from "~~/shared/count";
+import { formatCount, andList, countWord } from "~~/shared/count";
 import { JLPT_RANGE } from "~~/shared/jlpt";
 import { SEASON_IDS, seasonsText as seasonsTextOf } from "~~/shared/seasons";
 import { WORD_STRATA } from "~~/shared/word-labels";

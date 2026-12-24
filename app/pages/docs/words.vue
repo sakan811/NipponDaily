@@ -31,8 +31,8 @@
     </div>
     <p>
       The page shows <code>register</code>, <code>field</code> and
-      <code>dialect</code> as outlined badges beside the part-of-speech tags,
-      and <code>pitch</code> in a section of its own (<code
+      <code>dialect</code> in the <strong>At a glance</strong> list, each beside
+      its name, and <code>pitch</code> in a section of its own (<code
         >app/utils/pitch.ts</code
       >
       only lays the number over the word's own kana). The terms are in
@@ -49,27 +49,28 @@
       holds (level, part of speech, layer, processes, pitch and the rest), where
       most values link to Explore on the words that share them and a value that
       names no filter is plain text; a sticky section nav, with a count for each
-      section that has data or “none” (the labels, an explainer, have no count);
-      then the pitch accent, Taken apart, In a sentence, What Wiktionary says
-      and, last, What the labels mean, where JMdict's part-of-speech tags are
-      kept verbatim. No count is typed here: the page reads them from the entry.
+      section that has data; then the pitch accent, Taken apart, In a sentence,
+      What Wiktionary says and, last, What the labels mean, where JMdict's
+      part-of-speech tags are kept verbatim. No count is typed here: the page
+      reads them from the entry.
     </p>
     <p>
       A hedge in a quoted line (“probably”, “unknown”…) is detected when the
       page renders (<code>isHedged</code> in <code>shared/word-labels.ts</code>)
-      and shown as “Not settled”. Where each field comes from is in
+      and shown as “{{ HEDGED.label }}”. Where each field comes from is in
       <NuxtLink to="/docs/data-integrity#provenance">Data integrity</NuxtLink>.
     </p>
 
     <h2 id="when-a-day-opens">When a day opens</h2>
     <p>
       Dates are JST (<code>shared/jst.ts</code>). <code>todayJst()</code> shifts
-      UTC to the date in Japan, so a new word opens at midnight there. With no
-      <code>date</code>, <code>GET /api/daily-word</code> serves today's word:
-      it always has one and never serves a word that has not opened. After the
-      catalogue's last day the words repeat from the first, in order. An
-      explicit <code>date</code> serves that day's word; when each request fails
-      is in <NuxtLink to="/docs/api">API</NuxtLink>.
+      UTC to the date in Japan, so a new word opens at midnight there. A front
+      page left open turns to it by itself. With no <code>date</code>,
+      <code>GET /api/daily-word</code> serves today's word: it always has one
+      and never serves a word that has not opened. After the catalogue's last
+      day the words repeat from the first, in order. An explicit
+      <code>date</code> serves that day's word; when each request fails is in
+      <NuxtLink to="/docs/api">API</NuxtLink>.
     </p>
     <p>
       A reader who studies one level can ask for
@@ -95,11 +96,6 @@
         <strong>No future leaks.</strong> The API rejects a future
         <code>date</code> (<code>400</code>); the Explore functions read open
         days only, so filtering cannot find a word early.
-      </li>
-      <li>
-        <strong>Server rendering.</strong> A server fetch that fails with
-        <code>400</code>/<code>404</code> makes the HTTP response a
-        <code>404</code>, and such pages are <code>noindex</code>.
       </li>
     </ul>
 
@@ -425,6 +421,7 @@ import RichText from "../../components/RichText.vue";
 import type { DiagramSpec } from "../../utils/diagram";
 import { JLPT_RANGE, REFERENCE_FILES } from "~~/shared/jlpt";
 import {
+  HEDGED,
   COMMON_PRIORITY_TEXT,
   DEFAULT_EXPLORE_SORT,
   EXPLORE_SORTS,
@@ -449,8 +446,9 @@ import {
   RELATED_LIMIT,
   RELATED_MIN_SCORE,
   RELATED_PART_WEIGHT,
+  OG_HEIGHT,
+  OG_WIDTH,
 } from "~~/shared/limits";
-import { OG_HEIGHT, OG_WIDTH } from "~~/shared/og-card";
 
 const posText = POS_GROUP_IDS.map((id) =>
   POS_GROUPS[id].label.toLowerCase(),

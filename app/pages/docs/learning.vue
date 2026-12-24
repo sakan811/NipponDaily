@@ -29,8 +29,7 @@
       Once anything is searched or picked, the introduction and the row give way
       to the results, with the active filters shown as chips that each remove
       themselves; on a phone the filter buttons fold behind one toggle and the
-      search stays in view. The filters themselves are under
-      <NuxtLink to="/docs/features">Core features</NuxtLink>.
+      search stays in view.
     </p>
 
     <h2 id="flashcards">Flashcards</h2>
@@ -56,8 +55,8 @@
       would list them in, so no word is out of reach: the set is in the address
       too (<code>{{ learnPath }}?set=2</code>; the first set is the plain
       address). A deck of more than one set says which it is (“Set 2 of N, words
-      101 to 200 of …”) and links to the previous and next set, keeping the
-      filters.
+      {{ LEARN_SET_SIZE + 1 }} to {{ 2 * LEARN_SET_SIZE }} of …”) and links to
+      the previous and next set, keeping the filters.
     </p>
     <ul>
       <li>
@@ -114,9 +113,10 @@
         “Next” and “Previous” move through the deck. The left and right arrow
         keys do the same when focus is in the deck or nowhere on the page (in
         the “Go to set” box they move the caret instead), and Enter and Space
-        turn the card there too. Each card starts face down, with focus on the
-        turn button. The last card says it is the last, and after it comes the
-        first. “Shuffle” deals the same cards in a new order and “In order”
+        turn the card there too. Once a question is answered, focus still on it,
+        they go on to the next card. Each card starts face down, with focus on
+        the turn button. The last card says it is the last, and after it comes
+        the first. “Shuffle” deals the same cards in a new order and “In order”
         takes them back. Changing the side that faces up keeps the place, except
         to or from “Reading → word”, whose deck differs (it leaves out the
         kana-only words of that set).
@@ -188,7 +188,8 @@
       </li>
       <li>
         Each answer is saved as it is given, so the reviews go on from any
-        device. The day turns at midnight in Japan, like the rest of the site.
+        device you sign in on. The day turns at midnight in Japan, like the rest
+        of the site.
       </li>
       <li>
         After the last card the page says how many cards you answered and links
