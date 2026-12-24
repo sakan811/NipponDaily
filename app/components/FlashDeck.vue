@@ -2,7 +2,7 @@
   <section
     data-testid="learn-deck"
     aria-label="Flashcards"
-    class="mt-2 sm:mt-4 space-y-2 sm:space-y-3"
+    class="mt-2 sm:mt-4 sideways:mt-2 space-y-2 sm:space-y-3"
     @keydown.left.exact="onArrow($event, -1)"
     @keydown.right.exact="onArrow($event, 1)"
   >
@@ -44,7 +44,7 @@
     <div
       ref="card"
       data-testid="learn-card"
-      class="charm charm--featured mt-5! px-5 py-4 sm:px-10 sm:py-5 min-h-44 flex flex-col items-center justify-center gap-3 text-center"
+      class="charm charm--featured mt-5! px-5 py-4 sm:px-10 sm:py-5 sideways:py-3 min-h-44 flex flex-col items-center justify-center gap-3 sideways:gap-2 text-center"
     >
       <CharmCord />
       <p class="kicker text-stone-600 dark:text-stone-400">
@@ -99,7 +99,9 @@
         $slots.steps
           ? 'grid-cols-[repeat(auto-fit,minmax(3.75rem,1fr))] gap-2'
           : 'grid-cols-2 gap-3',
-        revealed ? 'sticky bottom-0 z-20' : 'sm:sticky sm:bottom-0 sm:z-20',
+        revealed
+          ? 'sticky bottom-0 z-20'
+          : 'sm:upright:sticky sm:bottom-0 sm:z-20',
       ]"
       class="grid bg-(--canvas) sm:py-2 max-sm:border-t max-sm:border-dashed max-sm:border-(--charm-stitch) max-sm:pt-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]"
     >

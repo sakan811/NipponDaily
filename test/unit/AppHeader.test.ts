@@ -72,6 +72,21 @@ describe("AppHeader", () => {
     }
   });
 
+  it("turns the dateline with the day when the tab comes back", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2026-12-12T01:00:00Z"));
+      const wrapper = mountHeader();
+      await flushPromises();
+      vi.setSystemTime(new Date("2026-12-12T22:00:00Z"));
+      document.dispatchEvent(new Event("visibilitychange"));
+      await flushPromises();
+      expect(wrapper.text()).toContain("Sunday, December 13, 2026");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("closes the menu on Esc", async () => {
     const wrapper = mountHeader();
     await wrapper.find('button[aria-label="Open menu"]').trigger("click");

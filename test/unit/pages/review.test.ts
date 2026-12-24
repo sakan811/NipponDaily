@@ -488,6 +488,50 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     expect(find("today-decks-kana").text()).toContain("1 left today");
   });
 
+  it("never gives a card the last one's answer after a change of deck", async () => {
+    const kanji = { char: "水", meanings: ["water"], on: ["スイ"], kun: [] };
+    const { find, press, route } = await open({ view: "today" });
+    await press("learn-style-choose");
+    const choice = find("quiz-choices")
+      .findAll("button")
+      .find((b) => b.text().includes("word 1"))!;
+    await choice.trigger("click");
+    await flushPromises();
+    expect(posted).toHaveLength(1);
+    await press("learn-reveal");
+    payload = { due: [kanji], fresh: [], dueCount: 1, others: [] };
+    route.query = { view: "today", deck: "kanji" };
+    await flushPromises();
+    await press("learn-reveal");
+    expect(find("review-next").exists()).toBe(false);
+    expect(find("review-again").exists()).toBe(true);
+    expect(posted).toHaveLength(1);
+  });
+
+  it("sends an answer given while the last deck's is still being saved", async () => {
+    const { find, press, route } = await open();
+    await press("learn-style-flip");
+    await press("learn-reveal");
+    let finish = () => {};
+    const real = (global as any).$fetch.getMockImplementation();
+    (global as any).$fetch.mockImplementation(async (url: string, o: any) => {
+      if (o?.method === "POST" && !posted.length)
+        await new Promise<void>((done) => (finish = done));
+      return real(url, o);
+    });
+    await find("review-good").trigger("click");
+    const kana = { kana: "あ" };
+    payload = { due: [kana], fresh: [], dueCount: 1, others: [] };
+    route.query = { view: "today", deck: "kana" };
+    await flushPromises();
+    await press("learn-reveal");
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "2" }));
+    finish();
+    await flushPromises();
+    await flushPromises();
+    expect(posted.map((p) => p.card)).toEqual(["2010-01-01", "あ"]);
+  });
+
   it("changes deck in place, and keeps the others open when one has trouble", async () => {
     const { find, route } = await open();
     expect(find("learn-prompt").text()).toBe("語1");

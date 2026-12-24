@@ -1,12 +1,20 @@
-import { computed } from "vue";
-import { setResponseStatus, useAsyncData, useRequestEvent } from "#app";
+import { computed, ref, toValue } from "vue";
+import {
+  setResponseStatus,
+  useAsyncData,
+  useRequestEvent,
+  useState,
+} from "#app";
+import { keepAnswer, keptAnswer } from "../utils/kept-answers";
+import { jstDate } from "~~/shared/jst";
 import type { ApiResponse } from "~~/types/index";
 
 /**
  * Shared fetch plumbing for the pages that read the catalogue. Everything here
  * goes through `useAsyncData`, so the server renders the page with its data
  * already in it (crawlers and link previews see the word, not a skeleton) and
- * the browser reuses that payload instead of fetching again.
+ * the browser reuses that payload instead of fetching again, on Back too
+ * (`app/utils/kept-answers.ts`).
  */
 
 /** A readable message for a failed fetch; `notFound` is what a 404/400 means
@@ -79,36 +87,63 @@ export interface ApiDataOptions<T = unknown, R = T> {
 
 /**
  * One endpoint read through `useAsyncData`: the payload (or null), whether it
- * is pending, a message when it failed, and `refresh`. A failure during server
+ * is pending, a message when it failed, the `day` it is from, and `refresh`. A failure during server
  * rendering turns the HTTP response into a `404` (see `fetchPage`).
  */
 export function useApiData<T, R = T>(options: ApiDataOptions<T, R>) {
-  const { data, error, status, refresh } = useAsyncData(
-    options.key,
-    (nuxtApp) =>
-      options.skip?.()
-        ? Promise.resolve(null)
-        : fetchPage<T>(
-            nuxtApp,
-            () =>
-              options.query
-                ? $fetch<ApiResponse<T>>(options.path, {
-                    query: options.query(),
-                  })
-                : $fetch<ApiResponse<T>>(options.path),
-            options.label,
-            options.quiet,
-          ),
-    options.transform
-      ? {
-          transform: (value: T | null) =>
-            value ? options.transform!(value) : null,
-        }
-      : undefined,
-  );
+  /** The day in Japan the server drew the page on: a browser's clock may
+   *  already be past a midnight the server had not reached. */
+  const drawnOn = useState("drawn-on", () => jstDate());
+  /** The day of the answer on screen, by the server's clock. */
+  const day = ref(drawnOn.value);
+
+  /** Asks the endpoint, reduces the answer and, in the browser, keeps it. */
+  const ask = async (
+    nuxtApp: Parameters<typeof fetchPage>[0],
+  ): Promise<R | null> => {
+    if (options.skip?.()) return null;
+    const key = toValue(options.key);
+    let answeredOn = jstDate();
+    const answer = await fetchPage<T>(
+      nuxtApp,
+      async () => {
+        const response = await (options.query
+          ? $fetch<ApiResponse<T>>(options.path, { query: options.query() })
+          : $fetch<ApiResponse<T>>(options.path));
+        if (response?.timestamp)
+          answeredOn = jstDate(new Date(response.timestamp));
+        return response;
+      },
+      options.label,
+      options.quiet,
+    );
+    const value =
+      answer && options.transform
+        ? options.transform(answer)
+        : (answer as R | null);
+    if (import.meta.client) keepAnswer(key, value, answeredOn);
+    day.value = answeredOn;
+    return value;
+  };
+
+  const { data, error, status, refresh } = useAsyncData(options.key, ask, {
+    getCachedData: (key, nuxtApp, { cause }) => {
+      if (nuxtApp.isHydrating) {
+        const sent = nuxtApp.payload.data[key];
+        if (import.meta.client) keepAnswer(key, sent, drawnOn.value);
+        return sent;
+      }
+      // Asked for again on purpose: a retry, or a new day.
+      if (import.meta.server || cause !== "initial") return undefined;
+      const kept = keptAnswer<R>(key);
+      if (kept !== undefined) day.value = jstDate();
+      return kept;
+    },
+  });
 
   return {
     data: computed(() => data.value ?? null),
+    day,
     loading: computed(() => status.value === "pending"),
     error: computed(() =>
       error.value

@@ -254,6 +254,48 @@ export const flows = {
     await shot("after-back");
   },
 
+  "kanji and words: Back lands where the reader was": async ({
+    page,
+    open,
+    shot,
+  }) => {
+    // An index with a list opened, and a detail page: neither may come back
+    // short and send the reader to the top.
+    for (const [path, link, first] of [
+      ["/kanji", "main a[href^='/kanji/']", "main button:has-text('Show all')"],
+      [`/kanji/${encodeURIComponent("日")}`, "main a[href^='/words/']", null],
+    ]) {
+      await open(path);
+      if (first) {
+        await page.locator(first).first().click();
+        // A jump link makes a history entry of its own.
+        await page.locator("main a[href='#once-heading']").first().click();
+        await page.waitForURL(/#once-heading$/);
+      }
+      const links = page.locator(link);
+      await visible(links, `the links of ${path}`);
+      const at = Math.min((await links.count()) - 1, 300);
+      await links.nth(at).scrollIntoViewIfNeeded();
+      const before = await page.evaluate(() => window.scrollY);
+      check(before > 500, `${path} is too short to tell`);
+      const from = new URL(page.url()).pathname;
+      await links.nth(at).click();
+      await page.waitForURL((u) => u.pathname !== from, { timeout: 8000 });
+      await visible(page.locator("main h1, main h2"), "the page opened");
+      await page.goBack();
+      await visible(page.locator(link), `the links of ${path}, on Back`);
+      await page
+        .waitForFunction((y) => Math.abs(window.scrollY - y) < 200, before, {
+          timeout: 3000,
+        })
+        .catch(async () => {
+          const y = await page.evaluate(() => window.scrollY);
+          check(false, `Back to ${path} landed at ${y}, not ${before}`);
+        });
+    }
+    await shot("back-in-place");
+  },
+
   "explore: Back keeps the level, the sort and the place": async ({
     page,
     open,
@@ -720,6 +762,13 @@ export const flows = {
       await shot("not-saved");
       await page.getByTestId("review-good").click();
       await page.getByTestId("review-not-saved").waitFor({ state: "detached" });
+      // The warning goes as the answer is sent, a moment before it arrives.
+      await page.waitForFunction(
+        (word) =>
+          document.querySelector('[data-testid="learn-prompt"]')
+            ?.textContent !== word,
+        first,
+      );
       check(stub.saved.length === 1, "the answer was not saved once");
       stub.refused = true;
       await open("/learn?view=today");
@@ -1355,6 +1404,51 @@ export const flows = {
       ),
       "the right arrow did not move to the second card",
     );
+  },
+
+  "learn: held sideways, a phone shows the card, not only its options": async ({
+    page,
+    open,
+    phone,
+    shot,
+  }) => {
+    if (!phone) return;
+    await page.setViewportSize({ width: 844, height: 390 });
+    await open("/learn");
+    await visible(page.getByTestId("learn-prompt"), "the card");
+    const { bottom } = await page
+      .getByTestId("learn-prompt")
+      .evaluate((el) => el.getBoundingClientRect().toJSON());
+    check(bottom <= 390, `the word ends at ${Math.round(bottom)}px of 390`);
+    await shot("sideways");
+    await page.getByTestId("learn-options").click();
+    await visible(page.getByTestId("learn-styles"), "the card options");
+  },
+
+  "front page: left open past midnight, it turns to the new day": async ({
+    page,
+    open,
+  }) => {
+    await page.clock.install({ time: new Date("2026-06-01T14:50:00Z") });
+    let asked = 0;
+    await page.route("**/api/daily-word*", (route) => {
+      asked += 1;
+      return route.continue();
+    });
+    await open("/");
+    const dateline = page.locator(".header-top");
+    check(
+      (await dateline.textContent())?.includes("June 1"),
+      "the dateline does not follow Japan's date",
+    );
+    await page.clock.fastForward("20:00");
+    await page.waitForFunction(
+      () =>
+        document.querySelector(".header-top")?.textContent?.includes("June 2"),
+      null,
+      { timeout: 4000 },
+    );
+    check(asked > 0, "the word was not asked for again on the new day");
   },
 
   "header: larger text never pushes the menu off a phone": async ({

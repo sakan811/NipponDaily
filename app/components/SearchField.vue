@@ -28,7 +28,8 @@ import { FIELD_CLASS } from "../utils/chip";
  * search input capped at the query limit. It owns no search; the parent holds
  * the text and decides what a search does. While an input method is composing
  * (kana or kanji not yet confirmed) it says nothing; the text is passed on
- * when the composition ends.
+ * when the composition ends. An Android keyboard composes plain English words
+ * too, and those are passed on as they are typed.
  */
 defineProps<{
   modelValue: string;
@@ -46,12 +47,24 @@ const emit = defineEmits<{
 const input = ref<HTMLInputElement | null>(null);
 const composing = ref(false);
 
+/** Whether the word being composed has turned out to be Latin. */
+let latin = false;
+/** More letters than a romaji input method shows before they turn into kana. */
+const LATIN_FROM = 4;
+const isLatin = (text: string): boolean =>
+  /^[\x20-\x7e]*$/.test(text) && (latin || text.length >= LATIN_FROM);
+
 const onInput = (event: Event): void => {
-  if (composing.value || (event as InputEvent).isComposing) return;
-  emit("update:modelValue", (event.target as HTMLInputElement).value);
+  const { value } = event.target as HTMLInputElement;
+  if (composing.value || (event as InputEvent).isComposing) {
+    latin = isLatin(value);
+    if (!latin) return;
+  }
+  emit("update:modelValue", value);
 };
 const onCompositionEnd = (event: Event): void => {
   composing.value = false;
+  latin = false;
   emit("update:modelValue", (event.target as HTMLInputElement).value);
 };
 

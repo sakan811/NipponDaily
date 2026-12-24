@@ -27,17 +27,19 @@
       <template v-else-if="patterns">
         <dl
           data-testid="pattern-totals"
-          class="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-3"
+          class="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3"
         >
           <div
             v-for="stat in totals"
             :key="stat.label"
-            class="charm charm--tile px-4 py-3"
+            class="charm charm--tile px-4 py-3 max-sm:flex max-sm:items-center max-sm:justify-between max-sm:gap-3 max-sm:py-1.5"
           >
             <dt class="kicker text-stone-600 dark:text-stone-400">
               {{ stat.label }}
             </dt>
-            <dd class="text-3xl font-serif font-bold">{{ stat.value }}</dd>
+            <dd class="text-2xl sm:text-3xl font-serif font-bold">
+              {{ stat.value }}
+            </dd>
           </div>
         </dl>
 

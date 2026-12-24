@@ -411,6 +411,8 @@ let autoSaving: Promise<boolean> | null = null;
 watch([item, done], () => {
   revealed.value = false;
   autoSaving = null;
+  // Another card has no answer yet, even when the last one was put face down.
+  right.value = null;
 });
 watch(revealed, (shown) => {
   if (!shown && autoSaving === null) right.value = null;

@@ -38,6 +38,14 @@
 /* A touch screen: where a finger, not a pointer, hits the target. */
 @custom-variant touch (@media (pointer: coarse));
 
+/* A phone held sideways: wide, but only a few rows tall. The header slims at
+   the same size. */
+@custom-variant sideways (@media (max-height: 480px) and (orientation: landscape));
+/* Every other screen from `sm` up, so written `sm:upright:`: one that wide and
+   this tall is not a phone on its side. `not-sideways:` would negate only the
+   first half of that query, which browsers drop as invalid. */
+@custom-variant upright (@media (min-height: 480.02px));
+
 /* The 44px touch target (WCAG 2.5.5): a row link or a control grows to it on a
    touch screen only, so the dense desktop layout stays as it is. `tap-row` is
    for a link in a run of text or a list, `tap-target` also sets the width for

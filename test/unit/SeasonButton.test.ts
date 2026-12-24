@@ -86,6 +86,19 @@ describe("SeasonButton", () => {
     expect(wrapper.find(".season-menu").exists()).toBe(false);
   });
 
+  it("closes on a press outside it that no click follows, as on an iPhone", async () => {
+    const wrapper = mountButton();
+    await wrapper.find("button").trigger("click");
+    wrapper
+      .find(".season-menu")
+      .element.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find(".season-menu").exists()).toBe(true);
+    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find(".season-menu").exists()).toBe(false);
+  });
+
   it("closes on Escape", async () => {
     const wrapper = mountButton();
     await wrapper.find("button").trigger("click");
