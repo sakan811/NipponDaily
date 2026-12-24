@@ -262,6 +262,16 @@ describe("server routes", () => {
     await icon.body?.cancel();
   });
 
+  it("the stylesheets hold no font of their own, which the policy would block", async () => {
+    const sheets = (await html("/")).match(/\/_nuxt\/entry\.[\w-]+\.css/g);
+    expect(sheets).not.toBeNull();
+    for (const path of new Set(sheets)) {
+      const css = await $fetch<string>(path, { responseType: "text" });
+      expect(css, path).toContain("@font-face");
+      expect(css.includes("data:font"), path).toBe(false);
+    }
+  });
+
   it("a background track is served with the audio cache rule", async () => {
     const res = await fetch("/audio/summer-bgm.mp3");
     expect(res.status).toBe(200);

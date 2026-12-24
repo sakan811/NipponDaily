@@ -214,6 +214,12 @@ export default defineNuxtConfig({
   },
   vite: {
     plugins: [woff2Only, tailwindcss()],
+    build: {
+      // Vite writes a small file into the CSS as a data: URI, which the
+      // policy's `font-src 'self'` blocks, so a font always stays a file.
+      assetsInlineLimit: (path: string) =>
+        path.endsWith(".woff2") ? false : undefined,
+    },
   },
   hints: {
     features: {
