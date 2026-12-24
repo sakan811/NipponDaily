@@ -128,6 +128,25 @@ describe("a typed answer", () => {
       expect(isReading(typed, "コーヒー"), typed).toBe(true);
     expect(isReading("kohi", "コーヒー")).toBe(false);
     expect(isReading("kotchi", "こっち")).toBe(true);
+    // A long vowel may carry its mark, and a long o is おう or おお.
+    for (const [typed, kana] of [
+      ["kōhī", "コーヒー"],
+      ["Kôhî", "コーヒー"],
+      ["ko\u0304hi\u0304", "コーヒー"],
+      ["tōkyō", "とうきょう"],
+      ["ōkii", "おおきい"],
+      ["ōdōri", "おおどおり"],
+      ["kūki", "くうき"],
+      ["onēsan", "おねえさん"],
+    ] as const)
+      expect(isReading(typed, kana), typed).toBe(true);
+    for (const [typed, kana] of [
+      ["kōhi", "コーヒー"],
+      ["tōkyo", "とうきょう"],
+      ["kū", "こう"],
+      ["ō", "お"],
+    ] as const)
+      expect(isReading(typed, kana), typed).toBe(false);
     // `du` and `di` name づ and ぢ, never ず and じ.
     expect(isReading("midu", "みず")).toBe(false);
     expect(isSound("di", "じ")).toBe(false);
