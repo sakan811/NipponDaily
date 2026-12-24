@@ -14,6 +14,9 @@ import { API_PREFIX } from "~~/shared/routes";
  * goes out as `CDN-Cache-Control` for a CDN in front of the host.
  */
 export default defineNitroPlugin((nitroApp) => {
+  nitroApp.hooks.hook("request", (event) => {
+    event.context.startedAt = Date.now();
+  });
   nitroApp.hooks.hook("beforeResponse", (event) => {
     const status = event.node.res.statusCode;
     if (event.method !== "GET" || (status !== 200 && status !== 404)) return;
@@ -22,13 +25,18 @@ export default defineNitroPlugin((nitroApp) => {
     if (status === 404 && path.startsWith(API_PREFIX)) return;
     if (getResponseHeader(event, "cache-control")) return;
     const now = Date.now();
+    const startedAt = (event.context.startedAt as number | undefined) ?? now;
     // Tells the response cache this answer is the day's to keep.
     if (status === 200) event.context.dayCacheMarked = true;
-    setResponseHeader(event, "cache-control", dayCacheControl(now, event.path));
+    setResponseHeader(
+      event,
+      "cache-control",
+      dayCacheControl(now, event.path, startedAt),
+    );
     setResponseHeader(
       event,
       "cdn-cache-control",
-      dayCdnCacheControl(now, event.path),
+      dayCdnCacheControl(now, event.path, startedAt),
     );
   });
 });

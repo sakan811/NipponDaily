@@ -32,6 +32,14 @@ describe("responseCacheKey", () => {
     );
   });
 
+  it("keeps the whole query, a second question mark too", () => {
+    const key = (path: string) => responseCacheKey({ path });
+    expect(key("/api/explore?q=water?")).not.toBe(key("/api/explore?q=water"));
+    expect(key("/explore?q=water?&level=N5")).not.toBe(
+      key("/explore?q=water?"),
+    );
+  });
+
   it("keeps hosts apart, since pages carry absolute URLs", () => {
     expect(responseCacheKey({ path: "/", host: "a.example" })).not.toBe(
       responseCacheKey({ path: "/", host: "b.example" }),

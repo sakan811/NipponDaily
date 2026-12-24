@@ -72,6 +72,15 @@ describe("dayCacheControl", () => {
     ).toBe(`public, max-age=0, s-maxage=${PAST_DAY_CACHE_DAYS * 86400}`);
   });
 
+  it("gives an answer that crossed midnight a second, not the new day", () => {
+    const before = utc("2026-10-05T14:59:59.900Z");
+    const after = utc("2026-10-05T15:00:00.100Z");
+    expect(dayCacheControl(after, "/", before)).toBe(
+      "public, max-age=0, s-maxage=1",
+    );
+    expect(dayCdnCacheControl(after, "/", before)).toBe("max-age=1");
+  });
+
   it("never serves stale, which would show yesterday's word after midnight", () => {
     expect(dayCacheControl()).not.toContain("stale-while-revalidate");
   });
@@ -125,13 +134,16 @@ describe("the day-cache Nitro plugin", () => {
   type Hook = (event: unknown) => void;
   const headers = new Map<string, string>();
 
-  const run = async (event: {
-    method: string;
-    path: string;
-    node: { res: { statusCode: number } };
-    context?: Record<string, unknown>;
-  }) => {
-    let hook: Hook | undefined;
+  const run = async (
+    event: {
+      method: string;
+      path: string;
+      node: { res: { statusCode: number } };
+      context?: Record<string, unknown>;
+    },
+    sentAt?: string,
+  ) => {
+    const hooks: Record<string, Hook> = {};
     (global as any).defineNitroPlugin = (fn: (app: unknown) => void) => fn;
     (global as any).getResponseHeader = (_e: unknown, name: string) =>
       headers.get(name);
@@ -143,8 +155,10 @@ describe("the day-cache Nitro plugin", () => {
     const plugin = (await import("~/server/plugins/day-cache")).default as (
       app: unknown,
     ) => void;
-    plugin({ hooks: { hook: (_name: string, fn: Hook) => (hook = fn) } });
-    hook!(event);
+    plugin({ hooks: { hook: (name: string, fn: Hook) => (hooks[name] = fn) } });
+    hooks.request!(event);
+    if (sentAt) vi.setSystemTime(new Date(sentAt));
+    hooks.beforeResponse!(event);
   };
 
   const ok = (path: string, method = "GET", statusCode = 200) => ({
@@ -172,6 +186,12 @@ describe("the day-cache Nitro plugin", () => {
     expect(headers.get("cache-control")).toBe(
       `public, max-age=0, s-maxage=${PAST_DAY_CACHE_DAYS * 86400}`,
     );
+  });
+
+  it("does not keep yesterday's page through the day it was sent in", async () => {
+    vi.setSystemTime(new Date("2026-10-05T14:59:59.900Z"));
+    await run(ok("/"), "2026-10-05T15:00:00.100Z");
+    expect(headers.get("cache-control")).toBe("public, max-age=0, s-maxage=1");
   });
 
   it("gives a CDN in front of the host the same lifetime", async () => {
