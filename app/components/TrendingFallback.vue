@@ -86,6 +86,7 @@
 
 <script setup lang="ts">
 import { onUnmounted } from "vue";
+import { nothingFocused } from "../utils/keys";
 import { SECTION_PATHS } from "~~/shared/nav";
 import CharmCord from "./CharmCord.vue";
 
@@ -123,9 +124,7 @@ const retry = () => {
   emit("retry");
 };
 onUnmounted(() => {
-  if (!pressed) return;
-  const focused = document.activeElement;
-  if (focused && focused !== document.body) return;
+  if (!pressed || !nothingFocused()) return;
   document.getElementById("main")?.focus({ preventScroll: true });
 });
 </script>

@@ -223,6 +223,22 @@ describe("Learn Page (/learn)", () => {
     expect(find("learn-answer").exists()).toBe(false);
   });
 
+  it("keeps the keys after a click on the page, which focuses its content", async () => {
+    const { find } = await open();
+    const main = document.createElement("main");
+    main.id = "main";
+    main.tabIndex = -1;
+    document.body.append(main);
+    main.focus();
+    expect(document.activeElement).toBe(main);
+    main.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
+    );
+    await flushPromises();
+    main.remove();
+    expect(find("learn-position").text()).toContain("Card 2 of");
+  });
+
   it("leaves the keys to a control that has focus", async () => {
     const { find } = await open();
     const link = find("learn-level-N5").element as HTMLElement;

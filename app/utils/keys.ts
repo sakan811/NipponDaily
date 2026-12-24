@@ -16,6 +16,13 @@ export const isPlainPress = (event: KeyboardEvent): boolean =>
 export const isTyping = (event: Event): boolean =>
   pressedIn(event, "input:not([readonly]), textarea:not([readonly]), select");
 
+/** Whether no control holds the focus: it rests on the page, or on its `<main>`,
+ *  which takes it from a click on plain content and from the skip link. */
+export const nothingFocused = (): boolean => {
+  const focused = document.activeElement;
+  return !focused || focused === document.body || focused.id === "main";
+};
+
 /** Which of a list a number key names (1 is the first), or -1. */
 export const numberPressed = (event: KeyboardEvent): number =>
   isPlainPress(event) && !isTyping(event) && /^[1-9]$/.test(event.key)

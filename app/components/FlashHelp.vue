@@ -54,6 +54,7 @@
 import { computed, nextTick } from "vue";
 import SignInAgain from "./SignInAgain.vue";
 import { usePracticeSaving } from "../composables/usePractice";
+import { nothingFocused } from "../utils/keys";
 import { TROUBLE_TEXT } from "../utils/review-trouble";
 import { PROGRESS_PATH } from "~~/shared/nav";
 import { REVIEW_GRADES } from "~~/shared/review";
@@ -71,8 +72,7 @@ const { saving, today, waiting, trouble, send } = usePracticeSaving();
 const retry = async () => {
   await send();
   await nextTick();
-  if (document.activeElement && document.activeElement !== document.body)
-    return;
+  if (!nothingFocused()) return;
   const spot = waiting.value.length ? "practice-retry" : "learn-caption";
   document
     .querySelector<HTMLElement>(`[data-testid=${spot}]`)
