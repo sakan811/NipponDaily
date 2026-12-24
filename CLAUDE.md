@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Agent entry point. Knowledge lives in the in-app docs
+Agent entry point. Knowledge is in the in-app docs
 (`app/pages/docs/<slug>.vue`, listed in `shared/docs.ts`); do not restate it
 here or in code comments. The product principles (features, visual, device
 compatibility, data, accuracy, citation, privacy) are written once, in
@@ -38,14 +38,14 @@ before choosing a change and again on the finished build. Add a playtest to
 
 ### Agentic development
 
-11. **Public text never mentions the AI tooling** (agents, skills, commands, `.claude`). README, in-app docs and app copy stay clean (`test/server/docs-private.test.ts`); only `CLAUDE.md` and `.claude/` may name them.
+11. **Public text never mentions the AI tooling** (agents, skills, commands, `.claude`). README, in-app docs and app copy stay clean (`test/server/docs-private.test.ts`); only `CLAUDE.md`, `AGENTS.md` and `.claude/` may name them.
 
-Memory: size every heavy job to the machine you are on.
+Memory: size every heavy job to the machine.
 
 - Heavy jobs: build, `pnpm visual`, browser, full test run, sub-agent. Run one at a time. Never run two builds in one tree.
 - Before one, read `free -m` (the `available` column) and `nproc`. If little is free, stop other jobs first.
 - Cap it so the job dies instead of the machine: `systemd-run --user --scope -q -p MemoryMax=<cap> -p MemorySwapMax=<cap/4> timeout 600 <cmd>`. Set `<cap>` to about 40% of available memory, never above it. If the job dies at the cap, do not raise it blindly; leave that check to CI.
-- Without `systemd-run`, use `ulimit -v` or a container limit, or skip the local run.
+- Without `systemd-run`, use `ulimit -d` or a container limit, or skip the local run.
 - Prefer a targeted `pnpm vitest run <file>` over `pnpm test:run`.
 
 ## Commands

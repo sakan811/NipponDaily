@@ -1,6 +1,6 @@
 ---
 name: fix-docs-security
-description: Fixes findings from check-docs-security: removes private or operational text and every mention of the AI tooling from the public docs, and adds the guard test; edits files; run after check-docs-security reports FAIL.
+description: Fixes findings from check-docs-security: removes private or operational text and every mention of the AI tooling from the public docs, and extends the guard test; edits files; run after check-docs-security reports FAIL.
 tools: Read, Grep, Glob, Bash, Edit, Write
 model: sonnet
 ---
@@ -15,7 +15,7 @@ Read `app/pages/docs/development.vue`, `shared/docs.ts` and `test/server/docs-cl
 
 - **Remove the text, keep the knowledge.** A sentence that names an agent, skill, command or tool is rewritten to say what is done and how a reader does it with the project's own scripts (for example, a sentence about a checker reading the contact sheets becomes "read the contact sheets it lists"). Never delete a chapter section that a reader needs; only the private part goes. Where a command, number or list is involved, keep it read from its owner (`shared/`, `package.json`) as `CLAUDE.md` says.
 - **Private or operational specifics** go: replace by the general statement, or by the public fact from its owning module.
-- **Guard it once.** Create or extend `test/server/docs-private.test.ts`: one list of forbidden patterns (tooling names such as `check-`/`fix-`/`ops-` followed by a word, `subagent`, `/pipeline`, `/bughunt`, `CLAUDE.md`, `.claude/`, `Anthropic`, absolute home paths, email addresses, key-like strings) scanned over `app/`, `shared/`, `README.md`, `package.json`, `public/` and `.github/` text files, skipping `node_modules` and generated data. Each pattern lives in that one list. The test must fail on the text you removed (see it fail first when possible) and pass after.
+- **Guard it once.** Extend the pattern list of `test/server/docs-private.test.ts`; each pattern lives in that one list. The test must fail on the text you removed (see it fail first when possible) and pass after.
 - **Docs in step.** If `README.md` has a generated region, change the source and run `pnpm docs:sync`; never edit between `<!-- docs:begin … -->` markers.
 
 Verification command: `pnpm vitest run test/server/docs-private.test.ts test/server/docs-sync.test.ts test/server/docs-claims.test.ts && pnpm docs:check && pnpm exec eslint . && pnpm exec prettier . --check`.

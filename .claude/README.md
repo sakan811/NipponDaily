@@ -57,7 +57,7 @@ Every checker has a fixer of the same suffix; the two operators have none. Model
 | `docs-quality`                     | docs           | clarity, gaps, cross-links                                                                          | on request; alongside `docs-security` on a docs or README change                                                   |
 | `gifs`                             | docs           | README demo GIFs vs app and recorder                                                                | on request, or UI changes                                                                                          |
 | `vercel`                           | repo           | free-plan usage on Vercel: compute, caching, bandwidth, build, deployment size                      | scope touches `server/`, `nuxt.config.ts`, `vercel.json`, `public/`; before a release; on request                  |
-| `bugs`                             | data           | bug hunt                                                                                            | on request, before a release                                                                                       |
+| `bugs`                             | shared, server | bug hunt                                                                                            | on request, before a release                                                                                       |
 | `repo`                             | repo           | repo level: agent setup cost, routing and security, CI, dependencies, secrets                       | scope touches the repo root, `.github/`, `.claude/`, `CLAUDE.md` or `package.json`; before a release               |
 | `ops-merge`                        | repo           | operator: rebase-merges a green PR (see `CLAUDE.md`), clears superseded branches and Dependabot PRs | on request, to ship                                                                                                |
 | `ops-deps`                         | repo           | operator: batches Dependabot bumps, repairs the pins they break                                     | on request, for dependency bumps                                                                                   |
@@ -71,12 +71,9 @@ Every checker has a fixer of the same suffix; the two operators have none. Model
   Opus for design work, visual and UX judgment, bug hunting and security review.
 - Commit: one-line conventional messages grouped by topic, no footer unless
   told otherwise. Run `pnpm check-qa` first when dependencies or workflows changed.
-- Merge agent: poll checks in short calls, stop on any failure, never
-  force-push or commit to `main`, prune local branches. After a batch PR, close
-  each superseded Dependabot PR with `Superseded by #<batch>.` and delete its branch.
-- CI agent (Sonnet, isolated worktree): measure job and step timings before
-  changing anything, never rename or drop required check names, run
-  `pnpm check-qa`, open a PR and do not merge it; rebase onto `main` first.
+- Merging and clearing superseded PRs: `ops-merge`.
+- CI work: measure job and step timings before changing anything, and never
+  rename or drop a required check name.
 - Parallel editing agents: one git worktree and one port each, files split
   between them. A focus ring in a sweep screenshot is the keyboard check, not a defect.
 - Report what cannot be verified locally (CI-only behaviour) as `VERIFY`.
