@@ -1,6 +1,11 @@
 import type { H3Event } from "h3";
-import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from "jose";
-import { forbidden, notFound } from "./api-response";
+import {
+  createRemoteJWKSet,
+  errors,
+  jwtVerify,
+  type JWTVerifyGetKey,
+} from "jose";
+import { badGateway, forbidden, notFound } from "./api-response";
 
 /** What the owner's reviews need to run; see `.env.example`. */
 export interface ReviewConfig {
@@ -25,7 +30,17 @@ export function reviewConfigOf(raw: unknown): ReviewConfig | undefined {
   return Object.values(config).every(Boolean) ? config : undefined;
 }
 
-/** Whether `token` is one Cloudflare Access signed for this app and its owner. */
+/** Whether a failed check says something of the token, and not that Access's
+ *  keys could not be had (no answer, an error page, a broken key set). */
+const isTokenError = (error: unknown): boolean =>
+  error instanceof errors.JOSEError &&
+  error.code !== errors.JOSEError.code &&
+  !(error instanceof errors.JWKSTimeout) &&
+  !(error instanceof errors.JWKSInvalid);
+
+/** Whether `token` is one Cloudflare Access signed for this app and its owner.
+ *  Throws a `502` when the keys to tell by could not be fetched: the owner is
+ *  then offered another try, and not told to be someone else. */
 export async function isOwnerToken(
   token: string | undefined,
   config: ReviewConfig,
@@ -43,8 +58,10 @@ export async function isOwnerToken(
       typeof payload.email === "string" &&
       payload.email.toLowerCase() === config.ownerEmail
     );
-  } catch {
-    return false;
+  } catch (error) {
+    if (isTokenError(error)) return false;
+    console.error("Access keys:", (error as Error).message);
+    throw badGateway("The sign-in service did not answer.");
   }
 }
 
