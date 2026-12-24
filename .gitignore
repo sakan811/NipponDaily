@@ -1,8 +1,3 @@
-# Lesson-authoring drafts and audit reports (scripts/draft-lesson-clusters.mjs,
-# scripts/audit-lesson-content.mjs) — scratch evidence for authoring a
-# vocab-guide-<level>.ts, not read by the app or CI, so it isn't committed.
-data/drafts/
-
 # Kaikki.org Wiktionary extracts (hundreds of MB): only the per-word sections the
 # entries quote are committed (data/reference/etymology/), and the dump is pinned
 # by checksum in scripts/lib/wiktionary-dump.mjs.
@@ -93,11 +88,12 @@ build/Release
 
 # dotenv environment variable files
 .env
-.env.development.local
-.env.test.local
-.env.production.local
-.env.local
-.env.*.local
+.env.*
+!.env.example
+
+# Keys and certificates
+*.pem
+*.key
 
 # parcel-bundler cache
 .parcel-cache
@@ -201,9 +197,9 @@ junit.xml
 test-results/
 
 # Project specific
-# Claude Code: CLAUDE.md, .claude/agents/ and .claude/commands/ are committed;
-# only per-machine settings stay local.
+# Per-machine tool settings and checkouts stay local
 .claude/settings.local.json
+.claude/worktrees/
 .gemini/settings.json
 doppler.yaml
 GEMINI.md
