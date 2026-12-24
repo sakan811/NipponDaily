@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import { startBuiltServer } from "./lib/built-server.mjs";
-import { ROOT } from "./lib/cli.mjs";
+import { ROOT, args } from "./lib/cli.mjs";
 import { hydrated } from "../e2e/hydrated.ts";
 
 const PORT = 3200;
@@ -49,8 +49,7 @@ const clips = {
     await scroll(900);
     await pause(1200);
     await exploreSearch({ page, open, pause });
-    await open(`/kanji/${encodeURIComponent("水")}`);
-    await pause(2000);
+    await kanjiStrokes({ page, open, pause, scroll });
     await seasons({ page, open, pause }, ["sakura"]);
   },
   "word-of-the-day": async ({ page, open, pause, scroll }) => {
@@ -105,11 +104,10 @@ const clips = {
     await page.getByTestId("quiz-right").click();
     await pause(1800);
   },
-  kanji: async ({ open, pause }) => {
-    await open("/kanji");
-    await pause(1200);
-    await open(`/kanji/${encodeURIComponent("水")}`);
-    await pause(2500);
+  kanji: async (c) => {
+    await c.open("/kanji");
+    await c.pause(1200);
+    await kanjiStrokes(c);
   },
   "pitch-accent": wordSection(["word-pitch"], {
     date: SHOWN_WORD,
@@ -157,6 +155,14 @@ async function exploreSearch({ page, open, pause }) {
   await pause(1500);
 }
 
+/** One kanji's page, then its stroke order. */
+async function kanjiStrokes({ page, open, pause, scroll }) {
+  await open(`/kanji/${encodeURIComponent("水")}`);
+  await pause(1200);
+  await scrollTo(page, scroll, "#strokes-heading");
+  await pause(2500);
+}
+
 /** Dark mode, then the seasons restyle the page. */
 async function seasons(
   { page, open, pause },
@@ -187,19 +193,14 @@ async function scrollTo(page, scroll, selector) {
 
 /**
  * An entry scrolled to its section: one of the `testIds` (a section with no data
- * shows an empty state with none of them, which fails the clip). With a `date`
- * the entry is opened by route, else it is the word of the day's. `after` plays
- * the clip's own ending; without it the clip stays on the section.
+ * shows an empty state with none of them, which fails the clip). The
+ * entry is opened by its route `date`. `after` plays the clip's own ending;
+ * without it the clip stays on the section.
  */
-function wordSection(testIds, { date, after } = {}) {
+function wordSection(testIds, { date, after }) {
   return async (c) => {
     const { page, open, pause, scroll } = c;
-    if (date) {
-      await open(`/words/${date}`);
-    } else {
-      await open("/");
-      await page.getByTestId("today-word").click();
-    }
+    await open(`/words/${date}`);
     await page.getByTestId("word-term").waitFor();
     await pause(800);
     let section = page.getByTestId(testIds[0]);
@@ -270,10 +271,16 @@ const record = async (browser, name, run) => {
   }
 };
 
+const only = args;
+const unknown = only.filter((name) => !(name in clips));
+if (unknown.length)
+  throw new Error(
+    `No clip named ${unknown.join(", ")}. The clips are ${Object.keys(clips).join(", ")}.`,
+  );
+
 const server = await startBuiltServer(PORT, BASE);
 try {
   mkdirSync(GIFS, { recursive: true });
-  const only = process.argv.slice(2);
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH || undefined,
   });

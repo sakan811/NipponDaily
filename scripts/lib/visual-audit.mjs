@@ -6,7 +6,7 @@
  * Each finding is `{ id, level, msg, where? }`. `error` fails the run, `warn` is
  * reported. What a script can measure lives here (overflow, stacked or
  * overlapping controls, names, contrast, touch size, focus); what only an eye
- * can judge is left to the screenshots the runner saves for an agent to read.
+ * can judge is left to the screenshots the runner saves.
  */
 
 /** Findings from one loaded page. `ctx` says what the viewport is. */
