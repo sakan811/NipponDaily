@@ -79,6 +79,17 @@ describe("createRateLimiter", () => {
     expect(l.size).toBe(2);
   });
 
+  it("drops an expired window before a live one when full between sweeps", () => {
+    const l = createRateLimiter(1, 1000, 3);
+    l.hit("a", 500);
+    l.hit("b", 600);
+    l.hit("s", 1000); // the sweep: nothing has expired yet
+    l.hit("a", 1500); // a renews and moves behind b and s
+    l.hit("d", 1700); // full, no sweep due: b, expired, is dropped
+    expect(l.hit("a", 1701).allowed).toBe(false);
+    expect(l.size).toBe(3);
+  });
+
   it("defaults to a limit a person browsing will not reach", () => {
     expect(RATE_LIMIT.limit).toBeGreaterThanOrEqual(60);
     const l = createRateLimiter();
