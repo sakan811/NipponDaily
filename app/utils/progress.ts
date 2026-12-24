@@ -1,8 +1,13 @@
 /** How the progress page puts its numbers into words and widths. */
 import { percentText } from "~~/shared/catalogue";
-import { wordNoun } from "~~/shared/count";
+import { andList } from "~~/shared/count";
 import { PROGRESS_RECENT_DAYS } from "~~/shared/limits";
-import type { ReviewStage } from "~~/shared/review";
+import {
+  cardNoun,
+  reviewStage,
+  type CardDeck,
+  type ReviewStage,
+} from "~~/shared/review";
 import type {
   DayAnswers,
   PracticeSummary,
@@ -20,6 +25,10 @@ export const STAGE_LABELS: Record<ReviewStage, string> = {
   growing: "Growing",
   known: "Well known",
 };
+
+/** "3 times · well known": how often a card was forgotten, and how it stands. */
+export const forgottenText = (times: number, days: number): string =>
+  `${times === 1 ? "1 time" : `${times} times`} · ${STAGE_LABELS[reviewStage(days)].toLowerCase()}`;
 
 /** A day as "Dec 23"; its date is a day in Japan, so no time zone moves it. */
 const dayFormat = new Intl.DateTimeFormat("en-US", {
@@ -39,37 +48,79 @@ export const answersText = ({
     ? `${answers} ${answers === 1 ? "answer" : "answers"}, ${knew} remembered`
     : "no answers";
 
-/** What is left to do today, as it stands: the words due (those overdue
- *  included) and the new ones; with neither, when the next word is due. */
-export function nextStep({
-  due,
-  newLeft,
-  nextDue,
-}: Pick<ProgressPayload, "due" | "newLeft" | "nextDue">): {
+/** What one deck has left, today and on the days after it. */
+type Ahead = Pick<ProgressPayload, "due" | "newLeft" | "nextDue"> & {
+  deck: CardDeck;
+};
+
+/** The words' reviews and, where the database has a place for them, the
+ *  kanji's and the kana's. */
+export const everyDeck = (p: ProgressPayload) => [
+  {
+    deck: "word" as const,
+    days: p.days,
+    due: p.due,
+    newLeft: p.newLeft,
+    nextDue: p.nextDue,
+  },
+  ...(p.decks
+    ? (["kanji", "kana"] as const).map((deck) => ({ deck, ...p.decks![deck] }))
+    : []),
+];
+
+/** The answers of several lists of the same days, added up day by day. */
+export const addDaysUp = (lists: readonly DayAnswers[][]): DayAnswers[] =>
+  (lists[0] ?? []).map(({ date }, i) => ({
+    date,
+    answers: lists.reduce((n, list) => n + (list[i]?.answers ?? 0), 0),
+    knew: lists.reduce((n, list) => n + (list[i]?.knew ?? 0), 0),
+  }));
+
+/** The cards due on each day, whatever their deck. */
+export const addDueUp = (lists: readonly ProgressPayload["due"][]) =>
+  (lists[0] ?? []).map(({ date }, i) => ({
+    date,
+    count: lists.reduce((n, list) => n + (list[i]?.count ?? 0), 0),
+  }));
+
+/** What is left to do today, as it stands: the cards due (those overdue
+ *  included) and the new ones of each deck; with neither, when the next is
+ *  due. `deck` is the first with something left. */
+export function nextStep(decks: readonly Ahead[]): {
   text: string;
-  left: boolean;
+  deck?: CardDeck;
 } {
-  const are = (n: number) => (n === 1 ? "is" : "are");
-  const now = due[0]?.count ?? 0;
-  const fresh = `${newLeft} new ${wordNoun(newLeft)}`;
+  /** "2 words and 1 kanji are", or nothing for none. */
+  const told = (count: (of: Ahead) => number, kind = "") => {
+    const some = decks.filter((d) => count(d) > 0);
+    if (!some.length) return "";
+    const total = some.reduce((n, d) => n + count(d), 0);
+    const list = some.map(
+      (d) => `${count(d)} ${kind}${cardNoun(d.deck, count(d))}`,
+    );
+    return `${andList(list)} ${total === 1 ? "is" : "are"}`;
+  };
+  const now = told((d) => d.due[0]?.count ?? 0);
+  const fresh = told((d) => d.newLeft, "new ");
+  const deck = decks.find((d) => d.due[0]?.count || d.newLeft)?.deck;
   if (now)
     return {
-      left: true,
-      text: `${now} ${wordNoun(now)} ${are(now)} due today${newLeft ? `, and ${fresh} ${are(newLeft)} ready` : ""}.`,
+      deck,
+      text: `${now} due today${fresh ? `, and ${fresh} ready` : ""}.`,
     };
-  if (newLeft)
-    return {
-      left: true,
-      text: `Nothing is due today. ${fresh} ${are(newLeft)} ready.`,
-    };
-  const at = due.findIndex((d) => d.count > 0);
-  const next = due[at];
-  const when = next
-    ? ` ${next.count} ${wordNoun(next.count)} ${are(next.count)} due ${at === 1 ? "tomorrow" : `on ${dayLabel(next.date)}`}.`
-    : nextDue
-      ? ` The next word is due on ${dayLabel(nextDue)}.`
-      : "";
-  return { left: false, text: `Nothing is left for today.${when}` };
+  if (fresh) return { deck, text: `Nothing is due today. ${fresh} ready.` };
+  const days = addDueUp(decks.map((d) => d.due));
+  const at = days.findIndex((d) => d.count > 0);
+  const later = decks
+    .filter((d) => d.nextDue)
+    .sort((a, b) => a.nextDue!.localeCompare(b.nextDue!))[0];
+  const when =
+    at > 0
+      ? ` ${told((d) => d.due[at]?.count ?? 0)} due ${at === 1 ? "tomorrow" : `on ${dayLabel(days[at]!.date)}`}.`
+      : later
+        ? ` The next ${cardNoun(later.deck, 1)} is due on ${dayLabel(later.nextDue!)}.`
+        : "";
+  return { text: `Nothing is left for today.${when}` };
 }
 
 interface Sum {

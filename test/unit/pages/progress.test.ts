@@ -81,6 +81,20 @@ const payload = (over = {}) => ({
       knew: i === PROGRESS_DAYS - 1 ? 7 : 0,
     })),
   },
+  decks: null as unknown,
+  ...over,
+});
+
+/** The kanji's or the kana's own reviews. */
+const deckProgress = (over = {}) => ({
+  begun: 0,
+  known: 0,
+  open: 50,
+  answers: 0,
+  days: payload().days.map((d) => ({ ...d, answers: 0, knew: 0 })),
+  due: payload().due.map((d) => ({ ...d, count: 0 })),
+  newLeft: 0,
+  hard: [],
   ...over,
 });
 
@@ -167,6 +181,61 @@ describe("The owner's progress (/progress)", () => {
     const { find } = await open();
     expect(find("progress-empty").exists()).toBe(false);
     expect(find("progress-next").exists()).toBe(true);
+  });
+
+  it("counts the kanji's and the kana's own reviews with the words'", async () => {
+    const days = payload().days.map((d, i) => ({
+      ...d,
+      answers: i === PROGRESS_DAYS - 1 ? 4 : 0,
+      knew: i === PROGRESS_DAYS - 1 ? 2 : 0,
+    }));
+    const due = payload().due.map((d, i) => ({ ...d, count: i ? 0 : 2 }));
+    const kanji = deckProgress({
+      begun: 7,
+      known: 1,
+      answers: 4,
+      days,
+      due,
+      newLeft: 5,
+      hard: [{ text: "水", times: 2, days: 0 }],
+    });
+    answer(() => ({
+      data: payload({ decks: { kanji, kana: deckProgress({ newLeft: 1 }) } }),
+    }));
+    const all = await open();
+    // Nothing is left of the words, so the button opens the kanji.
+    expect(all.find("progress-next").find("p").text()).toBe(
+      "2 kanji are due today, and 5 new kanji and 1 new kana are ready.",
+    );
+    expect(all.find("progress-next").find(".u-button").attributes("to")).toBe(
+      `${LEARN_TODAY_PATH}&deck=kanji`,
+    );
+    expect(all.find("progress-today").text()).toContain(
+      "10 answers, 7 remembered",
+    );
+    expect(all.find("progress-due").find("li").text()).toContain("2");
+    expect(all.find("progress-overview-kanji").text()).toContain(
+      "7 begun in kanji reviews",
+    );
+
+    const own = await open({ view: "kanji" });
+    expect(own.find("progress-deck").text()).toContain("7 of 50 begun");
+    expect(own.find("progress-deck-hard").find("a").attributes("href")).toBe(
+      `/kanji/${encodeURIComponent("水")}`,
+    );
+    expect(own.find("progress-deck-hard").text()).toContain(
+      "2 times · learning",
+    );
+    // Not begun: what is waiting, and no empty chart.
+    const kana = await open({ view: "kana" });
+    expect(kana.find("progress-deck-next").text()).toContain("1 new kana");
+    expect(kana.find("progress-deck").exists()).toBe(false);
+  });
+
+  it("says when the database has no place for the kanji's reviews yet", async () => {
+    answer(() => ({ data: payload() }));
+    const { find } = await open({ view: "kanji" });
+    expect(find("progress-deck-off").text()).toContain("supabase/migrations/");
   });
 
   it("says when the database has no place for practice yet", async () => {

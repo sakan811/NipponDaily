@@ -19,7 +19,7 @@ import {
   SITEMAP_RECENT_DAYS,
   STROKE_SQUARE,
 } from "./limits";
-import { PRACTICE_DECKS, REVIEW_GRADE_IDS } from "./review";
+import { CARD_DECKS, cardNoun, REVIEW_GRADE_IDS } from "./review";
 import { ROUTES } from "./routes";
 import { countWord } from "./count";
 import {
@@ -193,31 +193,35 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
   {
     method: "GET",
     path: ROUTES.review,
-    query: "?level=N5",
+    query: "?deck=word&level=N5",
     returns:
-      "The owner's spaced repetition, off (`404`) unless the server is set up for it, a `403` for anyone but the owner, and never cached. `{ due, fresh, dueCount, nextInDays }`: the words due today, oldest first (at most " +
+      "The owner's spaced repetition, off (`404`) unless the server is set up for it, a `403` for anyone but the owner, and never cached. One deck at a time: `deck` is " +
+      choicesText(CARD_DECKS) +
+      ", the words when left out. `{ due, fresh, dueCount, nextInDays, others, elsewhere }`: the cards due today, oldest first (at most " +
       REVIEW_SESSION_LIMIT +
-      "), and the day's new words, up to " +
-      REVIEW_NEW_PER_DAY +
-      " a day, of `level` when it is given. `others` holds other open words of the same levels, for the wrong choices of a multiple-choice card.",
+      "), and the day's new ones, up to " +
+      CARD_DECKS.map(
+        (deck) => `${REVIEW_NEW_PER_DAY[deck]} ${cardNoun(deck, 2)}`,
+      ).join(", ") +
+      " a day, of `level` (words), `grade` (kanji) or `script` (kana) when it is given. `others` holds other cards of the deck, for the wrong choices of a multiple-choice card, and `elsewhere` how many the other decks have left today.",
   },
   {
     method: "GET",
     path: ROUTES.progress,
     returns:
-      "What the owner's saved answers add up to: `{ words, levels, kanji, kana, answers, studiedDays, days, due, nextDue, newLeft, hard, practice }`, the words begun by how well they are known and by level, the distinct kanji (by school grade too) and kana of the reviewed words, with the kana not seen yet, the answers of the last " +
+      "What the owner's saved answers add up to: `{ words, levels, kanji, kana, answers, studiedDays, days, due, nextDue, newLeft, hard, decks, practice }`, the words begun by how well they are known and by level, the distinct kanji (by school grade too) and kana of the reviewed words, with the kana not seen yet, the answers of the last " +
       PROGRESS_DAYS +
       " days, the words due in the next " +
       PROGRESS_AHEAD_DAYS +
-      " and the first day due after today, the new words left today, and the words forgotten most often with the days each stays away now. `practice` holds the answers on the free flashcards for each deck (`word`, `kanji`, `kana`) and by day, or `null` while the database lacks the table for them. The same `404` and `403` as the reviews, and never cached.",
+      " and the first day due after today, the new words left today, and the words forgotten most often with the days each stays away now. `decks` holds the same sums for the kanji's and the kana's own reviews, or `null` while the database lacks their tables. `practice` holds the answers on the free flashcards for each deck (`word`, `kanji`, `kana`) and by day, or `null` while the database lacks the table for them. The same `404` and `403` as the reviews, and never cached.",
   },
   {
     method: "POST",
     path: ROUTES.review,
     returns:
-      "Saves the owner's answer to one word, sent as JSON: `{ id, date, grade }`, where `id` is a new UUID (a repeated one changes nothing) and `grade` is " +
+      "Saves the owner's answer to one word, kanji or kana, sent as JSON: `{ id, deck, card, grade }`, where `id` is a new UUID (a repeated one changes nothing), `card` is a word's day, a kanji of the open words or a kana, and `grade` is " +
       choicesText(REVIEW_GRADE_IDS) +
-      ". Answers `{ date, again }`, `again` being whether the word is asked once more today. The same `404` and `403` as reading it.",
+      ". Answers `{ card, again }`, `again` being whether the card is asked once more today. The same `404` and `403` as reading it.",
   },
   {
     method: "GET",
@@ -230,7 +234,7 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     path: ROUTES.practice,
     returns:
       "Saves the owner's answer to one free flashcard, sent as JSON: `{ id, deck, card, knew }`, where `id` is a new UUID (a repeated one changes nothing), `deck` is " +
-      choicesText(PRACTICE_DECKS) +
+      choicesText(CARD_DECKS) +
       " and `card` is a word's day, a kanji of the open words or a kana. It never changes the review schedule. A card no deck holds is a `400`.",
   },
   {

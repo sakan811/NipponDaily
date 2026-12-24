@@ -8,8 +8,8 @@ import {
   REVIEW_NEW_PER_DAY,
 } from "~~/shared/limits";
 import {
-  PRACTICE_DECKS,
-  type PracticeDeck,
+  CARD_DECKS,
+  type CardDeck,
   type ReviewCard,
   type ReviewGrade,
 } from "~~/shared/review";
@@ -18,7 +18,8 @@ import type { DayAnswers } from "~~/types/index";
 /** How long the database may take to answer. */
 const TIMEOUT_MS = 8000;
 
-/** What `review_state` answers (`supabase/migrations/`); words are their days. */
+/** What `review_state` and `deck_review_state` answer
+ *  (`supabase/migrations/`); a word is its day, a kanji or kana itself. */
 export interface ReviewState {
   due: string[];
   dueCount: number;
@@ -124,27 +125,67 @@ const expectShape = <T>(
   return value;
 };
 
-/** How many more new words a day takes once `introduced` have joined it. */
-export const newWordsLeft = (introduced: number): number =>
-  Math.max(0, REVIEW_NEW_PER_DAY - introduced);
+/** How many new cards a deck of `size` still brings in today. */
+export const newCardsLeft = (
+  deck: CardDeck,
+  state: Pick<ReviewState, "introducedToday" | "seen">,
+  size: number,
+): number =>
+  Math.max(
+    0,
+    Math.min(
+      REVIEW_NEW_PER_DAY[deck] - state.introducedToday,
+      size - state.seen.length,
+    ),
+  );
 
-export const readState = async (
+/** Asks a function that answers for the words, or its twin, which is told the
+ *  deck, for the others. */
+const askDeck = async <T>(
   config: ReviewConfig,
+  deck: CardDeck,
+  [words, others]: readonly [string, string],
+  body: Record<string, unknown>,
+  check: (v: unknown) => v is T,
+): Promise<T> => {
+  const path = `rpc/${deck === "word" ? words : others}`;
+  return expectShape(
+    path,
+    await ask<unknown>(
+      config,
+      path,
+      deck === "word" ? body : { p_deck: deck, ...body },
+    ),
+    check,
+  );
+};
+
+export const readState = (
+  config: ReviewConfig,
+  deck: CardDeck,
   today: string,
   limit: number,
 ) =>
-  expectShape(
-    "rpc/review_state",
-    await ask<unknown>(config, "rpc/review_state", {
-      p_today: today,
-      p_limit: limit,
-    }),
+  askDeck(
+    config,
+    deck,
+    ["review_state", "deck_review_state"],
+    { p_today: today, p_limit: limit },
     isReviewState,
   );
 
-/** What `review_progress` answers; a word is its day and its interval. */
+/** Null instead of a failure while the database has yet to run the migration
+ *  that brings what was asked for, so what it does have is still shown. */
+export const unlessBehind = <T>(answer: Promise<T>): Promise<T | null> =>
+  answer.catch((error) => {
+    if (error?.data?.reason === REVIEW_DB_BEHIND) return null;
+    throw error;
+  });
+
+/** What `review_progress` and `deck_review_progress` answer: a card is its id
+ *  (a word's day, a kanji or a kana) and its interval. */
 export interface ProgressState {
-  words: [date: string, intervalDays: number][];
+  words: [card: string, intervalDays: number][];
   answers: number;
   studiedDays: number;
   days: DayAnswers[];
@@ -152,15 +193,21 @@ export interface ProgressState {
   hard: { date: string; times: number }[];
 }
 
-export const readProgress = async (config: ReviewConfig, today: string) =>
-  expectShape(
-    "rpc/review_progress",
-    await ask<unknown>(config, "rpc/review_progress", {
+export const readProgress = (
+  config: ReviewConfig,
+  deck: CardDeck,
+  today: string,
+) =>
+  askDeck(
+    config,
+    deck,
+    ["review_progress", "deck_review_progress"],
+    {
       p_today: today,
       p_days: PROGRESS_DAYS,
       p_ahead: PROGRESS_AHEAD_DAYS,
       p_hard: PROGRESS_HARD_WORDS,
-    }),
+    },
     isProgressState,
   );
 
@@ -168,7 +215,7 @@ export const readProgress = async (config: ReviewConfig, today: string) =>
 export interface PracticeState {
   days: DayAnswers[];
   cards: [
-    deck: PracticeDeck,
+    deck: CardDeck,
     card: string,
     answers: number,
     knew: number,
@@ -184,7 +231,7 @@ const isPracticeState = (v: unknown): v is PracticeState =>
     (c) =>
       Array.isArray(c) &&
       c.length === 5 &&
-      PRACTICE_DECKS.includes(c[0]) &&
+      CARD_DECKS.includes(c[0]) &&
       typeof c[1] === "string" &&
       isFiniteNumber(c[2]) &&
       isFiniteNumber(c[3]) &&
@@ -208,7 +255,7 @@ export const readPractice = async (
 /** Saves an answer on a free card; false when `id` was saved before. */
 export const savePractice = (
   config: ReviewConfig,
-  answer: { id: string; deck: PracticeDeck; card: string; knew: boolean },
+  answer: { id: string; deck: CardDeck; card: string; knew: boolean },
 ) =>
   ask<boolean>(config, "rpc/record_practice", {
     p_id: answer.id,
@@ -217,10 +264,11 @@ export const savePractice = (
     p_knew: answer.knew,
   });
 
-/** Where a word stands, or undefined for one never answered. */
+/** Where a card stands, or undefined for one never answered. */
 export async function readCard(
   config: ReviewConfig,
-  date: string,
+  deck: CardDeck,
+  card: string,
 ): Promise<ReviewCard | undefined> {
   const [row] = await ask<
     {
@@ -232,7 +280,11 @@ export async function readCard(
     }[]
   >(
     config,
-    `review_cards?word_date=eq.${date}&select=due_on,interval_days,ease,reps,lapses`,
+    `${
+      deck === "word"
+        ? `review_cards?word_date=eq.${card}`
+        : `deck_cards?deck=eq.${deck}&card=eq.${encodeURIComponent(card)}`
+    }&select=due_on,interval_days,ease,reps,lapses`,
   );
   return (
     row && {
@@ -248,18 +300,24 @@ export async function readCard(
 /** Saves an answer with the card it leads to; false when `id` was saved before. */
 export const saveReview = (
   config: ReviewConfig,
-  answer: { id: string; date: string; grade: ReviewGrade },
+  answer: { id: string; deck: CardDeck; card: string; grade: ReviewGrade },
   card: ReviewCard,
   today: string,
 ) =>
-  ask<boolean>(config, "rpc/record_review", {
-    p_id: answer.id,
-    p_word_date: answer.date,
-    p_grade: answer.grade,
-    p_today: today,
-    p_due_on: card.dueOn,
-    p_interval_days: card.intervalDays,
-    p_ease: card.ease,
-    p_reps: card.reps,
-    p_lapses: card.lapses,
-  });
+  ask<boolean>(
+    config,
+    `rpc/${answer.deck === "word" ? "record_review" : "record_deck_review"}`,
+    {
+      p_id: answer.id,
+      ...(answer.deck === "word"
+        ? { p_word_date: answer.card }
+        : { p_deck: answer.deck, p_card: answer.card }),
+      p_grade: answer.grade,
+      p_today: today,
+      p_due_on: card.dueOn,
+      p_interval_days: card.intervalDays,
+      p_ease: card.ease,
+      p_reps: card.reps,
+      p_lapses: card.lapses,
+    },
+  );

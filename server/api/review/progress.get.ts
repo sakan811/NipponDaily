@@ -1,12 +1,15 @@
 import { ok } from "../../utils/api-response";
-import { practiceCards } from "../../utils/practice-deck";
+import { deckCards } from "../../utils/card-decks";
 import { requireOwner } from "../../utils/review-access";
 import {
-  newWordsLeft,
+  newCardsLeft,
   readPractice,
   readProgress,
   readState,
+  unlessBehind,
   type PracticeState,
+  type ProgressState,
+  type ReviewState,
 } from "../../utils/review-store";
 import { reviewWordOf } from "../../utils/review-word";
 import {
@@ -16,22 +19,18 @@ import {
 } from "~~/shared/japanese";
 import { JLPT_LEVELS } from "~~/shared/jlpt";
 import { addDays } from "~~/shared/jst";
-import { REVIEW_DB_BEHIND } from "~~/shared/error-copy";
 import {
   PROGRESS_AHEAD_DAYS,
   PROGRESS_DAYS,
   PROGRESS_HARD_WORDS,
 } from "~~/shared/limits";
 import { kanjiIndex } from "~~/shared/kanji";
-import {
-  reviewStage,
-  type PracticeDeck,
-  type ReviewStage,
-} from "~~/shared/review";
+import { reviewStage, type CardDeck, type ReviewStage } from "~~/shared/review";
 import { kanjiGradeGroup } from "~~/shared/word-labels";
 import { entryForDate, openWords, todayJst } from "~~/shared/words";
 import type {
   DayAnswers,
+  DeckProgress,
   KanaCoverage,
   PracticeSummary,
   ProgressPayload,
@@ -77,13 +76,45 @@ const everyDay = (days: readonly DayAnswers[], today: string): DayAnswers[] => {
   });
 };
 
+const comingDays = (due: ProgressState["due"], today: string) => {
+  const waiting = new Map(due.map((d) => [d.date, d.count]));
+  return Array.from({ length: PROGRESS_AHEAD_DAYS }, (_, i) => {
+    const date = addDays(today, i);
+    return { date, count: waiting.get(date) ?? 0 };
+  });
+};
+
+function progressOf(
+  deck: "kanji" | "kana",
+  state: ProgressState,
+  session: ReviewState,
+  today: string,
+): DeckProgress {
+  const held = new Set(deckCards(today)[deck]);
+  const daysOf = new Map(state.words.filter(([card]) => held.has(card)));
+  return {
+    begun: daysOf.size,
+    known: [...daysOf.values()].filter((d) => reviewStage(d) === "known")
+      .length,
+    open: held.size,
+    answers: state.answers,
+    days: everyDay(state.days, today),
+    due: comingDays(state.due, today),
+    nextDue: session.nextDue ?? undefined,
+    newLeft: newCardsLeft(deck, session, held.size),
+    hard: state.hard.flatMap(({ date: text, times }) =>
+      held.has(text) ? [{ text, times, days: daysOf.get(text) ?? 0 }] : [],
+    ),
+  };
+}
+
 function practiceOf(
   state: PracticeState,
   today: string,
 ): ProgressPayload["practice"] {
-  const holds = practiceCards(today);
-  const of = (deck: PracticeDeck): PracticeSummary => {
-    const cards = state.cards.filter((c) => c[0] === deck && holds[deck](c[1]));
+  const of = (deck: CardDeck): PracticeSummary => {
+    const held = new Set(deckCards(today)[deck]);
+    const cards = state.cards.filter((c) => c[0] === deck && held.has(c[1]));
     const sum = (at: 2 | 3) => cards.reduce((n, c) => n + c[at], 0);
     const missed = cards.filter((c) => !c[4]);
     return {
@@ -112,14 +143,26 @@ function practiceOf(
 export default defineEventHandler(async (event) => {
   const config = await requireOwner(event);
   const today = todayJst();
-  const [state, session, practice] = await Promise.all([
-    readProgress(config, today),
-    readState(config, today, 0),
-    // The reviews' numbers do not wait for the practice migration.
-    readPractice(config, today, PROGRESS_DAYS).catch((error) => {
-      if (error?.data?.reason === REVIEW_DB_BEHIND) return null;
-      throw error;
-    }),
+  const deckOf = async (deck: "kanji" | "kana") =>
+    progressOf(
+      deck,
+      ...(await Promise.all([
+        readProgress(config, deck, today),
+        readState(config, deck, today, 0),
+      ])),
+      today,
+    );
+  const [state, session, decks, practice] = await Promise.all([
+    readProgress(config, "word", today),
+    readState(config, "word", today, 0),
+    // The words' numbers do not wait for the later migrations.
+    unlessBehind(
+      Promise.all([deckOf("kanji"), deckOf("kana")]).then(([kanji, kana]) => ({
+        kanji,
+        kana,
+      })),
+    ),
+    unlessBehind(readPractice(config, today, PROGRESS_DAYS)),
   ]);
 
   const begun = state.words.flatMap(([date, days]) => {
@@ -142,8 +185,6 @@ export default defineEventHandler(async (event) => {
   );
   const groups = [...new Set(groupOf.values())].sort((a, b) => a - b);
   const daysOf = new Map(state.words);
-
-  const waiting = new Map(state.due.map((d) => [d.date, d.count]));
 
   const payload: ProgressPayload = {
     words: {
@@ -176,15 +217,9 @@ export default defineEventHandler(async (event) => {
     answers: state.answers,
     studiedDays: state.studiedDays,
     days: everyDay(state.days, today),
-    due: Array.from({ length: PROGRESS_AHEAD_DAYS }, (_, i) => {
-      const date = addDays(today, i);
-      return { date, count: waiting.get(date) ?? 0 };
-    }),
+    due: comingDays(state.due, today),
     nextDue: session.nextDue ?? undefined,
-    newLeft: Math.min(
-      newWordsLeft(session.introducedToday),
-      open.length - begun.length,
-    ),
+    newLeft: newCardsLeft("word", session, open.length),
     hard: state.hard.flatMap(({ date, times }) => {
       const entry = date <= today ? entryForDate(date) : undefined;
       return entry
@@ -197,6 +232,7 @@ export default defineEventHandler(async (event) => {
           ]
         : [];
     }),
+    decks,
     practice: practice && practiceOf(practice, today),
   };
   return ok(payload);

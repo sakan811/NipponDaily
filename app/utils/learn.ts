@@ -1,4 +1,9 @@
-import { KANJI_CARDS_PATH } from "~~/shared/nav";
+import {
+  KANA_CARDS_PATH,
+  KANJI_CARDS_PATH,
+  LEARN_BROWSE_PATH,
+} from "~~/shared/nav";
+import type { CardDeck } from "~~/shared/review";
 import {
   KANJI_PRIMARY_GRADES,
   KANJI_UNGRADED_GROUP,
@@ -55,6 +60,13 @@ export const KANJI_DECKS: readonly {
     { id: "other", label: "Ungraded", group: KANJI_UNGRADED_GROUP },
   ].map((deck) => ({ ...deck, to: `${KANJI_CARDS_PATH}&grade=${deck.id}` })),
 ];
+
+/** What each deck is called, and where its free cards are. */
+export const DECK_INFO: Record<CardDeck, { label: string; free: string }> = {
+  word: { label: "Words", free: LEARN_BROWSE_PATH },
+  kanji: { label: "Kanji", free: KANJI_CARDS_PATH },
+  kana: { label: "Kana", free: KANA_CARDS_PATH },
+};
 
 /** How a card asks for its answer. */
 export const CARD_STYLES = [

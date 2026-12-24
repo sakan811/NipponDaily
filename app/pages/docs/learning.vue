@@ -136,22 +136,31 @@
 
     <h2 id="reviews">Reviews, on your own copy</h2>
     <p>
-      On a copy you run, you can also learn by spaced repetition: a word you
-      know comes back after a growing number of days, and a word you forgot
-      comes back the same day. Beside “Words” (the flashcards above), “Kanji”
-      and “Kana”, the Learn page then has “Today”, the reviews, which it opens
-      with. A level, a set or an Explore search in the address always opens
-      “Words”. The reviews answer only you, the copy's owner, and are off, with
-      no “Today”, unless the server is set up for them (<NuxtLink
+      On a copy you run, you can also learn by spaced repetition: a word, a
+      kanji or a kana you know comes back after a growing number of days, and
+      one you forgot comes back the same day. Beside “Words” (the flashcards
+      above), “Kanji” and “Kana”, the Learn page then has “Today”, the reviews,
+      which it opens with. A level, a set or an Explore search in the address
+      always opens “Words”. The reviews answer only you, the copy's owner, and
+      are off, with no “Today”, unless the server is set up for them (<NuxtLink
         to="/docs/development#reviews"
         >Setting up the reviews</NuxtLink
       >). Anyone else who opens your copy gets the flashcards, and nothing is
       kept for them.
     </p>
+    <p>
+      “Today” has three decks, “Words”, “Kanji” and “Kana”, each with a schedule
+      of its own and the number of cards it has left today. The deck is in the
+      address (<code>{{ todayPath("kanji") }}</code
+      >). A word asks for its meaning, or for its reading when you type; a kanji
+      for its meaning, or, typed, for any one of its readings, a kun reading
+      with its okurigana or without; a kana for its sound. When a deck is done,
+      buttons lead on to those that still have cards.
+    </p>
     <ul>
       <li>
         When you choose or type an answer, the review saves it automatically
-        (right moves the word ahead, wrong asks it again today) and shows a
+        (right moves the card ahead, wrong asks it again today) and shows a
         single “Next” button so you can move on right away. Enter or Space moves
         on too, unless a link or another button has focus, which keeps its own
         keys.
@@ -161,14 +170,16 @@
         a sentence” works as on the other cards.
       </li>
       <li>
-        “{{ REVIEW_GRADES[0].label }}” asks the word once more today and starts
+        “{{ REVIEW_GRADES[0].label }}” asks the card once more today and starts
         its days over. “{{ REVIEW_GRADES[1].label }}” puts it off further each
         time, and never past {{ REVIEW_MAX_INTERVAL_DAYS }} days.
       </li>
       <li>
-        Up to {{ REVIEW_NEW_PER_DAY }} new words join a day, from the level in
-        the address, which “New words from” picks. A word already begun comes
-        back whatever its level.
+        Up to {{ newPerDay }} join a day. The words come from the level, the
+        kanji from the school grade and the kana from the script in the address,
+        which “New words from” and its like pick. New kanji come in the order of
+        how many words use them, new kana in the order of the chart. A card
+        already begun comes back whatever it is of.
       </li>
       <li>
         Each answer is saved as it is given, so the reviews go on from any
@@ -176,7 +187,7 @@
       </li>
       <li>
         After the last card the page says how many cards you answered and links
-        to your progress and to the free cards. When more words are due than one
+        to your progress and to the free cards. When more cards are due than one
         session deals, “Review the rest” brings them.
       </li>
       <li>
@@ -198,13 +209,13 @@
     <ul>
       <li>
         “{{ progressView.all }}” is for what to do next. It opens with what is
-        left today (the words due, those overdue included, and the new words
-        still to come, up to {{ REVIEW_NEW_PER_DAY }} a day) and what you have
-        answered so far. When nothing is left it says when the next word is due.
-        Under it are the last {{ PROGRESS_RECENT_DAYS }} days beside the
+        left today (the words, kanji and kana due, those overdue included, and
+        the new ones still to come) and what you have answered so far. When
+        nothing is left it says when the next card is due. Under it are the last
+        {{ PROGRESS_RECENT_DAYS }} days beside the
         {{ PROGRESS_RECENT_DAYS }} before them, an “At a glance” card each for
-        words, kanji and kana, the words due in the next
-        {{ PROGRESS_AHEAD_DAYS }} days, and those forgotten most often, each
+        words, kanji and kana, the cards due in the next
+        {{ PROGRESS_AHEAD_DAYS }} days, and the words forgotten most often, each
         with how well you know it now.
       </li>
       <li>
@@ -215,9 +226,12 @@
         the numbers” has them all as a table.
       </li>
       <li>
-        “{{ progressView.kanji }}” and “{{ progressView.kana }}” count the
-        distinct kanji and kana in the reviewed words: the kanji by school grade
-        too, and the kana with a list of those not seen yet.
+        “{{ progressView.kanji }}” and “{{ progressView.kana }}” open with their
+        own reviews: what is left today, how many you have begun and know well,
+        the answers of the last {{ PROGRESS_DAYS }} days and those forgotten
+        most often. Below, they count the distinct kanji and kana in the
+        reviewed words: the kanji by school grade too, and the kana with a list
+        of those not seen yet.
       </li>
       <li>
         In every view a bar is pale for what you have seen and solid for what
@@ -323,6 +337,7 @@
 <script setup lang="ts">
 import DocsBook from "../../components/DocsBook.vue";
 import JaText from "../../components/JaText.vue";
+import { todayPath } from "../../utils/seo";
 import { JLPT_LEVELS } from "~~/shared/jlpt";
 import { andList } from "~~/shared/count";
 import {
@@ -340,7 +355,7 @@ import {
   PROGRESS_VIEWS,
   SECTION_PATHS,
 } from "~~/shared/nav";
-import { REVIEW_GRADES } from "~~/shared/review";
+import { CARD_DECKS, REVIEW_GRADES, cardNoun } from "~~/shared/review";
 import {
   KANJI_TERMS,
   KANJI_UNGRADED_LABEL,
@@ -349,6 +364,9 @@ import {
 import { MORA_NOTE } from "../../utils/pitch";
 import { CARD_STYLES, LEARN_MODES } from "../../utils/learn";
 
+const newPerDay = andList(
+  CARD_DECKS.map((d) => `${REVIEW_NEW_PER_DAY[d]} new ${cardNoun(d, 2)}`),
+);
 const gradesText = andList(REVIEW_GRADES.map((g) => `“${g.label}”`));
 
 const progressViews = andList(PROGRESS_VIEWS.map((v) => `“${v.label}”`));

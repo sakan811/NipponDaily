@@ -36,7 +36,7 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <NuxtLink
-            v-for="deck in CARD_DECKS"
+            v-for="deck in DECK_LINKS"
             :key="deck.id"
             :to="deck.to"
             class="charm charm--tile p-4 flex flex-col gap-1 hover:border-primary-500 transition-colors"
@@ -77,7 +77,7 @@
             >Start today's reviews</NuxtLink
           >
           <NuxtLink
-            v-for="deck in CARD_DECKS"
+            v-for="deck in DECK_LINKS"
             :key="deck.id"
             :to="deck.to"
             :class="[CHIP, CHIP_OFF]"
@@ -148,7 +148,7 @@
                 </template>
               </p>
             </div>
-            <UButton v-if="next.left" :to="LEARN_TODAY_PATH" size="md"
+            <UButton v-if="next.deck" :to="todayPath(next.deck)" size="md"
               >Start today's reviews</UButton
             >
             <UButton v-else :to="LEARN_BROWSE_PATH" size="md" variant="outline"
@@ -166,10 +166,7 @@
               class="grid grid-cols-[repeat(auto-fit,minmax(max(8rem,50%-0.5rem),1fr))] sm:grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-2 sm:gap-3"
             >
               <div
-                v-for="stat in recentStats(
-                  progress.days,
-                  progress.practice?.days,
-                )"
+                v-for="stat in recentStats(reviewDays, progress.practice?.days)"
                 :key="stat.label"
                 class="charm charm--tile px-3 sm:px-4 py-3 flex flex-col"
               >
@@ -255,6 +252,12 @@
                   <span class="text-stone-600 dark:text-stone-400">
                     ({{ card.known }} well known)
                   </span>
+                </p>
+                <p
+                  v-if="card.reviewed"
+                  class="text-sm tabular-nums text-stone-600 dark:text-stone-400"
+                >
+                  {{ card.reviewed }} begun in {{ card.id }} reviews
                 </p>
                 <p
                   v-if="card.practised"
@@ -348,7 +351,8 @@
               Due in the next {{ PROGRESS_AHEAD_DAYS }} days
             </h2>
             <p class="text-sm text-stone-600 dark:text-stone-400">
-              Words you have begun; today's count holds those overdue.
+              Words, kanji and kana you have begun; today's count holds those
+              overdue.
             </p>
             <ul data-testid="progress-due" class="space-y-1.5 text-sm">
               <li
@@ -373,7 +377,7 @@
             class="space-y-3"
           >
             <h2 id="hard-heading" class="section-title below-header">
-              Forgotten most often
+              Words forgotten most often
             </h2>
             <p class="text-sm text-stone-600 dark:text-stone-400">
               Counted since your first review, beside how well you know each
@@ -397,13 +401,19 @@
                 ></span>
                 <span
                   class="shrink-0 text-sm tabular-nums text-stone-600 dark:text-stone-400"
-                  >{{ times === 1 ? "1 time" : `${times} times` }} ·
-                  {{ STAGE_LABELS[reviewStage(days)].toLowerCase() }}</span
+                  >{{ forgottenText(times, days) }}</span
                 >
               </li>
             </ul>
           </section>
         </template>
+
+        <!-- The kanji's and the kana's own reviews, then what the words show -->
+        <ProgressDeck
+          v-if="view === 'kanji' || view === 'kana'"
+          :deck="view"
+          :reviews="progress.decks && progress.decks[view]"
+        />
 
         <!-- Kanji section -->
         <section
@@ -412,7 +422,9 @@
           aria-labelledby="kanji-heading"
           class="space-y-3"
         >
-          <h2 id="kanji-heading" class="section-title below-header">Kanji</h2>
+          <h2 id="kanji-heading" class="section-title below-header">
+            Kanji in your words
+          </h2>
           <div class="charm charm--tile p-4 space-y-3">
             <p
               class="font-body-serif text-sm text-stone-700 dark:text-stone-300"
@@ -482,7 +494,9 @@
           aria-labelledby="kana-heading"
           class="space-y-3"
         >
-          <h2 id="kana-heading" class="section-title below-header">Kana</h2>
+          <h2 id="kana-heading" class="section-title below-header">
+            Kana in your words
+          </h2>
           <div class="charm charm--tile p-4 space-y-4">
             <p
               class="font-body-serif text-sm text-stone-700 dark:text-stone-300"
@@ -569,6 +583,7 @@ import PageHero from "../components/PageHero.vue";
 import PageSkeleton from "../components/PageSkeleton.vue";
 import ProgressBar from "../components/ProgressBar.vue";
 import ProgressChart from "../components/ProgressChart.vue";
+import ProgressDeck from "../components/ProgressDeck.vue";
 import ProgressKey from "../components/ProgressKey.vue";
 import ProgressPractice from "../components/ProgressPractice.vue";
 import ProgressTable from "../components/ProgressTable.vue";
@@ -579,14 +594,18 @@ import { CHIP, CHIP_OFF, CHIP_ON } from "../utils/chip";
 import { KANJI_DECKS } from "../utils/learn";
 import {
   STAGE_LABELS,
+  addDaysUp,
+  addDueUp,
   answersText,
   dayLabel,
+  everyDeck,
+  forgottenText,
   nextStep,
   percent,
   recentStats,
   share,
 } from "../utils/progress";
-import { learnPath } from "../utils/seo";
+import { learnPath, todayPath } from "../utils/seo";
 import { docPath } from "~~/shared/docs";
 import {
   PROGRESS_AHEAD_DAYS,
@@ -604,7 +623,7 @@ import {
   PROGRESS_VIEWS,
   SECTION_PATHS,
 } from "~~/shared/nav";
-import { PRACTICE_DECKS, reviewStage } from "~~/shared/review";
+import { CARD_DECKS } from "~~/shared/review";
 
 /**
  * What the owner's saved answers add up to across words, kanji, and kana. The
@@ -638,7 +657,9 @@ const answered = computed(() => {
   const decks = p?.practice;
   return (
     !!p?.answers ||
-    (!!decks && PRACTICE_DECKS.some((deck) => decks[deck].answers > 0))
+    !!p?.decks?.kanji.answers ||
+    !!p?.decks?.kana.answers ||
+    (!!decks && CARD_DECKS.some((deck) => decks[deck].answers > 0))
   );
 });
 /** The page opens with the next step, whose link the introduction then drops. */
@@ -646,7 +667,7 @@ const leads = computed(
   () => view.value === "all" && !trouble.value && answered.value,
 );
 
-const CARD_DECKS = [
+const DECK_LINKS = [
   {
     id: "words",
     label: "Words flashcards",
@@ -667,9 +688,11 @@ const CARD_DECKS = [
   },
 ] as const;
 
-const next = computed(() => nextStep(progress.value!));
+const reviewed = computed(() => everyDeck(progress.value!));
+const next = computed(() => nextStep(reviewed.value));
+const reviewDays = computed(() => addDaysUp(reviewed.value.map((d) => d.days)));
 const today = computed(
-  () => progress.value!.days.at(-1) ?? { answers: 0, knew: 0 },
+  () => reviewDays.value.at(-1) ?? { answers: 0, knew: 0 },
 );
 const practisedToday = computed(() => progress.value!.practice?.days.at(-1));
 const timeText = (at: Date) =>
@@ -720,6 +743,7 @@ const overviewCards = computed(() => {
       begun: p.words.begun,
       known: p.words.known,
       open: openWords,
+      reviewed: 0,
       practised: p.practice?.word.cards,
       to: LEARN_BROWSE_PATH,
       cta: "Practise words",
@@ -730,6 +754,7 @@ const overviewCards = computed(() => {
       begun: p.kanji.begun,
       known: p.kanji.known,
       open: p.kanji.open,
+      reviewed: p.decks?.kanji.begun,
       practised: p.practice?.kanji.cards,
       to: KANJI_CARDS_PATH,
       cta: "Practise kanji",
@@ -740,6 +765,7 @@ const overviewCards = computed(() => {
       begun: kanaBegun,
       known: kanaKnown,
       open: kanaOpen,
+      reviewed: p.decks?.kana.begun,
       practised: p.practice?.kana.cards,
       to: KANA_CARDS_PATH,
       cta: "Practise kana",
@@ -785,7 +811,7 @@ const recentSummary = computed(() => {
 });
 
 const due = computed(() => {
-  const list = progress.value!.due;
+  const list = addDueUp(reviewed.value.map((d) => d.due));
   const most = Math.max(1, ...list.map((d) => d.count));
   return list.map((d, i) => ({
     label: i === 0 ? "Today" : i === 1 ? "Tomorrow" : dayLabel(d.date),

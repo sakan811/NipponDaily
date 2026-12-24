@@ -1,9 +1,10 @@
 /**
- * Spaced repetition: when a word comes back after an answer. A plain form of
- * SM-2: a word known is asked again after a growing number of days, a word
- * forgotten is asked again the same day. Pure and data-free, so the server,
+ * Spaced repetition: when a word, a kanji or a kana comes back after an answer.
+ * A plain form of SM-2: a card known is asked again after a growing number of
+ * days, a card forgotten is asked again the same day. Pure and data-free, so the server,
  * the review page and the tests share it.
  */
+import { wordNoun } from "./count";
 import { addDays } from "./jst";
 import {
   REVIEW_GROWING_DAYS,
@@ -20,16 +21,21 @@ export const REVIEW_GRADES = [
 
 export type ReviewGrade = (typeof REVIEW_GRADES)[number]["id"];
 
-/** The free decks whose answers are kept for the owner, apart from the schedule. */
-export const PRACTICE_DECKS = ["word", "kanji", "kana"] as const;
-export type PracticeDeck = (typeof PRACTICE_DECKS)[number];
+/** What the flashcards teach: each has free cards and a review schedule of its
+ *  own. */
+export const CARD_DECKS = ["word", "kanji", "kana"] as const;
+export type CardDeck = (typeof CARD_DECKS)[number];
+
+/** The noun after a count of a deck's cards. */
+export const cardNoun = (deck: CardDeck, n: number): string =>
+  deck === "word" ? wordNoun(n) : deck;
 
 export const REVIEW_GRADE_IDS = REVIEW_GRADES.map((g) => g.id) as [
   ReviewGrade,
   ...ReviewGrade[],
 ];
 
-/** Where a word stands in the schedule. */
+/** Where a card stands in its deck's schedule. */
 export interface ReviewCard {
   /** The day (Japan) it is asked next. */
   dueOn: string;

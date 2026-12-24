@@ -76,13 +76,13 @@
 import { practiceStats } from "../utils/progress";
 import { TROUBLE_TEXT } from "../utils/review-trouble";
 import { kanjiPath } from "../utils/seo";
-import type { PracticeDeck } from "~~/shared/review";
+import type { CardDeck } from "~~/shared/review";
 import type { PracticeSummary } from "~~/types/index";
 
 /** What the answers on one free deck add up to; null where the database has
  *  no place for them yet. */
 const props = defineProps<{
-  deck: PracticeDeck;
+  deck: CardDeck;
   /** What the deck's cards are, and where they are dealt. */
   noun: string;
   to: string;

@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { kanaCards } from "~/app/data/kana-guide";
 import { LEARN_MODES } from "~/app/utils/learn";
-import { isReading, isSound, kanaChoices, wordChoices } from "~/app/utils/quiz";
+import {
+  isReading,
+  isKanjiReading,
+  isSound,
+  kanaCardChoices,
+  kanjiChoices,
+  wordChoices,
+} from "~/app/utils/quiz";
 import { openWords } from "~~/shared/words";
 import type { ReviewWord } from "~~/types/index";
 
@@ -12,6 +19,16 @@ const word = (over: Partial<ReviewWord>): ReviewWord => ({
   meaning: "water",
   level: "N5",
   ...over,
+});
+
+const kanji = (char: string, meanings: string[], grade?: number) => ({
+  char,
+  meanings,
+  grade,
+  count: 1,
+  strokeCount: 4,
+  on: [],
+  kun: [],
 });
 
 describe("a card's choices", () => {
@@ -58,12 +75,44 @@ describe("a card's choices", () => {
   });
 
   it("offer four kana for a sound", () => {
-    const kana = kanaCards("hiragana").map((c) => c.kana);
-    for (const k of kana) expect(kanaChoices(k, kana)).toHaveLength(4);
+    for (const card of kanaCards("hiragana")) {
+      const choices = kanaCardChoices(card, "sound", kanaCards());
+      expect(choices).toHaveLength(4);
+      expect(choices.find((c) => c.right)!.text).toBe(card.kana);
+      for (const { text } of choices)
+        expect(kanaCards("hiragana").map((c) => c.kana)).toContain(text);
+    }
+  });
+
+  it("never offer a kanji that shares a meaning, nor one without any", () => {
+    const water = kanji("水", ["water"], 1);
+    const pool = [
+      water,
+      kanji("氷", ["ice", "water (frozen)"], 3),
+      kanji("々", []),
+      kanji("火", ["fire", "flame", "blaze", "passion"], 1),
+      kanji("訃", ["obituary"]),
+    ];
+    const choices = kanjiChoices(water, pool);
+    expect(choices.map((c) => c.text).sort()).toEqual([
+      "fire, flame, blaze",
+      "obituary",
+      "water",
+    ]);
+    expect(choices.filter((c) => c.right)).toHaveLength(1);
+    expect(kanjiChoices(kanji("々", []), pool)).toEqual([]);
   });
 });
 
 describe("a typed answer", () => {
+  it("is any reading of a kanji, with its okurigana or without", () => {
+    const life = { on: ["セイ", "ショウ"], kun: ["い.きる", "なま-"] };
+    for (const typed of ["sei", "せい", "ショウ", "ikiru", "い", "nama"])
+      expect(isKanjiReading(typed, life), typed).toBe(true);
+    for (const typed of ["", "iki", "life", "ka"])
+      expect(isKanjiReading(typed, life), typed).toBe(false);
+  });
+
   it("is the reading in kana of either script, or in romaji", () => {
     for (const typed of ["みず", "ミズ", "mizu", " Mizu "])
       expect(isReading(typed, "みず"), typed).toBe(true);

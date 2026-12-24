@@ -1,15 +1,15 @@
 import { z } from "zod";
 import { badRequest, ok } from "../../utils/api-response";
 import { readJson } from "../../utils/owner-body";
-import { practiceCards } from "../../utils/practice-deck";
+import { deckHolds } from "../../utils/card-decks";
 import { requireOwner } from "../../utils/review-access";
 import { savePractice } from "../../utils/review-store";
-import { PRACTICE_DECKS } from "~~/shared/review";
+import { CARD_DECKS } from "~~/shared/review";
 import { todayJst } from "~~/shared/words";
 
 const answerSchema = z.object({
   id: z.uuid(),
-  deck: z.enum(PRACTICE_DECKS),
+  deck: z.enum(CARD_DECKS),
   card: z.string().min(1).max(10),
   knew: z.boolean(),
 });
@@ -23,7 +23,7 @@ export default defineEventHandler(async (event) => {
     answerSchema,
     "Send an id, a deck, a card and whether it was known.",
   );
-  if (!practiceCards(todayJst())[answer.deck](answer.card))
+  if (!deckHolds(answer.deck, answer.card, todayJst()))
     throw badRequest("There is no such card.");
   await savePractice(config, answer);
   return ok({ saved: true });

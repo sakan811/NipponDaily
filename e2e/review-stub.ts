@@ -4,6 +4,30 @@ import { addDays, jstDate } from "../shared/jst.ts";
 import { PROGRESS_AHEAD_DAYS, PROGRESS_DAYS } from "../shared/limits.ts";
 import { ROUTES } from "../shared/routes.ts";
 
+const sampleDeck = (
+  today: string,
+  begun: number,
+  open: number,
+  newLeft: number,
+  hard: string,
+) => ({
+  begun,
+  known: Math.round(begun / 5),
+  open,
+  answers: begun * 4,
+  days: Array.from({ length: PROGRESS_DAYS }, (_, i) => ({
+    date: addDays(today, i - PROGRESS_DAYS + 1),
+    answers: (i * 3) % 14,
+    knew: Math.round(((i * 3) % 14) * 0.75),
+  })),
+  due: Array.from({ length: PROGRESS_AHEAD_DAYS }, (_, i) => ({
+    date: addDays(today, i),
+    count: (i * 3 + 4) % 9,
+  })),
+  newLeft,
+  hard: [...hard].map((text, i) => ({ text, times: 4 - i, days: i * 12 })),
+});
+
 /** A made-up month of reviews, for the progress page to draw. */
 async function sampleProgress(page: Page) {
   const answer = await page.request.get("/api/explore?level=N5&limit=4");
@@ -88,8 +112,31 @@ async function sampleProgress(page: Page) {
       times: 6 - i,
       days: i * 10,
     })),
+    decks: {
+      kanji: sampleDeck(today, 34, 320, 5, "水火木"),
+      kana: sampleDeck(today, 58, 92, 10, "ぬめシ"),
+    },
   };
 }
+
+const KANA = [..."あいア"].map((kana) => ({ kana }));
+
+/** The app's own kanji, the ones in the most words first. Read once in a run:
+ *  every page asking again would use up the server's rate limit. */
+let kanjiRead: Promise<{ char: string }[]> | undefined;
+const sampleKanji = (page: Page) =>
+  (kanjiRead ??= (async () => {
+    const get = async (path: string) =>
+      (await (await page.request.get(path)).json()).data;
+    const { kanji } = await get(ROUTES.kanji);
+    return Promise.all(
+      kanji
+        .slice(0, 7)
+        .map(({ char }: { char: string }) =>
+          get(`${ROUTES.kanjiDetail}?char=${encodeURIComponent(char)}`),
+        ),
+    );
+  })());
 
 /**
  * Answers `/api/review` in the browser, in place of the owner's database: the
@@ -102,7 +149,7 @@ export async function stubReviews(
   page: Page,
   { count = 3, later = 0 }: { count?: number; later?: number } = {},
 ) {
-  const saved: { id: string; date: string; grade: string }[] = [];
+  const saved: { id: string; deck: string; card: string; grade: string }[] = [];
   const practised: { id: string; deck: string; card: string; knew: boolean }[] =
     [];
   const stub = { saved, practised, fail: false, refused: false };
@@ -126,13 +173,34 @@ export async function stubReviews(
         json: { statusCode: 502, data: { reason: REVIEW_KEY_REFUSED } },
       });
     if (request.method() !== "POST") {
+      const deck = new URL(request.url()).searchParams.get("deck") ?? "word";
+      const elsewhere = { word: count, kanji: count, kana: KANA.length };
+      if (deck !== "word") {
+        const items = deck === "kanji" ? await sampleKanji(page) : KANA;
+        const open = items.filter(
+          (k) => !saved.some((s) => s.card === ("char" in k ? k.char : k.kana)),
+        );
+        const size = deck === "kanji" ? count : KANA.length;
+        return route.fulfill({
+          json: {
+            data: {
+              due: open.slice(0, size),
+              fresh: [],
+              others: open.slice(size),
+              dueCount: Math.min(size, open.length),
+              nextInDays: 1,
+              elsewhere,
+            },
+          },
+        });
+      }
       const answer = await page.request.get(
         `/api/explore?level=N5&limit=${count + 12}`,
       );
       const { data } = await answer.json();
       const left = data.words
         .slice(0, count)
-        .filter((w: { date: string }) => !saved.some((s) => s.date === w.date));
+        .filter((w: { date: string }) => !saved.some((s) => s.card === w.date));
       return route.fulfill({
         json: {
           data: {
@@ -141,6 +209,7 @@ export async function stubReviews(
             others: data.words.slice(count),
             dueCount: left.length + later,
             nextInDays: 1,
+            elsewhere,
           },
         },
       });
@@ -152,7 +221,7 @@ export async function stubReviews(
     const body = request.postDataJSON();
     saved.push(body);
     return route.fulfill({
-      json: { data: { date: body.date, again: body.grade === "again" } },
+      json: { data: { card: body.card, again: body.grade === "again" } },
     });
   });
   return stub;

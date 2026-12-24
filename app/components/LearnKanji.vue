@@ -1,31 +1,14 @@
 <template>
   <div>
     <div class="mt-1.5 sm:mt-2 space-y-1.5 sm:space-y-2 text-sm">
-      <nav
-        data-testid="kanji-grades"
-        aria-label="Kanji by school grade"
-        class="sm:flex sm:items-center sm:gap-3"
-      >
-        <span
-          class="kicker sm:w-20 sm:shrink-0 max-sm:mb-1 text-stone-600 dark:text-stone-400"
-          >Grade</span
-        >
-        <div class="flex flex-wrap gap-1.5 sm:gap-2 sm:flex-1">
-          <NuxtLink
-            v-for="choice in gradeChoices"
-            :key="choice.id"
-            :to="choice.to"
-            :aria-current="choice.current ? 'page' : undefined"
-            :class="[
-              CHIP,
-              'min-w-11 justify-center text-center',
-              choice.current ? CHIP_ON : CHIP_OFF,
-            ]"
-            ><span v-if="choice.numbered" class="sr-only">Grade </span
-            >{{ choice.label }}</NuxtLink
-          >
-        </div>
-      </nav>
+      <LinkRow
+        testid="kanji-grades"
+        label="Kanji by school grade"
+        kicker="Grade"
+        named
+        :choices="gradeChoices(gradeId, gradeLink)"
+        wrap
+      />
       <ModePicker
         name="mode"
         label="Face up"
@@ -108,60 +91,11 @@
       </template>
 
       <template #answer>
-        <template v-if="detail && !detailLoading">
-          <div v-if="mode === 'meaning'">
-            <dt class="kicker text-stone-600 dark:text-stone-400">Kanji</dt>
-            <dd
-              data-testid="kanji-answer-char"
-              lang="ja"
-              class="text-5xl font-serif text-stone-900 dark:text-white"
-            >
-              {{ detail.char }}
-            </dd>
-          </div>
-          <div v-if="mode === 'kanji'" class="max-w-sm">
-            <dt class="kicker text-stone-600 dark:text-stone-400">Meanings</dt>
-            <dd
-              data-testid="kanji-answer-meaning"
-              class="text-xl font-body-serif text-stone-900 dark:text-white"
-            >
-              {{ detail.meanings.join(", ") || "None listed" }}
-            </dd>
-          </div>
-          <div v-if="detail.on.length">
-            <dt class="kicker text-stone-600 dark:text-stone-400">
-              {{ KANJI_TERMS.onyomi.label }}
-            </dt>
-            <dd
-              lang="ja"
-              class="text-lg font-serif text-stone-900 dark:text-white"
-            >
-              {{ detail.on.join("・") }}
-            </dd>
-          </div>
-          <div v-if="detail.kun.length">
-            <dt class="kicker text-stone-600 dark:text-stone-400">
-              {{ KANJI_TERMS.kunyomi.label }}
-            </dt>
-            <dd
-              lang="ja"
-              class="text-lg font-serif text-stone-900 dark:text-white"
-            >
-              {{ detail.kun.join("・") }}
-            </dd>
-          </div>
-          <div>
-            <dt class="kicker text-stone-600 dark:text-stone-400">Details</dt>
-            <dd class="text-sm text-stone-700 dark:text-stone-300">
-              {{ detail.strokeCount }}
-              {{ detail.strokeCount === 1 ? "stroke" : "strokes" }} ·
-              {{ detail.count }} {{ wordNoun(detail.count) }}
-              <template v-if="detail.grade">
-                · {{ kanjiGradeLabel(detail.grade) }}
-              </template>
-            </dd>
-          </div>
-        </template>
+        <KanjiAnswer
+          v-if="detail && !detailLoading"
+          :kanji="detail"
+          :mode="mode"
+        />
         <div v-else>
           <dt class="sr-only">Details</dt>
           <dd>
@@ -222,10 +156,7 @@
 
     <FlashHelp :keys="!!summary" />
 
-    <p class="mt-4 text-xs text-stone-600 dark:text-stone-400 max-w-2xl">
-      Readings, meanings, grades and stroke counts are KANJIDIC2's own
-      (<RichText :text="SOURCES.edrdg.credit" />).
-    </p>
+    <KanjiCredit />
   </div>
 </template>
 
@@ -234,25 +165,21 @@ import { computed, ref } from "vue";
 import { useRoute } from "#app";
 import FlashDeck from "./FlashDeck.vue";
 import FlashHelp from "./FlashHelp.vue";
+import KanjiAnswer from "./KanjiAnswer.vue";
+import KanjiCredit from "./KanjiCredit.vue";
+import LinkRow from "./LinkRow.vue";
 import ModePicker from "./ModePicker.vue";
 import PageSkeleton from "./PageSkeleton.vue";
 import PracticeGrade from "./PracticeGrade.vue";
-import RichText from "./RichText.vue";
 import { usePractice } from "../composables/usePractice";
 import TrendingFallback from "./TrendingFallback.vue";
 import { useFlashDeck } from "../composables/useFlashDeck";
 import { useKanji, useKanjiIndex } from "../composables/useKanji";
-import { CHIP, CHIP_OFF, CHIP_ON } from "../utils/chip";
+import { gradeChoices } from "../utils/deck-picks";
 import { KANJI_DECKS, KANJI_MODES, type KanjiMode } from "../utils/learn";
 import { kanjiPath } from "../utils/seo";
-import { wordNoun } from "~~/shared/count";
 import { KANJI_CARDS_PATH } from "~~/shared/nav";
-import { SOURCES } from "~~/shared/sources";
-import {
-  KANJI_TERMS,
-  kanjiGradeGroup,
-  kanjiGradeLabel,
-} from "~~/shared/word-labels";
+import { kanjiGradeGroup } from "~~/shared/word-labels";
 
 /** The Learn page's kanji cards: character or meaning face up. The
  *  owner's answers are saved for the progress page; no one else's are. */
@@ -270,15 +197,8 @@ const gradeId = computed(() => {
   return KANJI_DECKS.find((g) => g.id === text)?.id ?? "all";
 });
 
-const gradeChoices = computed(() =>
-  KANJI_DECKS.map((g) => ({
-    id: g.id,
-    label: g.label,
-    numbered: g.numbered,
-    to: g.to,
-    current: gradeId.value === g.id,
-  })),
-);
+const gradeLink = (grade = "all") =>
+  KANJI_DECKS.find((g) => g.id === grade)!.to;
 
 const filtered = computed(() => {
   const list = index.value?.kanji ?? [];

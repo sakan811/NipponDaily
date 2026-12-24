@@ -1,5 +1,5 @@
 import type { PitchType } from "../app/utils/pitch";
-import type { PracticeDeck } from "../shared/review";
+import type { CardDeck } from "../shared/review";
 
 export interface ApiResponse<T = unknown> {
   success: boolean;
@@ -596,18 +596,32 @@ export interface ReviewWord {
   level: JlptLevel;
 }
 
-/** What GET /api/review returns: today's reviews. */
+/** What a review card shows of a kanji. */
+export type ReviewKanji = KanjiSummary &
+  Pick<KanjiDetail, "strokeCount" | "on" | "kun" | "meanings">;
+
+/** A kana to review: the page holds its sound and mnemonic. */
+export interface ReviewKana {
+  kana: string;
+}
+
+export type ReviewItem = ReviewWord | ReviewKanji | ReviewKana;
+
+/** What GET /api/review returns: today's reviews of one deck. */
 export interface ReviewPayload {
-  /** Words asked before that are due, longest due first. */
-  due: ReviewWord[];
-  /** New words, as many as the day still allows. */
-  fresh: ReviewWord[];
-  /** Every due word, when a session does not hold them all. */
+  /** Cards asked before that are due, longest due first. */
+  due: ReviewItem[];
+  /** New cards, as many as the day still allows. */
+  fresh: ReviewItem[];
+  /** Every due card, when a session does not hold them all. */
   dueCount: number;
-  /** Days until the next word is due, when one is waiting. */
+  /** Days until the next card is due, when one is waiting. */
   nextInDays?: number;
-  /** Other open words of the same levels, to draw wrong choices from. */
-  others: ReviewWord[];
+  /** Other cards of the deck, to draw wrong choices from. */
+  others: ReviewItem[];
+  /** How many cards the other decks have left today, due and new; left out
+   *  while the database has no place for a deck. */
+  elsewhere: Partial<Record<CardDeck, number>>;
 }
 
 /** What GET /api/review/progress returns: what the saved answers add up to. */
@@ -640,6 +654,22 @@ export interface PracticeSummary {
   missed: { text: string; date?: string }[];
 }
 
+/** What the reviews of the kanji or of the kana add up to. */
+export interface DeckProgress {
+  /** Cards begun, by how long they now stay away, of those in the deck. */
+  begun: number;
+  known: number;
+  open: number;
+  answers: number;
+  days: DayAnswers[];
+  /** Today and the days after it, each with the cards that come back. */
+  due: { date: string; count: number }[];
+  nextDue?: string;
+  newLeft: number;
+  /** The cards forgotten most often, and the days each stays away now. */
+  hard: { text: string; times: number; days: number }[];
+}
+
 /** What GET /api/review/practice returns, to the owner alone. */
 export interface PracticeToday {
   answers: number;
@@ -669,16 +699,19 @@ export interface ProgressPayload {
   /** The words forgotten most often, with how often, and the days each stays
    *  away now. */
   hard: { word: ReviewWord; times: number; days: number }[];
+  /** The kanji's and the kana's own reviews; everything above is the words'.
+   *  Null while the database has no place for them yet. */
+  decks: Record<"kanji" | "kana", DeckProgress> | null;
   /** The answers on the free flashcards, apart from everything above; null
    *  while the database has no place for them yet. */
-  practice:
-    (Record<PracticeDeck, PracticeSummary> & { days: DayAnswers[] }) | null;
+  practice: (Record<CardDeck, PracticeSummary> & { days: DayAnswers[] }) | null;
 }
 
 /** What POST /api/review returns. */
 export interface ReviewSaved {
-  date: string;
-  /** The word is asked once more today. */
+  /** The card answered: a word's day, a kanji or a kana. */
+  card: string;
+  /** It is asked once more today. */
   again: boolean;
 }
 
