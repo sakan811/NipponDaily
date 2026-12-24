@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { MAX_QUERY_LENGTH } from "~~/shared/limits";
 import {
   activeFilterKeys,
   filtersFromQuery,
@@ -45,6 +46,20 @@ describe("filtersFromQuery", () => {
   it("returns nothing for an empty or unknown query", () => {
     expect(filtersFromQuery({})).toEqual({});
     expect(filtersFromQuery({ level: "N6", match: "some", q: "" })).toEqual({});
+  });
+});
+
+describe("a hand-edited address", () => {
+  it("never keeps half a character, which no address can carry", () => {
+    const { q } = filtersFromQuery({
+      q: "a".repeat(MAX_QUERY_LENGTH - 1) + "𠮟る",
+    });
+    expect(() => encodeURIComponent(q!)).not.toThrow();
+  });
+
+  it("takes only the exact match value", () => {
+    expect(filtersFromQuery({ match: "all" }).match).toBe("all");
+    expect(filtersFromQuery({ match: "allergic" }).match).toBeUndefined();
   });
 });
 

@@ -79,7 +79,16 @@ const only = <T extends string>(
 
 const text = (value: unknown, max: number): string | undefined => {
   const s = (Array.isArray(value) ? value[0] : value) as unknown;
-  return typeof s === "string" && s.trim() ? s.trim().slice(0, max) : undefined;
+  if (typeof s !== "string") return undefined;
+  // The cut can leave half of a character beyond the BMP (𠮟), which no address
+  // can carry.
+  return (
+    s
+      .trim()
+      .slice(0, max)
+      .replace(/[\uD800-\uDBFF]$/, "")
+      .trim() || undefined
+  );
 };
 
 /** The filter keys set in `filters`. The sort orders the list and is not a
@@ -92,7 +101,7 @@ export const activeFilterKeys = (filters: ExploreFilters): string[] =>
 export function filtersFromQuery(
   query: Record<string, unknown>,
 ): ExploreFilters {
-  const match = text(query.match, 3);
+  const match = text(query.match, 16);
   const sort = EXPLORE_SORT_IDS.find((id) => id === text(query.sort, 16));
   const q = text(query.q, MAX_QUERY_LENGTH);
   const filters: ExploreFilters = {

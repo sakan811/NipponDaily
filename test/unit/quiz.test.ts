@@ -120,6 +120,19 @@ describe("a typed answer", () => {
       expect(isReading(typed, "みず"), typed).toBe(false);
     expect(isReading("sen'en", "せんえん")).toBe(true);
     expect(isReading("rajio", "ラジオ")).toBe(true);
+    // Romaji cannot tell づ from ず, nor how a long vowel is written.
+    for (const typed of ["tsuzuku", "tsuduku", "つづく"])
+      expect(isReading(typed, "つづく"), typed).toBe(true);
+    expect(isReading("つずく", "つづく")).toBe(false);
+    for (const typed of ["koohii", "ko-hi-"])
+      expect(isReading(typed, "コーヒー"), typed).toBe(true);
+    expect(isReading("kohi", "コーヒー")).toBe(false);
+    expect(isReading("kotchi", "こっち")).toBe(true);
+    // `du` and `di` name づ and ぢ, never ず and じ.
+    expect(isReading("midu", "みず")).toBe(false);
+    expect(isSound("di", "じ")).toBe(false);
+    expect(isSound("du", "づ")).toBe(true);
+    expect(isSound("zu", "づ")).toBe(true);
   });
 
   it("is every open word's own reading", () => {

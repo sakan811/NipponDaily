@@ -74,8 +74,9 @@
     <h3 id="flashcards-styles">Ways to answer</h3>
     <p>
       “Answer” sets how every deck asks, words, kana and reviews alike:
-      {{ stylesText }}. On a phone the word and kana decks fold “Face up” and
-      “Answer” behind one “Card options” button, which names what is chosen.
+      {{ stylesText }}. On a phone, held either way, the word and kana decks
+      fold “Face up” and “Answer” behind one “Card options” button, which names
+      what is chosen.
     </p>
     <ul>
       <li>
@@ -85,9 +86,10 @@
         shared meaning, spelling or reading).
       </li>
       <li>
-        “{{ styleLabel.type }}” asks for the reading, typed in kana or in
-        romaji; for a kana, its sound. A card that already shows the reading, or
-        that asks for a kana by its sound, offers choices instead.
+        “{{ styleLabel.type }}” asks for the reading, typed in kana as it is
+        spelled or in romaji as it sounds; for a kana, its sound. A card that
+        already shows the reading, or that asks for a kana by its sound, offers
+        choices instead.
       </li>
       <li>
         “{{ styleLabel.flip }}” only turns the card. “Show the answer” does so

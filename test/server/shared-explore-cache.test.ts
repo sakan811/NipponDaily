@@ -155,15 +155,15 @@ function referenceExplore(
     (match === "all"
       ? chosen.every((c) => have.includes(c))
       : chosen.some((c) => have.includes(c)));
-  const q = searchFor(filters.q ?? "");
-  // A text of several words (split at any space) is also matched word by word.
-  const words =
-    q.text.split(/\s+/).filter((w) => w).length > 1
-      ? q.text
-          .split(/\s+/)
-          .filter((w) => w)
-          .map(searchFor)
-      : [];
+  const typed = searchFor(filters.q ?? "");
+  // A text of several words (split at any space) is also matched word by word;
+  // marks around a word ask for nothing.
+  const parts = typed.text
+    .split(/\s+/)
+    .map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}-]+$/gu, ""))
+    .filter((w) => w);
+  const q = parts.length === 1 ? searchFor(parts[0]!) : typed;
+  const words = parts.length > 1 ? parts.map(searchFor) : [];
   const hasText = (e: WordEntry, s: { text: string; reading?: string }) =>
     [e.term, e.kana, e.meaning].map(fold).some((h) => h.includes(s.text)) ||
     (s.reading !== undefined && fold(e.kana).includes(s.reading));

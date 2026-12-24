@@ -55,7 +55,10 @@ export async function pinnedFile({ path, cacheFile, url, label, what, pin }) {
       console.log(`Downloading ${label}…`);
       const res = await fetch(url);
       if (!res.ok) throw new Error(`GET ${url} → ${res.status}`);
-      writeFileSync(file, Buffer.from(await res.arrayBuffer()));
+      const body = Buffer.from(await res.arrayBuffer());
+      // Checked before it is kept, so a bad answer is asked for again.
+      assertPinned(body, pin, what, url);
+      writeFileSync(file, body);
     }
   }
   const data = readFileSync(file);
