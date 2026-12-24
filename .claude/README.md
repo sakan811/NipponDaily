@@ -6,8 +6,6 @@ chores. Project rules are in `/CLAUDE.md`; every checker and fixer follows
 
 Naming rules: root rule 11.
 
-Work that waits for the owner: `handoff.md`.
-
 ## Pipeline
 
 Checkers and fixers run one at a time by default, never in parallel: they
