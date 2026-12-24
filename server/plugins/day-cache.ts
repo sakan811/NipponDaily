@@ -25,18 +25,20 @@ export default defineNitroPlugin((nitroApp) => {
     if (!(status === 404 ? isMissCacheable : isDayCacheable)(path)) return;
     if (getResponseHeader(event, "cache-control")) return;
     const now = Date.now();
+    // A day with no word may get one, so its `404` is not a past day's to keep.
+    const kept = status === 404 ? "" : event.path;
     const startedAt = (event.context.startedAt as number | undefined) ?? now;
     // Tells the response cache this answer is the day's to keep.
     if (status === 200) event.context.dayCacheMarked = true;
     setResponseHeader(
       event,
       "cache-control",
-      dayCacheControl(now, event.path, startedAt),
+      dayCacheControl(now, kept, startedAt),
     );
     setResponseHeader(
       event,
       "cdn-cache-control",
-      dayCdnCacheControl(now, event.path, startedAt),
+      dayCdnCacheControl(now, kept, startedAt),
     );
   });
 });

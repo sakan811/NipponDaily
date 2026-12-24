@@ -14,6 +14,10 @@ export function splitQuery(path: string): [pathname: string, query: string] {
  * copies on the whole URL, so a client adding `?x=1`, `?x=2`, … to one page, or
  * a slash, would make the host render it again each time; sending it to the
  * clean URL costs a redirect, and the clean URL is cached.
+ *
+ * The router hands over a decoded path, so the pathname is encoded again: a
+ * header cannot hold Japanese, and a browser drops a raw tab, which would turn
+ * `/<tab>/host` into another site's address.
  */
 export function cleanPagePath(path: string): string | undefined {
   // Only a path on this site: `//host/` or a backslash would make the redirect
@@ -34,7 +38,8 @@ export function cleanPagePath(path: string): string | undefined {
   }
   if (!changed) return;
   const rest = params.toString();
-  return clean + (rest ? `?${rest}` : "");
+  const encoded = clean.split("/").map(encodeURIComponent).join("/");
+  return encoded + (rest ? `?${rest}` : "");
 }
 
 /** Whether a user agent is one of the listed scrapers (a substring, any case). */

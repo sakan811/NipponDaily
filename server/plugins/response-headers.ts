@@ -10,6 +10,10 @@ import { requestHeadersFor } from "../utils/security-headers";
  * would otherwise be kept by a proxy for as long as a real one.
  */
 export default defineNitroPlugin((nitroApp) => {
+  // A redirect ends the response before `beforeResponse` is called.
+  nitroApp.hooks.hook("request", (event) => {
+    setResponseHeaders(event, requestHeadersFor(event));
+  });
   nitroApp.hooks.hook("beforeResponse", (event) => {
     const { res } = event.node;
     for (const [name, value] of Object.entries(requestHeadersFor(event)))
