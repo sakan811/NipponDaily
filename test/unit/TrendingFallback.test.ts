@@ -57,6 +57,20 @@ describe("TrendingFallback Component", () => {
     expect(wrapper.emitted("retry")).toBeTruthy();
   });
 
+  it("keeps focus on the page when the retry button leaves it", async () => {
+    const main = document.body.appendChild(document.createElement("main"));
+    main.id = "main";
+    main.tabIndex = -1;
+    const wrapper = mount(TrendingFallback, {
+      props: { error: "Network Error", loading: false },
+      attachTo: main,
+    });
+    await wrapper.find("button").trigger("click");
+    wrapper.unmount();
+    expect(document.activeElement).toBe(main);
+    main.remove();
+  });
+
   it("heads the card with the level it is given", () => {
     const h = (level?: 1 | 2) =>
       mount(TrendingFallback, {

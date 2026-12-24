@@ -33,7 +33,7 @@
           :name="open ? 'i-heroicons-minus' : 'i-heroicons-plus'"
           class="h-4 w-4"
         />
-        {{ label }}
+        Filters
         <span
           v-if="activeCount"
           data-testid="filter-count"
@@ -182,7 +182,7 @@
           type="button"
           :data-testid="c.testid"
           :aria-label="`Remove the filter ${c.aria}`"
-          :class="[chip(true, false), 'min-h-9']"
+          :class="[chip(true, false), 'wrap-anywhere']"
           @click="removeChip(c)"
         >
           {{ c.label }}
@@ -255,17 +255,10 @@ const LIST_FILTERS: ListFilter[] = [
   "pitch",
 ];
 
-const props = withDefaults(
-  defineProps<{
-    modelValue: ExploreFilters;
-    facets?: ExploreFacets;
-    /** The phone toggle's words. */
-    label?: string;
-    /** Start with the facet buttons unfolded on a phone too. */
-    startOpen?: boolean;
-  }>(),
-  { label: "Filters", facets: undefined },
-);
+const props = defineProps<{
+  modelValue: ExploreFilters;
+  facets?: ExploreFacets;
+}>();
 const emit = defineEmits<{
   "update:modelValue": [filters: ExploreFilters];
 }>();
@@ -315,7 +308,7 @@ const sortIds = computed(() => sortIdsFor(!!props.modelValue.q));
 const activeCount = computed(
   () => activeFilterKeys(props.modelValue).filter((key) => key !== "q").length,
 );
-const open = ref(props.startOpen);
+const open = ref(false);
 const matchMode = computed<ExploreMatch>(() => props.modelValue.match ?? "any");
 const matchHelp = computed(() =>
   matchMode.value === "all"

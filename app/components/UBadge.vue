@@ -30,8 +30,8 @@ const props = withDefaults(
 type Variant = "solid" | "outline" | "soft";
 type Tone = "primary" | "secondary" | "success" | "warning" | "error" | "gray";
 
-// Corner shape comes from the season's --shape-badge token (winter also
-// clips it to a hexagon — see .u-badge in tailwind.css).
+// The corners come from the --shape-badge and --corner-badge tokens in
+// tailwind.css, the same in every season.
 const BASE =
   "u-badge inline-flex items-center font-semibold uppercase tracking-wide rounded-(--shape-badge) select-none";
 

@@ -42,8 +42,8 @@
             v-if="kanji.freq"
             class="season-chip border border-stone-300 dark:border-stone-700 px-3 py-1"
           >
-            No. {{ kanji.freq }} of
-            {{ KANJI_FREQ_RANKS.toLocaleString("en-US") }} in newspapers
+            No. {{ kanji.freq }} of {{ formatCount(KANJI_FREQ_RANKS) }} in
+            newspapers
           </li>
         </ul>
         <div
@@ -202,8 +202,8 @@
 
       <section class="space-y-3" aria-labelledby="words-heading">
         <h2 id="words-heading" class="section-title">
-          Written with <span lang="ja">{{ kanji.char }}</span>
-          <span
+          Written with <span lang="ja">{{ kanji.char }}</span>{{ " "
+          }}<span
             class="text-sm font-sans font-normal text-stone-600 dark:text-stone-400"
             >{{ kanji.count }} {{ wordNoun(kanji.count) }}</span
           >
@@ -293,7 +293,7 @@ import TermHeader from "../../components/TermHeader.vue";
 import { usePageSeo } from "../../composables/usePageSeo";
 import { useKanji } from "../../composables/useKanji";
 import { kanjiPath, partPath } from "../../utils/seo";
-import { wordNoun } from "~~/shared/count";
+import { formatCount, wordNoun } from "~~/shared/count";
 import { JLPT_LEVELS } from "~~/shared/jlpt";
 import { SOURCES } from "~~/shared/sources";
 import { KANJI_TERMS, kanjiGradeLabel } from "~~/shared/word-labels";

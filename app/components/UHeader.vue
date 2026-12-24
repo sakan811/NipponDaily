@@ -31,6 +31,7 @@
           :aria-expanded="open"
           class="@3xl/header:hidden inline-flex min-h-11 min-w-11 items-center justify-center p-2 season-chip text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-900 transition-colors"
           @click="toggleMenu"
+          @focusout="onFocusout"
         >
           <UIcon
             :name="open ? 'i-heroicons-x-mark' : 'i-heroicons-bars-3'"
@@ -53,7 +54,10 @@
     >
       <div
         v-if="open && $slots.body"
+        ref="panel"
+        data-testid="header-menu"
         class="@3xl/header:hidden bg-(--canvas) page-gutter pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] space-y-3 shadow-lg max-h-[calc(100dvh-var(--header-top)-var(--header-height))] overflow-y-auto"
+        @focusout="onFocusout"
       >
         <slot name="body" />
       </div>
@@ -89,6 +93,39 @@ const closeOnEscape = (event: KeyboardEvent) => {
   emit("update:open", false);
   toggle.value?.focus();
 };
-onMounted(() => document.addEventListener("keydown", closeOnEscape));
-onUnmounted(() => document.removeEventListener("keydown", closeOnEscape));
+
+/** A click anywhere else, or focus moving on by the keyboard, closes it too, so
+ *  it never stays open under the season or the music panel. It closes on the
+ *  click and not on the press: the page moves up as the menu goes, and the
+ *  press would then land on something else. */
+const panel = ref<HTMLElement | null>(null);
+let pressing = false;
+const leaves = (target: EventTarget | null) =>
+  props.open &&
+  target instanceof Node &&
+  !toggle.value?.contains(target) &&
+  !panel.value?.contains(target);
+const onFocusout = (event: FocusEvent) => {
+  if (!pressing && leaves(event.relatedTarget)) emit("update:open", false);
+};
+const onPress = () => (pressing = true);
+const onRelease = (event: Event) => {
+  pressing = false;
+  if (event.type === "click" && leaves(event.target))
+    emit("update:open", false);
+};
+const LISTENERS = [
+  ["keydown", closeOnEscape],
+  ["keydown", onRelease],
+  ["pointerdown", onPress],
+  ["click", onRelease],
+] as const;
+onMounted(() => {
+  for (const [name, listener] of LISTENERS)
+    document.addEventListener(name, listener as EventListener, true);
+});
+onUnmounted(() => {
+  for (const [name, listener] of LISTENERS)
+    document.removeEventListener(name, listener as EventListener, true);
+});
 </script>

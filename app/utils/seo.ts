@@ -38,15 +38,7 @@ export function wordDescription(
   );
 }
 
-/** The path of a part's page. */
-export function partPath(text: string): string {
-  return `/parts/${encodeURIComponent(text)}`;
-}
-
-/** The path of a kanji's page. */
-export function kanjiPath(char: string): string {
-  return `/kanji/${encodeURIComponent(char)}`;
-}
+export { kanjiPath, partPath } from "~~/shared/nav";
 
 /** The Explore page narrowed by `filters`, as a link. */
 export function explorePath(filters: ExploreFilters): string {

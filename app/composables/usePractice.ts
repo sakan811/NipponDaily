@@ -85,6 +85,8 @@ export function usePractice(
   /** The card (a word's day, a kanji or a kana), and the side it asks from. */
   card: () => string | undefined,
   mode: () => string,
+  /** Moves the deck on once the reader has said whether they knew the card. */
+  next: () => void,
 ) {
   const { saving, check, add } = usePracticeSaving();
   onMounted(check);
@@ -98,8 +100,18 @@ export function usePractice(
     answered.value = true;
     void add({ deck, card: id, knew });
   };
+  /** The page's `FlashDeck` (`ref="deck"`). */
+  const deckBox = ref<{ focusTurn: () => void } | null>(null);
+  /** Saves what the reader says of a card they only turned, and moves on. */
+  const grade = (knew: boolean) => {
+    record(knew);
+    next();
+    deckBox.value?.focusTurn();
+  };
   return {
     record,
+    grade,
+    deck: deckBox,
     /** A card that was only turned: its reader still has to say. */
     asksKnew: computed(() => saving.value && !answered.value),
   };

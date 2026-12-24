@@ -10,7 +10,7 @@
     :maxlength="MAX_QUERY_LENGTH"
     autocomplete="off"
     :placeholder="placeholder"
-    class="flex-1 px-4 py-2.5 font-body-serif text-base placeholder:text-stone-600 dark:placeholder:text-stone-400"
+    class="min-w-0 flex-1 px-4 py-2.5 font-body-serif text-base placeholder:text-stone-600 dark:placeholder:text-stone-400"
     :class="FIELD_CLASS"
     @input="onInput"
     @compositionstart="composing = true"

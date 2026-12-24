@@ -25,7 +25,7 @@
         ref="filtersPanel"
         v-model="filters"
         class="mt-4"
-        :facets="result?.facets"
+        :facets="shown?.facets"
         @update:model-value="apply"
       />
 
@@ -86,10 +86,11 @@
             <template v-if="stale">Finding the words…</template>
             <template v-else>
               <strong class="font-medium text-stone-900 dark:text-white"
-                >{{ shown.count }} {{ wordNoun(shown.count) }}</strong
+                >{{ formatCount(shown.count) }}
+                {{ wordNoun(shown.count) }}</strong
               >
               <span v-if="shown.count !== shown.total" class="text-xs">
-                of {{ shown.total }} open</span
+                of {{ formatCount(shown.total) }} open</span
               >
             </template>
           </p>
@@ -111,17 +112,18 @@
             <NuxtLink
               :to="`/words/${w.date}`"
               data-testid="explore-word"
-              :aria-label="`${w.term}, ${w.kana}, ${w.meaning}, JLPT ${w.level}`"
               class="charm charm--tile block h-full px-4 py-3"
             >
-              <span class="flex items-baseline justify-between gap-3">
+              <span
+                class="flex flex-wrap items-baseline justify-between gap-x-3"
+              >
                 <span
                   lang="ja"
                   class="text-2xl font-serif font-bold text-stone-900 dark:text-white break-all"
                   >{{ w.term }}</span
                 >
                 <span
-                  class="flex items-center gap-1.5 text-xs text-stone-600 dark:text-stone-400 shrink-0"
+                  class="flex flex-wrap items-center gap-x-1.5 text-xs text-stone-600 dark:text-stone-400"
                 >
                   <span
                     v-if="w.stratum"
@@ -187,8 +189,11 @@
           class="charm p-5 text-stone-600 dark:text-stone-400 font-body-serif"
         >
           <template v-if="textOnly">
-            No open word matches “{{ shown.filters.q }}”. Try its reading in
-            kana, or its meaning in English, and check the spelling.
+            No open word matches “<span class="wrap-anywhere">{{
+              shown.filters.q
+            }}</span
+            >”. Try its reading in kana, or its meaning in English, and check
+            the spelling.
           </template>
           <template v-else>
             No word that has opened matches all of those. Remove a filter to
@@ -242,7 +247,7 @@ import {
   filtersFromQuery,
   queryFromFilters,
 } from "~~/shared/explore-query";
-import { wordNoun } from "~~/shared/count";
+import { formatCount, wordNoun } from "~~/shared/count";
 import { EXPLORE_PAGE_SIZE, MAX_EXPLORE_LIMIT } from "~~/shared/limits";
 import { JLPT_LEVELS } from "~~/shared/jlpt";
 import {

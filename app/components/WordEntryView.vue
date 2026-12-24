@@ -213,7 +213,6 @@
           <li data-testid="word-morpheme" class="flex">
             <NuxtLink
               :to="partPath(m.text)"
-              :aria-label="`${m.text}: every word taken apart with it`"
               class="charm charm--tile min-w-[7rem] px-4 py-3 text-center space-y-1"
             >
               <p
@@ -306,10 +305,11 @@
         data-testid="word-uncertainty"
         class="charm charm--warn max-w-3xl px-4 py-3 text-sm text-stone-700 dark:text-stone-300"
       >
-        <p class="kicker text-warning-600 dark:text-warning-400">Not settled</p>
+        <p class="kicker text-warning-600 dark:text-warning-400">
+          {{ HEDGED.label }}
+        </p>
         <p class="mt-1">
-          Wiktionary itself hedges on part of this word's origin — those lines
-          are marked below.
+          {{ HEDGED.description }}
         </p>
       </div>
       <ul data-testid="word-sources" class="space-y-3 max-w-3xl">
@@ -507,6 +507,7 @@ import {
   WORD_PROCESSES,
   WORD_STRATA,
   frequencyOf,
+  HEDGED,
   isHedged,
   posGroupsOf,
 } from "~~/shared/word-labels";

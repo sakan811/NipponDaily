@@ -2,6 +2,7 @@ import type { KanaCard } from "../data/kana-guide";
 import type { KanaMode, LearnMode } from "./learn";
 import {
   foldForSearch,
+  longVowels,
   searchFor,
   soundOf,
   kanaOf,
@@ -147,16 +148,6 @@ export function kanaCardChoices(
 
 const unspaced = (text: string): string => text.replace(/[\s・]/g, "");
 
-/** Romaji with its long vowels written out (`kōhī`, `koohii`). A long o is
- *  spelled おう or おお, so `o` says which one to read it as. */
-const longVowels = (typed: string, o: "oo" | "ou"): string =>
-  foldForSearch(typed)
-    .replace(/[āâ]/g, "aa")
-    .replace(/[īî]/g, "ii")
-    .replace(/[ūû]/g, "uu")
-    .replace(/[ēê]/g, "ee")
-    .replace(/[ōô]/g, o);
-
 /** Whether what was typed spells a reading. */
 const spells = (typed: string, kana: string): boolean => {
   const { text, reading } = searchFor(longVowels(typed, "oo"));
@@ -183,13 +174,22 @@ const spells = (typed: string, kana: string): boolean => {
 const UNSAID = /[~～〜()（）]/g;
 const NOTE = /[(（][^)）]*[)）]/g;
 
+/** `ti` and `di` are ち and ぢ in one romaji and ティ and ディ in another. Asked
+ *  for a reading that has ティ or ディ, they are read as it is. */
+const asLoan = (typed: string, kana: string): string =>
+  /[てで]ぃ/.test(foldForSearch(kana))
+    ? foldForSearch(typed).replace(/([td])(?=[iīî])/g, "$1h")
+    : typed;
+
 /** Whether what was typed is the word's reading: in kana as it is spelled, or
  *  in romaji as it sounds. `zu` is both ず and づ, but `du` names づ alone. The
  *  marks that are not said may be left out, and so may a bracketed note. */
 export const isReading = (typed: string, kana: string): boolean => {
   const said = typed.replace(UNSAID, "");
   return [kana, kana.replace(NOTE, "")].some((reading) =>
-    spells(said, reading.replace(UNSAID, "")),
+    [said, asLoan(said, reading)].some((way) =>
+      spells(way, reading.replace(UNSAID, "")),
+    ),
   );
 };
 

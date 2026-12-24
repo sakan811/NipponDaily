@@ -22,7 +22,7 @@
         type="button"
         data-testid="learn-sentence-retry"
         class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
-        @click="refresh()"
+        @click="retry"
       >
         Try again
       </button>
@@ -54,4 +54,9 @@ const props = defineProps<{ date: string }>();
 const box = ref<HTMLElement | null>(null);
 onMounted(() => box.value?.focus());
 const { payload, loading, error, refresh } = useDailyWord(() => props.date);
+/** The button leaves while the sentence loads, so focus moves to the box. */
+const retry = () => {
+  box.value?.focus();
+  void refresh();
+};
 </script>

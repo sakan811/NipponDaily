@@ -74,7 +74,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import { useRoute } from "#app";
 import CardOptions from "./CardOptions.vue";
 import FlashDeck from "./FlashDeck.vue";
@@ -123,18 +123,12 @@ const {
   size: () => cards.value.length,
 });
 const card = computed(() => cards.value[index.value]);
-const { record, asksKnew } = usePractice(
+const { record, asksKnew, deck, grade } = usePractice(
   "kana",
   () => card.value?.kana,
   () => mode.value,
+  () => step(1),
 );
-const deck = ref<{ focusTurn: () => void } | null>(null);
-/** Saves what the reader says of a card they only turned, and moves on. */
-const grade = (knew: boolean) => {
-  record(knew);
-  step(1);
-  deck.value?.focusTurn();
-};
 // A sound is written in both scripts, so the front says which it asks for.
 const promptLabel = computed(() =>
   mode.value === "kana"

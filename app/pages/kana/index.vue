@@ -141,7 +141,7 @@
                 >
                   {{ entry.romaji }}
                 </p>
-                <p class="flex items-center gap-3">
+                <p class="flex flex-wrap items-center gap-x-3">
                   <NuxtLink
                     v-for="kana in [entry.hiragana, entry.katakana]"
                     :key="kana"
@@ -242,8 +242,8 @@
         data-testid="kana-credits"
         class="mx-auto max-w-2xl space-y-2 text-xs text-stone-600 dark:text-stone-400"
       >
-        <RichText :text="SOURCES.kanjivg.credit" />
-        <RichText :text="SOURCES.kanjium.credit" />
+        <RichText :text="SOURCES.kanjivg.credit" />{{ " "
+        }}<RichText :text="SOURCES.kanjium.credit" />
       </p>
 
       <div class="rule-double my-10 sm:my-14" />

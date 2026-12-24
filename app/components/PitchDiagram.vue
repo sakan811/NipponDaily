@@ -3,7 +3,7 @@
     role="img"
     :aria-label="spoken"
     lang="ja"
-    class="flex"
+    class="flex min-w-0 flex-wrap"
     :data-testid="testid"
   >
     <span

@@ -21,7 +21,7 @@
     >
       <template v-if="!active">{{ total }} {{ noun }}</template>
       <template v-else-if="filtered.length"
-        >{{ fmt(filtered.length) }} of {{ total }} {{ noun }}</template
+        >{{ formatCount(filtered.length) }} of {{ total }} {{ noun }}</template
       >
       <template v-else>No {{ noun }} match “{{ query.trim() }}”.</template>
     </p>
@@ -48,7 +48,7 @@
         groups.map((g) => ({
           href: `#group-${g.key}`,
           label: g.label,
-          count: String(g.items.length),
+          count: formatCount(g.items.length),
         }))
       "
     />
@@ -105,12 +105,12 @@
         {
           href: '#recurring-heading',
           label: recurringTitle,
-          count: String(recurring.length),
+          count: formatCount(recurring.length),
         },
         {
           href: '#once-heading',
           label: onceTitle,
-          count: String(once.length),
+          count: formatCount(once.length),
         },
       ]"
     />
@@ -202,6 +202,7 @@ import PageSkeleton from "./PageSkeleton.vue";
 import SearchField from "./SearchField.vue";
 import ShowAllButton from "./ShowAllButton.vue";
 import TrendingFallback from "./TrendingFallback.vue";
+import { formatCount } from "~~/shared/count";
 
 /**
  * An index of items that each occur in some number of words: the ones seen
@@ -270,8 +271,7 @@ onBeforeMount(() => {
   }
 });
 
-const fmt = (n: number) => n.toLocaleString("en");
-const total = computed(() => fmt(props.items?.length ?? 0));
+const total = computed(() => formatCount(props.items?.length ?? 0));
 
 const groups = computed(() =>
   props.groupBy ? props.groupBy(filtered.value) : null,

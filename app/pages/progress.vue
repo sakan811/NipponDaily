@@ -165,23 +165,13 @@
               data-testid="progress-recent"
               class="grid grid-cols-[repeat(auto-fit,minmax(max(8rem,50%-0.5rem),1fr))] sm:grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-2 sm:gap-3"
             >
-              <div
+              <StatTile
                 v-for="stat in recentStats(reviewDays, progress.practice?.days)"
                 :key="stat.label"
-                class="charm charm--tile px-3 sm:px-4 py-3 flex flex-col"
-              >
-                <dt class="text-sm text-stone-600 dark:text-stone-400">
-                  {{ stat.label }}
-                </dt>
-                <dd class="text-2xl font-serif font-bold tabular-nums">
-                  {{ stat.value }}
-                </dd>
-                <dd
-                  class="text-xs tabular-nums text-stone-600 dark:text-stone-400"
-                >
-                  Previous {{ PROGRESS_RECENT_DAYS }} days: {{ stat.before }}
-                </dd>
-              </div>
+                :label="stat.label"
+                :value="stat.value"
+                :note="`Previous ${PROGRESS_RECENT_DAYS} days: ${stat.before}`"
+              />
             </dl>
           </section>
         </template>
@@ -247,10 +237,12 @@
                 <p
                   class="text-sm tabular-nums text-stone-700 dark:text-stone-300"
                 >
-                  <strong class="font-semibold">{{ card.begun }}</strong> of
-                  {{ card.open }} seen
+                  <strong class="font-semibold">{{
+                    formatCount(card.begun)
+                  }}</strong>
+                  of {{ formatCount(card.open) }} seen
                   <span class="text-stone-600 dark:text-stone-400">
-                    ({{ card.known }} well known)
+                    ({{ formatCount(card.known) }} well known)
                   </span>
                 </p>
                 <p
@@ -291,7 +283,7 @@
                     }}</span></span
                   >
                   <span class="tabular-nums font-semibold"
-                    >{{ stage.count }}
+                    >{{ formatCount(stage.count) }}
                     <span
                       class="text-xs font-normal text-stone-600 dark:text-stone-400"
                       >({{ percent(stage.count, progress.words.begun) }})</span
@@ -393,7 +385,7 @@
                   ><NuxtLink
                     :to="`/words/${word.date}`"
                     lang="ja"
-                    class="tap-row font-serif text-lg underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
+                    class="tap-target font-serif text-lg underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
                     >{{ word.term }}</NuxtLink
                   >
                   <span class="ml-2 font-body-serif text-sm"
@@ -437,8 +429,8 @@
             <div class="space-y-1.5">
               <div class="flex justify-between gap-3 text-sm tabular-nums">
                 <span class="font-semibold">
-                  {{ progress.kanji.begun }} of {{ progress.kanji.open }} kanji
-                  seen
+                  {{ formatCount(progress.kanji.begun) }} of
+                  {{ formatCount(progress.kanji.open) }} kanji seen
                 </span>
                 <span class="text-stone-600 dark:text-stone-400">
                   {{ percent(progress.kanji.begun, progress.kanji.open) }}
@@ -453,8 +445,9 @@
               <p
                 class="text-xs tabular-nums text-stone-600 dark:text-stone-400"
               >
-                {{ progress.kanji.known }} well known ·
-                {{ progress.kanji.open - progress.kanji.begun }} not seen yet
+                {{ formatCount(progress.kanji.known) }} well known ·
+                {{ formatCount(progress.kanji.open - progress.kanji.begun) }}
+                not seen yet
               </p>
             </div>
             <div class="flex flex-wrap gap-x-5 gap-y-1 pt-1 text-sm">
@@ -575,6 +568,7 @@
 </template>
 
 <script setup lang="ts">
+import { formatCount } from "~~/shared/count";
 import { computed, nextTick, ref } from "vue";
 import { useRoute } from "#app";
 import AppShell from "../components/AppShell.vue";
@@ -587,6 +581,7 @@ import ProgressDeck from "../components/ProgressDeck.vue";
 import ProgressKey from "../components/ProgressKey.vue";
 import ProgressPractice from "../components/ProgressPractice.vue";
 import ProgressTable from "../components/ProgressTable.vue";
+import StatTile from "../components/StatTile.vue";
 import ReviewTrouble from "../components/ReviewTrouble.vue";
 import { usePageSeo } from "../composables/usePageSeo";
 import { useProgress } from "../composables/useProgress";

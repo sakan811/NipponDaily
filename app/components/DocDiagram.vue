@@ -139,6 +139,10 @@ const minWidth = computed(() => laid.value.width);
   --dg-line: color-mix(in srgb, currentColor 55%, transparent);
   --dg-never: var(--error-500);
 }
+/* The 500 is too dark for small text on the dark paper. */
+.dark .dg {
+  --dg-never: var(--error-400);
+}
 
 .dg-node {
   stroke-width: 1.25;
@@ -221,7 +225,7 @@ const minWidth = computed(() => laid.value.width);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   fill: var(--dg-ink);
-  opacity: 0.6;
+  opacity: 0.85;
 }
 
 .doc-figure {

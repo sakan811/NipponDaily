@@ -1,3 +1,4 @@
+import { formatCount } from "~~/shared/count";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { reactive } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
@@ -60,7 +61,7 @@ describe("Explore Page (/explore)", () => {
 
     const total = exploreWords({}, TODAY).total;
     expect(wrapper.find('[data-testid="explore-count"]').text()).toContain(
-      `${total} words`,
+      `${formatCount(total)} words`,
     );
     expect(wrapper.findAll('[data-testid="explore-word"]')).toHaveLength(
       EXPLORE_PAGE_SIZE,
@@ -215,7 +216,7 @@ describe("Explore Page (/explore)", () => {
     expect(chip().attributes("aria-pressed")).toBe("true");
     const n5 = exploreWords({ level: ["N5"] }, TODAY).count;
     expect(wrapper.find('[data-testid="explore-count"]').text()).toContain(
-      `${n5} words of`,
+      `${formatCount(n5)} words of`,
     );
 
     await chip().trigger("click");
@@ -239,7 +240,7 @@ describe("Explore Page (/explore)", () => {
     expect(level(1).attributes("aria-pressed")).toBe("true");
     const both = exploreWords({ level: ["N5", "N4"] }, TODAY).count;
     expect(wrapper.find('[data-testid="explore-count"]').text()).toContain(
-      `${both} words of`,
+      `${formatCount(both)} words of`,
     );
 
     await level(0).trigger("click");
@@ -258,7 +259,7 @@ describe("Explore Page (/explore)", () => {
 
     const any = exploreWords({ process: ["compound", "rendaku"] }, TODAY);
     expect(wrapper.find('[data-testid="explore-count"]').text()).toContain(
-      `${any.count} words of`,
+      `${formatCount(any.count)} words of`,
     );
 
     await wrapper.find('[data-testid="match-all"]').trigger("click");
@@ -273,7 +274,7 @@ describe("Explore Page (/explore)", () => {
     );
     expect(all.count).toBeLessThan(any.count);
     expect(wrapper.find('[data-testid="explore-count"]').text()).toContain(
-      `${all.count} words of`,
+      `${formatCount(all.count)} words of`,
     );
     expect(
       wrapper.find('[data-testid="match-all"]').attributes("aria-pressed"),
@@ -378,7 +379,7 @@ describe("Explore Page (/explore)", () => {
       "Taken apart into 日",
     );
     expect(wrapper.find('[data-testid="explore-count"]').text()).toContain(
-      `${exploreWords({ part: "日" }, TODAY).count} words of`,
+      `${formatCount(exploreWords({ part: "日" }, TODAY).count)} words of`,
     );
     await wrapper.find('[data-testid="explore-clear-part"]').trigger("click");
     expect(replace).toHaveBeenLastCalledWith({ query: {} });
@@ -683,7 +684,7 @@ describe("Explore Page (/explore)", () => {
     expect(answer().attributes("aria-busy")).toBeUndefined();
     const n5 = exploreWords({ level: ["N5"] }, TODAY);
     expect(wrapper.find('[data-testid="explore-count"]').text()).toContain(
-      `${n5.count} words of ${n5.total}`,
+      `${formatCount(n5.count)} words of ${formatCount(n5.total)}`,
     );
   });
 
@@ -698,11 +699,13 @@ describe("Explore Page (/explore)", () => {
     await flushPromises();
     const count = () => wrapper.find('[data-testid="explore-count"]').text();
     const n5 = exploreWords({ level: ["N5"] }, TODAY);
-    expect(count()).toContain(`${n5.count} words of ${n5.total}`);
+    expect(count()).toContain(
+      `${formatCount(n5.count)} words of ${formatCount(n5.total)}`,
+    );
 
     route.query = {};
     await flushPromises();
-    expect(count()).toBe(`${n5.total} words`);
+    expect(count()).toBe(`${formatCount(n5.total)} words`);
   });
 
   describe("compact search tool", () => {
@@ -762,10 +765,10 @@ describe("Explore Page (/explore)", () => {
       await flushPromises();
       const n5 = exploreWords({ level: ["N5"] }, TODAY);
       expect(wrapper.find('[data-testid="explore-count"] strong').text()).toBe(
-        `${n5.count} words`,
+        `${formatCount(n5.count)} words`,
       );
       expect(wrapper.find('[data-testid="explore-count"]').text()).toContain(
-        `of ${n5.total} open`,
+        `of ${formatCount(n5.total)} open`,
       );
     });
 

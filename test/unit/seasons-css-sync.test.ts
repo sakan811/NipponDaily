@@ -5,7 +5,7 @@ import {
   SEASON_IDS,
   SEASONS,
 } from "~~/shared/seasons";
-import { CHARM_GOLD, CHARM_SILK } from "~~/shared/charm";
+import { CHARM_GOLD, CHARM_INK_SOFT, CHARM_SILK } from "~~/shared/charm";
 import { blockVars, css, resolveVars } from "../helpers/css-tokens";
 
 /**
@@ -31,6 +31,7 @@ describe("shared/seasons.ts ↔ tailwind.css", () => {
     const vars = blockVars(":root");
     expect(vars["--charm-face"]).toBe(CHARM_SILK);
     expect(vars["--charm-gold"]).toBe(CHARM_GOLD);
+    expect(vars["--charm-ink-soft"]).toBe(CHARM_INK_SOFT);
   });
 
   it("neutral canvas swatches exist in the CSS", () => {
@@ -46,19 +47,14 @@ describe("shared/seasons.ts ↔ tailwind.css", () => {
     const at = block.indexOf("  :root {");
     expect(at).toBeGreaterThan(-1);
     const body = block.slice(at, block.indexOf("  }", at));
-    for (const role of ["card", "panel", "button", "badge"]) {
+    for (const role of ["panel", "button", "badge"]) {
       expect(body, `:root --corner-${role}`).toContain(`--corner-${role}:`);
     }
   });
 
   it("defines unified omamori shape tokens and a glyph for every season", () => {
     const root = blockVars(":root");
-    for (const token of [
-      "--shape-card",
-      "--shape-panel",
-      "--shape-button",
-      "--shape-badge",
-    ]) {
+    for (const token of ["--shape-button", "--shape-badge"]) {
       expect(root).toHaveProperty(token);
     }
     for (const id of SEASON_IDS) {

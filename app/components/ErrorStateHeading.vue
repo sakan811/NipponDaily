@@ -9,7 +9,7 @@
       </h2>
     </div>
     <p
-      class="text-xs font-mono text-primary-600 dark:text-primary-400 mt-1 mb-1"
+      class="text-xs font-mono text-primary-600 dark:text-primary-400 mt-1 mb-1 wrap-anywhere"
     >
       {{ component }}
     </p>

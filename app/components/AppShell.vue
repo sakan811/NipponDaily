@@ -13,7 +13,12 @@
 
     <AppHeader />
 
-    <main id="main" class="relative z-10 flex-1 flex flex-col overflow-x-clip">
+    <!-- Focusable from a script: the skip link and a retried fetch land here. -->
+    <main
+      id="main"
+      tabindex="-1"
+      class="relative z-10 flex-1 flex flex-col overflow-x-clip"
+    >
       <slot />
     </main>
 

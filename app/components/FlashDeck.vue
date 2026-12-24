@@ -5,6 +5,7 @@
     class="mt-2 sm:mt-4 sideways:mt-2 space-y-2 sm:space-y-3"
     @keydown.left.exact="onArrow($event, -1)"
     @keydown.right.exact="onArrow($event, 1)"
+    @keydown="onAnsweredKey"
   >
     <div class="space-y-1.5">
       <div class="flex items-baseline justify-between gap-2">
@@ -176,8 +177,9 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { nextTick, onMounted, onUnmounted, ref, useSlots, watch } from "vue";
 import CharmCord from "./CharmCord.vue";
+import { isPlainPress, isTyping, onQuestion } from "../utils/keys";
 
 /**
  * A deck of flashcards on screen: the caption, the card with its turn button,
@@ -222,15 +224,28 @@ const move = (act: () => void) => {
 /** For a page with its own buttons, which leave the screen when pressed. */
 defineExpose({ focusTurn: () => move(() => {}) });
 
-/** An arrow turns the card, except in a text box in the deck (the set box),
- *  where it moves the caret. */
+/** An arrow turns the card, except in a text box in the deck (the set box, or
+ *  an answer still being typed), where it moves the caret. */
 const onArrow = (event: KeyboardEvent, by: -1 | 1) => {
+  if (isTyping(event)) return;
+  event.preventDefault();
+  move(() => emit("step", by));
+};
+
+/** Once a question is answered focus still rests on it, so Enter or Space goes
+ *  to the next card. A page with its own steps moves on itself. */
+const slots = useSlots();
+const onAnsweredKey = (event: KeyboardEvent) => {
   if (
-    (event.target as HTMLElement | null)?.closest?.("input, textarea, select")
+    slots.steps ||
+    !revealed.value ||
+    (event.key !== "Enter" && event.key !== " ") ||
+    !isPlainPress(event) ||
+    !onQuestion(event)
   )
     return;
   event.preventDefault();
-  move(() => emit("step", by));
+  move(() => emit("step", 1));
 };
 
 /** An answer that opens below the fold, or under the bar of buttons, is

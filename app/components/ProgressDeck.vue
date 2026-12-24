@@ -51,7 +51,7 @@
                 v-if="deck === 'kanji'"
                 :to="kanjiPath(text)"
                 lang="ja"
-                class="tap-row font-serif text-lg underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
+                class="tap-target font-serif text-lg underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
                 >{{ text }}</NuxtLink
               >
               <span v-else lang="ja" class="font-serif text-lg">{{

@@ -142,6 +142,7 @@
               :to="setLink(setNo + 1)"
               aria-current-value="false"
               class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
+              @click="onSetLink"
               >set {{ setNo + 1 }}</NuxtLink
             ></template
           ><template v-else>; this is the last set</template>.</span
@@ -155,8 +156,8 @@
         class="space-y-1 text-center text-sm text-stone-600 dark:text-stone-400"
       >
         <p data-testid="learn-set">
-          Set {{ setNo }} of {{ sets }}, words {{ firstWord }} to
-          {{ lastWord }} of {{ result.count }}
+          Set {{ setNo }} of {{ sets }}, words {{ formatCount(firstWord) }} to
+          {{ formatCount(lastWord) }} of {{ formatCount(result.count) }}
         </p>
         <form
           class="flex flex-wrap items-center justify-center gap-x-3"
@@ -204,6 +205,7 @@
             data-testid="learn-set-prev"
             rel="prev"
             class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
+            @click="onSetLink"
             >Previous set</NuxtLink
           >
           <NuxtLink
@@ -213,6 +215,7 @@
             data-testid="learn-set-next"
             rel="next"
             class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
+            @click="onSetLink"
             >Next set</NuxtLink
           >
         </p>
@@ -224,6 +227,7 @@
 </template>
 
 <script setup lang="ts">
+import { formatCount } from "~~/shared/count";
 import { computed, nextTick, ref, watch } from "vue";
 import { navigateTo, useRoute } from "#app";
 import CardOptions from "./CardOptions.vue";
@@ -321,6 +325,11 @@ const { result, loading, error, refresh } = useExplore(
 const jumpTo = ref<number | string>("");
 /** A jump is waiting for its set's first card, to move focus there. */
 let jumped = false;
+/** A plain click on a link to another set; one that opens a tab stays here. */
+const onSetLink = (event: MouseEvent) => {
+  if (!(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey))
+    jumped = true;
+};
 const jumpNote = ref("");
 const jumpInvalid = ref(false);
 const clearJumpNote = () => {
@@ -376,19 +385,13 @@ const {
   sameCards: (a, b) => (a === "reading") === (b === "reading"),
 });
 const card = computed(() => cardsIn(mode.value)[index.value]);
-const { record, asksKnew } = usePractice(
+const { record, asksKnew, deck, grade } = usePractice(
   "word",
   () => card.value?.date,
   () => mode.value,
+  () => step(1),
 );
-const deck = ref<{ focusTurn: () => void } | null>(null);
-/** Saves what the reader says of a card they only turned, and moves on. */
-const grade = (knew: boolean) => {
-  record(knew);
-  step(1);
-  deck.value?.focusTurn();
-};
-// After "Go to set" the page changes under the reader's focus: put it on the
+// After "Go to set" or a set's link the page changes under the reader's focus: put it on the
 // new set's caption once its first card is in.
 watch(card, async (now) => {
   if (!jumped || !now) return;

@@ -18,7 +18,9 @@
     <div
       class="gap-1.5 sm:gap-2 sm:flex-1"
       :class="[
-        wrap ? 'flex flex-wrap' : 'grid grid-cols-3',
+        wrap
+          ? 'flex flex-wrap'
+          : 'grid grid-cols-[repeat(auto-fit,minmax(5.25rem,1fr))]',
         heading && 'sm:pl-23',
       ]"
     >
@@ -64,7 +66,7 @@ defineProps<{
   /** Shows the kicker on a phone too, where the row would be taken for another. */
   named?: boolean;
   choices: readonly LinkChoice[];
-  /** Chips at their own width on as many lines as they need, not three equal. */
+  /** Chips at their own width, not equal ones that share the row. */
   wrap?: boolean;
 }>();
 </script>

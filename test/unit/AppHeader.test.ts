@@ -99,6 +99,50 @@ describe("AppHeader", () => {
     ).toBe("false");
   });
 
+  it("closes the menu on a click elsewhere or when focus moves out of it", async () => {
+    const wrapper = mount(
+      { components: { AppHeader }, template: "<AppHeader />" },
+      {
+        attachTo: document.body,
+        global: {
+          stubs: { UHeader, UButton, UIcon: true, SeasonButton: true },
+          components: {
+            NuxtLink: { props: ["to"], template: "<a :href='to'><slot /></a>" },
+          },
+        },
+      },
+    );
+    const outside = document.body.appendChild(document.createElement("button"));
+    const openIt = async () => {
+      await wrapper.find('button[aria-label="Open menu"]').trigger("click");
+      expect(wrapper.find('[data-testid="header-menu"]').exists()).toBe(true);
+    };
+    const closed = () =>
+      wrapper.find('button[aria-label="Open menu"]').exists();
+
+    await openIt();
+    outside.click();
+    await flushPromises();
+    expect(closed()).toBe(true);
+
+    await openIt();
+    const link = wrapper.find('[data-testid="header-menu"] a')
+      .element as HTMLElement;
+    // From one link to the next the menu stays; past the last it closes.
+    link.dispatchEvent(
+      new FocusEvent("focusout", { bubbles: true, relatedTarget: link }),
+    );
+    await flushPromises();
+    expect(closed()).toBe(false);
+    link.dispatchEvent(
+      new FocusEvent("focusout", { bubbles: true, relatedTarget: outside }),
+    );
+    await flushPromises();
+    expect(closed()).toBe(true);
+    outside.remove();
+    wrapper.unmount();
+  });
+
   it("keeps the wordmark for readers but hides it where the header is too narrow for it and the icons", () => {
     const wordmark = mountHeader()
       .findAll("span")
@@ -140,6 +184,14 @@ describe("AppHeader", () => {
         .findAll(`${nav} a`)
         .filter((a) => a.classes().includes("text-primary-600"))
         .map((a) => a.attributes("href"));
+    expect(
+      wrapper
+        .findAll("a[aria-current]")
+        .map((a) => [a.attributes("href"), a.attributes("aria-current")]),
+    ).toEqual([
+      [SECTION_PATHS.kanji, "true"],
+      [SECTION_PATHS.kanji, "true"],
+    ]);
     expect(marked("nav.hidden")).toEqual([SECTION_PATHS.kanji]);
     expect(marked('nav[aria-label="Main menu"]')).toEqual([
       SECTION_PATHS.kanji,

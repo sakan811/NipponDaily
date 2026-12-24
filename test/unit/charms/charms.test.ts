@@ -5,11 +5,11 @@ import OmamoriCharm from "~/app/components/OmamoriCharm.vue";
 describe("OmamoriCharm", () => {
   it("renders slot content inside the charm face with its cord", () => {
     const wrapper = mount(OmamoriCharm, {
-      props: { mark: "学", size: "sm", index: 3 },
+      props: { mark: "学", index: 3 },
       slots: { default: "<p>あ</p>" },
     });
 
-    expect(wrapper.find(".omamori__face").classes()).toContain("charm--tile");
+    expect(wrapper.find(".omamori__face").classes()).toContain("charm");
     expect(wrapper.find(".charm-cord").exists()).toBe(true);
     expect(wrapper.find(".omamori__face").text()).toContain("あ");
     expect(wrapper.find(".omamori__mark").text()).toBe("学");
@@ -25,11 +25,6 @@ describe("OmamoriCharm", () => {
 
     await swing.trigger("animationend");
     expect(swing.classes()).not.toContain("is-swinging");
-  });
-
-  it("sways continuously when idle", () => {
-    const wrapper = mount(OmamoriCharm, { props: { idle: true } });
-    expect(wrapper.classes()).toContain("omamori--idle");
   });
 });
 

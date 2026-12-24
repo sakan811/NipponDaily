@@ -44,3 +44,15 @@ describe("the pitch accents' credit", () => {
     expect(read(path)).toMatch(/<PitchCredit|SOURCES\.kanjium\.credit/);
   });
 });
+
+describe("the JLPT levels' credit", () => {
+  // Every page sits in the shell, so its footer credits the lists for all.
+  it("stands in the footer of every page", () => {
+    const read = (path: string) =>
+      readFileSync(resolve(import.meta.dirname, "../../app", path), "utf8");
+    expect(read("components/AppFooter.vue")).toContain(
+      'SOURCES["jlpt-word-list"]',
+    );
+    expect(read("components/AppShell.vue")).toContain("<AppFooter");
+  });
+});

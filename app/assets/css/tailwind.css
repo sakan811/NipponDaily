@@ -1,7 +1,10 @@
 @import "tailwindcss";
 
 /* Metric-matched fallbacks for the bundled webfonts so font-display: swap
-   does not shift line wraps or line-box heights on initial load. */
+   does not shift line wraps or line-box heights on initial load. A serif has
+   two: Georgia, and the narrower Times kind a machine without it falls to. Each
+   is scaled to the width of the webfont, and its ascent and descent are divided
+   by that scale, so every line box comes out the same height. */
 @font-face {
   font-family: "Outfit Fallback";
   src:
@@ -14,22 +17,48 @@
 }
 @font-face {
   font-family: "Zen Old Mincho Fallback";
-  src:
-    local("Georgia"), local("Times New Roman"), local("Liberation Serif"),
-    local("DejaVu Serif");
+  src: local("Georgia");
   size-adjust: 98.2%;
   ascent-override: 96%;
   descent-override: 26%;
   line-gap-override: 0%;
 }
 @font-face {
-  font-family: "Noto Serif JP Fallback";
+  font-family: "Zen Old Mincho Fallback Times";
+  font-weight: 400;
   src:
-    local("Georgia"), local("Times New Roman"), local("Liberation Serif"),
-    local("DejaVu Serif");
+    local("Times New Roman"), local("Liberation Serif"), local("DejaVu Serif");
+  size-adjust: 106.4%;
+  ascent-override: 88.6%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Zen Old Mincho Fallback Times";
+  font-weight: 700;
+  src:
+    local("Times New Roman Bold"), local("Liberation Serif Bold"),
+    local("DejaVu Serif Bold");
+  size-adjust: 108.8%;
+  ascent-override: 86.6%;
+  descent-override: 23.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Noto Serif JP Fallback";
+  src: local("Georgia");
   size-adjust: 109.1%;
   ascent-override: 94%;
   descent-override: 27%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Noto Serif JP Fallback Times";
+  src:
+    local("Times New Roman"), local("Liberation Serif"), local("DejaVu Serif");
+  size-adjust: 120.9%;
+  ascent-override: 84.8%;
+  descent-override: 24.4%;
   line-gap-override: 0%;
 }
 
@@ -213,9 +242,11 @@
     Roboto, "Hiragino Sans", "Yu Gothic", "Noto Sans JP", "Noto Serif JP",
     sans-serif;
   --font-serif:
-    "Zen Old Mincho", "Zen Old Mincho Fallback", "Noto Serif JP", serif;
+    "Zen Old Mincho", "Zen Old Mincho Fallback",
+    "Zen Old Mincho Fallback Times", "Noto Serif JP", serif;
   --font-body-serif:
-    "Noto Serif JP", "Noto Serif JP Fallback", "Zen Old Mincho", Georgia, serif;
+    "Noto Serif JP", "Noto Serif JP Fallback", "Noto Serif JP Fallback Times",
+    "Zen Old Mincho", Georgia, serif;
 
   /* Classic Soft Sakura day theme values */
   --primary-50: #fff5f6;
@@ -850,19 +881,15 @@
   --motif-ripple: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 24' fill='none' stroke='black' stroke-width='1.2'%3E%3Cpath d='M0 6 Q6 2 12 6 T24 6 T36 6 T48 6M-12 18 Q-6 14 0 18 T12 18 T24 18 T36 18 T48 18'/%3E%3C/svg%3E");
 
   /* Unified gakugyō-jōju omamori tokens (fallback radii without corner-shape) */
-  --shape-card: 1.35rem 1.35rem 0.625rem 0.625rem;
-  --shape-panel: 1rem 1rem 0.5rem 0.5rem;
   --shape-button: 0.5rem;
   --shape-badge: 0.375rem;
   --shape-bullet: 2px;
   --shape-bullet-rotate: 45deg;
-  --shape-badge-clip: none;
   --shape-card-shadow:
     0 1px 3px color-mix(in srgb, var(--primary-500) 10%, transparent),
     0 14px 30px -18px color-mix(in srgb, var(--primary-500) 36%, transparent);
   --motif-divider: var(--motif-knot);
 
-  --corner-card: round;
   --corner-panel: round;
   --corner-button: round;
   --corner-badge: round;
@@ -871,9 +898,6 @@
 @supports (corner-shape: bevel) {
   :root {
     /* True omamori pouch silhouette: top-chamfered shoulders, soft bottom */
-    --shape-card: 1.5rem 1.5rem 0.625rem 0.625rem;
-    --corner-card: bevel bevel round round;
-    --shape-panel: 1.125rem 1.125rem 0.5rem 0.5rem;
     --corner-panel: bevel bevel round round;
     /* Chamfered fuda (talisman tag) buttons & shrine-seal badges */
     --shape-button: 0.55rem;
@@ -1105,13 +1129,12 @@ a:hover > .u-page-card {
 
 .u-badge {
   corner-shape: var(--corner-badge);
-  clip-path: var(--shape-badge-clip);
   letter-spacing: 0.06em;
 }
 
 /* ── Page backdrop ────────────────────────────────────────────────────── */
 /* Fixed pattern layer behind the page (AppShell renders the one
-   .season-backdrop). Spring keeps the shoji-screen grid; summer ripples,
+   .season-backdrop). Sakura keeps the shoji-screen grid; summer ripples,
    autumn a hishi (diamond) lattice with a moonlit glow, winter falling-snow
    dots, Christmas the same snow with a warm gold glow in the corner. */
 .season-backdrop {
@@ -1595,6 +1618,12 @@ body {
   background-color: var(--canvas);
 }
 
+/* The page's content takes focus only from a script or the skip link; a ring
+   round the whole of it would say nothing. */
+main:focus {
+  outline: none;
+}
+
 .font-serif {
   font-family: var(--font-serif);
 }
@@ -1604,9 +1633,7 @@ body {
 }
 
 /* Small tag/label style used for eyebrows, stat labels, etc. — a leading
-   bullet whose shape follows the season (--shape-bullet): a round bud for
-   spring, a droplet for summer, a diamond leaf-fleck for autumn, a square
-   ice crystal for winter. */
+   bullet whose shape is --shape-bullet, the same in every season. */
 .kicker {
   font-family: var(--font-sans);
   display: inline-flex;
@@ -1684,6 +1711,12 @@ body {
     top: auto;
     left: auto;
     right: 0;
+  }
+}
+/* A phone held sideways is that wide too, but too low for the whole list, so
+   there the sheet still scrolls. */
+@media (min-width: 40rem) and (min-height: 480.02px) {
+  .header-sheet {
     max-height: none;
     overflow-y: visible;
   }
@@ -1861,11 +1894,14 @@ body {
    hangs its sounds and notes as these; every other surface is the same .charm.
 
    Like the shape tokens above, the charms never branch on season in Vue:
-   brocade, weave and cord are --charm-* tokens that each [data-season] block re-points — kinran gold dots for spring, seigaiha
+   brocade, weave and cord are --charm-* tokens that each [data-season] block
+   re-points: kinran gold dots for sakura, a leaf diagonal for spring, seigaiha
    waves for summer, a hishi lattice for autumn, snow for Christmas and winter.
    ───────────────────────────────────────────────────────────────────────── */
 :root {
   --charm-gold: #d9b24c;
+  /* the quieter ink of the share image (shared/charm.ts) */
+  --charm-ink-soft: #6b5d52;
   --charm-cord: var(--charm-gold);
   --charm-brocade: linear-gradient(
     135deg,
@@ -1978,10 +2014,6 @@ body {
   animation: charm-swing 1.6s ease-in-out;
 }
 
-.omamori--idle .omamori__swing {
-  animation: charm-idle 4.5s ease-in-out infinite;
-}
-
 .omamori__face {
   flex: 1;
   margin-top: calc(var(--cord-h) / 2);
@@ -2046,16 +2078,6 @@ body {
   }
   75% {
     transform: rotate(-1.5deg);
-  }
-}
-
-@keyframes charm-idle {
-  0%,
-  100% {
-    transform: rotate(-3deg);
-  }
-  50% {
-    transform: rotate(3deg);
   }
 }
 

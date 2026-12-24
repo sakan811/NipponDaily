@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { PAST_DAY_CACHE_DAYS } from "~~/shared/endpoints";
 import { ogAssetFiles } from "../../mocks/og-assets";
 
 const headers = new Map<string, string>();
@@ -38,7 +39,9 @@ describe("GET /og.png", () => {
 
     expect(body.subarray(1, 4).toString()).toBe("PNG");
     expect(headers.get("content-type")).toBe("image/png");
-    expect(headers.get("cache-control")).toContain("s-maxage=604800");
+    expect(headers.get("cache-control")).toContain(
+      `s-maxage=${PAST_DAY_CACHE_DAYS * 86_400}`,
+    );
   });
 
   it("draws a day once and serves the same bytes after", async () => {

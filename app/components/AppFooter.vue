@@ -24,7 +24,23 @@
           class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
           >{{ SOURCES.wiktionary.via.name }}</a>; meanings &amp; kanji from
         {{ SOURCES.edrdg.short }} ({{ SOURCES.edrdg.holderShort }},
-        {{ SOURCES.edrdg.licence.name }}) —
+        {{ SOURCES.edrdg.licence.name }}); JLPT levels from
+        <a
+          :href="LEVELS.origin.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
+          >{{ LEVELS.origin.name }}</a
+        >
+        ({{ LEVELS.origin.licence.name }}) via
+        <a
+          :href="LEVELS.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
+          >{{ LEVELS.name }}</a
+        >
+        ({{ LEVELS.licence.name }}) —
         <NuxtLink
           to="/docs/data-integrity"
           class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
@@ -45,6 +61,9 @@
 import { FIRST_YEAR } from "~~/shared/limits";
 import { jstDate } from "~~/shared/jst";
 import { SOURCES } from "~~/shared/sources";
+
+/** Every page may show a word's level, so the footer credits the lists. */
+const LEVELS = SOURCES["jlpt-word-list"];
 
 // The site's year is Japan's, as its day is, so the server and the browser agree.
 const year = jstDate().slice(0, 4);

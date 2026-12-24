@@ -1,5 +1,5 @@
 import { toValue, type MaybeRefOrGetter } from "vue";
-import { OG_HEIGHT, OG_WIDTH } from "~~/shared/og-card";
+import { OG_HEIGHT, OG_WIDTH } from "~~/shared/limits";
 import { useHead, useRequestURL, useRuntimeConfig, useSeoMeta } from "#app";
 
 interface PageSeo {

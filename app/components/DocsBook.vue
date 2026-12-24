@@ -149,9 +149,10 @@ usePageSeo({
 
 .book-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.5rem 1rem;
   margin-bottom: 2.5rem;
   padding-bottom: 0.6rem;
   border-bottom: 1px dashed var(--charm-stitch);
@@ -189,6 +190,7 @@ h1 {
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
 }
 
 .book-lede {
@@ -197,6 +199,9 @@ h1 {
   font-size: 1.125rem;
   line-height: 1.8;
   opacity: 0.85;
+}
+.book-lede :deep(code) {
+  overflow-wrap: anywhere;
 }
 .book-lede::first-letter {
   float: left;
@@ -216,7 +221,8 @@ h1 {
   line-height: 1.85;
 }
 
-.book-prose :deep(h2) {
+/* A chapter's own sections are numbered; a heading inside an example is not. */
+.book-prose :deep(h2:where(:not(.u-card h2))) {
   counter-increment: section;
   margin: 3rem 0 1rem;
   padding-bottom: 0.35rem;
@@ -225,9 +231,11 @@ h1 {
   font-size: 1.55rem;
   font-weight: 700;
   line-height: 1.3;
+}
+.book-prose :deep(:is(h2, h3)) {
   scroll-margin-top: var(--header-height);
 }
-.book-prose :deep(h2)::before {
+.book-prose :deep(h2:where(:not(.u-card h2)))::before {
   content: counter(section) ". ";
   color: var(--primary-500);
 }
