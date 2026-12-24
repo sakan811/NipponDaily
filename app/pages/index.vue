@@ -225,6 +225,11 @@
             >Start with the kana</NuxtLink
           >
         </p>
+        <!-- The card above is one link, so the credit stands outside it. -->
+        <PitchCredit
+          v-if="payload?.entry.pitch?.length && !loading"
+          class="mx-auto mt-4 text-center"
+        />
       </section>
 
       <!-- Longer explanation, below the day's word -->
@@ -411,6 +416,7 @@
 import { computed, ref } from "vue";
 import AppShell from "../components/AppShell.vue";
 import CharmCord from "../components/CharmCord.vue";
+import PitchCredit from "../components/PitchCredit.vue";
 import SearchField from "../components/SearchField.vue";
 import TrendingFallback from "../components/TrendingFallback.vue";
 import { useRoute, useRouter } from "#app";

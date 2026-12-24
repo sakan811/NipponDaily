@@ -650,6 +650,10 @@
           source establishes it, so the mix reflects what the sources hold. A
           layer is left unstated where neither source settles it.
         </p>
+        <PitchCredit
+          v-if="patterns.pitch.length || patterns.soundAlikes?.readings"
+          class="mt-3"
+        />
       </template>
 
       <PageSkeleton v-else />
@@ -668,6 +672,7 @@ import ShowAllButton from "../components/ShowAllButton.vue";
 import ReadingChangeRow from "../components/ReadingChangeRow.vue";
 import TrendingFallback from "../components/TrendingFallback.vue";
 import PageHero from "../components/PageHero.vue";
+import PitchCredit from "../components/PitchCredit.vue";
 import PageSkeleton from "../components/PageSkeleton.vue";
 import { usePatterns } from "../composables/useExplore";
 import { usePageSeo } from "../composables/usePageSeo";
