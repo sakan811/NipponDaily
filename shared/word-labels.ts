@@ -101,6 +101,13 @@ export const WORD_PROCESSES: Record<
 const HEDGE =
   /\b(probably|possibly|perhaps|likely|may be|may have|might|appears? to|seems? to|apparently|uncertain|unknown|unclear|speculat\w*|alternatively|theor(?:y|ies)|missing or incomplete|incomplete|disputed|doubtful)\b/i;
 
+/** What a hedged origin is called on a word page and in the reading guide. */
+export const HEDGED = {
+  label: "Not settled",
+  description:
+    "Wiktionary itself hedges on part of this word's origin: those lines are marked “Hedged”.",
+};
+
 export const isHedged = (quote: string): boolean => HEDGE.test(quote);
 
 /** Every layer key, in display order: the four layers, then "unstated" for the

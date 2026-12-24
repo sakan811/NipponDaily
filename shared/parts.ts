@@ -9,9 +9,8 @@
  */
 import type { PartDetail, PartSummary, PartUse } from "~~/types/index";
 import { memoByDay, memoByDayAndKey } from "./day-memo";
+import { hasKanji } from "./japanese";
 import { openWords, refOf, todayJst } from "./words";
-
-const HAN = /\p{Script=Han}/u;
 
 /** Most-used first, ties by the order they were first seen. */
 function byFrequency(values: string[]): string[] {
@@ -77,7 +76,7 @@ function computePartDetail(
 
   // Spelling-only matches make sense for kanji parts; a kana part like お
   // would match half the catalogue.
-  const alsoIn = HAN.test(text)
+  const alsoIn = hasKanji(text)
     ? openWords(today)
         .filter((e) => e.term.includes(text) && !usedDates.has(e.date))
         .map(refOf)

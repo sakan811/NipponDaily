@@ -589,6 +589,12 @@ export function entryForDate(date: string): WordEntry | undefined {
   return BY_DATE.get(date);
 }
 
+/** The entry of a day that has arrived by `today`; an upcoming day has none. */
+export const openEntryForDate = (
+  date: string,
+  today: string,
+): WordEntry | undefined => (date <= today ? entryForDate(date) : undefined);
+
 /** The newest entry that is open on `date` — the word a day shows while the
  *  catalogue has yet to reach it (the days before the first word are the only
  *  ones with nothing to show). */

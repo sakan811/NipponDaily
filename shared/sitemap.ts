@@ -11,7 +11,7 @@ import { memoByDay } from "./day-memo";
 import { SITEMAP_RECENT_DAYS } from "./limits";
 import { kanjiIndex } from "./kanji";
 import { partsIndex } from "./parts";
-import { SITE_MAP_SECTIONS } from "./nav";
+import { kanjiPath, partPath, SITE_MAP_SECTIONS } from "./nav";
 import { API_PREFIX, ROUTES } from "./routes";
 import { openWords, todayJst } from "./words";
 
@@ -63,10 +63,10 @@ function computeSitemapPaths(today: string): string[] {
     .map((e) => `/words/${e.date}`);
   const parts = partsIndex(today)
     .filter((p) => p.count > 1)
-    .map((p) => `/parts/${encodeURIComponent(p.text)}`);
+    .map((p) => partPath(p.text));
   const kanji = kanjiIndex(today)
     .filter((k) => k.count > 1)
-    .map((k) => `/kanji/${encodeURIComponent(k.char)}`);
+    .map((k) => kanjiPath(k.char));
   return [...STATIC_PATHS, ...words, ...parts, ...kanji];
 }
 

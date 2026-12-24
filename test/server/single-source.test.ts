@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MAX_CARD_LENGTH } from "~~/shared/limits";
 import { NAV_SECTIONS, PROGRESS_PATH } from "~~/shared/nav";
 import { STORAGE_KEYS } from "~~/shared/storage-keys";
 import { read, walk } from "../helpers/repo";
@@ -441,6 +442,39 @@ describe("one owner per fact", () => {
         sources(["app"]).filter((f) => f.startsWith("app/pages/docs/")),
         [],
         /Nothing at this address|The page may have moved/,
+      ),
+    ).toEqual([]);
+  });
+
+  it("an answer's card is held to one length, in the API and in the tables", () => {
+    expect(
+      typedOutside(
+        sources(["server"]),
+        ["server/utils/answer-schema.ts"],
+        /\bcard:\s*z\.|\bz\.uuid\(\)/,
+      ),
+    ).toEqual([]);
+    const lengths = walk("supabase/migrations", [".sql"]).flatMap((f) =>
+      [...read(f).matchAll(/char_length\(card\) between 1 and (\d+)/g)].map(
+        (m) => Number(m[1]),
+      ),
+    );
+    expect(lengths.length).toBeGreaterThan(0);
+    expect(new Set(lengths)).toEqual(new Set([MAX_CARD_LENGTH]));
+  });
+
+  it("the share image's size is set only in shared/limits.ts", () => {
+    expect(
+      typedOutside(code, ["shared/limits.ts"], /\b1200\b(?!px)[^\n]*\b630\b/),
+    ).toEqual([]);
+  });
+
+  it("a part's and a kanji's address are built only in shared/nav.ts", () => {
+    expect(
+      typedOutside(
+        sources(["app", "server", "shared"]),
+        ["shared/nav.ts"],
+        /`\/(?:parts|kanji)\/\$\{/,
       ),
     ).toEqual([]);
   });
