@@ -449,6 +449,37 @@ export const flows = {
     await shot("docs-frame");
   },
 
+  "jump bar: once it sticks, the page never shows through it": async ({
+    page,
+    open,
+    shot,
+  }) => {
+    for (const path of [
+      "/words/2009-10-27",
+      "/patterns",
+      "/parts",
+      "/kanji",
+      "/kana",
+    ]) {
+      await open(path);
+      const bar = page.locator(".paper-bar").first();
+      await visible(bar, `the jump bar of ${path}`);
+      await bar.evaluate((el) => {
+        const top = parseFloat(getComputedStyle(el).top);
+        scrollBy(0, el.getBoundingClientRect().top - top + 400);
+      });
+      const alpha = await bar.evaluate((el) => {
+        const c = document.createElement("canvas").getContext("2d");
+        c.fillStyle = getComputedStyle(el).backgroundColor;
+        c.fillRect(0, 0, 1, 1);
+        return c.getImageData(0, 0, 1, 1).data[3] / 255;
+      });
+      check(alpha >= 0.9, `${path}: the bar's paper is only ${alpha} opaque`);
+      await page.waitForTimeout(150);
+      await shot(`stuck-${path.split("/")[1]}`);
+    }
+  },
+
   "charms: a tapped tile stays put on a touch screen": async ({
     page,
     open,
