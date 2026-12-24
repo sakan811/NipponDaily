@@ -469,13 +469,15 @@ const onAnswered = (was: boolean) => {
   autoSaving = record(was ? "good" : "again");
 };
 
-/** Advances after an auto-graded quiz card, retrying if the save failed. */
+/** Advances after an auto-graded quiz card, retrying if the save failed. An
+ *  answer whose deck was left while it was being saved is not a failure: the
+ *  card now on top was never answered, so nothing is sent for it. */
 const next = async () => {
   if (right.value === null) return;
   const grade: ReviewGrade = right.value ? "good" : "again";
   const ok = autoSaving ? await autoSaving : await record(grade);
   if (!ok) {
-    autoSaving = record(grade);
+    if (saveTrouble.value) autoSaving = record(grade);
     return;
   }
   autoSaving = null;

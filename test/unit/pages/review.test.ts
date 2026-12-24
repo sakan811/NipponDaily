@@ -532,6 +532,34 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     expect(posted.map((p) => p.card)).toEqual(["2010-01-01", "あ"]);
   });
 
+  it.each([
+    ["deck", { deck: "kana" }, { kana: "あ" }],
+    ["level", { level: "N4" }, word(7)],
+  ])(
+    "saves nothing for a card not yet answered when the %s changes during a save",
+    async (_, query, next) => {
+      const { find, press, route } = await open();
+      await press("learn-style-choose");
+      let finish = () => {};
+      const real = (global as any).$fetch.getMockImplementation();
+      (global as any).$fetch.mockImplementation(async (url: string, o: any) => {
+        if (o?.method === "POST" && !posted.length)
+          await new Promise<void>((done) => (finish = done));
+        return real(url, o);
+      });
+      await find("quiz-right").trigger("click");
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+      payload = { due: [next], fresh: [], dueCount: 1, others: [] };
+      route.query = { view: "today", ...query } as any;
+      await flushPromises();
+      finish();
+      await flushPromises();
+      await flushPromises();
+      expect(posted.map((p) => p.card)).toEqual(["2010-01-01"]);
+      expect(find("learn-answer").exists()).toBe(false);
+    },
+  );
+
   it("changes deck in place, and keeps the others open when one has trouble", async () => {
     const { find, route } = await open();
     expect(find("learn-prompt").text()).toBe("語1");
