@@ -684,6 +684,36 @@ export const flows = {
     await shot("scrolled");
   },
 
+  "word page: a rare kanji is drawn in the page's face": async ({
+    page,
+    open,
+    shot,
+  }) => {
+    await open("/words/2018-01-13");
+    // 瘍 is in the last, smallest font file.
+    const word = page.locator("ruby", { hasText: "腫瘍" }).first();
+    await visible(word, "the example with 腫瘍");
+    await word.scrollIntoViewIfNeeded();
+    await word.evaluate((el) => el.setAttribute("data-rare", ""));
+    await page.evaluate(() => document.fonts.ready);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("DOM.enable");
+    await cdp.send("CSS.enable");
+    const { root } = await cdp.send("DOM.getDocument");
+    const { nodeId } = await cdp.send("DOM.querySelector", {
+      nodeId: root.nodeId,
+      selector: "[data-rare]",
+    });
+    const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
+    await cdp.detach();
+    await shot("rare-kanji");
+    const other = fonts.filter((f) => !f.isCustomFont);
+    check(
+      fonts.length > 0 && !other.length,
+      `腫瘍 is drawn in ${other.map((f) => f.familyName).join(", ") || "no font"}, not the page's face`,
+    );
+  },
+
   "word page: the section links keep their own room on a phone": async ({
     page,
     open,
@@ -1666,6 +1696,7 @@ export const FLOW_SIZES = {
   "today's word opens its page": ["desktop"],
   "front search leads to Explore": ["desktop"],
   "word page: the headword and its sections": ["desktop"],
+  "word page: a rare kanji is drawn in the page's face": ["desktop"],
   "word page: the section links keep their own room on a phone": ["phone"],
   "kanji and parts: an index opens a detail": ["desktop"],
   "errors: a failed API shows an error state with retry": ["desktop"],
