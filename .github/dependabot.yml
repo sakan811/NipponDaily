@@ -9,7 +9,9 @@ updates:
 
   # The workflow actions are pinned by commit; this keeps the pins current.
   - package-ecosystem: "github-actions"
-    directory: "/"
+    directories:
+      - "/"
+      - "/.github/actions/*"
     schedule:
       interval: "weekly"
       day: "saturday"
