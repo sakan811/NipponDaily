@@ -12,8 +12,8 @@ a pull request; only the word `merge` in "$ARGUMENTS" is the go-ahead to merge.
    print `DONE`: passes for this content are kept, and an `--only` or
    `--check-only` run does not count. A release needs `--release` too.
    Otherwise run the `pipeline` skill to its end first. On `HUMAN`, stop and ask.
-2. **Commit and push** by topic (Housekeeping in `.claude/README.md`), then open the
-   pull request: what changed for a reader, and how it was verified.
+2. **Commit and push** by topic (Housekeeping in `.claude/README.md`), from a
+   branch, never `main`, then open the pull request: what changed for a reader, and how it was verified.
 3. **CI.** Wait for every check on the head commit. On a red one, read its log,
    reproduce it here, fix the cause, run the pipeline again and push. Never
    rerun a job in the hope that it passes, or weaken a test. After two
