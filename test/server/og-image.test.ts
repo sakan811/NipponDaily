@@ -1,13 +1,8 @@
 import { describe, it, expect } from "vitest";
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
-import {
-  OG_HEIGHT,
-  OG_JAPANESE_FONT,
-  OG_LATIN_FONT,
-  OG_WIDTH,
-  ogCard,
-} from "~~/shared/og-card";
+import { OG_JAPANESE_FONT, OG_LATIN_FONT, ogCard } from "~~/shared/og-card";
+import { OG_HEIGHT, OG_WIDTH } from "~~/shared/limits";
 import { renderOgImage } from "~/server/utils/og-image";
 import { WORD_ENTRIES } from "~~/shared/words";
 

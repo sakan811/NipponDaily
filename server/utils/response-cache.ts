@@ -244,8 +244,6 @@ export function createResponseCache(
   };
 }
 
-export type ResponseCache = ReturnType<typeof createResponseCache>;
-
 const etagMatches = (header: string | undefined, etag: string): boolean =>
   Boolean(header) &&
   header!

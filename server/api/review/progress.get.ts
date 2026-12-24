@@ -27,7 +27,12 @@ import {
 import { kanjiIndex } from "~~/shared/kanji";
 import { reviewStage, type CardDeck, type ReviewStage } from "~~/shared/review";
 import { kanjiGradeGroup } from "~~/shared/word-labels";
-import { entryForDate, openWords, todayJst } from "~~/shared/words";
+import {
+  entryForDate,
+  openEntryForDate,
+  openWords,
+  todayJst,
+} from "~~/shared/words";
 import type {
   DayAnswers,
   DeckProgress,
@@ -172,7 +177,7 @@ export default defineEventHandler(async (event) => {
   ]);
 
   const begun = state.words.flatMap(([date, days]) => {
-    const entry = date <= today ? entryForDate(date) : undefined;
+    const entry = openEntryForDate(date, today);
     return entry ? [{ entry, level: entry.level, days }] : [];
   });
   const at = (stage: ReviewStage) =>
@@ -227,7 +232,7 @@ export default defineEventHandler(async (event) => {
     nextDue: session.nextDue ?? undefined,
     newLeft: newCardsLeft("word", session, open.length),
     hard: state.hard.flatMap(({ date, times }) => {
-      const entry = date <= today ? entryForDate(date) : undefined;
+      const entry = openEntryForDate(date, today);
       return entry
         ? [
             {

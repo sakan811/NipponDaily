@@ -311,6 +311,15 @@ describe("response headers", () => {
     }
   });
 
+  it("an answer over https carries HSTS, an error's JSON too", async () => {
+    const headers = { "x-forwarded-proto": "https" };
+    for (const path of ["/kana", "/api/nothing", "/no-such-page"]) {
+      const res = await fetch(path, { headers });
+      expect(res.headers.get("strict-transport-security"), path).toBeTruthy();
+      await res.body?.cancel();
+    }
+  });
+
   it("a cached copy carries them on the miss and on the hit", async () => {
     const asked = { headers: { "accept-encoding": "br" } };
     const first = await fetch("/explore?q=headers", asked);

@@ -12,12 +12,19 @@
 import { dropOldest } from "./bounded-map";
 import { wholeSeconds } from "./day-cache";
 import { RATE_LIMIT } from "~~/shared/endpoints";
+import { PAGE_QUERY_KEYS } from "~~/shared/explore-query";
 import { API_PREFIX, ROUTES } from "~~/shared/routes";
+import { splitQuery } from "./page-query";
 
-/** What the limiter guards: the JSON API and the share images, the two places
- *  a request does real work. Pages are cached by the CDN. */
+/** What the limiter guards, by the whole request path: the JSON API, the share
+ *  images, and a page asked with a query string it reads
+ *  (`/explore?q=…`, `/learn?set=…`). Each new query is a page no cache holds
+ *  yet, so it is rendered; a page's plain address is cached by the CDN. */
 export function isRateLimited(path: string): boolean {
-  return path.startsWith(API_PREFIX) || path === ROUTES.shareImage;
+  const [pathname, query] = splitQuery(path);
+  if (pathname.startsWith(API_PREFIX) || pathname === ROUTES.shareImage)
+    return true;
+  return query !== "" && Object.hasOwn(PAGE_QUERY_KEYS, pathname);
 }
 
 export interface RateVerdict {

@@ -5,30 +5,23 @@ import {
   dayCacheSeconds,
   dayCdnCacheControl,
   isDayCacheable,
-  secondsUntilJstMidnight,
 } from "~/server/utils/day-cache";
 
 const utc = (iso: string) => Date.parse(iso);
 
-describe("secondsUntilJstMidnight", () => {
+describe("dayCacheSeconds", () => {
   it("counts down to 15:00 UTC, which is midnight in Japan", () => {
-    expect(secondsUntilJstMidnight(utc("2026-10-05T12:00:00Z"))).toBe(3 * 3600);
-    expect(secondsUntilJstMidnight(utc("2026-10-05T14:59:59Z"))).toBe(1);
-  });
-
-  it("is a full day just after the day has turned", () => {
-    expect(secondsUntilJstMidnight(utc("2026-10-05T15:00:00Z"))).toBe(86400);
-    expect(secondsUntilJstMidnight(utc("2026-10-05T15:00:01Z"))).toBe(86399);
+    expect(dayCacheSeconds(utc("2026-10-05T12:00:00Z"))).toBe(3 * 3600);
+    expect(dayCacheSeconds(utc("2026-10-05T14:59:59Z"))).toBe(1);
+    expect(dayCacheSeconds(utc("2026-10-05T15:00:00Z"))).toBe(86400);
   });
 
   it("never reaches 0", () => {
-    expect(secondsUntilJstMidnight(utc("2026-10-05T14:59:59.900Z"))).toBe(1);
+    expect(dayCacheSeconds(utc("2026-10-05T14:59:59.900Z"))).toBe(1);
   });
 
   it("follows the Japanese day across a UTC month and year end", () => {
-    expect(secondsUntilJstMidnight(utc("2026-12-31T20:00:00Z"))).toBe(
-      19 * 3600,
-    );
+    expect(dayCacheSeconds(utc("2026-12-31T20:00:00Z"))).toBe(19 * 3600);
   });
 });
 
@@ -217,6 +210,15 @@ describe("the day-cache Nitro plugin", () => {
     await run(event);
     expect(headers.get("cache-control")).toMatch(/s-maxage=\d+/);
     expect(event.context.dayCacheMarked).toBeUndefined();
+  });
+
+  it("keeps a made-up file's 404 too, but no missing asset, API path or review", async () => {
+    await run(ok("/wp-login.php", "GET", 404));
+    expect(headers.get("cdn-cache-control")).toBe("max-age=10800");
+    headers.clear();
+    for (const path of ["/_nuxt/gone.js", "/api/x.json", "/api/review/x.php"])
+      await run(ok(path, "GET", 404));
+    expect(headers.size).toBe(0);
   });
 
   it("leaves other methods and uncacheable paths alone", async () => {

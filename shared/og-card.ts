@@ -1,5 +1,5 @@
 /**
- * The share image of one word, as a tree satori draws: 1200 x 630, an omamori
+ * The share image of one word, as a tree satori draws: an omamori
  * (brocade rim, silk face, stitched line, cord and knot) in the palette of the
  * season the word's day falls in. It shows only fields the
  * entry already has (the word, its reading, meaning, level, layer and the
@@ -8,13 +8,12 @@
  * in, so this never imports the catalogue.
  */
 import type { WordEntry } from "~~/types/index";
-import { CHARM_CORD, CHARM_GOLD, CHARM_SILK } from "./charm";
+import { CHARM_CORD, CHARM_GOLD, CHARM_INK_SOFT, CHARM_SILK } from "./charm";
+import { OG_HEIGHT, OG_WIDTH } from "./limits";
 import { NEUTRALS, SEASONS, seasonForDate, type SeasonPreset } from "./seasons";
 import { SOURCES } from "./sources";
 import { WORD_STRATA } from "./word-labels";
 
-export const OG_WIDTH = 1200;
-export const OG_HEIGHT = 630;
 /** Japanese is drawn in the site's display face, Latin in its text face (which
  *  has the macron vowels, ō and ū, that romanised headlines are full of); each
  *  falls back to the other for what it lacks. */
@@ -25,7 +24,6 @@ const LATIN = `${OG_LATIN_FONT}, ${OG_JAPANESE_FONT}`;
 
 const PAPER = NEUTRALS.light[0]!.hex;
 const INK = NEUTRALS.light[1]!.hex;
-const MUTED = "#6b5d52";
 
 type Style = Record<string, string | number>;
 export interface CardNode {
@@ -206,10 +204,8 @@ export function ogCard(
               { fontSize: 32, color: primary.hex, letterSpacing: 1 },
               "NipponDaily",
             ),
-            el({ alignItems: "center", gap: 14, fontSize: 26, color: MUTED }, [
-              el({}, entry.date),
-              pill(entry.level, primary.hex, true),
-            ]),
+            // No date: a word is not told by its day (Core theme).
+            pill(entry.level, primary.hex, true),
           ]),
           el({ flexDirection: "column" }, [
             el(
@@ -251,13 +247,23 @@ export function ogCard(
           !entry.headline || (glyphs && !canDraw(entry.headline, glyphs))
             ? el({})
             : el(
-                { fontSize: 29, lineHeight: 1.3, color: MUTED, lineClamp: 3 },
+                {
+                  fontSize: 29,
+                  lineHeight: 1.3,
+                  color: CHARM_INK_SOFT,
+                  lineClamp: 3,
+                },
                 entry.headline,
               ),
         ],
       ),
       el(
-        { fontSize: 17, lineHeight: 1, color: MUTED, justifyContent: "center" },
+        {
+          fontSize: 17,
+          lineHeight: 1,
+          color: CHARM_INK_SOFT,
+          justifyContent: "center",
+        },
         CREDIT,
       ),
     ],
