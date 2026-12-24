@@ -88,7 +88,8 @@
       <li>
         “{{ styleLabel.type }}” asks for the reading, typed in kana as it is
         spelled or in romaji as it sounds, a long vowel doubled or with its mark
-        (<code>koohii</code>, <code>kōhī</code>); for a kana, its sound. A card
+        (<code>koohii</code>, <code>kōhī</code>); the ～ of a prefix or suffix
+        and a note in brackets may be left out; for a kana, its sound. A card
         that already shows the reading, or that asks for a kana by its sound,
         offers choices instead.
       </li>
