@@ -21,7 +21,9 @@ import { splitQuery } from "./page-query";
  *  (`/explore?q=…`, `/learn?set=…`). Each new query is a page no cache holds
  *  yet, so it is rendered; a page's plain address is cached by the CDN. */
 export function isRateLimited(path: string): boolean {
-  const [pathname, query] = splitQuery(path);
+  // `//` renders the page of `/`.
+  const [asked, query] = splitQuery(path);
+  const pathname = asked.replace(/^\/+/, "/");
   if (pathname.startsWith(API_PREFIX) || pathname === ROUTES.shareImage)
     return true;
   return query !== "" && Object.hasOwn(PAGE_QUERY_KEYS, pathname);

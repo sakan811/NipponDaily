@@ -48,10 +48,21 @@ describe("cleanPagePath", () => {
     expect(cleanPagePath("/")).toBeUndefined();
   });
 
+  it("answers an address a header can hold, whatever the path is written in", () => {
+    expect(cleanPagePath("/kanji/日?fbclid=x")).toBe("/kanji/%E6%97%A5");
+    expect(cleanPagePath("/parts/日/")).toBe("/parts/%E6%97%A5");
+    expect(cleanPagePath("/a#b?x=1")).toBe("/a%23b");
+  });
+
   it("never points the redirect at another host", () => {
     expect(cleanPagePath("//evil.example/?x=1")).toBeUndefined();
     expect(cleanPagePath("/\\evil.example/?x=1")).toBeUndefined();
     expect(cleanPagePath("evil.example/?x=1")).toBeUndefined();
+    // A browser drops a raw tab or line break, which leaves `//evil.example`.
+    for (const gap of ["\t", "\n", "\r"]) {
+      const to = cleanPagePath(`/${gap}/evil.example/`)!;
+      expect(new URL(to, "https://site.example").host).toBe("site.example");
+    }
   });
 
   it("knows every filter the Explore page reads", () => {

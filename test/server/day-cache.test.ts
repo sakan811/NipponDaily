@@ -181,6 +181,14 @@ describe("the day-cache Nitro plugin", () => {
     );
   });
 
+  it("keeps a past day with no word only until midnight, since one may be added", async () => {
+    await run(ok("/words/1999-01-01", "GET", 404));
+    expect(headers.get("cache-control")).toBe(
+      "public, max-age=0, s-maxage=10800",
+    );
+    expect(headers.get("cdn-cache-control")).toBe("max-age=10800");
+  });
+
   it("does not keep yesterday's page through the day it was sent in", async () => {
     vi.setSystemTime(new Date("2026-10-05T14:59:59.900Z"));
     await run(ok("/"), "2026-10-05T15:00:00.100Z");

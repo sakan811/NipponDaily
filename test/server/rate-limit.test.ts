@@ -13,6 +13,7 @@ describe("isRateLimited", () => {
     expect(isRateLimited("/explore?q=mizu")).toBe(true);
     expect(isRateLimited("/learn?level=N5&set=2")).toBe(true);
     expect(isRateLimited("/?level=N5")).toBe(true);
+    expect(isRateLimited("//?level=N5")).toBe(true);
     expect(isRateLimited("/api/explore?q=mizu")).toBe(true);
   });
 

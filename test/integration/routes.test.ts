@@ -341,11 +341,17 @@ describe("response headers", () => {
       ["/explore?x=1&level=N5", "/explore?level=N5"],
       ["/patterns?q=1", "/patterns"],
       ["/sitemap.xml?n=3", "/sitemap.xml"],
+      // A shared link, as other sites rewrite it.
+      ["/kanji/%E6%97%A5?fbclid=x", "/kanji/%E6%97%A5"],
+      ["/parts/%E6%97%A5/", "/parts/%E6%97%A5"],
+      // Not another site's address.
+      ["/%09/evil.example/", "/%09/evil.example"],
     ];
     for (const [path, to] of cases) {
       const res = await fetch(path, { redirect: "manual" });
       expect(res.status, path).toBe(301);
       expect(res.headers.get("location"), path).toBe(to);
+      expect(res.headers.get("x-content-type-options"), path).toBe("nosniff");
       await res.body?.cancel();
     }
     for (const path of ["/explore?level=N5", "/api/explore?x=1"]) {
