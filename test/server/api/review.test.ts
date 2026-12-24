@@ -14,6 +14,7 @@ import {
   REVIEW_CHOICE_POOL,
   REVIEW_KNOWN_DAYS,
   REVIEW_NEW_PER_DAY,
+  REVIEW_SESSION_LIMIT,
 } from "~~/shared/limits";
 import { REVIEW_DB_BEHIND, REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
 import { kanjiIndex } from "~~/shared/kanji";
@@ -315,7 +316,12 @@ describe("/api/review", () => {
   it("deals a deck of kanji: due first, then new ones, most used first", async () => {
     const index = kanjiIndex(TODAY);
     const [first, second] = index.map((k) => k.char);
-    answers["rpc/review_state"] = state({ dueCount: 4, introducedToday: 9 });
+    answers["rpc/review_state"] = state({
+      due: openWords(TODAY)
+        .slice(0, 4)
+        .map((w) => w.date),
+      introducedToday: 9,
+    });
     answers["rpc/deck_review_state"] = state({
       due: [second],
       dueCount: 1,
@@ -527,6 +533,23 @@ describe("/api/review", () => {
     expect(data.nextInDays).toBe(3);
     expect(calls[0]!.headers.apikey).toBe(CONFIG.supabaseSecretKey);
     expect(calls[0]!.body.p_today).toBe(TODAY);
+  });
+
+  it("counts no saved card that its deck no longer holds", async () => {
+    const held = openWords(TODAY).map((w) => w.date);
+    const due = ["1999-01-01", ...held.slice(0, REVIEW_SESSION_LIMIT + 5)];
+    answers["rpc/review_state"] = state({ due, dueCount: due.length });
+    answers["rpc/review_progress"] = {
+      ...noReviews,
+      due: [{ date: TODAY, count: due.length }],
+    };
+    const { data } = await get();
+    expect(data.due).toHaveLength(REVIEW_SESSION_LIMIT);
+    expect(data.dueCount).toBe(REVIEW_SESSION_LIMIT + 5);
+    expect((await get({ deck: "kana" })).data.elsewhere.word).toBe(
+      REVIEW_SESSION_LIMIT + 5 + REVIEW_NEW_PER_DAY.word,
+    );
+    expect((await progress()).data.due[0].count).toBe(REVIEW_SESSION_LIMIT + 5);
   });
 
   it("brings in no new word once the day's are begun", async () => {

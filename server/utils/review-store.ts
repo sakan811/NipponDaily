@@ -1,4 +1,5 @@
 import { badGateway } from "./api-response";
+import { deckCards } from "./card-decks";
 import type { ReviewConfig } from "./review-access";
 import { REVIEW_DB_BEHIND, REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
 import {
@@ -160,19 +161,33 @@ const askDeck = async <T>(
   );
 };
 
-export const readState = (
+/** More than any deck holds, so the database lists every due card. */
+const EVERY_CARD = 100_000;
+
+/** Where a deck's reviews stand today. A saved card the deck no longer holds
+ *  (its word was taken out) can never be asked, so it is not counted; only the
+ *  app knows what a deck holds, so the count is made here. */
+export const readState = async (
   config: ReviewConfig,
   deck: CardDeck,
   today: string,
-  limit: number,
-) =>
-  askDeck(
+): Promise<ReviewState> => {
+  const state = await askDeck(
     config,
     deck,
     ["review_state", "deck_review_state"],
-    { p_today: today, p_limit: limit },
+    { p_today: today, p_limit: EVERY_CARD },
     isReviewState,
   );
+  const held = new Set(deckCards(today)[deck]);
+  const due = state.due.filter((card) => held.has(card));
+  return {
+    ...state,
+    due,
+    dueCount: due.length,
+    seen: state.seen.filter((card) => held.has(card)),
+  };
+};
 
 /** Null instead of a failure while the database has yet to run the migration
  *  that brings what was asked for, so what it does have is still shown. */

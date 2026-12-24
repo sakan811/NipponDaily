@@ -87,9 +87,10 @@
       </li>
       <li>
         “{{ styleLabel.type }}” asks for the reading, typed in kana as it is
-        spelled or in romaji as it sounds; for a kana, its sound. A card that
-        already shows the reading, or that asks for a kana by its sound, offers
-        choices instead.
+        spelled or in romaji as it sounds, a long vowel doubled or with its mark
+        (<code>koohii</code>, <code>kōhī</code>); for a kana, its sound. A card
+        that already shows the reading, or that asks for a kana by its sound,
+        offers choices instead.
       </li>
       <li>
         “{{ styleLabel.flip }}” only turns the card. “Show the answer” does so
@@ -174,7 +175,8 @@
       <li>
         “{{ REVIEW_GRADES[0].label }}” asks the card once more today and starts
         its days over. “{{ REVIEW_GRADES[1].label }}” puts it off further each
-        time, and never past {{ REVIEW_MAX_INTERVAL_DAYS }} days.
+        time, and never past {{ REVIEW_MAX_INTERVAL_DAYS }} days. On a card that
+        is not due yet it changes nothing.
       </li>
       <li>
         Up to {{ newPerDay }} join a day. The words come from the level, the

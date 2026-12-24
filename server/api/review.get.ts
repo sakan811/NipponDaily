@@ -91,13 +91,11 @@ export default defineEventHandler(async (event) => {
 
   const today = todayJst();
   const cards = deckCards(today);
-  const read = (of: CardDeck, limit: number) =>
-    readState(config, of, today, limit);
   const [state, ...rest] = await Promise.all([
-    read(deck, REVIEW_SESSION_LIMIT),
+    readState(config, deck, today),
     // How much the other decks hold, which does not wait for their migration.
     ...CARD_DECKS.filter((of) => of !== deck).map(async (of) => {
-      const other = await unlessBehind(read(of, 0));
+      const other = await unlessBehind(readState(config, of, today));
       return [
         of,
         other
@@ -106,6 +104,7 @@ export default defineEventHandler(async (event) => {
       ] as const;
     }),
   ]);
+  const due = state.due.slice(0, REVIEW_SESSION_LIMIT);
   const seen = new Set(state.seen);
   const fresh = from(pick, today)
     .filter((card) => !seen.has(card))
@@ -114,11 +113,11 @@ export default defineEventHandler(async (event) => {
     list.flatMap((card) => item(card, today) ?? []);
 
   const payload: ReviewPayload = {
-    due: items(state.due),
+    due: items(due),
     fresh: items(fresh),
     dueCount: state.dueCount,
     nextInDays: state.nextDue ? daysBetween(today, state.nextDue) : undefined,
-    others: others(new Set([...state.due, ...fresh]), today),
+    others: others(new Set([...due, ...fresh]), today),
     elsewhere: Object.fromEntries(rest),
   };
   return ok(payload);
