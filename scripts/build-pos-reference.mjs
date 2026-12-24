@@ -11,11 +11,10 @@
  *
  *   node --experimental-strip-types scripts/build-pos-reference.mjs [--check]
  */
-import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SOURCES } from "../shared/sources.ts";
 import { ROOT } from "./lib/cli.mjs";
+import { writeOrCheck } from "./lib/write-or-check.mjs";
 import {
   ensureJmdictFiles,
   jmdictEntities,
@@ -56,16 +55,10 @@ export function buildPosReference(xml) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { jmdict } = await ensureJmdictFiles(ROOT);
   const reference = buildPosReference(jmdict);
-  const next = `${JSON.stringify(reference, null, 1)}\n`;
-  if (process.argv.includes("--check")) {
-    const prev = readFileSync(join(ROOT, OUT_FILE), "utf8");
-    if (prev !== next) {
-      console.error(`${OUT_FILE} is out of date: run pnpm data:pos`);
-      process.exit(1);
-    }
-    console.log(`Checked ${OUT_FILE}`);
-  } else {
-    writeFileSync(join(ROOT, OUT_FILE), next);
-    console.log(`Wrote ${OUT_FILE}: ${reference.meta.count} codes`);
-  }
+  writeOrCheck({
+    file: OUT_FILE,
+    next: `${JSON.stringify(reference, null, 1)}\n`,
+    command: "pnpm data:pos",
+    note: `${reference.meta.count} codes`,
+  });
 }

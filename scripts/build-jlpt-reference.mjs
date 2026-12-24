@@ -1,30 +1,13 @@
 #!/usr/bin/env -S node --experimental-strip-types --no-warnings
 /**
- * Builds data/reference/{n4,n3,n2}-reference.json — the same kind of
- * committed, versioned dictionary-evidence snapshot as N5's
- * data/reference/n5-reference.json (see scripts/build-n5-reference.mjs and
- * /docs/authoring), for the N4/N3/N2/N1 word lists.
+ * Builds data/reference/{n4,n3,n2,n1}-reference.json: the same committed,
+ * versioned dictionary-evidence snapshot as N5's (scripts/build-n5-reference.mjs),
+ * for the other word lists. What each level's snapshot is checked for is in
+ * /docs/authoring and test/content/.
  *
- * N4 now has hand-authored lesson content (app/data/vocab-guide-n4.ts,
- * app/data/lessons-n4.ts) and is gated by test/content/n4/ the same way N5
- * is gated by test/content/*.test.ts — so this file's vocab/kanji AND
- * readings/words evidence (the latter built from every hand-written example
- * sentence/prose string under app/data, the same way
- * build-n5-reference.mjs's does for N5) is real, load-bearing CI evidence
- * for N4, not just a preview. N3/N2/N1 remain evidence-only: real,
- * checksum-verified JMdict/KANJIDIC2 data for every word and kanji, ready for
- * whoever authors that level's WORD_CLUSTERS next, but with no hand-written
- * content yet for test/content/ to check it against — running N4's own
- * "every word must cleanly resolve in JMdict" gate against N3/N2's ~3,900
- * words straight from the raw word list would fail on pre-existing
- * word-list quality issues nobody has reviewed yet, the same way N4's list
- * needed its own VOCAB_FORM_CORRECTIONS entries added first (see
- * shared/meanings.ts).
- *
- * Each output file's `meta.unresolvedInJmdict` lists every word that didn't
- * cleanly resolve — the same discovery step VOCAB_FORM_CORRECTIONS grew out
- * of for N5 and N4, surfaced upfront here instead of found one CI failure at
- * a time.
+ * Each output file's `meta.unresolvedInJmdict` lists every word that JMdict has
+ * no headword for: each needs a VOCAB_FORM_CORRECTIONS entry in
+ * shared/meanings.ts.
  *
  * Usage: pnpm data:reference:jlpt
  */
@@ -37,7 +20,6 @@ import {
   JMDICT_SOURCE,
   ensureJmdictFiles,
   openDictionary,
-  spellingReadings,
 } from "./lib/jmdict.mjs";
 import {
   MAX_SPAN_TOKENS,
@@ -48,9 +30,9 @@ import {
 } from "./build-n5-reference.mjs";
 import { JLPT_LEVELS, referenceFile } from "../shared/jlpt.ts";
 import { hasKanji, JAPANESE_CHARS, kanjiIn } from "../shared/japanese.ts";
-import { servedVocab } from "../shared/meanings.ts";
 import { SOURCES } from "../shared/sources.ts";
 import { ROOT } from "./lib/cli.mjs";
+import { vocabRecord } from "./lib/vocab-record.mjs";
 
 // N5 has its own builder (build-n5-reference.mjs); these are the rest.
 const LEVELS = JLPT_LEVELS.slice(1);
@@ -76,45 +58,26 @@ function buildLevelReference(level, entries, dict, shared) {
   const seen = new Set();
   const unresolvedInJmdict = [];
 
-  // Same shape as N5's reference.vocab (id/seedKey/term/kana/meaning/
-  // listTerm/listReading/listMeaning/jmdict) — servedVocab() is applied so
-  // this reflects the corrections and enrichments in shared/meanings.ts.
   const vocab = entries.map((e) => {
-    const id = slugify(e.term, seen);
-    const served = servedVocab(e);
-    const jmdict = dict.lookupWord(served.term, served.kana);
+    const record = vocabRecord(e, slugify(e.term, seen), dict, level);
+    const { id, term, kana, jmdict } = record;
     // A word JMdict has no headword for can still be sound evidence: a bound
     // affix kanji read as KANJIDIC2 says it can be, or a set phrase whose
     // every token is a real word (お待ちください). Anything else is on the
     // punch-list — it needs a VOCAB_FORM_CORRECTIONS entry.
     let evidence;
     if (jmdict.length === 0) {
-      if (dict.boundKanjiAttested?.(served.term, served.kana)) {
+      if (dict.boundKanjiAttested?.(term, kana)) {
         evidence = { kind: "bound-kanji" };
       } else {
-        const tokens = phraseTokens(shared.tokenizer, served.term);
+        const tokens = phraseTokens(shared.tokenizer, term);
         if (tokens) evidence = { kind: "composed-phrase", tokens };
       }
       if (!evidence) {
-        unresolvedInJmdict.push(`${id}: ${served.term} (${served.kana})`);
+        unresolvedInJmdict.push(`${id}: ${term} (${kana})`);
       }
     }
-    return {
-      id,
-      seedKey: `${e.term} ${e.kana}`,
-      term: served.term,
-      kana: served.kana,
-      meaning: served.meaning,
-      listTerm: e.term,
-      listReading: e.listReading,
-      listMeaning: e.listMeaning,
-      jlptLevel: level,
-      jmdict,
-      ...(spellingReadings(dict, served.term)
-        ? { spellingReadings: spellingReadings(dict, served.term) }
-        : {}),
-      ...(evidence ? { evidence } : {}),
-    };
+    return evidence ? { ...record, evidence } : record;
   });
 
   const kanjiChars = new Set(shared.contentKanjiChars);
@@ -126,10 +89,7 @@ function buildLevelReference(level, entries, dict, shared) {
   }
 
   // Readings for every kanji-bearing word or 2–3 token span in the
-  // hand-written content's example sentences — same approach as N5's own
-  // reference (see build-n5-reference.mjs), so a level with hand-authored
-  // lesson content (e.g. N4's app/data/vocab-guide-n4.ts) can gate its
-  // example-sentence rōmaji the same way N5 does.
+  // hand-written content's example sentences, as build-n5-reference.mjs does.
   const surfaces = new Set(vocab.map((v) => v.term).filter((t) => hasKanji(t)));
   for (const s of shared.contentSurfaces) surfaces.add(s);
   const readings = {};

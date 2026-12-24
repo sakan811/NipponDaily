@@ -30,6 +30,7 @@ import {
 import { join } from "node:path";
 import { inflateRawSync } from "node:zlib";
 import { toKatakana } from "wanakana";
+import { LICENCES } from "../../shared/sources.ts";
 
 export const UNIDIC_ACCENT_SOURCE = {
   name: "UniDic-cwj 3.1.1 accent types",
@@ -40,7 +41,7 @@ export const UNIDIC_ACCENT_SOURCE = {
   entry: "unidic-cwj-3.1.1/sys.dic",
   dicBytes: 243418052,
   dicSha256: "b7c03c1ea2b96c36961fb1987deb038e5b077d156095df622a75546b9ef7c6a8",
-  licence: "BSD, LGPL or GPL",
+  licence: LICENCES.unidic.name,
 };
 
 /** UniDic's CSV fields that the accent lookup reads (the feature.def order). */

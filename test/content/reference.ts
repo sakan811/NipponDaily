@@ -65,7 +65,7 @@ export function loadReference(level: string): Reference {
 }
 
 /** Index helpers for one level's reference — seedKey/listKey -> vocab
- *  entry, so per-level test suites (e.g. test/content/n4/) don't need to
+ *  entry, so the per-level tests don't need to
  *  rebuild these Maps themselves. */
 export function vocabIndexes(ref: Reference) {
   return {

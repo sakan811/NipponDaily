@@ -37,9 +37,8 @@ import {
   JMDICT_SOURCE,
   ensureJmdictFiles,
   openDictionary,
-  spellingReadings,
 } from "./lib/jmdict.mjs";
-import { servedVocab } from "../shared/meanings.ts";
+import { vocabRecord } from "./lib/vocab-record.mjs";
 import { referenceFile } from "../shared/jlpt.ts";
 import { hasKanji, JAPANESE_CHARS, kanjiIn } from "../shared/japanese.ts";
 import { SOURCES } from "../shared/sources.ts";
@@ -113,29 +112,7 @@ async function main() {
 
   // Vocab — ids from the shared parser and slugify order.
   const seen = new Set();
-  // Words are recorded as the site serves them (shared/meanings.ts form
-  // corrections and enrichments applied), with the list's own values kept
-  // alongside for review.
-  const vocab = entries.map((e) => {
-    const id = slugify(e.term, seen);
-    const served = servedVocab(e);
-    return {
-      id,
-      /** `term kana` as listed — the key shared/meanings.ts and the
-       *  word-list overrides use. */
-      seedKey: `${e.term} ${e.kana}`,
-      term: served.term,
-      kana: served.kana,
-      meaning: served.meaning,
-      listTerm: e.term,
-      listReading: e.listReading,
-      listMeaning: e.listMeaning,
-      jmdict: dict.lookupWord(served.term, served.kana),
-      ...(spellingReadings(dict, served.term)
-        ? { spellingReadings: spellingReadings(dict, served.term) }
-        : {}),
-    };
-  });
+  const vocab = entries.map((e) => vocabRecord(e, slugify(e.term, seen), dict));
 
   // Readings for every kanji-bearing word or 2–3 token span in the example
   // sentences, so the rōmaji check accepts any reading JMdict lists (e.g.
