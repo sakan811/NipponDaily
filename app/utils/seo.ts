@@ -2,6 +2,7 @@ import type { ExploreFilters, JlptLevel, WordEntry } from "~~/types/index";
 import { queryFromFilters } from "~~/shared/explore-query";
 import { ROUTES } from "~~/shared/routes";
 import { LEARN_TODAY_PATH, SECTION_PATHS } from "~~/shared/nav";
+import type { CardDeck } from "~~/shared/review";
 
 /** Cuts `text` to at most `max` characters at a word boundary, with an ellipsis. */
 export function truncate(text: string, max = 160): string {
@@ -63,6 +64,21 @@ export function learnPath(filters: ExploreFilters, set = 1): string {
   return query ? `${SECTION_PATHS.learn}?${query}` : SECTION_PATHS.learn;
 }
 
-/** The Learn page's reviews, with the level their new words come from. */
+/** What picks a deck's new cards in the reviews' address. */
+const TODAY_PICKS: Record<CardDeck, string> = {
+  word: "level",
+  kanji: "grade",
+  kana: "script",
+};
+
+/** The Learn page's reviews of a deck, with the level, school grade or script
+ *  its new cards come from. The words are the plain address. */
+export const todayPath = (deck: CardDeck, pick?: string): string =>
+  [
+    LEARN_TODAY_PATH,
+    ...(deck === "word" ? [] : [`deck=${deck}`]),
+    ...(pick ? [`${TODAY_PICKS[deck]}=${pick}`] : []),
+  ].join("&");
+
 export const learnTodayPath = (level?: JlptLevel): string =>
-  level ? `${LEARN_TODAY_PATH}&level=${level}` : LEARN_TODAY_PATH;
+  todayPath("word", level);

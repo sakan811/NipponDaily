@@ -97,3 +97,29 @@ test("the owner's answers on the free cards are saved, chosen or only turned, an
   await page.getByTestId("progress-tab-kana").click();
   await expect(page.getByTestId("progress-practice")).toBeVisible();
 });
+
+test("the kanji and the kana have reviews of their own, one leading to the next", async ({
+  page,
+}) => {
+  const { saved } = await stubReviews(page, { count: 1 });
+  await page.goto("/learn?view=today&deck=kanji");
+  await hydrated(page);
+  await page.getByTestId("quiz-right").click();
+  await expect(page.getByTestId("learn-answer")).toBeVisible();
+  await page.getByTestId("review-next").click();
+  await expect(page.getByTestId("review-done")).toBeVisible();
+  await page.getByTestId("review-go-kana").click();
+  await expect(page).toHaveURL(/deck=kana$/);
+  await expect(page.getByTestId("learn-prompt")).toHaveText("あ");
+  await page.getByTestId("quiz-right").click();
+  await expect(page.getByTestId("review-next")).toBeVisible();
+  await expect
+    .poll(() => saved.map((s) => [s.deck, s.grade]))
+    .toEqual([
+      ["kanji", "good"],
+      ["kana", "good"],
+    ]);
+  await page.getByTestId("learn-progress-link").click();
+  await page.getByTestId("progress-tab-kana").click();
+  await expect(page.getByTestId("progress-deck")).toBeVisible();
+});

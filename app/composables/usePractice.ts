@@ -2,14 +2,14 @@ import { computed, onMounted, ref, watch } from "vue";
 import { useState } from "#app";
 import { useReviewsOn } from "./useReviews";
 import { troubleOf, type ReviewTrouble } from "../utils/review-trouble";
-import type { PracticeDeck } from "~~/shared/review";
+import type { CardDeck } from "~~/shared/review";
 import { ROUTES } from "~~/shared/routes";
 import type { ApiResponse, PracticeToday } from "~~/types/index";
 
 interface PracticeAnswer {
   /** Repeated by a retry, so an answer is counted once. */
   id: string;
-  deck: PracticeDeck;
+  deck: CardDeck;
   card: string;
   knew: boolean;
 }
@@ -81,7 +81,7 @@ export function usePracticeSaving() {
 
 /** The answer to the free card on screen: saved once each time it is asked. */
 export function usePractice(
-  deck: PracticeDeck,
+  deck: CardDeck,
   /** The card (a word's day, a kanji or a kana), and the side it asks from. */
   card: () => string | undefined,
   mode: () => string,

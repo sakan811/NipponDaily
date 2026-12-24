@@ -1,13 +1,14 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { useRequestEvent, useState } from "#app";
+import { cardOf, deckOf } from "../utils/review-item";
 import { troubleOf, type ReviewTrouble } from "../utils/review-trouble";
-import type { ReviewGrade } from "~~/shared/review";
+import type { CardDeck, ReviewGrade } from "~~/shared/review";
 import { ROUTES } from "~~/shared/routes";
 import type {
   ApiResponse,
+  ReviewItem,
   ReviewPayload,
   ReviewSaved,
-  ReviewWord,
 } from "~~/types/index";
 
 /**
@@ -22,20 +23,27 @@ export const useReviewsOn = () =>
   );
 
 /**
- * The owner's reviews of the day: the words left to ask, and saving an answer.
+ * The owner's reviews of the day, one deck at a time: the cards left to ask,
+ * and saving an answer.
  * Fetched in the browser only, never while the server renders, so the page's
  * HTML holds nothing of the owner's and is the same for everyone.
  */
-export function useReviews(level: () => string | undefined) {
+export function useReviews(
+  deck: () => CardDeck,
+  /** Where new cards come from: a level, a school grade or a script. */
+  pick: () => Record<string, string | undefined>,
+) {
   const loading = ref(true);
   const trouble = ref<ReviewTrouble | null>(null);
-  const queue = ref<ReviewWord[]>([]);
-  /** Words to draw wrong choices from: the session's own, and some others. */
-  const pool = ref<ReviewWord[]>([]);
+  const queue = ref<ReviewItem[]>([]);
+  /** Cards to draw wrong choices from: the session's own, and some others. */
+  const pool = ref<ReviewItem[]>([]);
   const done = ref(0);
-  /** Due words this session does not hold. */
+  /** Due cards this session does not hold. */
   const later = ref(0);
   const nextInDays = ref<number>();
+  /** How many cards each deck has left today, as far as it is known. */
+  const left = ref<Partial<Record<CardDeck, number>>>({});
   const saving = ref<ReviewGrade | null>(null);
   const saveTrouble = ref<ReviewTrouble | null>(null);
 
@@ -49,7 +57,7 @@ export function useReviews(level: () => string | undefined) {
     pending = undefined;
     try {
       const { data } = await $fetch<ApiResponse<ReviewPayload>>(ROUTES.review, {
-        query: { level: level() },
+        query: { deck: deck(), ...pick() },
         redirect: "error",
       });
       if (mine !== run) return;
@@ -57,6 +65,10 @@ export function useReviews(level: () => string | undefined) {
       pool.value = [...queue.value, ...data.others];
       later.value = data.dueCount - data.due.length;
       nextInDays.value = data.nextInDays;
+      left.value = {
+        ...data.elsewhere,
+        [deck()]: queue.value.length + later.value,
+      };
       done.value = 0;
     } catch (error) {
       if (mine === run) trouble.value = troubleOf(error);
@@ -65,36 +77,42 @@ export function useReviews(level: () => string | undefined) {
     }
   };
   onMounted(load);
-  watch(level, load);
+  watch(() => JSON.stringify([deck(), pick()]), load);
 
   /** The answer being sent: a retry repeats its id, so it is counted once. */
-  let sending: { id: string; date: string } | undefined;
+  let sending: { id: string; deck: CardDeck; card: string } | undefined;
   /** The outcome saved for the card on top, waiting for `advance()`. */
-  let pending: { date: string; again: boolean } | undefined;
+  let pending: { card: string; again: boolean } | undefined;
   /** An in-flight save promise, so `advance()` can wait for it. */
   let savingPromise: Promise<boolean> | undefined;
 
   const advance = () => {
-    const word = queue.value[0];
-    if (!word || !pending || pending.date !== word.date) return false;
+    const top = queue.value[0];
+    if (!top || !pending || pending.card !== cardOf(top)) return false;
     const { again } = pending;
     pending = undefined;
     const rest = queue.value.slice(1);
-    queue.value = again ? [...rest, word] : rest;
+    queue.value = again ? [...rest, top] : rest;
+    if (!again)
+      left.value = {
+        ...left.value,
+        [deck()]: queue.value.length + later.value,
+      };
     done.value += 1;
     return true;
   };
 
-  /** Saves an answer to the word on top. With `hold`, keeps the card on screen
+  /** Saves an answer to the card on top. With `hold`, keeps the card on screen
    *  until `advance()` is called so the reader can see the answer first. */
   const save = async (grade: ReviewGrade, hold = false): Promise<boolean> => {
-    const word = queue.value[0];
-    if (!word) return false;
-    if (pending?.date === word.date) return hold ? true : advance();
+    const top = queue.value[0];
+    if (!top) return false;
+    const card = cardOf(top);
+    if (pending?.card === card) return hold ? true : advance();
     if (savingPromise) return savingPromise;
     const mine = run;
-    if (sending?.date !== word.date)
-      sending = { id: crypto.randomUUID(), date: word.date };
+    if (sending?.card !== card)
+      sending = { id: crypto.randomUUID(), deck: deckOf(top), card };
     saving.value = grade;
     saveTrouble.value = null;
     const task = (async () => {
@@ -106,7 +124,7 @@ export function useReviews(level: () => string | undefined) {
         });
         sending = undefined;
         if (mine !== run) return false;
-        pending = { date: word.date, again: data.again };
+        pending = { card, again: data.again };
         if (!hold) advance();
         return true;
       } catch (error) {
@@ -121,7 +139,7 @@ export function useReviews(level: () => string | undefined) {
     return task;
   };
 
-  /** Saves the answer to the word on top, then moves on; a word answered
+  /** Saves the answer to the card on top, then moves on; one answered
    *  "again" goes to the end. False when it was not saved. */
   const answer = (grade: ReviewGrade): Promise<boolean> => save(grade, false);
 
@@ -131,12 +149,13 @@ export function useReviews(level: () => string | undefined) {
   return {
     loading,
     trouble,
-    word: computed(() => queue.value[0]),
+    item: computed(() => queue.value[0]),
     pool,
     done,
     total: computed(() => done.value + queue.value.length),
     later,
     nextInDays,
+    left,
     saving,
     saveTrouble,
     load,

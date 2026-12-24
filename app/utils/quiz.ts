@@ -1,6 +1,8 @@
-import type { LearnMode } from "./learn";
+import type { KanaCard } from "../data/kana-guide";
+import type { KanaMode, LearnMode } from "./learn";
 import { searchFor } from "~~/shared/search-text";
-import type { ReviewWord } from "~~/types/index";
+import { kanjiGradeGroup } from "~~/shared/word-labels";
+import type { ReviewKanji, ReviewWord } from "~~/types/index";
 
 /**
  * The questions of the flashcards' “Choose” and “Type” styles, built from what
@@ -88,8 +90,49 @@ export function wordChoices(
   return picked.length ? deal(right, picked, key) : [];
 }
 
+/** The meanings of a kanji offered as one answer: its first few, as KANJIDIC2
+ *  orders them, so a choice stays short. */
+const SHOWN_MEANINGS = 3;
+const meaningsOf = (kanji: ReviewKanji) =>
+  kanji.meanings.slice(0, SHOWN_MEANINGS).join(", ");
+
+/** The choices for a kanji's meaning, or none when it has no meaning or `pool`
+ *  no wrong one. A kanji that shares a meaning is never offered as wrong; those
+ *  of a near school grade come first. */
+export function kanjiChoices(
+  kanji: ReviewKanji,
+  pool: readonly ReviewKanji[],
+  seed = "",
+): Choice[] {
+  const key = `${kanji.char}:${seed}`;
+  const mine = new Set(senses(kanji.meanings.join(",")));
+  if (!mine.size) return [];
+  const grade = kanjiGradeGroup(kanji.grade);
+  const away = (o: ReviewKanji) => Math.abs(kanjiGradeGroup(o.grade) - grade);
+  const wrong = byHash(
+    pool.filter((o) => {
+      const theirs = senses(o.meanings.join(","));
+      return theirs.length > 0 && !theirs.some((s) => mine.has(s));
+    }),
+    (o) => `${key}:${o.char}`,
+  )
+    .sort((a, b) => away(a) - away(b))
+    .map(meaningsOf);
+  const picked = [...new Set(wrong)].slice(0, WRONG_CHOICES);
+  return picked.length ? deal(meaningsOf(kanji), picked, key) : [];
+}
+
 /** The choices for a kana card, from the other cards of its script. */
-export function kanaChoices(right: string, others: readonly string[]) {
+export function kanaCardChoices(
+  card: KanaCard,
+  mode: KanaMode,
+  cards: readonly KanaCard[],
+): Choice[] {
+  const face = mode === "kana" ? "romaji" : "kana";
+  const right = card[face];
+  const others = cards
+    .filter((c) => c.script === card.script)
+    .map((c) => c[face]);
   const wrong = byHash(
     [...new Set(others)].filter((text) => text !== right),
     (text) => `${right}:${text}`,
@@ -106,6 +149,19 @@ const readingOf = (typed: string): string => {
 /** Whether what was typed is the word's reading. */
 export const isReading = (typed: string, kana: string): boolean =>
   !!typed.trim() && readingOf(typed) === readingOf(kana);
+
+/** Whether what was typed is one of a kanji's readings, on or kun: a kun
+ *  reading with its okurigana (what follows the dot) or without. */
+export const isKanjiReading = (
+  typed: string,
+  { on, kun }: Pick<ReviewKanji, "on" | "kun">,
+): boolean =>
+  [...on, ...kun].some((reading) => {
+    const bare = reading.replace(/-/g, "");
+    return [bare.replace(".", ""), bare.split(".")[0]!].some((r) =>
+      isReading(typed, r),
+    );
+  });
 
 /** Whether what was typed is a kana's sound: in Latin letters, in any common
  *  romaji (`shi` or `si`). を is also typed as it sounds, `o`. */

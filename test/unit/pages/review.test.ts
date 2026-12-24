@@ -3,7 +3,7 @@ import { reactive } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
 import { useRequestEvent, useRoute } from "#app";
 import LearnPage from "~/app/pages/learn.vue";
-import { REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
+import { REVIEW_DB_BEHIND, REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
 import { LEARN_BROWSE_PATH, PROGRESS_PATH, REVIEW_PATH } from "~~/shared/nav";
 import { REVIEW_GRADES } from "~~/shared/review";
 
@@ -17,7 +17,7 @@ const word = (n: number) => ({
 
 /** What the API answers, and every answer posted to it. */
 let payload: Record<string, unknown>;
-let posted: { id: string; date: string; grade: string }[];
+let posted: { id: string; deck: string; card: string; grade: string }[];
 let onPost: () => void;
 const mounted: { unmount: () => void }[] = [];
 
@@ -63,7 +63,7 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
         posted.push(opts.body);
         onPost();
         return {
-          data: { date: opts.body.date, again: opts.body.grade === "again" },
+          data: { card: opts.body.card, again: opts.body.grade === "again" },
         };
       },
     );
@@ -88,7 +88,7 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     const { find, press } = await open();
     await press("learn-reveal");
     await press("review-good");
-    expect(posted[0]).toMatchObject({ date: "2010-01-01", grade: "good" });
+    expect(posted[0]).toMatchObject({ card: "2010-01-01", grade: "good" });
     expect(find("learn-prompt").text()).toBe("語2");
     expect(find("learn-answer").exists()).toBe(false);
     expect(document.activeElement).toBe(find("learn-reveal").element);
@@ -318,7 +318,7 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     expect(marks).toEqual([true, false, false]);
     expect(find("quiz-right").classes("border-primary-500")).toBe(true);
     expect(find("learn-answer").exists()).toBe(true);
-    expect(posted[0]).toMatchObject({ date: "2010-01-01", grade: "again" });
+    expect(posted[0]).toMatchObject({ card: "2010-01-01", grade: "again" });
     expect(find("review-again").exists()).toBe(false);
     expect(find("review-good").exists()).toBe(false);
     expect(find("review-next").text()).toBe("Next");
@@ -326,7 +326,7 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     expect(find("learn-prompt").text()).toBe("語2");
     await press("quiz-right");
     expect(find("quiz-verdict").text()).toBe("Right.");
-    expect(posted[1]).toMatchObject({ date: "2010-01-02", grade: "good" });
+    expect(posted[1]).toMatchObject({ card: "2010-01-02", grade: "good" });
     await press("review-next");
     // The missed word comes back at the end.
     expect(find("learn-prompt").text()).toBe("語1");
@@ -407,5 +407,96 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     expect(find("learn-prompt").text()).toBe("語1");
     await press("review-next");
     expect(find("learn-prompt").text()).toBe("語2");
+  });
+
+  const kanji = (char: string, meaning: string) => ({
+    char,
+    count: 3,
+    grade: 1,
+    strokeCount: 4,
+    on: ["スイ"],
+    kun: ["みず"],
+    meanings: [meaning],
+  });
+
+  it("reviews the kanji: chosen by meaning or typed by reading, with their credit", async () => {
+    payload = {
+      due: [kanji("水", "water")],
+      fresh: [kanji("火", "fire")],
+      dueCount: 1,
+      others: [kanji("木", "tree"), kanji("金", "gold")],
+      elsewhere: { word: 3, kana: 0 },
+    };
+    const { find, press, wrapper } = await open({
+      view: "today",
+      deck: "kanji",
+      grade: "1",
+    });
+    expect((global as any).$fetch).toHaveBeenCalledWith(
+      "/api/review",
+      expect.objectContaining({ query: { deck: "kanji", grade: "1" } }),
+    );
+    expect(find("today-decks-kanji").attributes("aria-current")).toBe("page");
+    expect(find("today-decks-kanji").text()).toContain("2 left today");
+    expect(find("today-picks-2").attributes("href")).toBe(
+      "/learn?view=today&deck=kanji&grade=2",
+    );
+    expect(wrapper.text()).toContain("KANJIDIC2");
+    expect(find("learn-prompt").text()).toBe("水");
+    expect(find("quiz-right").text()).toBe("water");
+    await press("quiz-right");
+    expect(posted[0]).toMatchObject({
+      deck: "kanji",
+      card: "水",
+      grade: "good",
+    });
+    expect(find("learn-answer").text()).toContain("スイ");
+    await press("review-next");
+    expect(find("today-decks-kanji").text()).toContain("1 left today");
+
+    await press("learn-style-type");
+    expect(find("learn-card").text()).toContain("How is it read?");
+    await find("quiz-typed").setValue("mizu");
+    await find("quiz-check").trigger("submit");
+    await flushPromises();
+    await press("review-next");
+    // The end leads on to the decks that still hold something.
+    expect(find("review-done").text()).toContain("all the kanji for today");
+    expect(find("review-go-word").text()).toBe("Go on to 3 words");
+    expect(find("review-go-kana").exists()).toBe(false);
+  });
+
+  it("reviews the kana by their sound, and asks a missed one again", async () => {
+    payload = {
+      due: [],
+      fresh: [{ kana: "ア" }],
+      dueCount: 0,
+      others: [],
+      elsewhere: { word: 0, kanji: 0 },
+    };
+    const { find, press } = await open({ view: "today", deck: "kana" });
+    expect(find("learn-prompt").text()).toBe("ア");
+    expect(find("quiz-right").text()).toBe("a");
+    await press("quiz-wrong");
+    expect(posted[0]).toMatchObject({
+      deck: "kana",
+      card: "ア",
+      grade: "again",
+    });
+    await press("review-next");
+    expect(find("learn-prompt").text()).toBe("ア");
+    expect(find("today-decks-kana").text()).toContain("1 left today");
+  });
+
+  it("changes deck in place, and keeps the others open when one has trouble", async () => {
+    const { find, route } = await open();
+    expect(find("learn-prompt").text()).toBe("語1");
+    failing({ statusCode: 502, data: { data: { reason: REVIEW_DB_BEHIND } } });
+    route.query = { view: "today", deck: "kanji" };
+    await flushPromises();
+    expect(find("review-trouble").text()).toContain("supabase/migrations/");
+    expect(find("today-decks-word").attributes("href")).toBe(
+      "/learn?view=today",
+    );
   });
 });

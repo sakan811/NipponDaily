@@ -593,6 +593,45 @@ export const flows = {
     );
   },
 
+  "reviews: the kanji and the kana, one deck after another": async ({
+    page,
+    open,
+    phone,
+    shot,
+  }) => {
+    const { saved } = await stubReviews(page, { count: 2 });
+    await open("/learn?view=today&deck=kanji");
+    await visible(page.getByTestId("learn-card"), "a kanji to review");
+    await audited(page, phone, "kanji, face down");
+    await shot("kanji");
+    if (phone) {
+      await page.getByTestId("learn-options").click();
+      await shot("kanji-options");
+      await page.getByTestId("learn-options").click();
+    }
+    for (let i = 0; i < 2; i++) {
+      await page.getByTestId("quiz-right").click();
+      await visible(page.getByTestId("review-next"), "Next");
+      if (!i) {
+        await audited(page, phone, "kanji, answered");
+        await shot("kanji-answered");
+      }
+      await page.getByTestId("review-next").click();
+    }
+    await visible(page.getByTestId("review-done"), "the end of the kanji");
+    await audited(page, phone, "kanji, done");
+    await shot("kanji-done");
+    await page.getByTestId("review-go-kana").click();
+    await page.getByTestId("quiz-right").click();
+    await visible(page.getByTestId("review-next"), "Next after a kana");
+    await audited(page, phone, "kana, answered");
+    await shot("kana-answered");
+    check(
+      saved.map((s) => s.deck).join() === "kanji,kanji,kana",
+      `the answers went to ${saved.map((s) => s.deck).join()}`,
+    );
+  },
+
   "reviews: turn a card, answer it, reach the end": async ({
     page,
     open,

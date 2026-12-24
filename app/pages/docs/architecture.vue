@@ -188,14 +188,18 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <code>PracticeGrade</code> (the owner's “knew it” or “missed” under a
         free card that was only turned), <code>LearnKanji</code> (its view of
         the kanji), <code>LearnKana</code> (its view of the kana),
-        <code>ReviewTrouble</code> (why something of the owner's could not be
-        shown) with <code>SignInAgain</code> (the link that asks for a sign-in
-        that ran out), <code>ProgressBar</code> (the dual-layer seen and
+        <code>KanjiAnswer</code> with <code>KanjiCredit</code> and
+        <code>KanaAnswer</code> (their answer sides, in the free cards and the
+        reviews), <code>LinkRow</code> (a row of chips whose choice is in the
+        address), <code>ReviewTrouble</code> (why something of the owner's could
+        not be shown) with <code>SignInAgain</code> (the link that asks for a
+        sign-in that ran out), <code>ProgressBar</code> (the dual-layer seen and
         well-known bar on <code>/progress</code>) with
         <code>ProgressKey</code> (what its tones mean),
         <code>ProgressTable</code> (a bar and its numbers for each level or
-        school grade), <code>ProgressPractice</code> (what the answers on one
-        free deck add up to) and <code>ProgressChart</code> (the reviews of each
+        school grade), <code>ProgressDeck</code> (the kanji's or the kana's own
+        reviews), <code>ProgressPractice</code> (what the answers on one free
+        deck add up to) and <code>ProgressChart</code> (the reviews of each
         day), <code>ExampleList</code> (a word's example sentences with their
         credit, on its page and on a card), <code>LearnSentence</code> (a card's
         first sentence, read only when asked for), <code>AppHeader</code>,
@@ -260,11 +264,13 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       </li>
     </ol>
     <p>
-      The database holds a word's day, its place in the schedule and the answers
-      given, never the word's text. An answer on a free flashcard is a row of
-      its own (the word's day, the kanji or the kana, and whether it was known)
-      and never moves the schedule; the Learn page asks who is there before it
-      sends one, so a visitor's never leaves their browser.
+      The database holds each card's name (a word's day, a kanji or a kana), its
+      place in the schedule and the answers given, never a word's text. The
+      words have tables of their own; the kanji and the kana share a pair, told
+      apart by their deck. An answer on a free flashcard is a row of its own
+      (the word's day, the kanji or the kana, and whether it was known) and
+      never moves the schedule; the Learn page asks who is there before it sends
+      one, so a visitor's never leaves their browser.
       <code>shared/review.ts</code> works out the schedule (a plain form of
       SM-2), and each answer carries an id of its own, so one sent twice counts
       once. The progress page is counted from the same rows and stores nothing
@@ -709,7 +715,7 @@ const sharedModules = [
   },
   {
     file: "review.ts",
-    role: "Spaced repetition: the answers and when each brings a word back.",
+    role: "Spaced repetition: the answers and when each brings a card back.",
   },
   {
     file: "routes.ts",

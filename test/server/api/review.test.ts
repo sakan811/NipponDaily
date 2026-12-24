@@ -98,7 +98,11 @@ describe("/api/review", () => {
 
   beforeEach(async () => {
     calls = [];
-    answers = { "rpc/practice_progress": { days: [], cards: [] } };
+    answers = {
+      "rpc/practice_progress": { days: [], cards: [] },
+      "rpc/deck_review_state": state(),
+      "rpc/deck_review_progress": noReviews,
+    };
     review = CONFIG;
     headers = {
       "cf-access-jwt-assertion": await token(),
@@ -214,7 +218,7 @@ describe("/api/review", () => {
     expect(data.hard).toHaveLength(1);
     expect(data.hard[0]).toMatchObject({ times: 2, days: 0 });
     expect(data.hard[0].word.term).toBe(second!.term);
-    expect(data.newLeft).toBe(REVIEW_NEW_PER_DAY - 3);
+    expect(data.newLeft).toBe(REVIEW_NEW_PER_DAY.word - 3);
     expect(data.nextDue).toBe("2012-10-10");
     // The school grades share out every kanji once.
     for (const key of ["begun", "known", "open"] as const)
@@ -286,6 +290,129 @@ describe("/api/review", () => {
     expect(data.words.begun).toBe(0);
   });
 
+  it("deals a deck of kanji: due first, then new ones, most used first", async () => {
+    const index = kanjiIndex(TODAY);
+    const [first, second] = index.map((k) => k.char);
+    answers["rpc/review_state"] = state({ dueCount: 4, introducedToday: 9 });
+    answers["rpc/deck_review_state"] = state({
+      due: [second],
+      dueCount: 1,
+      seen: [second],
+      introducedToday: 1,
+    });
+    const { data } = await get({ deck: "kanji" });
+    expect(data.due.map((k: any) => k.char)).toEqual([second]);
+    expect(data.due[0].meanings.length).toBeGreaterThan(0);
+    expect(data.fresh).toHaveLength(REVIEW_NEW_PER_DAY.kanji - 1);
+    expect(data.fresh[0].char).toBe(first);
+    const asked = [...data.due, ...data.fresh].map((k: any) => k.char);
+    expect(data.others).toHaveLength(REVIEW_CHOICE_POOL);
+    for (const k of data.others) expect(asked).not.toContain(k.char);
+    // What the other decks hold: due, and the new ones the day still allows.
+    expect(data.elsewhere.word).toBe(4 + REVIEW_NEW_PER_DAY.word - 9);
+    expect(calls.map((c) => c.body.p_deck).sort()).toEqual([
+      "kana",
+      "kanji",
+      undefined,
+    ]);
+
+    const graded = await get({ deck: "kanji", grade: "1" });
+    for (const k of graded.data.fresh) expect(k.grade).toBe(1);
+    expect(graded.data.due).toHaveLength(1);
+  });
+
+  it("deals the kana in chart order, of the script when one is picked", async () => {
+    answers["rpc/review_state"] = state();
+    const { data } = await get({ deck: "kana" });
+    expect(data.fresh).toHaveLength(REVIEW_NEW_PER_DAY.kana);
+    expect(data.fresh[0]).toEqual({ kana: "あ" });
+    const katakana = await get({ deck: "kana", script: "katakana" });
+    expect(katakana.data.fresh[0]).toEqual({ kana: "ア" });
+    expect((await failure(get({ deck: "grammar" })))?.statusCode).toBe(400);
+  });
+
+  it("saves a kanji's and a kana's answer in their own schedule", async () => {
+    answers["rpc/record_deck_review"] = true;
+    answers.deck_cards = [
+      { due_on: TODAY, interval_days: 6, ease: "2.50", reps: 2, lapses: 0 },
+    ];
+    for (const [deck, card] of [
+      ["kanji", kanjiIndex(TODAY)[0]!.char],
+      ["kana", "ア"],
+    ] as const) {
+      const { data } = await post({ id: ID, deck, card, grade: "good" });
+      expect(data).toEqual({ card, again: false });
+      expect(calls.at(-2)!.url).toContain(
+        `deck_cards?deck=eq.${deck}&card=eq.${encodeURIComponent(card)}&`,
+      );
+      expect(calls.at(-1)).toMatchObject({
+        url: "rpc/record_deck_review",
+        body: { p_deck: deck, p_card: card, p_interval_days: 15 },
+      });
+    }
+  });
+
+  it("adds up the kanji's and the kana's own reviews", async () => {
+    const kanji = kanjiIndex(TODAY)[0]!.char;
+    answers["rpc/review_state"] = state();
+    answers["rpc/review_progress"] = noReviews;
+    answers["rpc/deck_review_state"] = state({ introducedToday: 1 });
+    answers["rpc/deck_review_progress"] = {
+      words: [
+        [kanji, REVIEW_KNOWN_DAYS],
+        ["あ", 0],
+      ],
+      answers: 5,
+      studiedDays: 1,
+      days: [{ date: TODAY, answers: 5, knew: 3 }],
+      due: [{ date: TODAY, count: 1 }],
+      hard: [
+        { date: "あ", times: 2 },
+        { date: kanji, times: 3 },
+      ],
+    };
+    const { decks, words } = (await progress()).data;
+    // A card that is not of the deck is left out of it.
+    expect(decks.kanji).toMatchObject({
+      begun: 1,
+      known: 1,
+      open: kanjiIndex(TODAY).length,
+      newLeft: REVIEW_NEW_PER_DAY.kanji - 1,
+      hard: [{ text: kanji, times: 3, days: REVIEW_KNOWN_DAYS }],
+    });
+    expect(decks.kana).toMatchObject({
+      begun: 1,
+      known: 0,
+      hard: [{ text: "あ", times: 2, days: 0 }],
+    });
+    expect(decks.kana.days).toHaveLength(PROGRESS_DAYS);
+    expect(words.begun).toBe(0);
+  });
+
+  it("keeps the words' reviews before the other decks' migration has run", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const missing = () => new Response("{}", { status: 404 });
+    answers["rpc/review_state"] = state();
+    answers["rpc/review_progress"] = noReviews;
+    // Each request needs a body of its own to read.
+    vi.stubGlobal("fetch", async (input: any) => {
+      const url = String(input);
+      if (url.endsWith("/cdn-cgi/access/certs")) return Response.json(JWKS);
+      const name = url.split("/rest/v1/")[1]!.split("?")[0]!;
+      return name.startsWith("rpc/deck_")
+        ? missing()
+        : Response.json(answers[name]);
+    });
+    const { data } = await get();
+    expect(data.fresh).toHaveLength(REVIEW_NEW_PER_DAY.word);
+    expect(JSON.parse(JSON.stringify(data.elsewhere))).toEqual({});
+    expect((await progress()).data.decks).toBeNull();
+    expect((await failure(get({ deck: "kana" }))).data.reason).toBe(
+      REVIEW_DB_BEHIND,
+    );
+    log.mockRestore();
+  });
+
   it("still counts the reviews before the practice migration has run", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     answers["rpc/review_state"] = state();
@@ -340,7 +467,7 @@ describe("/api/review", () => {
   });
 
   it("asks the database nothing for a stranger, or when it is not set up", async () => {
-    const body = { id: ID, date: TODAY, grade: "good" };
+    const body = { id: ID, deck: "word", card: TODAY, grade: "good" };
     const free = { id: ID, deck: "kana", card: "あ", knew: true };
     headers["cf-access-jwt-assertion"] = undefined;
     expect((await failure(get()))?.statusCode).toBe(403);
@@ -369,7 +496,7 @@ describe("/api/review", () => {
     const { data } = await get({ level: "N5" });
 
     expect(data.due.map((w: any) => w.term)).toEqual([second!.term]);
-    expect(data.fresh).toHaveLength(REVIEW_NEW_PER_DAY - 3);
+    expect(data.fresh).toHaveLength(REVIEW_NEW_PER_DAY.word - 3);
     for (const w of data.fresh) {
       expect(w.level).toBe("N5");
       expect(w.date <= TODAY).toBe(true);
@@ -382,7 +509,7 @@ describe("/api/review", () => {
 
   it("brings in no new word once the day's are begun", async () => {
     answers["rpc/review_state"] = state({
-      introducedToday: REVIEW_NEW_PER_DAY + 1,
+      introducedToday: REVIEW_NEW_PER_DAY.word + 1,
     });
     expect((await get()).data.fresh).toEqual([]);
   });
@@ -393,9 +520,14 @@ describe("/api/review", () => {
       { due_on: TODAY, interval_days: 6, ease: "2.50", reps: 2, lapses: 0 },
     ];
     answers["rpc/record_review"] = true;
-    const { data } = await post({ id: ID, date, grade: "good" });
+    const { data } = await post({
+      id: ID,
+      deck: "word",
+      card: date,
+      grade: "good",
+    });
 
-    expect(data).toEqual({ date, again: false });
+    expect(data).toEqual({ card: date, again: false });
     expect(calls.at(-1)!.body).toMatchObject({
       p_id: ID,
       p_word_date: date,
@@ -412,18 +544,23 @@ describe("/api/review", () => {
       { due_on: TODAY, interval_days: 0, ease: 2.3, reps: 0, lapses: 0 },
     ];
     answers["rpc/record_review"] = false;
-    expect((await post({ id: ID, date, grade: "good" })).data.again).toBe(true);
+    expect(
+      (await post({ id: ID, deck: "word", card: date, grade: "good" })).data
+        .again,
+    ).toBe(true);
   });
 
   it("refuses a bad answer before it reaches the database", async () => {
-    const good = { id: ID, date: TODAY, grade: "good" };
+    const good = { id: ID, deck: "word", card: TODAY, grade: "good" };
     for (const body of [
       undefined,
       {},
       { ...good, id: "1" },
       { ...good, grade: "easy" },
-      { ...good, date: "2012-10-10" },
-      { ...good, date: `${TODAY}&select=*` },
+      { ...good, card: "2012-10-10" },
+      { ...good, deck: "kana" },
+      { ...good, deck: "kanji", card: "あ" },
+      { ...good, card: `${TODAY}&select=*` },
     ])
       expect((await failure(post(body)))?.statusCode).toBe(400);
     headers["content-type"] = "text/plain";

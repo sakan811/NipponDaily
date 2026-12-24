@@ -109,8 +109,8 @@ export const KANJI_FREQ_RANKS = 2500;
  *  commit is 2025-10; data/words/ starts earlier, so it is not derived from it). */
 export const FIRST_YEAR = 2025;
 
-/** How many new words the owner's reviews bring in on one day. */
-export const REVIEW_NEW_PER_DAY = 10;
+/** How many new cards of each deck the owner's reviews bring in on one day. */
+export const REVIEW_NEW_PER_DAY = { word: 10, kanji: 5, kana: 10 } as const;
 
 /** The most due words one review session deals; the rest follow in the next. */
 export const REVIEW_SESSION_LIMIT = 100;

@@ -17,6 +17,7 @@ import type {
   KanjiComponent,
   KanjiDetail,
   KanjiSummary,
+  ReviewKanji,
   KanjiWordRef,
   Morpheme,
 } from "~~/types/index";
@@ -125,6 +126,18 @@ export function readingKindOf(
       kinds.add("kun");
   }
   return kinds.size === 1 ? [...kinds][0] : undefined;
+}
+
+/** What a review card shows of a kanji an open word is written with. */
+export function kanjiCard(
+  char: string,
+  today?: string,
+): ReviewKanji | undefined {
+  const record = RECORDS[char];
+  const summary = kanjiIndex(today).find((k) => k.char === char);
+  if (!record || !summary) return undefined;
+  const { strokeCount, on, kun, meanings } = record;
+  return { ...summary, strokeCount, on, kun, meanings };
 }
 
 /** One kanji with the open words written with it, or undefined when no open
