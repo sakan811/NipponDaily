@@ -1,6 +1,6 @@
-import { SECURITY_HEADERS } from "~~/shared/endpoints";
 import { API_PREFIX, ROUTES } from "~~/shared/routes";
 import { errorBody } from "../utils/api-response";
+import { requestHeadersFor } from "../utils/security-headers";
 
 /** Routes that answer JSON or a file, and any method but GET and HEAD: their
  *  errors are the short JSON of `errorBody`. Pages keep Nuxt's error page. */
@@ -28,7 +28,7 @@ export default defineNitroPlugin((nitroApp) => {
       console.error(`[request error] [${event.method}] ${path}\n`, error);
     setResponseStatus(event, body.statusCode, body.statusMessage);
     setResponseHeaders(event, {
-      ...SECURITY_HEADERS,
+      ...requestHeadersFor(event),
       "content-type": "application/json",
       "cache-control": "no-store",
     });

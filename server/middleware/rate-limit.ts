@@ -5,14 +5,13 @@ import { createRateLimiter, isRateLimited } from "../utils/rate-limit";
 const limiter = createRateLimiter();
 
 /**
- * Answers `429` with `Retry-After` when one address asks the API or the share
- * images too often (see `server/utils/rate-limit.ts`). A request with no
+ * Answers `429` with `Retry-After` when one address asks the API, the share
+ * images or a searched page too often (see `server/utils/rate-limit.ts`). A request with no
  * client address, such as a page asking the API in-process while it renders, is
  * never counted.
  */
 export default defineEventHandler((event) => {
-  const path = event.path.split("?")[0] ?? "";
-  if (!isRateLimited(path)) return;
+  if (!isRateLimited(event.path)) return;
 
   const trustCf = [true, 1, "1", "true"].includes(
     useRuntimeConfig(event).trustCfConnectingIp as boolean | number | string,

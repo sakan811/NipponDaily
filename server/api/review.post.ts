@@ -1,26 +1,22 @@
 import { z } from "zod";
+import { answerSchema } from "../utils/answer-schema";
 import { badRequest, ok } from "../utils/api-response";
 import { deckHolds } from "../utils/card-decks";
 import { readJson } from "../utils/owner-body";
 import { requireOwner } from "../utils/review-access";
 import { readCard, saveReview } from "../utils/review-store";
-import { CARD_DECKS, REVIEW_GRADE_IDS, schedule } from "~~/shared/review";
+import { REVIEW_GRADE_IDS, schedule } from "~~/shared/review";
 import { todayJst } from "~~/shared/words";
 import type { ReviewSaved } from "~~/types/index";
 
-const answerSchema = z.object({
-  id: z.uuid(),
-  deck: z.enum(CARD_DECKS),
-  card: z.string().min(1).max(10),
-  grade: z.enum(REVIEW_GRADE_IDS),
-});
+const gradedSchema = answerSchema.extend({ grade: z.enum(REVIEW_GRADE_IDS) });
 
 /** Saves the owner's answer to one word, kanji or kana. */
 export default defineEventHandler(async (event) => {
   const config = await requireOwner(event);
   const answer = await readJson(
     event,
-    answerSchema,
+    gradedSchema,
     "Send an id, a deck, a card and a grade.",
   );
   const { deck, card: id } = answer;

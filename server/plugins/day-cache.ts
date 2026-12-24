@@ -2,15 +2,16 @@ import {
   dayCacheControl,
   dayCdnCacheControl,
   isDayCacheable,
+  isMissCacheable,
 } from "../utils/day-cache";
-import { API_PREFIX } from "~~/shared/routes";
 
 /**
  * Lets a CDN keep every successful GET answer until the next midnight in Japan
  * (see `server/utils/day-cache.ts`). Only a `200` is marked for the response
  * cache, and an API error is never cached; a `404` page is kept by a CDN for
  * the same time (a crawler asking for made-up paths would otherwise be
- * rendered each time, and a date that has not come yet opens at midnight). A route that already set its own `cache-control` keeps it. The same lifetime
+ * rendered each time, and a date that has not come yet opens at midnight). A
+ * route that already set its own `cache-control` keeps it. The same lifetime
  * goes out as `CDN-Cache-Control` for a CDN in front of the host.
  */
 export default defineNitroPlugin((nitroApp) => {
@@ -21,8 +22,7 @@ export default defineNitroPlugin((nitroApp) => {
     const status = event.node.res.statusCode;
     if (event.method !== "GET" || (status !== 200 && status !== 404)) return;
     const path = event.path.split("?")[0] ?? "";
-    if (!isDayCacheable(path)) return;
-    if (status === 404 && path.startsWith(API_PREFIX)) return;
+    if (!(status === 404 ? isMissCacheable : isDayCacheable)(path)) return;
     if (getResponseHeader(event, "cache-control")) return;
     const now = Date.now();
     const startedAt = (event.context.startedAt as number | undefined) ?? now;

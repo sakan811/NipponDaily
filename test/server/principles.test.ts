@@ -142,7 +142,7 @@ describe("No reader data", () => {
     // it nowhere. The response cache reads the headers that pick a copy (the
     // host and the encodings), never an address. The bot guard reads only the
     // User-Agent, to refuse the scrapers listed in `SCRAPER_AGENTS`; it keeps
-    // and logs nothing. The response-headers plugin reads only the scheme
+    // and logs nothing. The security headers read only the scheme
     // (`x-forwarded-proto`, or a TLS socket) to send HSTS on HTTPS alone.
     const readers = SERVER.filter((f) =>
       /getRequestIP|getRequestHeaders?\(|x-forwarded-for|remoteAddress|req\.headers/i.test(
@@ -154,9 +154,9 @@ describe("No reader data", () => {
       "server/middleware/bot-guard.ts",
       "server/middleware/rate-limit.ts",
       "server/middleware/response-cache.ts",
-      "server/plugins/response-headers.ts",
       "server/utils/owner-body.ts",
       "server/utils/review-access.ts",
+      "server/utils/security-headers.ts",
     ]);
   });
 });

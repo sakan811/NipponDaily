@@ -24,6 +24,15 @@ export const LEARN_SET_SIZE = 100;
 /** The longest part text the API accepts (the longest in the data is far shorter). */
 export const MAX_PART_LENGTH = 12;
 
+/** The longest card an answer may name: a word's day, `YYYY-MM-DD`; a kanji or
+ *  a kana is shorter. The tables under `supabase/migrations/` hold a card to
+ *  the same length (`test/server/single-source.test.ts` compares them). */
+export const MAX_CARD_LENGTH = 10;
+
+/** The size of a word's share image, in pixels. */
+export const OG_WIDTH = 1200;
+export const OG_HEIGHT = 630;
+
 /** How many of the newest open days the sitemap lists. */
 export const SITEMAP_RECENT_DAYS = 60;
 
@@ -92,7 +101,7 @@ export const RESPONSE_CACHE_MIN_COMPRESS_BYTES = 1024;
 export const OG_IMAGE_CACHE_MAX_ENTRIES = 10;
 
 /** How many share images one server instance draws a minute. Drawing one costs
- *  some four hundred milliseconds of CPU, and a CDN keeps each for a week, so a
+ *  some four hundred milliseconds of CPU, and a CDN keeps each for a month, so a
  *  crawler asking for every day in turn would otherwise spend the host's CPU
  *  quota. Past it the route answers `429` with `Retry-After`; a link preview
  *  asks again. */

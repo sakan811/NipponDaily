@@ -11,6 +11,8 @@
 import {
   EXPLORE_PAGE_SIZE,
   MAX_EXPLORE_LIMIT,
+  OG_HEIGHT,
+  OG_WIDTH,
   RELATED_LIMIT,
   PROGRESS_AHEAD_DAYS,
   PROGRESS_DAYS,
@@ -87,15 +89,15 @@ export const SHARE_IMAGE_RESOURCE_POLICY = "cross-origin";
  *  pins a browser to HTTPS. A year, subdomains included. */
 export const HSTS_HEADER = "max-age=31536000; includeSubDomains";
 
-/** A day's share image never changes once the day has opened. */
-export const OG_CACHE_CONTROL =
-  "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400";
-
 /** How long a shared cache keeps the page or answer of a day that has already
  *  passed. Its word cannot change; only the words listed beside it (related
  *  words) can, when a new one opens, so it may be a few weeks behind. A crawl of
  *  the whole archive then re-renders each page at most once a month. */
 export const PAST_DAY_CACHE_DAYS = 30;
+
+/** A day's share image never changes once the day has opened, so a shared
+ *  cache keeps it as long as a past day's page; a browser keeps it a day. */
+export const OG_CACHE_CONTROL = `public, max-age=86400, s-maxage=${PAST_DAY_CACHE_DAYS * 86_400}, stale-while-revalidate=86400`;
 
 export interface ApiEndpoint {
   method: "GET" | "POST";
@@ -250,7 +252,11 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     path: ROUTES.shareImage,
     query: "?date=YYYY-MM-DD",
     returns:
-      "Server route, not under `/api` (so `robots.txt` does not block link previews). The share image of one open word as a 1200 by 630 PNG: the word, its reading, meaning, level, layer and headline, in the palette of its day's season. A future, malformed or unknown date is a `404`, so the image cannot reveal a word early. The page's Open Graph tags point here.",
+      "Server route, not under `/api` (so `robots.txt` does not block link previews). The share image of one open word as a " +
+      OG_WIDTH +
+      " by " +
+      OG_HEIGHT +
+      " PNG: the word, its reading, meaning, level, layer and headline, in the palette of its day's season. A future, malformed or unknown date is a `404`, so the image cannot reveal a word early. The page's Open Graph tags point here.",
   },
   {
     method: "GET",

@@ -16,11 +16,6 @@ import { splitQuery } from "./page-query";
 export const wholeSeconds = (ms: number): number =>
   Math.max(1, Math.ceil(ms / 1000));
 
-/** Whole seconds from `now` to the next midnight in Japan, at least 1. */
-export function secondsUntilJstMidnight(now: number = Date.now()): number {
-  return wholeSeconds(msUntilJstMidnight(now));
-}
-
 /** The day a page or answer is about, when the path names one: `/words/<date>`,
  *  or `?date=` on the word and related endpoints. */
 function dayOf(path: string): string | undefined {
@@ -84,11 +79,20 @@ export function dayCdnCacheControl(
 /** Paths that are not ours to cache: the build's hashed assets. */
 const NEVER = [/^\/_/];
 
+const isNeverCached = (path: string): boolean =>
+  NEVER.some((re) => re.test(path)) ||
+  // The owner's reviews are nobody else's to be served.
+  `${path}/`.startsWith(`${ROUTES.review}/`);
+
+/** Whether a CDN may keep the `404` at `path` for the day: any made-up address
+ *  outside the API and the build's assets, one that looks like a file
+ *  (`/wp-login.php`) included, since the page saying so is rendered each time. */
+export const isMissCacheable = (path: string): boolean =>
+  !isNeverCached(path) && !`${path}/`.startsWith(API_PREFIX);
+
 /** A page, an API answer, the sitemap or robots.txt, as opposed to a file. */
 export function isDayCacheable(path: string): boolean {
-  if (NEVER.some((re) => re.test(path))) return false;
-  // The owner's reviews are nobody else's to be served.
-  if (`${path}/`.startsWith(`${ROUTES.review}/`)) return false;
+  if (isNeverCached(path)) return false;
   if (path.startsWith(API_PREFIX)) return true;
   if ([ROUTES.sitemap, ROUTES.robots].some((route) => route === path))
     return true;

@@ -1,13 +1,8 @@
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
 import type { WordEntry } from "~~/types/index";
-import {
-  OG_HEIGHT,
-  OG_JAPANESE_FONT,
-  OG_LATIN_FONT,
-  OG_WIDTH,
-  ogCard,
-} from "~~/shared/og-card";
+import { OG_HEIGHT, OG_WIDTH } from "~~/shared/limits";
+import { OG_JAPANESE_FONT, OG_LATIN_FONT, ogCard } from "~~/shared/og-card";
 
 /** What a card is drawn with, from `server/assets/og/` (`pnpm assets:og-font`). */
 export interface OgAssets {

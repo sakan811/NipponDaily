@@ -1,14 +1,13 @@
 import { describe, it, expect } from "vitest";
 import {
-  OG_HEIGHT,
   canDraw,
   displayKana,
-  OG_WIDTH,
   cardSeason,
   ogCard,
   termFontSize,
   type CardNode,
 } from "~~/shared/og-card";
+import { OG_HEIGHT, OG_WIDTH } from "~~/shared/limits";
 import { CHARM_CORD, CHARM_GOLD, CHARM_SILK } from "~~/shared/charm";
 import { SEASONS } from "~~/shared/seasons";
 import { SOURCES } from "~~/shared/sources";
@@ -49,7 +48,6 @@ describe("the share card", () => {
     expect(text).toEqual(
       expect.arrayContaining([
         "NipponDaily",
-        entry.date,
         entry.level,
         entry.term,
         entry.kana,
@@ -58,6 +56,8 @@ describe("the share card", () => {
       ]),
     );
     expect(text).toContain("漢語 Sino-Japanese");
+    // A word is not told by its day (Core theme).
+    expect(text.join(" ")).not.toContain(entry.date);
   });
 
   it("credits the sources of what it shows, as shared/sources.ts names them", () => {

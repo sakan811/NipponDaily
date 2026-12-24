@@ -1,3 +1,4 @@
+import type { H3Event } from "h3";
 import {
   HSTS_HEADER,
   SECURITY_HEADERS,
@@ -38,4 +39,14 @@ export function isHttps(
     ?.trim()
     .toLowerCase();
   return first === "https";
+}
+
+/** The security headers for the answer to one request, whatever sends it. */
+export function requestHeadersFor(event: H3Event): Record<string, string> {
+  const { req } = event.node;
+  const https = isHttps(
+    Boolean((req.socket as { encrypted?: boolean } | undefined)?.encrypted),
+    req.headers["x-forwarded-proto"],
+  );
+  return securityHeadersFor({ path: event.path ?? req.url ?? "", https });
 }

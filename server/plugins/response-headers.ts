@@ -1,4 +1,4 @@
-import { isHttps, securityHeadersFor } from "../utils/security-headers";
+import { requestHeadersFor } from "../utils/security-headers";
 
 /**
  * Headers for every response, whatever route or file made it, including
@@ -11,14 +11,8 @@ import { isHttps, securityHeadersFor } from "../utils/security-headers";
  */
 export default defineNitroPlugin((nitroApp) => {
   nitroApp.hooks.hook("beforeResponse", (event) => {
-    const { req, res } = event.node;
-    const https = isHttps(
-      Boolean((req.socket as { encrypted?: boolean } | undefined)?.encrypted),
-      req.headers["x-forwarded-proto"],
-    );
-    for (const [name, value] of Object.entries(
-      securityHeadersFor({ path: event.path ?? req.url ?? "", https }),
-    ))
+    const { res } = event.node;
+    for (const [name, value] of Object.entries(requestHeadersFor(event)))
       res.setHeader(name, value);
     res.removeHeader("x-powered-by");
     const status = res.statusCode;

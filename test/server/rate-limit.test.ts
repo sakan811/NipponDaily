@@ -9,7 +9,17 @@ describe("isRateLimited", () => {
     expect(isRateLimited("/og.png")).toBe(true);
   });
 
+  it("guards a page asked with a query it reads, which no cache holds yet", () => {
+    expect(isRateLimited("/explore?q=mizu")).toBe(true);
+    expect(isRateLimited("/learn?level=N5&set=2")).toBe(true);
+    expect(isRateLimited("/?level=N5")).toBe(true);
+    expect(isRateLimited("/api/explore?q=mizu")).toBe(true);
+  });
+
   it("leaves pages and files alone", () => {
+    expect(isRateLimited("/explore")).toBe(false);
+    expect(isRateLimited("/explore?")).toBe(false);
+    expect(isRateLimited("/constructor?x=1")).toBe(false);
     expect(isRateLimited("/")).toBe(false);
     expect(isRateLimited("/docs/api")).toBe(false);
     expect(isRateLimited("/sitemap.xml")).toBe(false);

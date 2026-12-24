@@ -1,8 +1,8 @@
 /**
  * The parts of the omamori drawn outside the stylesheet: the cord it hangs
  * from (`CharmCord.vue`) and the share image (`og-card.ts`), which is drawn on
- * the server and cannot read a CSS token. The colours mirror `--charm-face` and
- * `--charm-gold` in tailwind.css; test/unit/seasons-css-sync.test.ts fails if
+ * the server and cannot read a CSS token. The colours mirror `--charm-face`,
+ * `--charm-gold` and `--charm-ink-soft` in tailwind.css; test/unit/seasons-css-sync.test.ts fails if
  * the two drift apart. Data-free.
  */
 
@@ -10,6 +10,9 @@
 export const CHARM_SILK = "#fffdf9";
 /** Gold thread: the cord of a season that does not dye it. */
 export const CHARM_GOLD = "#d9b24c";
+
+/** The quieter ink on the silk: the card's headline and its credit. */
+export const CHARM_INK_SOFT = "#6b5d52";
 
 /** The hanging loop, agemaki knot and tails, in a box of `width` by `height`. */
 export const CHARM_CORD = {
