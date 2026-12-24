@@ -19,6 +19,14 @@
  ],
  "地震 じしん": [
   {
+   "id": 11922419,
+   "ja": "ビルは地震で全壊した。",
+   "en": "The building was completely destroyed by the earthquake.",
+   "enId": 12278070,
+   "form": "地震",
+   "furigana": [["ビルは"],["地震","じしん"],["で"],["全壊","ぜんかい"],["した。"]]
+  },
+  {
    "id": 126907,
    "ja": "地震がその地域を襲った。",
    "en": "The earthquake shook the area.",

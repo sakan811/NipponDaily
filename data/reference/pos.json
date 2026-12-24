@@ -5,9 +5,9 @@
    "jmdict": {
     "file": "JMdict_e.gz",
     "url": "http://ftp.edrdg.org/pub/Nihongo/JMdict_e.gz",
-    "created": "2026-10-08",
-    "bytes": 10582530,
-    "sha256": "3d5fc0a0f768df4d044744732348f09a47db97a6286c2de1d565e5766212a1ea"
+    "created": "2026-12-24",
+    "bytes": 10649423,
+    "sha256": "48c0b5b0c0613dda6625ffef45ea813d503d5dc5e820bb50cf1d136066773000"
    },
    "licence": "JMdict © EDRDG, CC BY-SA 4.0"
   },

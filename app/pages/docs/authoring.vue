@@ -83,7 +83,7 @@
       EDRDG files the reference builders share, to check the furigana against
       JMdict and KANJIDIC2, and runs kuromoji and UniDic from
       <code>node_modules</code>. It reads five files of a
-      {{ SOURCES.tatoeba.name }} export, about a minute's work on about 175 MB
+      {{ SOURCES.tatoeba.name }} export, several minutes' work on about 176 MB
       that is never committed. Download them from the paths listed in
       <code>scripts/lib/tatoeba-export.mjs</code> (each is a <code>bz2</code>;
       the indices come in a <code>tar</code>), extract them into a

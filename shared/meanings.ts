@@ -87,8 +87,7 @@ export const VOCAB_FORM_CORRECTIONS: Record<string, VocabFormCorrection> = {
   // okurigana — found via `pnpm data:reference:jlpt`'s unresolvedInJmdict
   // list and fixed the same way N5's own corrections were, one discovered
   // issue at a time (see /docs/authoring).
-  // The JMdict of 2026-10-08 (the 2021 build the first corrections were checked
-  // against is gone) disagrees with two list rows.
+  // The pinned JMdict (scripts/lib/jmdict.mjs) disagrees with two list rows.
   "夕方 ゆうがた": {
     meaning: "early evening (usu. from 3pm to 6pm), dusk",
     reason:
