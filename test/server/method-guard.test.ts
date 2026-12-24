@@ -46,7 +46,9 @@ describe("method guard", () => {
       node: { req: { method: "HEAD" } },
     };
     handler(event);
-    expect(event.node.req.method).toBe("GET");
+    // What h3's router reads; `routes.test.ts` asks the running app.
+    expect(event._method).toBe("GET");
+    expect(event.node.req.method).toBe("HEAD");
   });
 
   it("lets an answer through to the owner's reviews, and no other method", async () => {

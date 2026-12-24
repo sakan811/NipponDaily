@@ -13,10 +13,10 @@ export default defineEventHandler((event) => {
   const method = (event.method || "GET").toUpperCase();
   if (method === "GET") return;
   if (method === "HEAD") {
-    // The router matches the raw request's method, and routes are `GET` ones.
-    // Node settled that no body is sent when the request came in, and
-    // `event.method` was read above and stays `HEAD`.
-    event.node.req.method = "GET";
+    // Every route is a `GET` one, and h3's router goes by the method the event
+    // remembers. The raw request keeps `HEAD`, and Node, which read it when the
+    // request came in, sends the headers and no body.
+    event._method = "GET";
     return;
   }
   const path = event.path.split("?")[0] ?? "";
