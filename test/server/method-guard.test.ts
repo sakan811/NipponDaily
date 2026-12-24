@@ -38,6 +38,17 @@ describe("method guard", () => {
     expect((await run("HEAD", "/")).thrown).toBeUndefined();
   });
 
+  it("routes a HEAD as the GET it asks about", async () => {
+    const handler = (await import("~/server/middleware/method-guard")).default;
+    const event: any = {
+      method: "HEAD",
+      path: "/sitemap.xml",
+      node: { req: { method: "HEAD" } },
+    };
+    handler(event);
+    expect(event.node.req.method).toBe("GET");
+  });
+
   it("lets an answer through to the owner's reviews, and no other method", async () => {
     for (const path of ["/api/review", "/api/review/practice"])
       expect((await run("POST", path)).thrown, path).toBeUndefined();

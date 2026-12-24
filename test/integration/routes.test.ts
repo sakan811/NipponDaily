@@ -67,6 +67,22 @@ describe("the API prefix", () => {
   });
 });
 
+describe("HEAD", () => {
+  it("answers as the GET does, with no body", async () => {
+    for (const [path, expected] of [
+      ["/", 200],
+      ["/api/daily-word", 200],
+      ["/sitemap.xml", 200],
+      ["/robots.txt", 200],
+      ["/api/nothing", 404],
+    ] as const) {
+      const res = await fetch(path, { method: "HEAD" });
+      expect(res.status, path).toBe(expected);
+      expect(await res.text(), path).toBe("");
+    }
+  });
+});
+
 describe("pages", () => {
   it("the home page holds today's word in the HTML", async () => {
     const { entry } = await api<{ entry: { term: string; date: string } }>(

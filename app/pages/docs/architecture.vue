@@ -393,10 +393,11 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       <code>405</code> with
       <code>Allow: GET, HEAD</code>
       (<code>server/middleware/method-guard.ts</code>); <code>/api</code> keeps
-      its own <code>404</code>. An error on <code>/api</code>, the share image,
-      <code>robots.txt</code> or the sitemap is short JSON without the request's
-      URL (<code>server/plugins/error-body.ts</code>). The same plugin turns a
-      long public <code>cache-control</code> that
+      its own <code>404</code>. A <code>HEAD</code> is routed as the
+      <code>GET</code> it asks about. An error on <code>/api</code>, the share
+      image, <code>robots.txt</code> or the sitemap is short JSON without the
+      request's URL (<code>server/plugins/error-body.ts</code>). The same plugin
+      turns a long public <code>cache-control</code> that
       <code>nuxt.config.ts</code> gives <code>/audio</code>,
       <code>/light</code> and <code>/dark</code> into <code>no-store</code> on
       an error, so a proxy never keeps a missing file.
