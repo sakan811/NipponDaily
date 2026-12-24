@@ -157,9 +157,8 @@ const longVowels = (typed: string, o: "oo" | "ou"): string =>
     .replace(/[ēê]/g, "ee")
     .replace(/[ōô]/g, o);
 
-/** Whether what was typed is the word's reading: in kana as it is spelled, or
- *  in romaji as it sounds. `zu` is both ず and づ, but `du` names づ alone. */
-export const isReading = (typed: string, kana: string): boolean => {
+/** Whether what was typed spells a reading. */
+const spells = (typed: string, kana: string): boolean => {
   const { text, reading } = searchFor(longVowels(typed, "oo"));
   if (!text) return false;
   const spelled = unspaced(foldForSearch(kana));
@@ -176,6 +175,21 @@ export const isReading = (typed: string, kana: string): boolean => {
         (letter === read[i] || letter === readOu[i]) &&
         (!"づぢ".includes(typedKana[i]!) || typedKana[i] === spelled[i]),
     )
+  );
+};
+
+/** Marks a stored reading carries that are not said: the ～ of a prefix or
+ *  suffix (～かい) and the brackets of a note (けっこん (する)). */
+const UNSAID = /[~～〜()（）]/g;
+const NOTE = /[(（][^)）]*[)）]/g;
+
+/** Whether what was typed is the word's reading: in kana as it is spelled, or
+ *  in romaji as it sounds. `zu` is both ず and づ, but `du` names づ alone. The
+ *  marks that are not said may be left out, and so may a bracketed note. */
+export const isReading = (typed: string, kana: string): boolean => {
+  const said = typed.replace(UNSAID, "");
+  return [kana, kana.replace(NOTE, "")].some((reading) =>
+    spells(said, reading.replace(UNSAID, "")),
   );
 };
 

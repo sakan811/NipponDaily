@@ -154,9 +154,29 @@ describe("a typed answer", () => {
     expect(isSound("zu", "づ")).toBe(true);
   });
 
-  it("is every open word's own reading", () => {
-    for (const { kana } of openWords("2012-10-09"))
+  it("may leave out the marks of a reading that are not said", () => {
+    for (const typed of ["かい", "kai", "～かい", "~kai", "カイ"])
+      expect(isReading(typed, "～かい"), typed).toBe(true);
+    for (const typed of [
+      "けっこん",
+      "kekkon",
+      "けっこんする",
+      "kekkonsuru",
+      "けっこん (する)",
+      "けっこん（する）",
+    ])
+      expect(isReading(typed, "けっこん (する)"), typed).toBe(true);
+    for (const typed of ["", "～", "()", "する", "けっこ"])
+      expect(isReading(typed, "けっこん (する)"), typed).toBe(false);
+  });
+
+  it("is every open word's own reading, with its marks or without", () => {
+    for (const { kana } of openWords("2026-12-24")) {
       expect(isReading(kana, kana), kana).toBe(true);
+      const said = kana.replace(/ ?\(.*\)|～/g, "");
+      expect(said, kana).toMatch(/^[\p{sc=Kana}\p{sc=Hira}ー・]+$/u);
+      expect(isReading(said, kana), kana).toBe(true);
+    }
   });
 
   it("is a kana's sound in letters, by the chart's own romaji", () => {
