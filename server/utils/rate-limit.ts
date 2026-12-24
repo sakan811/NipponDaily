@@ -62,7 +62,8 @@ export function createRateLimiter(
       if (!w || now - w.start >= windowMs) {
         windows.delete(key);
         // Bound the map: a flood of distinct addresses drops the oldest first.
-        if (windows.size >= maxKeys) sweep(now);
+        // A renewed window moves to the end, so an expired one goes before a
+        // live one, and a full map needs no sweep on every new address.
         dropOldest(windows, maxKeys - 1);
         w = { start: now, count: 0 };
         windows.set(key, w);
