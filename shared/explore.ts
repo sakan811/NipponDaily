@@ -24,7 +24,13 @@ import type {
   WordSummary,
 } from "~~/types/index";
 import { katakanaToHiragana } from "./japanese";
-import { foldForSearch, searchFor, soundOf, type Search } from "./search-text";
+import {
+  foldForSearch,
+  readsAs,
+  searchFor,
+  soundOf,
+  type Search,
+} from "./search-text";
 import { pitchTypesOf } from "../app/utils/pitch";
 import { PITCH_KEY_IDS } from "./explore-query";
 import { JLPT_LEVELS } from "./jlpt";
@@ -182,8 +188,7 @@ function fieldMatches(e: WordEntry, q: Search): boolean {
   return (
     [folded.term, folded.kana, folded.meaning].some((h) =>
       h.includes(q.text),
-    ) ||
-    (q.reading !== undefined && folded.sound.includes(q.reading))
+    ) || readsAs(q, (kana) => folded.sound.includes(kana))
   );
 }
 
@@ -197,7 +202,7 @@ function wordMatches(e: WordEntry, q: Search): boolean {
     term.includes(q.text) ||
     kana.includes(q.text) ||
     meaningWordsOf(e).includes(` ${wordsOnly(q.text)}`) ||
-    (q.reading !== undefined && sound.includes(q.reading))
+    readsAs(q, (kana) => sound.includes(kana))
   );
 }
 
@@ -259,14 +264,14 @@ function fitOf(e: WordEntry, s: Search): number {
   if (
     f.term === t ||
     f.kana === t ||
-    (s.reading !== undefined && f.sound === s.reading) ||
+    readsAs(s, (kana) => f.sound === kana) ||
     sensesOf(e).includes(t)
   )
     return 0;
   if (
     f.term.startsWith(t) ||
     f.kana.startsWith(t) ||
-    (s.reading !== undefined && f.sound.startsWith(s.reading)) ||
+    readsAs(s, (kana) => f.sound.startsWith(kana)) ||
     f.meaning.startsWith(t)
   )
     return 1;

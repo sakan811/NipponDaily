@@ -21,6 +21,17 @@ describe("a romaji search", () => {
     expect(searchFor("keeki").reading).toBe(soundOf("ケーキ"));
   });
 
+  it("reads a vowel with a long mark as either way the kana writes it", () => {
+    const words = openWords(TODAY);
+    const spelt = (kana: string) => words.some((e) => e.kana === kana);
+    expect(finds("kōhī")).toEqual(finds("koohii"));
+    // おう and おお both write a long o.
+    expect(spelt("こうえん") && spelt("おおきい")).toBe(true);
+    expect(finds("kōen")).toContain("こうえん");
+    expect(finds("ōkii")).toContain("おおきい");
+    expect(searchFor("pātī").reading).toBe(searchFor("paatii").reading);
+  });
+
   it("takes the curly apostrophe a phone types", () => {
     expect(searchFor("kon’ya")).toEqual(searchFor("kon'ya"));
   });

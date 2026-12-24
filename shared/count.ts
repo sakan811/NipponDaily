@@ -22,6 +22,9 @@ const WORDS = [
 
 export const countWord = (n: number): string => WORDS[n] ?? String(n);
 
+/** A count in figures, with the thousands marked: 1,454. */
+export const formatCount = (n: number): string => n.toLocaleString("en-US");
+
 /** The noun after a count: "word" for one, "words" otherwise. */
 export const wordNoun = (n: number): string => (n === 1 ? "word" : "words");
 

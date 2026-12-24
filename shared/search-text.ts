@@ -42,20 +42,47 @@ export function soundOf(text: string): string {
 export const kanaOf = (text: string): string =>
   toHiragana(foldForSearch(text).replace(/tch/g, "cch"));
 
+/** Romaji with its long vowels written out (`kōhī`, `koohii`). A long o is
+ *  spelled おう or おお, so `o` says which one to read it as. */
+export const longVowels = (typed: string, o: "oo" | "ou"): string =>
+  foldForSearch(typed)
+    .replace(/[āâ]/g, "aa")
+    .replace(/[īî]/g, "ii")
+    .replace(/[ūû]/g, "uu")
+    .replace(/[ēê]/g, "ee")
+    .replace(/[ōô]/g, o);
+
 /** What a search looks for: the folded text, and, when the text is romaji
  *  (`taberu`), the kana it reads as (`たべる`), which is matched against the
  *  `soundOf` a reading only, so a romaji search finds a word by how it is read without
- *  matching kana inside an English meaning. */
+ *  matching kana inside an English meaning. A long o written with its mark
+ *  (`tōkyō`) has a second one, with おう. */
 export interface Search {
   text: string;
   reading?: string;
+  readingOu?: string;
 }
+
+/** Whether a kana the search reads as passes `test`. */
+export const readsAs = (
+  { reading, readingOu }: Search,
+  test: (reading: string) => boolean,
+): boolean =>
+  [reading, readingOu].some((kana) => kana !== undefined && test(kana));
+
+/** The kana a romaji text reads as, if it comes out as kana whole: `x` or `tea.`
+ *  leaves letters or marks behind, and then only the text itself is searched. */
+const readingOf = (text: string): string | undefined => {
+  const reading = isRomaji(text) ? soundOf(kanaOf(text)) : "";
+  return /^[\p{sc=Hiragana}ー]+$/u.test(reading) ? reading : undefined;
+};
 
 export function searchFor(raw: string): Search {
   const text = foldForSearch(raw);
-  if (!text || !isRomaji(text)) return { text };
-  const reading = soundOf(kanaOf(text));
-  // Only a reading that came out as kana whole is a reading: `x` or `tea.`
-  // leaves letters or marks behind, and then only the text itself is searched.
-  return /^[\p{sc=Hiragana}ー]+$/u.test(reading) ? { text, reading } : { text };
+  if (!text) return { text };
+  const reading = readingOf(longVowels(text, "oo"));
+  if (!reading) return { text };
+  return /[ōô]/.test(text)
+    ? { text, reading, readingOu: readingOf(longVowels(text, "ou")) }
+    : { text, reading };
 }

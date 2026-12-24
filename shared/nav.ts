@@ -17,6 +17,14 @@ export const SECTION_PATHS = {
   docs: "/docs",
 } as const;
 
+/** The path of a part's page. */
+export const partPath = (text: string): string =>
+  `${SECTION_PATHS.parts}/${encodeURIComponent(text)}`;
+
+/** The path of a kanji's page. */
+export const kanjiPath = (char: string): string =>
+  `${SECTION_PATHS.kanji}/${encodeURIComponent(char)}`;
+
 /** The front page: today's word. */
 export const HOME_PATH = "/";
 
