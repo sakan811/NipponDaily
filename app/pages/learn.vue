@@ -1,7 +1,7 @@
 <template>
   <AppShell>
     <div
-      class="relative z-10 container mx-auto page-gutter max-w-3xl pt-3 pb-6 sm:pt-6 flex-1"
+      class="relative z-10 container mx-auto page-gutter max-w-3xl pt-3 sideways:pt-1.5 pb-6 sm:upright:pt-6 flex-1"
     >
       <PageHero v-if="today" kicker="Learn" title="Today's reviews" compact>
         Say the answer, then check. Each answer sets when the card comes back.
@@ -42,7 +42,7 @@
       <nav
         data-testid="learn-views"
         aria-label="Which cards"
-        class="mt-2 sm:mt-4 text-sm sm:flex sm:items-center sm:gap-3"
+        class="mt-2 sm:upright:mt-4 text-sm sm:flex sm:items-center sm:gap-3"
       >
         <span
           class="kicker sm:w-20 sm:shrink-0 max-sm:sr-only text-stone-600 dark:text-stone-400"

@@ -85,6 +85,8 @@ export function useReviews(
   let pending: { card: string; again: boolean } | undefined;
   /** An in-flight save promise, so `advance()` can wait for it. */
   let savingPromise: Promise<boolean> | undefined;
+  /** The card that save is for. */
+  let savingCard = "";
 
   const advance = () => {
     const top = queue.value[0];
@@ -109,7 +111,13 @@ export function useReviews(
     if (!top) return false;
     const card = cardOf(top);
     if (pending?.card === card) return hold ? true : advance();
-    if (savingPromise) return savingPromise;
+    if (savingPromise) {
+      if (savingCard === card) return savingPromise;
+      // One from the deck just left: this answer goes out after it.
+      await savingPromise;
+      const now = queue.value[0];
+      return now && cardOf(now) === card ? save(grade, hold) : false;
+    }
     const mine = run;
     if (sending?.card !== card)
       sending = { id: crypto.randomUUID(), deck: deckOf(top), card };
@@ -136,6 +144,7 @@ export function useReviews(
       }
     })();
     savingPromise = task;
+    savingCard = card;
     return task;
   };
 

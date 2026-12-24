@@ -1,12 +1,12 @@
 <template>
   <AppShell>
     <div
-      class="relative z-10 container mx-auto page-gutter max-w-6xl pt-5 sm:pt-8 pb-16 sm:pb-24 flex-1"
+      class="relative z-10 container mx-auto page-gutter max-w-6xl pt-5 sm:pt-8 sideways:pt-2 pb-16 sm:pb-24 flex-1"
     >
       <!-- What the site is for -->
       <div class="text-center max-w-5xl mx-auto">
         <h1
-          class="text-[min(1.75rem,11vw)] sm:text-5xl lg:whitespace-nowrap font-serif font-bold tracking-tight text-balance text-stone-900 dark:text-white leading-tight"
+          class="text-[min(1.75rem,11vw)] sm:upright:text-5xl lg:whitespace-nowrap font-serif font-bold tracking-tight text-balance text-stone-900 dark:text-white leading-tight"
         >
           One JLPT word a day,{{ " " }}
           <span
@@ -16,7 +16,7 @@
         </h1>
         <p
           data-testid="hero-lede"
-          class="mt-2 max-w-3xl mx-auto text-sm sm:text-lg leading-snug text-balance text-stone-700 dark:text-stone-300 font-body-serif"
+          class="mt-2 sideways:mt-0 max-w-3xl mx-auto text-sm sm:upright:text-lg leading-snug text-balance text-stone-700 dark:text-stone-300 font-body-serif"
         >
           Japanese words for the JLPT exam: how each one is read, what it means
           and how it is used, with a source for every fact.
@@ -25,7 +25,7 @@
 
       <!-- Today's word -->
       <section
-        class="mt-4 sm:mt-6 max-w-4xl mx-auto"
+        class="mt-4 sm:mt-6 sideways:mt-1 max-w-4xl mx-auto"
         aria-labelledby="today-heading"
       >
         <div
@@ -90,7 +90,7 @@
           v-else-if="payload && !loading"
           :to="`/words/${payload.entry.date}`"
           data-testid="today-word"
-          class="today-card charm charm--featured group mt-6 grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+          class="today-card charm charm--featured group mt-6 sideways:mt-4 grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
         >
           <CharmCord />
           <div
@@ -414,6 +414,7 @@ import CharmCord from "../components/CharmCord.vue";
 import SearchField from "../components/SearchField.vue";
 import TrendingFallback from "../components/TrendingFallback.vue";
 import { useRoute, useRouter } from "#app";
+import { useNewDay } from "../composables/useNewDay";
 import { useDailyWord } from "../composables/useDailyWord";
 import { usePageSeo } from "../composables/usePageSeo";
 import { markFall, pitchLabelOf } from "../utils/pitch";
@@ -440,7 +441,11 @@ const level = computed(() => {
   const value = route?.query?.level;
   return isJlptLevel(value) ? value : undefined;
 });
-const { payload, loading, error, refresh } = useDailyWord(undefined, level);
+const { payload, day, loading, error, refresh } = useDailyWord(
+  undefined,
+  level,
+);
+useNewDay(refresh, () => day.value);
 
 const levelChoices = computed(() => [
   { label: "All", to: "/", current: !level.value },

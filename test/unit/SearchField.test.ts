@@ -32,6 +32,23 @@ describe("SearchField", () => {
     expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual(["みずう"]);
   });
 
+  it("passes a Latin word on while a phone's keyboard composes it", async () => {
+    const wrapper = mountField();
+    const input = wrapper.find("input");
+    const type = async (text: string) => {
+      (input.element as HTMLInputElement).value = text;
+      await input.trigger("input");
+    };
+    await input.trigger("compositionstart");
+    // The first letters may be romaji on their way to kana.
+    for (const text of ["w", "wa", "wat"]) await type(text);
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+    for (const text of ["wate", "wat"]) await type(text);
+    expect(wrapper.emitted("update:modelValue")).toEqual([["wate"], ["wat"]]);
+    await type("わt");
+    expect(wrapper.emitted("update:modelValue")).toHaveLength(2);
+  });
+
   it("has a placeholder dark enough to read in both colour modes", () => {
     const cls = mountField().find("input").classes();
     expect(cls).toContain("placeholder:text-stone-600");

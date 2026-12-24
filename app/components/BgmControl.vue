@@ -88,20 +88,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, watch } from "vue";
 import { BGM_VOLUME_MAX, BGM_VOLUME_MIN } from "~~/shared/audio";
 import { seasonName } from "~~/shared/seasons";
 import { useBgm } from "../composables/useBgm";
 import { useDropdown } from "../composables/useDropdown";
 
-const { enabled, volume, available, activeSeason, toggle, setVolume } =
+const { enabled, volume, seen, available, activeSeason, toggle, setVolume } =
   useBgm();
 
 const { isOpen, container, onFocusout } = useDropdown();
 
 // A soft ring on the button until the reader has looked at the music once this
 // visit. Never starts sound by itself, and stops for reduced motion (CSS).
-const seen = ref(false);
 const invite = computed(() => !enabled.value && !seen.value && !isOpen.value);
 watch(isOpen, (open) => {
   if (open) seen.value = true;

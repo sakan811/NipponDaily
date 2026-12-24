@@ -124,8 +124,11 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <strong>Composables</strong> are <code>useAsyncData</code>-based, so the
         server renders with data. <code>useApiData</code> is the one place that
         fetches, turns a failure into a message and, on the server, into a
-        <code>404</code>; <code>useDailyWord</code>, <code>usePartsIndex</code>,
-        <code>usePart</code>, <code>useKanjiIndex</code>, <code>useKanji</code>,
+        <code>404</code>. It keeps the day's last answers in the tab's memory
+        (<code>app/utils/kept-answers.ts</code>), so Back draws a page whole and
+        lands where the reader was. <code>useDailyWord</code>,
+        <code>usePartsIndex</code>, <code>usePart</code>,
+        <code>useKanjiIndex</code>, <code>useKanji</code>,
         <code>useExplore</code>, <code>usePatterns</code> and
         <code>useCatalogue</code> are each a call to it. A call may pass
         <code>transform</code> to keep only what the page reads, so the page's
@@ -145,8 +148,10 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <code>useDropdown</code> (the open state of the header's season and
         music panels), <code>useIndexFilter</code> (the find-as-you-type box of
         the kanji and parts indexes) <code>useShowAll</code> (their “Show all”
-        folds) and <code>useAppStart</code> (the season check, the music and the
-        icon, started once by <code>app.vue</code> or <code>error.vue</code>).
+        folds), <code>useNewDay</code> (today's word and the date in the header
+        turn with the day in Japan) and <code>useAppStart</code> (the season
+        check, the music and the icon, started once by <code>app.vue</code> or
+        <code>error.vue</code>).
       </li>
       <li>
         <strong>Components:</strong> <code>WordEntryView</code> (one entry, with
@@ -745,7 +750,7 @@ const sharedModules = [
   },
   {
     file: "search-text.ts",
-    role: "`foldForSearch()` and `searchFor()`: how a typed query is read (lower-case hiragana, plus the kana a romaji query reads as). Explore's search and the kanji and parts filters share it. Data-free.",
+    role: "`foldForSearch()`, `searchFor()` and `soundOf()`: how a typed query is read (lower-case hiragana, plus the kana a romaji query reads as, matched by sound). Explore's search and the kanji and parts filters share it. Data-free.",
   },
   {
     file: "jlpt.ts",

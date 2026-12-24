@@ -1,11 +1,11 @@
 <template>
-  <div class="space-y-1.5 sm:space-y-2">
+  <div class="flex flex-col gap-1.5 sm:gap-2">
     <button
       type="button"
       data-testid="learn-options"
       :aria-expanded="open"
       aria-controls="card-options"
-      class="flex w-full items-center justify-center gap-2 cursor-pointer sm:hidden!"
+      class="flex w-full items-center justify-center gap-2 cursor-pointer sm:upright:hidden!"
       :class="[CHIP, CHIP_OFF]"
       @click="open = !open"
     >
@@ -21,7 +21,7 @@
     <div
       id="card-options"
       class="space-y-1.5 sm:space-y-2"
-      :class="open ? 'block' : 'hidden sm:block'"
+      :class="open ? 'block' : 'hidden sm:upright:block'"
     >
       <slot />
     </div>
@@ -34,8 +34,8 @@ import { useCardStyle } from "../composables/useCardStyle";
 import { CHIP, CHIP_OFF } from "../utils/chip";
 import { CARD_STYLES } from "../utils/learn";
 
-/** The rows that set how a deck's cards look and ask. On a phone they fold
- *  behind one button that names what is chosen, so the card starts higher. */
+/** The rows that set how a deck's cards look and ask. On a phone, held
+ *  either way, they fold behind one button that names what is chosen, so the card starts higher. */
 const props = defineProps<{
   modes: readonly { id: string; label: string }[];
   mode: string;

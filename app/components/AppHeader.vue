@@ -125,6 +125,7 @@
 import { computed, ref, watch, onMounted } from "vue";
 import { preloadRouteComponents, useRoute } from "#app";
 
+import { useNewDay } from "../composables/useNewDay";
 import { useReviewsOn } from "../composables/useReviews";
 import {
   NAV_SECTIONS,
@@ -170,8 +171,8 @@ watch(menuOpen, (open) => {
 
 const dateline = ref("");
 
-onMounted(() => {
-  // Japan's date, like the word, the season and the footer year.
+/** Japan's date, like the word, the season and the footer year. */
+const writeDateline = () => {
   dateline.value = new Date().toLocaleDateString("en-US", {
     timeZone: "Asia/Tokyo",
     weekday: "long",
@@ -179,5 +180,7 @@ onMounted(() => {
     month: "long",
     day: "numeric",
   });
-});
+};
+onMounted(writeDateline);
+useNewDay(writeDateline);
 </script>

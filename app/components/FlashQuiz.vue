@@ -5,7 +5,7 @@
       role="group"
       aria-label="Choose the answer"
       data-testid="quiz-choices"
-      class="grid grid-cols-2 gap-2"
+      class="grid grid-cols-[repeat(auto-fit,minmax(min(7.5rem,100%),1fr))] sm:grid-cols-2 gap-2"
     >
       <!-- Kept focusable once answered, so the keyboard keeps its place. -->
       <button

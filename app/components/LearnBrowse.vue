@@ -1,7 +1,9 @@
 <template>
   <div>
     <!-- The level is in the address, so nothing about the reader is stored. -->
-    <div class="mt-1.5 sm:mt-2 space-y-1.5 sm:space-y-2 text-sm">
+    <div
+      class="mt-1.5 sm:mt-2 space-y-1.5 sm:space-y-2 sideways:flex sideways:flex-wrap sideways:gap-2 sideways:space-y-0 sideways:*:grow text-sm"
+    >
       <LevelPicker
         label="Cards by JLPT level"
         :picked="filters.level"
@@ -172,7 +174,7 @@
             step="1"
             aria-describedby="learn-set-jump-note"
             :aria-invalid="jumpInvalid"
-            class="tap-target w-20 px-2 text-center"
+            class="tap-target w-20 px-2 text-center text-base"
             :class="FIELD_CLASS"
             @input="clearJumpNote"
           />

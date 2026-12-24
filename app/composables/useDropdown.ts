@@ -30,18 +30,22 @@ export function useDropdown() {
     }
   };
 
-  const handleClickOutside = (event: MouseEvent) => {
+  const handleOutside = (event: Event) => {
     if (container.value && !container.value.contains(event.target as Node)) {
       isOpen.value = false;
     }
   };
 
   onMounted(() => {
-    document.addEventListener("click", handleClickOutside);
+    // A touch on plain text sends no click to the document in iOS Safari, so
+    // the press itself counts; a click alone is what a screen reader sends.
+    document.addEventListener("pointerdown", handleOutside);
+    document.addEventListener("click", handleOutside);
     document.addEventListener("keydown", handleKeydown);
   });
   onUnmounted(() => {
-    document.removeEventListener("click", handleClickOutside);
+    document.removeEventListener("pointerdown", handleOutside);
+    document.removeEventListener("click", handleOutside);
     document.removeEventListener("keydown", handleKeydown);
   });
 

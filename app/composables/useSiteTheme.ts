@@ -1,14 +1,10 @@
 import { ref } from "vue";
 import type { SeasonId } from "~~/types/index";
-import { msUntilJstMidnight } from "~~/shared/jst";
+import { startDayCheck } from "../utils/day-check";
 import { isSeasonId, seasonForDate } from "~~/shared/seasons";
 import { STORAGE_KEYS } from "~~/shared/storage-keys";
 
 const CHOICE_STORAGE_KEY = STORAGE_KEYS.seasonChoice;
-
-/** The daily check runs this long after midnight in Japan: a timer can fire a
- *  moment early, and the check must land on the new day. */
-const MIDNIGHT_SLACK_MS = 1000;
 
 // Shared by every caller (useAppStart starts the check, the header's season button
 // picks). Only ever written client-side, so nothing leaks between server
@@ -69,34 +65,13 @@ export function useSiteTheme() {
     applySeason(choice.value ?? seasonForDate());
   };
 
-  /**
-   * Applies the season now, then checks again at every midnight in Japan and
-   * whenever the tab becomes visible again (a hidden tab's timers sleep, so a
-   * page left open overnight still turns with the calendar). Returns a
-   * function that stops the check.
-   */
+  /** Applies the season now, then again as the day turns (`startDayCheck`).
+   *  Returns a function that stops the check. */
   const startSeasonCheck = (): (() => void) => {
     // Children mount before the root, but don't rely on that ordering.
     syncFromStorage();
     applyCalendar();
-
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const arm = (): void => {
-      timer = setTimeout(() => {
-        applyCalendar();
-        arm();
-      }, msUntilJstMidnight() + MIDNIGHT_SLACK_MS);
-    };
-    const onVisible = (): void => {
-      if (document.visibilityState === "visible") applyCalendar();
-    };
-
-    document.addEventListener("visibilitychange", onVisible);
-    arm();
-    return () => {
-      clearTimeout(timer);
-      document.removeEventListener("visibilitychange", onVisible);
-    };
+    return startDayCheck(applyCalendar);
   };
 
   /** Pick a season for this browser, or pass null to follow the calendar again. */

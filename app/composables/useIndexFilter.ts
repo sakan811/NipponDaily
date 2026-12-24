@@ -1,4 +1,4 @@
-import { computed, ref, watch, type Ref } from "vue";
+import { computed, onMounted, ref, watch, type Ref } from "vue";
 import { useRoute, useRouter } from "#app";
 import { MAX_QUERY_LENGTH } from "~~/shared/limits";
 import { searchFor, type Search } from "~~/shared/search-text";
@@ -52,9 +52,30 @@ export function useIndexFilter<T>(
   return { query, active, filtered, clear: () => (query.value = "") };
 }
 
-/** Which long lists a reader has opened in place. Page state only. */
+/** Which long lists a reader has opened in place. Kept in the history entry (not
+ *  in storage), so Back to the page finds them open and the scroll still fits. */
 export function useShowAll(cap = INDEX_CAP) {
   const opened = ref<string[]>([]);
+  // After the first render, which must match the server's.
+  onMounted(() => {
+    const kept = (window.history.state as { showAll?: unknown } | null)
+      ?.showAll;
+    if (Array.isArray(kept)) opened.value = kept.map(String);
+  });
+  const keep = () =>
+    window.history.replaceState(
+      { ...window.history.state, showAll: [...opened.value] },
+      "",
+    );
+  // A link within the page starts an entry of its own, which must know too.
+  const route = useRoute();
+  const { path } = route;
+  watch(
+    () => route.fullPath,
+    () => {
+      if (opened.value.length && route.path === path) keep();
+    },
+  );
   const isOpen = (key: string) => opened.value.includes(key);
   return {
     cap,
@@ -63,6 +84,7 @@ export function useShowAll(cap = INDEX_CAP) {
       opened.value = isOpen(key)
         ? opened.value.filter((k) => k !== key)
         : [...opened.value, key];
+      keep();
     },
     /** The part of `list` to show: all of it once opened, else the first `cap`. */
     shown: <I>(key: string, list: I[]): I[] =>

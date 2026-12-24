@@ -60,6 +60,8 @@ interface Voice {
  * block unprompted sound, and nobody wants it to start by surprise). */
 const enabled = ref(false);
 const volume = ref(DEFAULT_VOLUME);
+/** The reader has opened the music panel this visit, on any page. */
+const seen = ref(false);
 /** The tab is in the background: the music waits instead of playing on. */
 const tabHidden = ref(false);
 
@@ -428,5 +430,14 @@ export function useBgm() {
     volume.value = clampVolume(v);
   };
 
-  return { enabled, volume, available, activeSeason, init, toggle, setVolume };
+  return {
+    enabled,
+    volume,
+    seen,
+    available,
+    activeSeason,
+    init,
+    toggle,
+    setVolume,
+  };
 }
