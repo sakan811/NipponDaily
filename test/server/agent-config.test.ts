@@ -1,6 +1,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { read, ROOT, walk } from "../helpers/repo";
+import { SUFFIXES } from "../../.claude/skills/pipeline/run.mjs";
 
 /**
  * Guards the agent setup (`CLAUDE.md`, `.claude/`, folder `CLAUDE.md` files).
@@ -113,5 +114,35 @@ describe("agent notes", () => {
         expect(read(f), `${f} ${re}`).not.toMatch(re);
       }
     }
+  });
+});
+
+describe("the skills", () => {
+  const skills = readdirSync(`${ROOT}.claude/skills`).sort();
+  const readme = read(".claude/README.md");
+
+  it.each(skills)("%s is well formed and listed", (name) => {
+    const text = read(`.claude/skills/${name}/SKILL.md`);
+    const fm = frontmatter(text);
+    expect(fm.name).toBe(name);
+    expect(fm.description).toBeTruthy();
+    expect(readme).toContain(`\`/${name}\``);
+    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(AGENT_BUDGET);
+  });
+
+  it("name only agents that exist", () => {
+    for (const skill of skills) {
+      const text = read(`.claude/skills/${skill}/SKILL.md`);
+      for (const [agent] of text.matchAll(
+        /(?<![-\w])(?:check|fix|ops)-[a-z][a-z-]*/g,
+      ))
+        if (agent !== "check-qa") expect(names, skill).toContain(agent);
+    }
+  });
+
+  it("the pipeline can run every checker, and no other", () => {
+    expect(SUFFIXES.map((s: string) => `check-${s}`).sort()).toEqual(
+      names.filter((n) => n.startsWith("check-")),
+    );
   });
 });

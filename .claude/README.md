@@ -11,16 +11,23 @@ Naming rules: root rule 11.
 Checkers and fixers run one at a time by default, never in parallel: they
 share one machine and one tree, and heavy jobs follow Memory in `CLAUDE.md`.
 
-`/pipeline [scope]` runs the checkers, the fixers of every FAIL and
-`pnpm check-qa`; its steps live in `commands/pipeline.md`.
+Workflows are skills in `skills/`, each a loop that ends in a verdict:
+
+| Skill       | Takes                 | Ends when                                                       |
+| ----------- | --------------------- | --------------------------------------------------------------- |
+| `/task`     | any request           | its own checks hold and the pipeline is done                    |
+| `/pipeline` | the current change    | every due checker and `pnpm check-qa` pass, or a person decides |
+| `/audit`    | the repo, or aspects  | the findings are ranked for a person to choose from             |
+| `/bughunt`  | an area               | each bug found has a failing test and a fix                     |
+| `/visual`   | the current change    | the screens were looked at and pass                             |
+| `/ship`     | a change that is done | it is in a pull request, or with `merge`, live                  |
+
+`skills/pipeline/run.mjs` decides which agents run, in what order and how many
+fix rounds each gets; a pass holds until a file in that checker's scope changes.
 
 Fixers never decide product scope or supply a reading, meaning, level, layer,
 morpheme split or etymology (NEEDS HUMAN). A cheap first pass is not the last
 word: read the findings before accepting a fix.
-
-`/visual [flags]` runs `check-visual` and `fix-visual` alone. `/bughunt [scope]`
-runs `check-bugs` over an area (not only the diff; a bug needs a triggering
-input) and `fix-bugs` writes a failing test before each fix.
 
 ## Hierarchy
 
@@ -41,26 +48,26 @@ Agents per level: roster below (Level column).
 
 ## Roster
 
-Every checker has a fixer of the same suffix; the two operators have none. Models live only in each agent's frontmatter.
+Every checker has a fixer of the same suffix; the two operators have none. Models live only in each agent's frontmatter, and what calls for a checker only in `STAGES` (`skills/pipeline/run.mjs`).
 
-| Suffix                             | Level          | Scope                                                                                               | Run when                                                                                                           |
-| ---------------------------------- | -------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `docs`                             | docs           | docs, README and code agree                                                                         | always                                                                                                             |
-| `theme`                            | app            | core theme, palette, seasons                                                                        | always                                                                                                             |
-| `code`                             | shared, server | types, lint, boundary, bugs                                                                         | always                                                                                                             |
-| `dry`                              | shared, server | duplicated logic                                                                                    | always                                                                                                             |
-| `feature`                          | app            | feature delivered, tests                                                                            | always                                                                                                             |
-| `data`                             | data           | no AI-supplied or hand-edited data                                                                  | always                                                                                                             |
-| `ux`, `viewport`, `visual`, `perf` | app            | UI, layouts, screenshots, bundle                                                                    | scope touches `app/`, `public/`, `server/`, CSS, `nuxt.config.ts`, `package.json`; skip for docs-only or data-only |
-| `security`                         | shared, server | probes the built app, `pnpm audit --prod`                                                           | scope touches `server/`, `shared/`, `nuxt.config.ts`, `package.json`; before a release                             |
-| `docs-security`                    | docs           | public text free of private details and tooling mentions                                            | scope touches docs, README or copy; before a release                                                               |
-| `docs-quality`                     | docs           | clarity, gaps, cross-links                                                                          | on request; alongside `docs-security` on a docs or README change                                                   |
-| `gifs`                             | docs           | README demo GIFs vs app and recorder                                                                | on request, or UI changes                                                                                          |
-| `vercel`                           | repo           | free-plan usage on Vercel: compute, caching, bandwidth, build, deployment size                      | scope touches `server/`, `nuxt.config.ts`, `vercel.json`, `public/`; before a release; on request                  |
-| `bugs`                             | shared, server | bug hunt                                                                                            | on request, before a release                                                                                       |
-| `repo`                             | repo           | repo level: agent setup cost, routing and security, CI, dependencies, secrets                       | scope touches the repo root, `.github/`, `.claude/`, `CLAUDE.md` or `package.json`; before a release               |
-| `ops-merge`                        | repo           | operator: rebase-merges a green PR (see `CLAUDE.md`), clears superseded branches and Dependabot PRs | on request, to ship                                                                                                |
-| `ops-deps`                         | repo           | operator: batches Dependabot bumps, repairs the pins they break                                     | on request, for dependency bumps                                                                                   |
+| Suffix                             | Level          | Scope                                                                                               |
+| ---------------------------------- | -------------- | --------------------------------------------------------------------------------------------------- |
+| `docs`                             | docs           | docs, README and code agree                                                                         |
+| `theme`                            | app            | core theme, palette, seasons                                                                        |
+| `code`                             | shared, server | types, lint, boundary, bugs                                                                         |
+| `dry`                              | shared, server | duplicated logic                                                                                    |
+| `feature`                          | app            | feature delivered, tests                                                                            |
+| `data`                             | data           | no AI-supplied or hand-edited data                                                                  |
+| `ux`, `viewport`, `visual`, `perf` | app            | UI, layouts, screenshots, bundle                                                                    |
+| `security`                         | shared, server | probes the built app, `pnpm audit --prod`                                                           |
+| `docs-security`                    | docs           | public text free of private details and tooling mentions                                            |
+| `docs-quality`                     | docs           | clarity, gaps, cross-links                                                                          |
+| `gifs`                             | docs           | README demo GIFs vs app and recorder                                                                |
+| `vercel`                           | repo           | free-plan usage on Vercel: compute, caching, bandwidth, build, deployment size                      |
+| `bugs`                             | shared, server | bug hunt                                                                                            |
+| `repo`                             | repo           | repo level: agent setup cost, routing and security, CI, dependencies, secrets                       |
+| `ops-merge`                        | repo           | operator: rebase-merges a green PR (see `CLAUDE.md`), clears superseded branches and Dependabot PRs |
+| `ops-deps`                         | repo           | operator: batches Dependabot bumps, repairs the pins they break                                     |
 
 ## Housekeeping
 
