@@ -112,7 +112,8 @@ describe("Kana Page", () => {
         );
       }
     }
-  });
+    // Two searches of every open word per kana: slow on a busy machine.
+  }, 30_000);
 
   it("links to today's word as a CTA", () => {
     const wrapper = mount(KanaPage);

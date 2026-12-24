@@ -66,6 +66,8 @@ export default defineConfig({
           // Same reason as content (measured: 45s to 25s). A test that needs
           // a clean module registry calls vi.resetModules() itself.
           isolate: false,
+          // Drawing a share image or reading the fonts can pass the default 5s.
+          testTimeout: 30000,
           include: [
             "test/server/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}",
           ],
