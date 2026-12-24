@@ -7,16 +7,16 @@
     "jmdict": {
      "file": "JMdict_e.gz",
      "url": "http://ftp.edrdg.org/pub/Nihongo/JMdict_e.gz",
-     "created": "2026-10-08",
-     "bytes": 10582530,
-     "sha256": "3d5fc0a0f768df4d044744732348f09a47db97a6286c2de1d565e5766212a1ea"
+     "created": "2026-12-24",
+     "bytes": 10649423,
+     "sha256": "48c0b5b0c0613dda6625ffef45ea813d503d5dc5e820bb50cf1d136066773000"
     },
     "kanjidic2": {
      "file": "kanjidic2.xml.gz",
      "url": "http://ftp.edrdg.org/pub/Nihongo/kanjidic2.xml.gz",
-     "created": "2026-10-08",
-     "bytes": 1488582,
-     "sha256": "5fc25740c21180e0c2983d3ed546a8009d7891d9dceb4714cd36dd528be2bb58"
+     "created": "2026-12-24",
+     "bytes": 1488573,
+     "sha256": "9c40394cb73c981da42d4a0462c967dd60d79a165822d33d414ffc210acb92d1"
     },
     "licence": "JMdict/KANJIDIC2 © EDRDG, CC BY-SA 4.0"
    },
@@ -24,14 +24,18 @@
     "repo": "elzup/jlpt-word-list",
     "commit": "13aa3c54b27115be72d8a62cd4071077c68d2171",
     "path": "src/n4.csv",
+    "pin": {
+     "bytes": 42190,
+     "sha256": "10377b5d9a0289991b79532deb30cbe70892a2251cd013a21d62ca2a75cf5c76"
+    },
     "licence": "MIT"
    }
   },
   "counts": {
    "vocab": 665,
-   "kanji": 621,
+   "kanji": 624,
    "readings": 523,
-   "words": 87,
+   "words": 92,
    "unresolvedInJmdict": 0
   },
   "unresolvedInJmdict": []
@@ -146,6 +150,15 @@
        ],
        "glosses": [
         "to succeed to (e.g. the throne)"
+       ]
+      },
+      {
+       "pos": [
+        "Godan verb with 'mu' ending",
+        "transitive verb"
+       ],
+       "glosses": [
+        "to press down (a pedal)"
        ]
       }
      ]
@@ -842,6 +855,17 @@
         "to roar",
         "to rumble"
        ]
+      },
+      {
+       "pos": [
+        "Godan verb with 'ru' ending",
+        "intransitive verb"
+       ],
+       "glosses": [
+        "to be widely known",
+        "to be renowned",
+        "to be noted (for)"
+       ]
       }
      ]
     }
@@ -1041,7 +1065,42 @@
         "intransitive verb"
        ],
        "glosses": [
-        "to be safe (in baseball, go, etc.)"
+        "to devote one's life (to)",
+        "to live (for)"
+       ]
+      },
+      {
+       "pos": [
+        "Ichidan verb",
+        "transitive verb"
+       ],
+       "glosses": [
+        "to lead (a life; e.g. of lies)",
+        "to live through (e.g. a time)"
+       ]
+      },
+      {
+       "pos": [
+        "Ichidan verb",
+        "intransitive verb"
+       ],
+       "glosses": [
+        "to be alive (of a group of stones)"
+       ],
+       "field": [
+        "go (game)"
+       ]
+      },
+      {
+       "pos": [
+        "Ichidan verb",
+        "intransitive verb"
+       ],
+       "glosses": [
+        "to be safe (of a baserunner)"
+       ],
+       "field": [
+        "baseball"
        ]
       }
      ]
@@ -5273,6 +5332,17 @@
        "xref": [
         "彼氏・1"
        ]
+      },
+      {
+       "pos": [
+        "pronoun"
+       ],
+       "glosses": [
+        "you"
+       ],
+       "misc": [
+        "colloquial"
+       ]
       }
      ]
     }
@@ -6243,8 +6313,8 @@
         "intransitive verb"
        ],
        "glosses": [
-        "to have expired",
-        "to have ended",
+        "to expire",
+        "to end",
         "to be over"
        ]
       },
@@ -6271,13 +6341,23 @@
       {
        "pos": [
         "Ichidan verb",
-        "intransitive verb",
-        "suffix"
+        "intransitive verb"
+       ],
+       "glosses": [
+        "to be too good for",
+        "to be more than one deserves"
+       ]
+      },
+      {
+       "pos": [
+        "suffix",
+        "Ichidan verb"
        ],
        "glosses": [
         "to be excessive",
         "to be too much",
-        "to be too ..."
+        "to be too ...",
+        "to be overly ..."
        ],
        "misc": [
         "word usually written using kana alone"
@@ -7713,6 +7793,15 @@
        ],
        "xref": [
         "雷が落ちる・1"
+       ]
+      },
+      {
+       "pos": [
+        "Ichidan verb",
+        "intransitive verb"
+       ],
+       "glosses": [
+        "to be lying around (of something dropped or left unclaimed)"
        ]
       }
      ]
@@ -9178,6 +9267,15 @@
        "glosses": [
         "to recall",
         "to remember"
+       ]
+      },
+      {
+       "pos": [
+        "Godan verb with 'u' ending",
+        "transitive verb"
+       ],
+       "glosses": [
+        "to appreciate (it if...)"
        ]
       }
      ]
@@ -11104,6 +11202,25 @@
         "eerie",
         "dreadful"
        ]
+      },
+      {
+       "pos": [
+        "adjective (keiyoushi)"
+       ],
+       "glosses": [
+        "worried",
+        "anxious",
+        "apprehensive (about an unfavorable outcome)"
+       ]
+      },
+      {
+       "pos": [
+        "adjective (keiyoushi)"
+       ],
+       "glosses": [
+        "formidable",
+        "not to be underestimated"
+       ]
       }
      ]
     }
@@ -11352,6 +11469,19 @@
        "field": [
         "mathematics"
        ]
+      },
+      {
+       "pos": [
+        "interjection (kandoushi)"
+       ],
+       "glosses": [
+        "I can't handle it!",
+        "I can't!",
+        "it's too much!"
+       ],
+       "misc": [
+        "colloquial"
+       ]
       }
      ]
     }
@@ -11395,6 +11525,14 @@
        ],
        "field": [
         "food, cooking"
+       ]
+      },
+      {
+       "pos": [
+        "noun (common) (futsuumeishi)"
+       ],
+       "glosses": [
+        "being sandwiched between two things"
        ]
       }
      ]
@@ -12776,15 +12914,21 @@
        "news1",
        "nf16"
       ],
-      "請ける": [
-       "news1",
-       "nf24"
-      ],
       "うける": [
        "ichi1",
        "news1",
-       "nf16",
-       "nf24"
+       "nf16"
+      ]
+     },
+     "info": {
+      "請ける": [
+       "rarely used kanji form"
+      ],
+      "承ける": [
+       "rarely used kanji form"
+      ],
+      "享ける": [
+       "rarely used kanji form"
       ]
      },
      "senses": [
@@ -12813,7 +12957,8 @@
         "transitive verb"
        ],
        "glosses": [
-        "to be struck by (wind, waves, sunlight, etc.)"
+        "to be struck by (wind, waves, sunlight, etc.)",
+        "to take"
        ]
       },
       {
@@ -12835,8 +12980,9 @@
        ],
        "glosses": [
         "to undergo (e.g. surgery)",
-        "to take (a test)",
-        "to accept (a challenge)"
+        "to take (a test, an order, etc.)",
+        "to accept (a request, challenge, offer, etc.)",
+        "to take on"
        ]
       },
       {
@@ -12845,7 +12991,34 @@
         "transitive verb"
        ],
        "glosses": [
-        "to be given (e.g. life, talent)"
+        "to be given (e.g. life, talent)",
+        "to be bestowed with (e.g. a price)"
+       ]
+      },
+      {
+       "pos": [
+        "Ichidan verb",
+        "transitive verb"
+       ],
+       "glosses": [
+        "to follow",
+        "to succeed (e.g. one's parents)",
+        "to continue (a bloodline)",
+        "to inherit (e.g. a trait) from"
+       ]
+      },
+      {
+       "pos": [
+        "Ichidan verb",
+        "intransitive verb"
+       ],
+       "glosses": [
+        "to be well-received",
+        "to become popular",
+        "to go down well"
+       ],
+       "misc": [
+        "word usually written using kana alone"
        ]
       },
       {
@@ -12869,30 +13042,8 @@
         "transitive verb"
        ],
        "glosses": [
-        "to follow",
-        "to succeed",
-        "to be descended from"
-       ]
-      },
-      {
-       "pos": [
-        "Ichidan verb",
-        "transitive verb"
-       ],
-       "glosses": [
-        "to face (south, etc.)"
-       ]
-      },
-      {
-       "pos": [
-        "Ichidan verb",
-        "transitive verb"
-       ],
-       "glosses": [
-        "to be modified by"
-       ],
-       "field": [
-        "linguistics"
+        "to face (e.g. south)",
+        "to turn toward"
        ]
       },
       {
@@ -12913,26 +13064,25 @@
         "intransitive verb"
        ],
        "glosses": [
-        "to be well-received",
-        "to become popular",
-        "to go down well"
-       ],
-       "misc": [
-        "word usually written using kana alone"
-       ]
-      },
-      {
-       "pos": [
-        "Ichidan verb",
-        "intransitive verb"
-       ],
-       "glosses": [
         "to answer (to an opponent's move)",
         "to respond",
         "to react"
        ],
        "field": [
         "go (game)"
+       ]
+      },
+      {
+       "pos": [
+        "Ichidan verb",
+        "transitive verb"
+       ],
+       "glosses": [
+        "to be modified by",
+        "to take as a modifier"
+       ],
+       "field": [
+        "linguistics"
        ]
       }
      ]
@@ -12981,7 +13131,27 @@
        ],
        "glosses": [
         "feeling",
-        "mood"
+        "mood",
+        "frame of mind"
+       ]
+      },
+      {
+       "pos": [
+        "noun (common) (futsuumeishi)"
+       ],
+       "glosses": [
+        "(physical) condition",
+        "(bodily) feeling"
+       ]
+      },
+      {
+       "pos": [
+        "noun (common) (futsuumeishi)"
+       ],
+       "glosses": [
+        "atmosphere",
+        "air",
+        "feeling (associated with a place or occasion)"
        ]
       }
      ]
@@ -14512,7 +14682,8 @@
     {
      "idseq": 1429060,
      "kanji": [
-      "調べる"
+      "調べる",
+      "検べる"
      ],
      "readings": [
       "しらべる"
@@ -14527,6 +14698,11 @@
        "ichi1",
        "news2",
        "nf42"
+      ]
+     },
+     "info": {
+      "検べる": [
+       "search-only kanji form"
       ]
      },
      "senses": [
@@ -14544,6 +14720,40 @@
         "to study",
         "to inquire",
         "to search"
+       ]
+      },
+      {
+       "pos": [
+        "Ichidan verb",
+        "transitive verb"
+       ],
+       "glosses": [
+        "to question (a witness, suspect, etc.)",
+        "to interrogate"
+       ]
+      },
+      {
+       "pos": [
+        "Ichidan verb",
+        "transitive verb"
+       ],
+       "glosses": [
+        "to play (an instrument)"
+       ],
+       "misc": [
+        "dated term"
+       ]
+      },
+      {
+       "pos": [
+        "Ichidan verb",
+        "transitive verb"
+       ],
+       "glosses": [
+        "to tune (a traditional Japanese instrument)"
+       ],
+       "misc": [
+        "dated term"
        ]
       }
      ]
@@ -14703,6 +14913,18 @@
         "to shine",
         "to glitter",
         "to be bright"
+       ]
+      },
+      {
+       "pos": [
+        "Godan verb with 'ru' ending",
+        "intransitive verb"
+       ],
+       "glosses": [
+        "to stand out (for one's talent, skill, etc.)",
+        "to be brilliant",
+        "to attract notice",
+        "to excel"
        ]
       }
      ]
@@ -15835,6 +16057,19 @@
        "misc": [
         "word usually written using kana alone"
        ]
+      },
+      {
+       "pos": [
+        "noun (common) (futsuumeishi)"
+       ],
+       "glosses": [
+        "regarding ...",
+        "concerning ...",
+        "when it comes to ..."
+       ],
+       "misc": [
+        "word usually written using kana alone"
+       ]
       }
      ]
     }
@@ -16284,6 +16519,15 @@
        "glosses": [
         "end of (one's) life",
         "death"
+       ]
+      },
+      {
+       "pos": [
+        "noun, used as a suffix"
+       ],
+       "glosses": [
+        "time just after ...",
+        "after finishing ..."
        ]
       }
      ]
@@ -17202,6 +17446,17 @@
        "xref": [
         "祭り・1"
        ]
+      },
+      {
+       "pos": [
+        "noun (common) (futsuumeishi)"
+       ],
+       "glosses": [
+        "tangling of two anglers' lines"
+       ],
+       "field": [
+        "fishing"
+       ]
       }
      ]
     }
@@ -17842,7 +18097,21 @@
        ],
        "glosses": [
         "to remain",
-        "to be left"
+        "to be left",
+        "to stay"
+       ]
+      },
+      {
+       "pos": [
+        "Godan verb with 'ru' ending",
+        "intransitive verb"
+       ],
+       "glosses": [
+        "to hold one's ground (under an opponent's attack)",
+        "to stay in the ring"
+       ],
+       "field": [
+        "sumo"
        ]
       }
      ]
@@ -18109,7 +18378,7 @@
        "glosses": [
         "to save (someone's) face",
         "to make (someone) look good",
-        "to avoid embarassing (someone)"
+        "to avoid embarrassing (someone)"
        ],
        "xref": [
         "顔を立てる"
@@ -19831,7 +20100,7 @@
         "transitive verb"
        ],
        "glosses": [
-        "to submit (e.g. thesis)",
+        "to submit (e.g. a thesis)",
         "to turn in"
        ]
       },
@@ -19845,7 +20114,7 @@
         "to make public"
        ],
        "xref": [
-        "あぶり出す・あぶりだす"
+        "あぶり出す・1"
        ]
       },
       {
@@ -19854,7 +20123,7 @@
         "transitive verb"
        ],
        "glosses": [
-        "to send (e.g. letter)"
+        "to send (e.g. a letter)"
        ],
        "xref": [
         "手紙を出す"
@@ -19866,8 +20135,8 @@
         "transitive verb"
        ],
        "glosses": [
-        "to produce (a sound)",
-        "to start (fire)"
+        "to produce (a sound, result, etc.)",
+        "to start (e.g. a fire)"
        ],
        "xref": [
         "声を出す"
@@ -19884,6 +20153,36 @@
       },
       {
        "pos": [
+        "Godan verb with 'su' ending",
+        "transitive verb"
+       ],
+       "glosses": [
+        "to pay (an amount, wage, etc.)",
+        "to put up (money)",
+        "to provide (funds)"
+       ]
+      },
+      {
+       "pos": [
+        "Godan verb with 'su' ending",
+        "transitive verb"
+       ],
+       "glosses": [
+        "to put (someone) through school"
+       ]
+      },
+      {
+       "pos": [
+        "Godan verb with 'su' ending",
+        "transitive verb"
+       ],
+       "glosses": [
+        "to open (a shop or office)",
+        "to establish (e.g. a branch)"
+       ]
+      },
+      {
+       "pos": [
         "suffix",
         "Godan verb with 'su' ending"
        ],
@@ -19891,7 +20190,7 @@
         "... out (e.g. to jump out, to carry out)"
        ],
        "xref": [
-        "飛び出す・とびだす・1"
+        "飛び出す・1"
        ]
       },
       {
@@ -19905,7 +20204,7 @@
         "to burst into ..."
        ],
        "xref": [
-        "歌いだす・うたいだす"
+        "歌いだす"
        ]
       }
      ]
@@ -22147,6 +22446,23 @@
         "fire",
         "flame",
         "blaze"
+       ]
+      },
+      {
+       "pos": [
+        "noun (common) (futsuumeishi)"
+       ],
+       "glosses": [
+        "heat (for cooking)"
+       ]
+      },
+      {
+       "pos": [
+        "noun (common) (futsuumeishi)"
+       ],
+       "glosses": [
+        "burning passion",
+        "intense emotion"
        ]
       }
      ]
@@ -25708,6 +26024,21 @@
         "to be exact",
         "to become clear",
         "to clear up"
+       ],
+       "misc": [
+        "onomatopoeic or mimetic word"
+       ]
+      },
+      {
+       "pos": [
+        "noun or participle which takes the aux. verb suru"
+       ],
+       "glosses": [
+        "to feel clear-headed",
+        "to feel refreshed"
+       ],
+       "misc": [
+        "onomatopoeic or mimetic word"
        ]
       }
      ]
@@ -25882,6 +26213,17 @@
         "slightly",
         "a bit",
         "a little"
+       ]
+      },
+      {
+       "pos": [
+        "noun (common) (futsuumeishi)"
+       ],
+       "glosses": [
+        "small token of appreciation"
+       ],
+       "misc": [
+        "humble (kenjougo) language"
        ]
       }
      ]
@@ -28985,6 +29327,26 @@
       },
       {
        "pos": [
+        "Ichidan verb",
+        "transitive verb"
+       ],
+       "glosses": [
+        "to join together",
+        "to connect (spaces, things, etc.)"
+       ]
+      },
+      {
+       "pos": [
+        "Ichidan verb",
+        "transitive verb"
+       ],
+       "glosses": [
+        "to do in succession",
+        "to do one after another"
+       ]
+      },
+      {
+       "pos": [
         "auxiliary verb",
         "Ichidan verb"
        ],
@@ -29224,6 +29586,16 @@
         "for example",
         "for instance",
         "e.g."
+       ]
+      },
+      {
+       "pos": [
+        "adverb (fukushi)"
+       ],
+       "glosses": [
+        "supposing",
+        "suppose",
+        "if (for example)"
        ]
       }
      ]
@@ -32989,6 +33361,11 @@
        "nf03"
       ]
      },
+     "info": {
+      "変る": [
+       "search-only kanji form"
+      ]
+     },
      "senses": [
       {
        "pos": [
@@ -33008,7 +33385,8 @@
         "intransitive verb"
        ],
        "glosses": [
-        "to move to"
+        "to pass (e.g. of a year)",
+        "to move (to a new season, era, etc.)"
        ]
       },
       {
@@ -33019,11 +33397,25 @@
        "glosses": [
         "to be different",
         "to be uncommon",
-        "to be unusual"
+        "to be unusual",
+        "to be strange"
        ],
        "xref": [
         "変わった",
         "変わっている"
+       ]
+      },
+      {
+       "pos": [
+        "Godan verb with 'ru' ending",
+        "intransitive verb"
+       ],
+       "glosses": [
+        "to sidestep (one's opponent)",
+        "to dodge"
+       ],
+       "field": [
+        "sumo"
        ]
       }
      ]
@@ -33143,7 +33535,19 @@
         "intransitive verb"
        ],
        "glosses": [
-        "to have a result less severe than expected"
+        "to suffice",
+        "to be enough",
+        "to get by with"
+       ]
+      },
+      {
+       "pos": [
+        "Godan verb with 'mu' ending",
+        "intransitive verb"
+       ],
+       "glosses": [
+        "to escape (with only)",
+        "to get away (with)"
        ]
       },
       {
@@ -33633,6 +34037,17 @@
        "xref": [
         "お見えになる"
        ]
+      },
+      {
+       "pos": [
+        "Ichidan verb",
+        "intransitive verb"
+       ],
+       "glosses": [
+        "to become apparent",
+        "to be discernible",
+        "to see traces"
+       ]
       }
      ]
     }
@@ -34002,7 +34417,7 @@
         "archaic"
        ],
        "xref": [
-        "混ぜる"
+        "混ぜる・1"
        ]
       }
      ]
@@ -36213,6 +36628,17 @@
        ],
        "xref": [
         "彼氏・1"
+       ]
+      },
+      {
+       "pos": [
+        "pronoun"
+       ],
+       "glosses": [
+        "you"
+       ],
+       "misc": [
+        "colloquial"
        ]
       }
      ]
@@ -39115,6 +39541,11 @@
        "nf43"
       ]
      },
+     "info": {
+      "馴れる": [
+       "rarely used kanji form"
+      ]
+     },
      "senses": [
       {
        "pos": [
@@ -39150,10 +39581,20 @@
       {
        "pos": [
         "Ichidan verb",
-        "auxiliary verb"
+        "intransitive verb"
        ],
        "glosses": [
-        "to get used to doing"
+        "to break in (e.g. footwear)",
+        "to fit comfortably after use"
+       ]
+      },
+      {
+       "pos": [
+        "auxiliary verb",
+        "Ichidan verb"
+       ],
+       "glosses": [
+        "to get used to doing ..."
        ]
       }
      ]
@@ -39334,6 +39775,9 @@
       ]
      },
      "info": {
+      "成る程": [
+       "rarely used kanji form"
+      ],
       "なる程": [
        "search-only kanji form"
       ],
@@ -39347,13 +39791,41 @@
      "senses": [
       {
        "pos": [
-        "interjection (kandoushi)",
-        "adverb (fukushi)"
+        "interjection (kandoushi)"
        ],
        "glosses": [
         "I see",
-        "that's right",
+        "that's right!",
+        "indeed",
+        "fair enough"
+       ],
+       "misc": [
+        "word usually written using kana alone"
+       ]
+      },
+      {
+       "pos": [
+        "adverb (fukushi)"
+       ],
+       "glosses": [
+        "really",
+        "truly",
+        "quite",
         "indeed"
+       ],
+       "misc": [
+        "word usually written using kana alone"
+       ]
+      },
+      {
+       "pos": [
+        "adverb (fukushi)"
+       ],
+       "glosses": [
+        "certainly ... (although)",
+        "sure ... (but)",
+        "admittedly ... (however)",
+        "it is true that ... (but)"
        ],
        "misc": [
         "word usually written using kana alone"
@@ -39668,6 +40140,28 @@
         "to be dumbfounded",
         "to be flabbergasted"
        ]
+      },
+      {
+       "pos": [
+        "Godan verb with 'u' ending",
+        "intransitive verb"
+       ],
+       "glosses": [
+        "to buckle",
+        "to go weak (of the knees)"
+       ],
+       "misc": [
+        "colloquial"
+       ]
+      },
+      {
+       "pos": [
+        "Godan verb with 'u' ending",
+        "intransitive verb"
+       ],
+       "glosses": [
+        "to come apart (at a seam)"
+       ]
       }
      ]
     }
@@ -39804,6 +40298,23 @@
        ],
        "glosses": [
         "literature"
+       ]
+      },
+      {
+       "pos": [
+        "noun (common) (futsuumeishi)"
+       ],
+       "glosses": [
+        "literary studies"
+       ]
+      },
+      {
+       "pos": [
+        "noun (common) (futsuumeishi)"
+       ],
+       "glosses": [
+        "humanities",
+        "letters"
        ]
       }
      ]
@@ -42139,7 +42650,10 @@
     {
      "idseq": 1333560,
      "kanji": [
-      "集める"
+      "集める",
+      "蒐める",
+      "聚める",
+      "輯める"
      ],
      "readings": [
       "あつめる"
@@ -42156,6 +42670,17 @@
        "nf07"
       ]
      },
+     "info": {
+      "蒐める": [
+       "search-only kanji form"
+      ],
+      "聚める": [
+       "search-only kanji form"
+      ],
+      "輯める": [
+       "search-only kanji form"
+      ]
+     },
      "senses": [
       {
        "pos": [
@@ -42163,9 +42688,31 @@
         "transitive verb"
        ],
        "glosses": [
+        "to gather",
         "to collect",
         "to assemble",
-        "to gather"
+        "to get (things, people, etc.) together"
+       ]
+      },
+      {
+       "pos": [
+        "Ichidan verb",
+        "transitive verb"
+       ],
+       "glosses": [
+        "to raise (money)",
+        "to gather (e.g. funds)"
+       ]
+      },
+      {
+       "pos": [
+        "Ichidan verb",
+        "transitive verb"
+       ],
+       "glosses": [
+        "to garner (e.g. popularity)",
+        "to draw (attention)",
+        "to attract (e.g. an audience)"
        ]
       }
      ]
@@ -43304,6 +43851,29 @@
         "to get chilly",
         "to cool down"
        ]
+      },
+      {
+       "pos": [
+        "Ichidan verb",
+        "intransitive verb"
+       ],
+       "glosses": [
+        "to cool (of affection, enthusiasm, relations, etc.)",
+        "to wane"
+       ]
+      },
+      {
+       "pos": [
+        "Ichidan verb",
+        "intransitive verb"
+       ],
+       "glosses": [
+        "to cool (of the economy, consumer spending, etc.)",
+        "to slump"
+       ],
+       "field": [
+        "economics"
+       ]
       }
      ]
     }
@@ -43572,6 +44142,26 @@
       },
       {
        "pos": [
+        "Ichidan verb",
+        "transitive verb"
+       ],
+       "glosses": [
+        "to join together",
+        "to connect (spaces, things, etc.)"
+       ]
+      },
+      {
+       "pos": [
+        "Ichidan verb",
+        "transitive verb"
+       ],
+       "glosses": [
+        "to do in succession",
+        "to do one after another"
+       ]
+      },
+      {
+       "pos": [
         "auxiliary verb",
         "Ichidan verb"
        ],
@@ -43760,6 +44350,20 @@
         "to win over",
         "to seduce",
         "to conquer (unwillingness)"
+       ],
+       "misc": [
+        "colloquial"
+       ]
+      },
+      {
+       "pos": [
+        "Godan verb with 'su' ending",
+        "transitive verb"
+       ],
+       "glosses": [
+        "to shut down (a device)",
+        "to close (an app)",
+        "to switch off"
        ],
        "misc": [
         "colloquial"
@@ -45039,6 +45643,18 @@
         "to go towards",
         "to head towards"
        ]
+      },
+      {
+       "pos": [
+        "Godan verb with 'u' ending",
+        "intransitive verb"
+       ],
+       "glosses": [
+        "to confront",
+        "to oppose",
+        "to resist",
+        "to stand against"
+       ]
       }
      ]
     }
@@ -46207,6 +46823,15 @@
        "glosses": [
         "to be transferred"
        ]
+      },
+      {
+       "pos": [
+        "Godan verb with 'ku' ending",
+        "intransitive verb"
+       ],
+       "glosses": [
+        "to change hands (of money)"
+       ]
       }
      ]
     }
@@ -46481,6 +47106,15 @@
         "graceful",
         "affectionate",
         "amiable"
+       ]
+      },
+      {
+       "pos": [
+        "adjective (keiyoushi)"
+       ],
+       "glosses": [
+        "not harmful",
+        "supportive"
        ]
       }
      ]
@@ -46862,6 +47496,18 @@
        "glosses": [
         "to win",
         "to gain victory"
+       ]
+      },
+      {
+       "pos": [
+        "Godan verb with 'tsu' ending",
+        "intransitive verb"
+       ],
+       "glosses": [
+        "to dominate",
+        "to prevail",
+        "to be predominant",
+        "to be stronger (of a quality, tendency, etc.)"
        ]
       }
      ]
@@ -47266,8 +47912,7 @@
         "to come"
        ],
        "misc": [
-        "humble (kenjougo) language",
-        "word usually written using kana alone"
+        "humble (kenjougo) language"
        ]
       },
       {
@@ -47426,6 +48071,7 @@
         "to come"
        ],
        "misc": [
+        "word usually written using kana alone",
         "humble (kenjougo) language"
        ]
       }
@@ -47897,6 +48543,17 @@
        "glosses": [
         "to rebound",
         "to spring back"
+       ]
+      },
+      {
+       "pos": [
+        "Godan verb with 'ru' ending",
+        "intransitive verb"
+       ],
+       "glosses": [
+        "to go back to a previous state",
+        "to return to normal",
+        "to revert"
        ]
       }
      ]
@@ -48545,6 +49202,16 @@
        "glosses": [
         "hospitalization",
         "hospitalisation"
+       ]
+      },
+      {
+       "pos": [
+        "noun (common) (futsuumeishi)",
+        "noun or participle which takes the aux. verb suru",
+        "intransitive verb"
+       ],
+       "glosses": [
+        "admission to an institution (esp. reformatory)"
        ]
       }
      ]
@@ -53866,8 +54533,10 @@
  "words": [
   "あ",
   "い",
+  "いい",
   "う",
   "え",
+  "えんぴつ",
   "お",
   "か",
   "かぎ",
@@ -53890,7 +54559,6 @@
   "ち",
   "つ",
   "て",
-  "てんぷら",
   "と",
   "な",
   "に",
@@ -53927,6 +54595,7 @@
   "カ",
   "ケ",
   "コ",
+  "コンピュータ",
   "コーヒー",
   "シ",
   "セ",
@@ -53946,11 +54615,14 @@
   "ン",
   "ー",
   "二",
+  "今日",
+  "切符",
   "口",
   "手",
   "湯",
   "目",
-  "藻"
+  "鉛筆",
+  "鍵"
  ],
  "kanji": {
   "一": {
@@ -62279,6 +62951,22 @@
     "laugh"
    ]
   },
+  "符": {
+   "strokeCount": 11,
+   "grade": 8,
+   "freq": 1798,
+   "on": [
+    "フ"
+   ],
+   "kun": [],
+   "meanings": [
+    "token",
+    "sign",
+    "mark",
+    "tally",
+    "charm"
+   ]
+  },
   "第": {
    "strokeCount": 11,
    "grade": 3,
@@ -62291,6 +62979,23 @@
    "meanings": [
     "No.",
     "residence"
+   ]
+  },
+  "筆": {
+   "strokeCount": 12,
+   "grade": 3,
+   "freq": 1132,
+   "on": [
+    "ヒツ"
+   ],
+   "kun": [
+    "ふで"
+   ],
+   "meanings": [
+    "writing brush",
+    "writing",
+    "painting brush",
+    "handwriting"
    ]
   },
   "答": {
@@ -63170,21 +63875,6 @@
     "thin",
     "weak (tea)",
     "pampas grass"
-   ]
-  },
-  "藻": {
-   "strokeCount": 19,
-   "grade": 8,
-   "freq": 2124,
-   "on": [
-    "ソウ"
-   ],
-   "kun": [
-    "も"
-   ],
-   "meanings": [
-    "seaweed",
-    "duckweed"
    ]
   },
   "虫": {
@@ -64723,6 +65413,34 @@
     "catch",
     "allure",
     "ensnare"
+   ]
+  },
+  "鉛": {
+   "strokeCount": 13,
+   "grade": 8,
+   "freq": 1710,
+   "on": [
+    "エン"
+   ],
+   "kun": [
+    "なまり"
+   ],
+   "meanings": [
+    "lead"
+   ]
+  },
+  "鍵": {
+   "strokeCount": 17,
+   "grade": 8,
+   "freq": 2029,
+   "on": [
+    "ケン"
+   ],
+   "kun": [
+    "かぎ"
+   ],
+   "meanings": [
+    "key"
    ]
   },
   "鏡": {

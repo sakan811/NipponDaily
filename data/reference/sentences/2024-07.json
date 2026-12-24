@@ -155,6 +155,14 @@
  ],
  "戦力 せんりょく": [
   {
+   "id": 412037,
+   "ja": "リさんが怪我されたため、スターズの戦力がだいぶ低下しました。",
+   "en": "Because Lee was injured, the strength of the Stars has greatly diminished.",
+   "enId": 412038,
+   "form": "戦力",
+   "furigana": [["リさんが"],["怪我","けが"],["されたため、スターズの"],["戦力","せんりょく"],["がだいぶ"],["低下","ていか"],["しました。"]]
+  },
+  {
    "id": 438618,
    "ja": "さらに、即戦力となる政策関連の科学的成果や手段の提供が必要であると強調した。",
    "en": "Moreover, they underscored the need for providing policy relevant ready-to-use scientific results and methodology.",
@@ -165,20 +173,20 @@
  ],
  "捜索 そうさく": [
   {
+   "id": 11725312,
+   "ja": "警察は捜索を打ち切った。",
+   "en": "The police have called off the search.",
+   "enId": 3619081,
+   "form": "捜索",
+   "furigana": [["警察","けいさつ"],["は"],["捜索","そうさく"],["を"],["打","う"],["ち"],["切","き"],["った。"]]
+  },
+  {
    "id": 150852,
    "ja": "事故の原因はまだ捜索中だ。",
    "en": "The cause of the accident is still under investigation.",
    "enId": 263704,
    "form": "捜索",
    "furigana": [["事故","じこ"],["の"],["原因","げんいん"],["はまだ"],["捜索","そうさく"],["中","ちゅう"],["だ。"]]
-  },
-  {
-   "id": 176250,
-   "ja": "警察はその家を徹底的に捜索した。",
-   "en": "The police thoroughly searched the house.",
-   "enId": 238214,
-   "form": "捜索",
-   "furigana": [["警察","けいさつ"],["はその"],["家","いえ"],["を"],["徹底的","てっていてき"],["に"],["捜索","そうさく"],["した。"]]
   }
  ],
  "措置 そち": [
@@ -363,20 +371,20 @@
  ],
  "送金 そうきん": [
   {
+   "id": 9207979,
+   "ja": "トムはメアリーに送金しました。",
+   "en": "Tom sent Mary money.",
+   "enId": 9207976,
+   "form": "送金しました",
+   "furigana": [["トムはメアリーに"],["送金","そうきん"],["しました。"]]
+  },
+  {
    "id": 196993,
    "ja": "フランスへの送金の仕方を教えて欲しいんですが。",
    "en": "I'd like to know how to send money to France.",
    "enId": 34173,
    "form": "送金",
    "furigana": [["フランスへの"],["送金","そうきん"],["の"],["仕方","しかた"],["を"],["教","おし"],["えて"],["欲","ほ"],["しいんですが。"]]
-  },
-  {
-   "id": 199060,
-   "ja": "なるべく早く、全額をご送金くださるようお願いします。",
-   "en": "May we ask you to remit the settlement in full at your earliest convenience?",
-   "enId": 36259,
-   "form": "送金",
-   "furigana": [["なるべく"],["早","はや"],["く、"],["全額","ぜんがく"],["をご"],["送金","そうきん"],["くださるようお"],["願","ねが"],["いします。"]]
   }
  ],
  "遭難 そうなん": [

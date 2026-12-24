@@ -151,6 +151,14 @@
    "en": "This coffee is not hot enough.",
    "enId": 61137,
    "form": "ぬるい"
+  },
+  {
+   "id": 196881,
+   "ja": "風呂がぬるくて入った気がしなかった。",
+   "en": "The bath was not hot enough and I was unable to enjoy it.",
+   "enId": 34059,
+   "form": "ぬるくて",
+   "furigana": [["風呂","ふろ"],["がぬるくて"],["入","はい"],["った"],["気","き"],["がしなかった。"]]
   }
  ],
  "無くす なくす": [

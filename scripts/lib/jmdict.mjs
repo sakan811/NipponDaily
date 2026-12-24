@@ -26,17 +26,17 @@ export const JMDICT_SOURCE = {
     file: "JMdict_e.gz",
     url: "http://ftp.edrdg.org/pub/Nihongo/JMdict_e.gz",
     /** The date in the file's own `JMdict created` comment. */
-    created: "2026-10-08",
-    bytes: 10582530,
-    sha256: "3d5fc0a0f768df4d044744732348f09a47db97a6286c2de1d565e5766212a1ea",
+    created: "2026-12-24",
+    bytes: 10649423,
+    sha256: "48c0b5b0c0613dda6625ffef45ea813d503d5dc5e820bb50cf1d136066773000",
   },
   kanjidic2: {
     file: "kanjidic2.xml.gz",
     url: "http://ftp.edrdg.org/pub/Nihongo/kanjidic2.xml.gz",
-    /** `database_version` 2026-281 in the file's header. */
-    created: "2026-10-08",
-    bytes: 1488582,
-    sha256: "5fc25740c21180e0c2983d3ed546a8009d7891d9dceb4714cd36dd528be2bb58",
+    /** `database_version` 2026-358 in the file's header. */
+    created: "2026-12-24",
+    bytes: 1488573,
+    sha256: "9c40394cb73c981da42d4a0462c967dd60d79a165822d33d414ffc210acb92d1",
   },
 };
 

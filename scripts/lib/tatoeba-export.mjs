@@ -1,7 +1,7 @@
 /**
  * The pinned Tatoeba export the example sentences are read from, and the
- * reader for it. Offline, like the Wiktionary dump: the build takes seconds
- * and a checksum decides which files it accepts.
+ * reader for it. Offline, like the Wiktionary dump: a checksum decides which
+ * files it accepts.
  *
  * Tatoeba (https://tatoeba.org) is a public, community-built collection of
  * sentences with translations; its weekly exports are CC BY 2.0 FR. Five files
@@ -29,7 +29,7 @@ import { assertChecksum } from "./pinned-file.mjs";
 
 export const TATOEBA_EXPORT = {
   /** The date the export was published (its files' Last-Modified). */
-  date: "2026-10-03",
+  date: "2026-12-19",
   /** Where the files are, relative to this root. Each is bzip2-compressed
    *  (the indices come in a tar); extract them into one directory. */
   baseUrl: "https://downloads.tatoeba.org/exports/",
@@ -38,33 +38,33 @@ export const TATOEBA_EXPORT = {
   files: {
     "jpn_sentences.tsv": {
       url: "per_language/jpn/jpn_sentences.tsv.bz2",
-      bytes: 16552301,
+      bytes: 16559199,
       sha256:
-        "dfbbc536489c3525592abd02f570cb4c260d4210aa8b2d5c7b9cf8a26755e049",
+        "d5e0c21f581273e31b9f69e988e95942448b11e0bcfbdf144d61643ebb6031b6",
     },
     "jpn-eng_links.tsv": {
       url: "per_language/jpn/jpn-eng_links.tsv.bz2",
-      bytes: 4109578,
+      bytes: 4111162,
       sha256:
-        "3e261b4371c6740d97017735af0f6cf11c2b509d09e8b532817253a8b45fad5b",
+        "7d9556ae7dcb11ce4df4a3a6ddd854d0d5175ab430bb0409d240814ce63ed5b8",
     },
     "eng_sentences.tsv": {
       url: "per_language/eng/eng_sentences.tsv.bz2",
-      bytes: 108750953,
+      bytes: 109086144,
       sha256:
-        "f0772a134c700e01eceef6d33c54531de26f9ea5af64fe00c56c5c49665f281c",
+        "a7bc1d7e17573e704d7005958004c988eb1552de3f75b57a45b9e9044b10070f",
     },
     "jpn_indices.csv": {
       url: "jpn_indices.tar.bz2",
-      bytes: 17434468,
+      bytes: 18015760,
       sha256:
-        "8814689e026d86649565f6b08d83a3f2a6297481678c7e4d075ecfe2b1fc8d08",
+        "76176ed0f45b4ae09490e81f1ff3f012dc22ba9248a08179c3cdc1e5f536b497",
     },
     "jpn_transcriptions.tsv": {
       url: "per_language/jpn/jpn_transcriptions.tsv.bz2",
-      bytes: 28574803,
+      bytes: 28586246,
       sha256:
-        "af8c8447f345adead11618f423a73bc71daa3280b8e48964d02dd0dd5606f59b",
+        "2c9f7eb8d680b4ceabf61682ca109ab26dcaa8da403e1b217f3861e7a68a25dd",
     },
   },
 };
