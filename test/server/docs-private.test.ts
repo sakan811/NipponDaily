@@ -25,7 +25,10 @@ const PATTERNS: { name: string; re: RegExp; exempt?: string[] }[] = [
   { name: "subagent", re: /sub[- ]?agents?\b/i },
   {
     name: "slash command",
-    re: /(?:^|[\s`"'(])\/(?:pipeline|bughunt|visual|commit)\b/i,
+    re: new RegExp(
+      `(?:^|[\\s\`"'(])/(?:${["commit", ...readdirSync(`${ROOT}.claude/skills`)].join("|")})\\b`,
+      "i",
+    ),
   },
   { name: "agent notes", re: /claude\.md/i },
   { name: "agent folder", re: /\.claude\b/i },

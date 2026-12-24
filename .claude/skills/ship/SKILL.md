@@ -1,0 +1,25 @@
+---
+name: ship
+description: Takes a verified change to a pull request, through CI, and with "merge" to main and production.
+argument-hint: "[merge]"
+disable-model-invocation: true
+---
+
+Ship the current branch. Calling this is the go-ahead to commit, push and open
+a pull request; only the word `merge` in "$ARGUMENTS" is the go-ahead to merge.
+
+1. **Gate.** `node .claude/skills/pipeline/run.mjs start`, with no flags, must
+   print `DONE`: passes for this content are kept, and an `--only` or
+   `--check-only` run does not count. A release needs `--release` too.
+   Otherwise run the `pipeline` skill to its end first. On `HUMAN`, stop and ask.
+2. **Commit and push** by topic (Housekeeping in `.claude/README.md`), then open the
+   pull request: what changed for a reader, and how it was verified.
+3. **CI.** Wait for every check on the head commit. On a red one, read its log,
+   reproduce it here, fix the cause, run the pipeline again and push. Never
+   rerun a job in the hope that it passes, or weaken a test. After two
+   failed attempts at one cause, stop and report.
+4. **Merge**, only when asked for: `ops-merge` with the pull request number.
+5. **Production.** After a merge, confirm on the live site that the change is
+   there and that today's word loads. If it is not, say so and propose the revert.
+6. What CI or production caught that the pipeline did not is a gap: close it as
+   in step 4 of the `task` skill.
