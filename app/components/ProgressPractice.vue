@@ -35,18 +35,12 @@
         data-testid="progress-practice"
         class="grid grid-cols-[repeat(auto-fit,minmax(max(8rem,50%-0.5rem),1fr))] sm:grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-2 sm:gap-3"
       >
-        <div
+        <StatTile
           v-for="stat in practiceStats(practice)"
           :key="stat.label"
-          class="charm charm--tile px-3 sm:px-4 py-3 flex flex-col"
-        >
-          <dt class="text-sm text-stone-600 dark:text-stone-400">
-            {{ stat.label }}
-          </dt>
-          <dd class="text-2xl font-serif font-bold tabular-nums">
-            {{ stat.value }}
-          </dd>
-        </div>
+          :label="stat.label"
+          :value="stat.value"
+        />
       </dl>
       <div v-if="practice.missed.length" class="space-y-1">
         <h3 class="text-sm font-semibold">Missed last time, newest first</h3>
@@ -59,7 +53,7 @@
               v-if="linkOf(card)"
               :to="linkOf(card)"
               lang="ja"
-              class="tap-row font-serif text-lg underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
+              class="tap-target font-serif text-lg underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
               >{{ card.text }}</NuxtLink
             >
             <span v-else lang="ja" class="font-serif text-lg">{{
@@ -73,6 +67,7 @@
 </template>
 
 <script setup lang="ts">
+import StatTile from "./StatTile.vue";
 import { practiceStats } from "../utils/progress";
 import { TROUBLE_TEXT } from "../utils/review-trouble";
 import { kanjiPath } from "../utils/seo";

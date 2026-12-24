@@ -16,7 +16,7 @@
         type="button"
         data-testid="practice-retry"
         class="tap-row underline underline-offset-2 cursor-pointer"
-        @click="send"
+        @click="retry"
       >
         Try again
       </button>
@@ -35,8 +35,8 @@
       Your place is kept only in this tab's memory, so leaving the page and
       coming back returns to it, and a reload starts again.
       <span v-if="keys" class="touch:hidden"
-        >Arrow keys: previous and next. Enter or Space: show the
-        answer.<template v-if="numberKeys">
+        >Arrow keys: previous and next. Enter or Space: show the answer, or the
+        next card once you have answered.<template v-if="numberKeys">
           Number keys: {{ numberKeys }}.</template
         ></span
       >
@@ -51,7 +51,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, nextTick } from "vue";
 import SignInAgain from "./SignInAgain.vue";
 import { usePracticeSaving } from "../composables/usePractice";
 import { TROUBLE_TEXT } from "../utils/review-trouble";
@@ -65,6 +65,19 @@ const props = defineProps<{
   choices?: boolean;
 }>();
 const { saving, today, waiting, trouble, send } = usePracticeSaving();
+
+/** The button leaves while the answers are sent, so focus is put on it again,
+ *  or on the deck once they are saved. */
+const retry = async () => {
+  await send();
+  await nextTick();
+  if (document.activeElement && document.activeElement !== document.body)
+    return;
+  const spot = waiting.value.length ? "practice-retry" : "learn-caption";
+  document
+    .querySelector<HTMLElement>(`[data-testid=${spot}]`)
+    ?.focus({ preventScroll: true });
+};
 
 const numberKeys = computed(() =>
   [

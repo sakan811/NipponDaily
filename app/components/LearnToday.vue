@@ -10,7 +10,7 @@
         :choices="decks"
       />
     </div>
-    <ReviewTrouble v-if="shown" :trouble="shown" @retry="load" />
+    <ReviewTrouble v-if="shown" :trouble="shown" @retry="reload" />
 
     <template v-else>
       <div class="mt-1.5 sm:mt-2 text-sm">
@@ -185,7 +185,7 @@
           v-if="later > 0"
           data-testid="review-more"
           size="md"
-          @click="load"
+          @click="reload"
         >
           Review the rest
         </UButton>
@@ -284,6 +284,7 @@ import {
   TROUBLE_TEXT,
   type ReviewTrouble as Trouble,
 } from "../utils/review-trouble";
+import { isPlainPress, onQuestion } from "../utils/keys";
 import { kanjiPath, learnTodayPath, todayPath } from "../utils/seo";
 import { isJlptLevel, JLPT_LEVELS } from "~~/shared/jlpt";
 import { REVIEW_NEW_PER_DAY } from "~~/shared/limits";
@@ -462,6 +463,17 @@ const focusAfterMove = async () => {
   else finished.value?.focus();
 };
 
+/** Loads the deck for a button that leaves the page with it, and puts focus on
+ *  what came: the first card, the closing words, or the button once more. */
+const reload = async () => {
+  await load();
+  await focusAfterMove();
+  if (shown.value)
+    document
+      .querySelector<HTMLElement>("[data-testid=review-retry]")
+      ?.focus({ preventScroll: true });
+};
+
 /** Quiz answers auto-grade immediately (right → good, wrong → again) while
  *  keeping the answer visible until the reader advances. */
 const onAnswered = (was: boolean) => {
@@ -498,21 +510,13 @@ const onControl = (event: KeyboardEvent) => {
   const target = event.target as HTMLElement | null;
   return (
     !!target?.closest?.("a, button, summary, input, select, textarea") &&
-    !target.closest("[data-testid=quiz-choices], #quiz-typed")
+    !onQuestion(event)
   );
 };
 
 /** Keys: Enter/Space advances an auto-graded card; 1/2 grade a turned flip card. */
 const onKey = (event: KeyboardEvent) => {
-  if (
-    !revealed.value ||
-    event.defaultPrevented ||
-    event.repeat ||
-    event.altKey ||
-    event.ctrlKey ||
-    event.metaKey
-  )
-    return;
+  if (!revealed.value || !isPlainPress(event)) return;
   if (right.value !== null) {
     if ((event.key === "Enter" || event.key === " ") && !onControl(event)) {
       event.preventDefault();

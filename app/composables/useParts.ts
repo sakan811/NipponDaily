@@ -10,9 +10,9 @@ import { ROUTES } from "~~/shared/routes";
 import { isValidIsoDate } from "~~/shared/jst";
 
 /** One part as the page's payload keeps it: `[text, count, ...readings]`. The
- *  readings are shown only for a part seen more than once, so a part seen once
- *  carries none. Rows, not objects, keep the server-rendered data
- *  (`__NUXT_DATA__`) small. */
+ *  readings of a part seen once are not shown, but the search box finds it by
+ *  them. Rows, not objects, keep the server-rendered data (`__NUXT_DATA__`)
+ *  small. */
 type PartRow = [string, number, ...string[]];
 
 /** GET /api/parts — every morpheme shown by an open word. */
@@ -20,11 +20,7 @@ export function usePartsIndex() {
   const { data, ...rest } = useApiData<PartsIndexPayload, PartRow[]>({
     key: "parts-index",
     transform: ({ parts }) =>
-      parts.map((p): PartRow => [
-        p.text,
-        p.count,
-        ...(p.count > 1 ? p.readings : []),
-      ]),
+      parts.map((p): PartRow => [p.text, p.count, ...p.readings]),
     path: ROUTES.parts,
     label: "parts index",
     failed: "Failed to load the parts. Please try again.",

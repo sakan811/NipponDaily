@@ -29,7 +29,7 @@
             <NuxtLink
               :to="row.to"
               :aria-label="`${row.label} flashcards`"
-              class="tap-row underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
+              class="tap-target underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
               >{{ row.label }}</NuxtLink
             >
           </th>

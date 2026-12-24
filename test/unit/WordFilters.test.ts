@@ -18,7 +18,7 @@ const facets: ExploreFacets = {
 
 const mountFilters = (modelValue: ExploreFilters = {}) =>
   mount(WordFilters, {
-    props: { modelValue, facets, startOpen: true },
+    props: { modelValue, facets },
   });
 
 describe("WordFilters", () => {
@@ -81,7 +81,7 @@ describe("WordFilters", () => {
 
   it("closes the open group on Escape and returns focus to its button", async () => {
     const wrapper = mount(WordFilters, {
-      props: { modelValue: {}, facets, startOpen: true },
+      props: { modelValue: {}, facets },
       attachTo: document.body,
     });
     const tab = wrapper.find('[data-testid="facet-tab-process"]');

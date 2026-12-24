@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 import PatternsPage from "~/app/pages/patterns.vue";
+import { formatCount } from "~~/shared/count";
 import { PATTERN_PREVIEW_GROUPS } from "~~/shared/limits";
 import { patternsFor } from "~~/shared/patterns";
 import { WORD_ENTRIES } from "~~/shared/words";
@@ -33,8 +34,8 @@ describe("Patterns Page (/patterns)", () => {
 
     const p = patternsFor(TODAY);
     const totals = wrapper.find('[data-testid="pattern-totals"]').text();
-    expect(totals).toContain(String(p.total));
-    expect(totals).toContain(String(p.withParts));
+    expect(totals).toContain(formatCount(p.total));
+    expect(totals).toContain(formatCount(p.withParts));
   });
 
   it("links each layer, level and process into Explore", async () => {

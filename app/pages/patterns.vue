@@ -38,7 +38,7 @@
               {{ stat.label }}
             </dt>
             <dd class="text-2xl sm:text-3xl font-serif font-bold">
-              {{ stat.value }}
+              {{ formatCount(stat.value) }}
             </dd>
           </div>
         </dl>
@@ -106,7 +106,7 @@
                     ><JaText :text="layerName(s.value)"
                   /></span>
                   <span class="tabular-nums text-stone-600 dark:text-stone-400"
-                    >{{ s.count }} ·
+                    >{{ formatCount(s.count) }} ·
                     {{ percentText(s.count, patterns.total) || "0%" }}</span
                   >
                 </span>
@@ -151,7 +151,7 @@
                     >{{ row.value }}</span
                   >
                   <span class="tabular-nums text-stone-600 dark:text-stone-400"
-                    >{{ row.count }} words</span
+                    >{{ formatCount(row.count) }} words</span
                   >
                 </span>
                 <span
@@ -202,7 +202,7 @@
                   >
                   <span
                     class="tabular-nums text-stone-600 dark:text-stone-400"
-                    >{{ row.count }}</span
+                    >{{ formatCount(row.count) }}</span
                   >
                 </span>
                 <span
@@ -257,7 +257,7 @@
                 >
                 <span
                   class="tabular-nums text-sm text-stone-600 dark:text-stone-400"
-                  >{{ pair.count }} words</span
+                  >{{ formatCount(pair.count) }} words</span
                 >
               </p>
               <p lang="ja" class="mt-1 text-sm font-serif">
@@ -309,7 +309,7 @@
                 /></NuxtLink>
                 <span
                   class="tabular-nums text-sm text-stone-600 dark:text-stone-400"
-                  >{{ combo.count }} words</span
+                  >{{ formatCount(combo.count) }} words</span
                 >
               </p>
               <p lang="ja" class="mt-1 text-sm font-serif">
@@ -340,12 +340,13 @@
           <p
             class="text-stone-600 dark:text-stone-400 font-body-serif max-w-2xl"
           >
-            In {{ patterns.rendaku.words }} of the {{ patterns.total }} words,
-            the “Taken apart” row records a part whose reading differs from its
-            own — <span lang="ja">日</span> is <span lang="ja">ひ</span> alone
-            but <span lang="ja">び</span> in <span lang="ja">日曜日</span>. This
-            is what these entries show, not a rule of the language: it is a
-            small sample, and the parts come from parsing Wiktionary's text.
+            In {{ formatCount(patterns.rendaku.words) }} of the
+            {{ formatCount(patterns.total) }} words, the “Taken apart” row
+            records a part whose reading differs from its own —
+            <span lang="ja">日</span> is <span lang="ja">ひ</span> alone but
+            <span lang="ja">び</span> in <span lang="ja">日曜日</span>. This is
+            what these entries show, not a rule of the language: it is a small
+            sample, and the parts come from parsing Wiktionary's text.
             <NuxtLink
               :to="explorePath({ process: ['rendaku'] })"
               class="text-primary-600 dark:text-primary-400 hover:underline"
@@ -365,7 +366,8 @@
                 >
                 <span
                   class="tabular-nums text-sm text-stone-600 dark:text-stone-400"
-                  >{{ sound.count }} {{ wordNoun(sound.count) }}</span
+                  >{{ formatCount(sound.count) }}
+                  {{ wordNoun(sound.count) }}</span
                 >
               </p>
               <span
@@ -478,7 +480,7 @@
               <span class="flex items-baseline justify-between gap-3 text-sm">
                 <span><JaText :text="layerName(row.value)" /></span>
                 <span class="tabular-nums text-stone-600 dark:text-stone-400"
-                  >{{ row.words }} words</span
+                  >{{ formatCount(row.words) }} words</span
                 >
               </span>
               <span
@@ -552,11 +554,13 @@
                       >{{ row.value }}</NuxtLink
                     >
                   </th>
-                  <td class="px-4 py-3 text-right">{{ row.words }}</td>
+                  <td class="px-4 py-3 text-right">
+                    {{ formatCount(row.words) }}
+                  </td>
                   <td class="px-4 py-3 text-right">{{ row.meanMorae }}</td>
                   <td class="px-4 py-3 text-right">{{ row.meanKanji }}</td>
                   <td class="px-4 py-3 text-right">
-                    {{ row.kanaOnly }} ({{
+                    {{ formatCount(row.kanaOnly) }} ({{
                       percentText(row.kanaOnly, row.words) || "0%"
                     }})
                   </td>
@@ -579,13 +583,15 @@
             data-testid="pattern-sound-alikes-summary"
             class="text-stone-600 dark:text-stone-400 font-body-serif max-w-2xl"
           >
-            {{ patterns.soundAlikes.readings }} readings are each shared by two
-            or more words so far, {{ patterns.soundAlikes.words }} words in all.
-            In {{ patterns.soundAlikes.withAccents }} of them every word shows a
-            pitch accent, and in {{ patterns.soundAlikes.toldApart }} of those
-            no two words share one, so the pitch alone tells them apart. The
-            readings with the most words are below; only the readings are
-            compared, not how the words are related.
+            {{ formatCount(patterns.soundAlikes.readings) }} readings are each
+            shared by two or more words so far,
+            {{ formatCount(patterns.soundAlikes.words) }} words in all. In
+            {{ formatCount(patterns.soundAlikes.withAccents) }} of them every
+            word shows a pitch accent, and in
+            {{ formatCount(patterns.soundAlikes.toldApart) }} of those no two
+            words share one, so the pitch alone tells them apart. The readings
+            with the most words are below; only the readings are compared, not
+            how the words are related.
           </p>
           <ul
             data-testid="pattern-sound-alikes"
@@ -678,7 +684,7 @@ import { usePatterns } from "../composables/useExplore";
 import { usePageSeo } from "../composables/usePageSeo";
 import { explorePath } from "../utils/seo";
 import { STRATUM_DOT } from "../utils/stratum";
-import { wordNoun } from "~~/shared/count";
+import { formatCount, wordNoun } from "~~/shared/count";
 import { percentText } from "~~/shared/catalogue";
 import { PATTERN_PREVIEW_GROUPS, PATTERN_PREVIEW_ROWS } from "~~/shared/limits";
 import {
@@ -766,21 +772,21 @@ const findings = computed(() => {
   if (layer)
     out.push({
       lead: layerName(layer.value),
-      rest: `is the largest layer: ${layer.count} of ${p.total} words (${percentText(layer.count, p.total) || "0%"}).`,
+      rest: `is the largest layer: ${formatCount(layer.count)} of ${formatCount(p.total)} words (${percentText(layer.count, p.total) || "0%"}).`,
       to: explorePath({ stratum: [layer.value] }),
     });
   const process = largest(p.processes.filter((r) => r.count > 0));
   if (process)
     out.push({
       lead: WORD_PROCESSES[process.value].label,
-      rest: `is the most common process, in ${process.count} ${wordNoun(process.count)}.`,
+      rest: `is the most common process, in ${formatCount(process.count)} ${wordNoun(process.count)}.`,
       to: explorePath({ process: [process.value] }),
     });
   const pair = largest(p.pairs);
   if (pair)
     out.push({
       lead: `${WORD_PROCESSES[pair.a].label} + ${WORD_PROCESSES[pair.b].label}`,
-      rest: `turn up together most often, in ${pair.count} ${wordNoun(pair.count)}.`,
+      rest: `turn up together most often, in ${formatCount(pair.count)} ${wordNoun(pair.count)}.`,
       to: explorePath({ process: [pair.a, pair.b], match: "all" }),
     });
   return out;
@@ -849,7 +855,7 @@ const segments = (by: Record<StratumKey, number>, total: number) =>
 
 /** "Native Japanese 12 (40%)": one part's count and share of the total, as text. */
 const sharePart = (label: string, count: number, total: number): string =>
-  `${label} ${count} (${percentText(count, total) || "0%"})`;
+  `${label} ${formatCount(count)} (${percentText(count, total) || "0%"})`;
 
 /** "Native Japanese 12 (40%) · Loanword 8 (27%)": the non-zero parts, joined. */
 const shareList = (parts: [string, number][], total: number): string =>

@@ -79,6 +79,17 @@ describe("Index Page (Landing)", () => {
     expect(card.text()).toContain(entry.headline);
   });
 
+  it("shows the word's facts and one of its sentences on the card", async () => {
+    const wrapper = mount(IndexPage);
+    await flushPromises();
+    expect(wrapper.find('[data-testid="today-facts"]').text()).not.toBe("");
+    expect(entry.examples.length).toBeGreaterThan(0);
+    const sentence = wrapper.find('[data-testid="today-example"]');
+    expect(entry.examples.map((e) => e.en)).toContainEqual(
+      expect.toSatisfy((en: string) => sentence.text().includes(en)),
+    );
+  });
+
   it("shows a skeleton, not an error, while the word loads", () => {
     (global as any).$fetch.mockReturnValue(new Promise(() => {}));
     const wrapper = mount(IndexPage);

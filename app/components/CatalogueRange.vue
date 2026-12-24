@@ -6,6 +6,7 @@
 import { computed } from "vue";
 import { useCatalogue } from "../composables/useCatalogue";
 import { rangeMonthsText } from "~~/shared/catalogue";
+import { formatCount } from "~~/shared/count";
 
 /**
  * The written word range and count, read live from `GET /api/catalogue` so no
@@ -16,7 +17,7 @@ const { catalogue } = useCatalogue();
 const text = computed(() => {
   const c = catalogue.value;
   return c
-    ? `${rangeMonthsText(c)} (${c.total} words)`
+    ? `${rangeMonthsText(c)} (${formatCount(c.total)} words)`
     : "the months written so far";
 });
 </script>

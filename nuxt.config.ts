@@ -62,6 +62,13 @@ export default defineNuxtConfig({
   modules: SERVERLESS
     ? ["@nuxt/eslint"]
     : ["@nuxt/test-utils/module", "@nuxt/eslint", "@nuxt/hints"],
+  // A page's code is fetched when a pointer or focus reaches a link to it, not
+  // for every link on screen: a list holds dozens.
+  experimental: {
+    defaults: {
+      nuxtLink: { prefetchOn: { visibility: false, interaction: true } },
+    },
+  },
   app: {
     head: {
       htmlAttrs: { lang: "en" },

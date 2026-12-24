@@ -1,7 +1,6 @@
 <template>
   <div
     class="omamori"
-    :class="{ 'omamori--idle': idle }"
     :style="index !== undefined ? { '--charm-i': index } : undefined"
     @mouseenter="swing"
   >
@@ -10,7 +9,7 @@
       :class="{ 'is-swinging': swinging }"
       @animationend.self="settle"
     >
-      <div class="omamori__face charm" :class="WEIGHTS[size]">
+      <div class="omamori__face charm">
         <CharmCord />
         <span v-if="mark" class="omamori__mark" lang="ja" aria-hidden="true">{{
           mark
@@ -33,19 +32,13 @@ const props = withDefaults(
   defineProps<{
     /** Faint embroidered kanji in the charm's corner, e.g. 学 or 守. */
     mark?: string;
-    size?: "sm" | "md" | "lg";
     /** Stagger slot for the hang-in entrance animation. */
     index?: number;
-    /** Sway continuously (for a lone, featured charm) instead of on hover. */
-    idle?: boolean;
     /** Never swing: for a charm that holds controls the reader is using. */
     still?: boolean;
   }>(),
-  { mark: undefined, size: "md", index: undefined, idle: false, still: false },
+  { mark: undefined, index: undefined, still: false },
 );
-
-/** The charm surface's weight for each size. */
-const WEIGHTS = { sm: "charm--tile", md: "", lg: "charm--featured" } as const;
 
 // Hovering plays one damped swing (see useCharmSwing for when it does not).
 const { swinging, swing, settle } = useCharmSwing(() => props.still);

@@ -75,9 +75,9 @@
 
         <template #note>
           <p class="mt-12 text-xs text-stone-600 dark:text-stone-400 max-w-2xl">
-            Readings, meanings, grades and frequency ranks are KANJIDIC2's own
-            (<RichText :text="SOURCES.edrdg.credit" />). They describe the
-            character, not each word it appears in.
+            Readings, meanings, grades and frequency ranks are KANJIDIC2's own:
+            they describe the character, not each word it appears in.
+            <RichText :text="SOURCES.edrdg.credit" />
           </p>
         </template>
       </GroupedIndex>

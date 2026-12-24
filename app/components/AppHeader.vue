@@ -61,6 +61,7 @@
             v-for="link in NAV_SECTIONS"
             :key="link.to"
             :to="link.to"
+            :aria-current="currentIn(link.to)"
             :class="inSection(route.path, link.to) && ACTIVE_CLASS"
             class="tap-row season-chip -mx-1.5 px-1.5 py-1 border border-transparent hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
             >{{ link.label }}</NuxtLink
@@ -96,6 +97,7 @@
           v-for="link in menuLinks"
           :key="link.to"
           :to="link.to"
+          :aria-current="currentIn(link.to)"
           :class="
             inSection(route.path, link.to) &&
             'text-primary-600 dark:text-primary-400 bg-primary-500/8'
@@ -137,6 +139,10 @@ import {
 /** Marks the section the reader is in (its sub-pages too), so they can tell where they are. */
 const ACTIVE_CLASS =
   "text-primary-600 dark:text-primary-400 border-primary-500! bg-primary-500/8";
+
+/** The same for a screen reader: `page` on the section itself, `true` below it. */
+const currentIn = (to: string) =>
+  route.path === to ? "page" : inSection(route.path, to) ? "true" : undefined;
 
 const reviewsOn = useReviewsOn();
 /** The phone menu's links: the sections and, where there are reviews, what they

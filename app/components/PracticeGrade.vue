@@ -23,6 +23,7 @@
 
 <script setup lang="ts">
 import { onMounted, onUnmounted } from "vue";
+import { numberPressed } from "../utils/keys";
 import { REVIEW_GRADES } from "~~/shared/review";
 
 /** Under a free card its owner only turned: whether they knew it (keys 1 and
@@ -30,16 +31,7 @@ import { REVIEW_GRADES } from "~~/shared/review";
 const emit = defineEmits<{ graded: [knew: boolean] }>();
 
 const onKey = (event: KeyboardEvent) => {
-  if (
-    event.defaultPrevented ||
-    event.repeat ||
-    event.altKey ||
-    event.ctrlKey ||
-    event.metaKey ||
-    (event.target as HTMLElement | null)?.closest?.("input, textarea, select")
-  )
-    return;
-  const grade = REVIEW_GRADES[Number(event.key) - 1];
+  const grade = REVIEW_GRADES[numberPressed(event)];
   if (!grade) return;
   event.preventDefault();
   emit("graded", grade.id === "good");

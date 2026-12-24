@@ -4,7 +4,7 @@
       <span
         v-if="item.label"
         class="font-medium text-stone-800 dark:text-stone-200"
-        >{{ item.label }}</span>{{ item.label ? " : " : "" }}{{ item.text }}
+        >{{ item.label }}</span>{{ item.label ? ": " : "" }}{{ item.text }}
     </li>
   </ul>
 </template>

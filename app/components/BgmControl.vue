@@ -9,7 +9,6 @@
         enabled && 'bgm-playing',
       ]"
       :aria-label="`${seasonLabel} music, ${enabled ? 'playing' : 'off'}`"
-      aria-haspopup="true"
       :aria-expanded="isOpen"
       @click="isOpen = !isOpen"
     >

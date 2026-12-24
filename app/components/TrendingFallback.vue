@@ -76,7 +76,7 @@
             :disabled="loading"
             label="Try Again"
             class="px-5 shadow-sm hover:scale-[1.02] active:scale-[0.98] transition-all"
-            @click="$emit('retry')"
+            @click="retry"
           />
         </div>
       </div>
@@ -85,6 +85,7 @@
 </template>
 
 <script setup lang="ts">
+import { onUnmounted } from "vue";
 import { SECTION_PATHS } from "~~/shared/nav";
 import CharmCord from "./CharmCord.vue";
 
@@ -109,7 +110,22 @@ withDefaults(
   },
 );
 
-defineEmits<{
+const emit = defineEmits<{
   (e: "retry"): void;
 }>();
+
+/** The card leaves the page while the answer is asked for again, and the button
+ *  with it, so focus moves to the page's content, not to the top of the
+ *  document. */
+let pressed = false;
+const retry = () => {
+  pressed = true;
+  emit("retry");
+};
+onUnmounted(() => {
+  if (!pressed) return;
+  const focused = document.activeElement;
+  if (focused && focused !== document.body) return;
+  document.getElementById("main")?.focus({ preventScroll: true });
+});
 </script>

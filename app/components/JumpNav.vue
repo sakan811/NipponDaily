@@ -13,12 +13,7 @@
       ><span
         v-if="j.count !== undefined"
         data-testid="word-jump-count"
-        class="ml-1 inline-block text-xs"
-        :class="
-          j.empty
-            ? 'text-stone-600 dark:text-stone-400'
-            : 'text-primary-600 dark:text-primary-400'
-        "
+        class="ml-1 inline-block text-xs text-primary-600 dark:text-primary-400"
         >{{ j.count ? ` ${j.count}` : "" }}
       </span></a
     >
@@ -27,10 +22,9 @@
 
 <script setup lang="ts">
 /** The sticky bar of links to a page's sections. Each link may say what its
- *  section holds (`count`), muted when it holds nothing (`empty`). The bar's
- *  paper is `.paper-bar` in tailwind.css, the one owner of its look. */
+ *  section holds (`count`). The bar's paper is `.paper-bar` in tailwind.css, the one owner of its look. */
 defineProps<{
-  items: { href: string; label: string; count?: string; empty?: boolean }[];
+  items: { href: string; label: string; count?: string }[];
   ariaLabel: string;
   testid: string;
 }>();

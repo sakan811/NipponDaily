@@ -3,6 +3,7 @@ import { reactive } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
 import { navigateTo, useRoute } from "#app";
 import LearnPage from "~/app/pages/learn.vue";
+import { formatCount } from "~~/shared/count";
 import { exploreWords } from "~~/shared/explore";
 import { filtersFromQuery } from "~~/shared/explore-query";
 import { JLPT_LEVELS } from "~~/shared/jlpt";
@@ -202,6 +203,26 @@ describe("Learn Page (/learn)", () => {
     expect(find("learn-position").text()).toContain("Card 2 of");
   });
 
+  it("goes to the next card on Enter or Space once a question is answered", async () => {
+    const { find } = await open({ level: "N5" });
+    const press = async (key: string) => {
+      document.activeElement!.dispatchEvent(
+        new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
+      );
+      await flushPromises();
+    };
+    const right = find("quiz-right").element as HTMLElement;
+    right.focus();
+    // Before the answer the key is the choice's own.
+    await press("Enter");
+    expect(find("learn-position").text()).toMatch(/^Card 1 /);
+    right.click();
+    await flushPromises();
+    await press("Enter");
+    expect(find("learn-position").text()).toMatch(/^Card 2 /);
+    expect(find("learn-answer").exists()).toBe(false);
+  });
+
   it("leaves the keys to a control that has focus", async () => {
     const { find } = await open();
     const link = find("learn-level-N5").element as HTMLElement;
@@ -312,7 +333,7 @@ describe("Learn Page (/learn)", () => {
     expect(find("learn-set").text()).toBe(
       `Set 2 of ${sets}, words ${LEARN_SET_SIZE + 1} to ${
         LEARN_SET_SIZE + words.length
-      } of ${count}`,
+      } of ${formatCount(count)}`,
     );
     // Set 1 is the plain address; the others keep the filters.
     expect(find("learn-set-prev").attributes("href")).toBe("/learn");
@@ -404,6 +425,12 @@ describe("Learn Page (/learn)", () => {
 
     expect(find("learn-sentence").text()).toContain("could not be loaded");
     expect(find("learn-sentence-retry").exists()).toBe(true);
+
+    // The button leaves the page, so focus goes where the sentence will be.
+    (find("learn-sentence-retry").element as HTMLElement).focus();
+    await find("learn-sentence-retry").trigger("click");
+    await flushPromises();
+    expect(document.activeElement).not.toBe(document.body);
   });
 
   it("opens a set by its number, the last when the number is past it", async () => {

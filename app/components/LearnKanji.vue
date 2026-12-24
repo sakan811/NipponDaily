@@ -161,7 +161,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import { useRoute } from "#app";
 import FlashDeck from "./FlashDeck.vue";
 import FlashHelp from "./FlashHelp.vue";
@@ -225,18 +225,12 @@ const {
 });
 
 const summary = computed(() => filtered.value[cardIndex.value]);
-const { record, asksKnew } = usePractice(
+const { asksKnew, deck, grade } = usePractice(
   "kanji",
   () => summary.value?.char,
   () => mode.value,
+  () => step(1),
 );
-const deck = ref<{ focusTurn: () => void } | null>(null);
-/** Saves what the reader says of a card they turned, and moves on. */
-const grade = (knew: boolean) => {
-  record(knew);
-  step(1);
-  deck.value?.focusTurn();
-};
 const {
   kanji: detail,
   loading: detailLoading,

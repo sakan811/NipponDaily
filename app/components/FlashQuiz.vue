@@ -85,6 +85,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import { CHIP_ON, CHOICE, FIELD_CLASS } from "../utils/chip";
+import { numberPressed } from "../utils/keys";
 import { MAX_QUERY_LENGTH } from "~~/shared/limits";
 import type { Choice } from "../utils/quiz";
 
@@ -142,22 +143,14 @@ const look = (choice: Choice): string => {
 const choiceButtons = ref<HTMLButtonElement[]>([]);
 /** The number keys pick a choice, except while typing in a box. */
 const onKey = (event: KeyboardEvent) => {
-  if (
-    revealed.value ||
-    event.defaultPrevented ||
-    event.repeat ||
-    event.altKey ||
-    event.ctrlKey ||
-    event.metaKey ||
-    (event.target as HTMLElement | null)?.closest?.("input, textarea, select")
-  )
-    return;
-  const choice = props.choices?.[Number(event.key) - 1];
+  if (revealed.value) return;
+  const at = numberPressed(event);
+  const choice = props.choices?.[at];
   if (!choice) return;
   event.preventDefault();
   // As a click does: from there Enter moves on, and does not press the turn
   // button the last card left focus on.
-  choiceButtons.value[Number(event.key) - 1]?.focus({ preventScroll: true });
+  choiceButtons.value[at]?.focus({ preventScroll: true });
   pick(choice);
 };
 onMounted(() => document.addEventListener("keydown", onKey));
