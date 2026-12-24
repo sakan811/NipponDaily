@@ -147,18 +147,34 @@ export function kanaCardChoices(
 
 const unspaced = (text: string): string => text.replace(/[\s・]/g, "");
 
+/** Romaji with its long vowels written out (`kōhī`, `koohii`). A long o is
+ *  spelled おう or おお, so `o` says which one to read it as. */
+const longVowels = (typed: string, o: "oo" | "ou"): string =>
+  foldForSearch(typed)
+    .replace(/[āâ]/g, "aa")
+    .replace(/[īî]/g, "ii")
+    .replace(/[ūû]/g, "uu")
+    .replace(/[ēê]/g, "ee")
+    .replace(/[ōô]/g, o);
+
 /** Whether what was typed is the word's reading: in kana as it is spelled, or
  *  in romaji as it sounds. `zu` is both ず and づ, but `du` names づ alone. */
 export const isReading = (typed: string, kana: string): boolean => {
-  const { text, reading } = searchFor(typed);
+  const { text, reading } = searchFor(longVowels(typed, "oo"));
   if (!text) return false;
   const spelled = unspaced(foldForSearch(kana));
   if (!reading) return unspaced(text) === spelled;
+  // Each of these has a letter for each letter of the others, so they line up.
+  const sound = unspaced(soundOf(kana));
+  const typedKana = unspaced(kanaOf(text));
+  const read = unspaced(reading);
+  const readOu = unspaced(searchFor(longVowels(typed, "ou")).reading ?? "");
   return (
-    unspaced(reading) === unspaced(soundOf(kana)) &&
-    // The sound has a letter for each letter, so the two line up.
-    [...unspaced(kanaOf(text))].every(
-      (letter, i) => !"づぢ".includes(letter) || letter === spelled[i],
+    read.length === sound.length &&
+    [...sound].every(
+      (letter, i) =>
+        (letter === read[i] || letter === readOu[i]) &&
+        (!"づぢ".includes(typedKana[i]!) || typedKana[i] === spelled[i]),
     )
   );
 };
