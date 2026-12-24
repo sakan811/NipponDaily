@@ -1480,6 +1480,15 @@ export const flows = {
       ),
       "the right arrow did not move to the second card",
     );
+    // A click on the word itself puts the focus on the page's content.
+    await page.getByTestId("learn-card").click({ position: { x: 24, y: 60 } });
+    await page.keyboard.press("ArrowRight");
+    check(
+      /Card 3 of/.test(
+        (await page.getByTestId("learn-position").textContent()) ?? "",
+      ),
+      "the right arrow stopped working after a click on the card",
+    );
   },
 
   "learn: held sideways, a phone shows the card, not only its options": async ({

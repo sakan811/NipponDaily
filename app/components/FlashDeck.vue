@@ -179,7 +179,12 @@
 <script setup lang="ts">
 import { nextTick, onMounted, onUnmounted, ref, useSlots, watch } from "vue";
 import CharmCord from "./CharmCord.vue";
-import { isPlainPress, isTyping, onQuestion } from "../utils/keys";
+import {
+  isPlainPress,
+  isTyping,
+  nothingFocused,
+  onQuestion,
+} from "../utils/keys";
 
 /**
  * A deck of flashcards on screen: the caption, the card with its turn button,
@@ -265,7 +270,6 @@ watch(revealed, async (shown) => {
  *  used as soon as it is seen. A focused link, button or field keeps its own
  *  keys: only a press that reaches the bare page is read. */
 const onPageKey = (event: KeyboardEvent) => {
-  const focused = document.activeElement;
   if (
     event.defaultPrevented ||
     event.altKey ||
@@ -273,7 +277,7 @@ const onPageKey = (event: KeyboardEvent) => {
     event.metaKey ||
     event.shiftKey ||
     event.isComposing ||
-    (focused && focused !== document.body)
+    !nothingFocused()
   )
     return;
   if (event.key === "ArrowLeft") move(() => emit("step", -1));

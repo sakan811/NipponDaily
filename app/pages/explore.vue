@@ -226,6 +226,7 @@
 
 <script setup lang="ts">
 import { SECTION_PATHS } from "~~/shared/nav";
+import { nothingFocused } from "../utils/keys";
 import { CHIP, CHIP_OFF } from "../utils/chip";
 import AppShell from "../components/AppShell.vue";
 import { computed, nextTick, onMounted, ref, shallowRef, watch } from "vue";
@@ -389,7 +390,7 @@ watch([shown, loading], async () => {
   focusAfterMore = false;
   await nextTick();
   const active = document.activeElement as HTMLButtonElement | null;
-  if (!active || active === document.body || active.disabled)
+  if (nothingFocused() || active?.disabled)
     shownNote.value?.focus({ preventScroll: true });
 });
 onMounted(() => {

@@ -585,6 +585,7 @@ import StatTile from "../components/StatTile.vue";
 import ReviewTrouble from "../components/ReviewTrouble.vue";
 import { usePageSeo } from "../composables/usePageSeo";
 import { useProgress } from "../composables/useProgress";
+import { nothingFocused } from "../utils/keys";
 import { CHIP, CHIP_OFF, CHIP_ON } from "../utils/chip";
 import { KANJI_DECKS } from "../utils/learn";
 import {
@@ -635,7 +636,7 @@ const troubleBox = ref<{ $el: HTMLElement } | null>(null);
 const retry = async () => {
   await load();
   await nextTick();
-  if (document.activeElement !== document.body) return;
+  if (!nothingFocused()) return;
   const target =
     content.value ?? troubleBox.value?.$el.querySelector<HTMLElement>("button");
   target?.focus({ preventScroll: true });
