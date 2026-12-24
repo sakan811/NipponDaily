@@ -195,11 +195,12 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         the kanji), <code>LearnKana</code> (its view of the kana),
         <code>KanjiAnswer</code> with <code>KanjiCredit</code> and
         <code>KanaAnswer</code> (their answer sides, in the free cards and the
-        reviews), <code>LinkRow</code> (a row of chips whose choice is in the
-        address), <code>ReviewTrouble</code> (why something of the owner's could
-        not be shown) with <code>SignInAgain</code> (the link that asks for a
-        sign-in that ran out), <code>ProgressBar</code> (the dual-layer seen and
-        well-known bar on <code>/progress</code>) with
+        reviews), <code>PitchCredit</code> (the accents' source, under every
+        page that shows one), <code>LinkRow</code> (a row of chips whose choice
+        is in the address), <code>ReviewTrouble</code> (why something of the
+        owner's could not be shown) with <code>SignInAgain</code> (the link that
+        asks for a sign-in that ran out), <code>ProgressBar</code> (the
+        dual-layer seen and well-known bar on <code>/progress</code>) with
         <code>ProgressKey</code> (what its tones mean),
         <code>ProgressTable</code> (a bar and its numbers for each level or
         school grade), <code>ProgressDeck</code> (the kanji's or the kana's own

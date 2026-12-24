@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, it, expect } from "vitest";
 
@@ -11,5 +11,36 @@ describe("the kana guide's credits", () => {
 
   it.each(["kanjivg", "kanjium"])("shows the %s credit line", (id) => {
     expect(page).toContain(`SOURCES.${id}.credit`);
+  });
+});
+
+describe("the pitch accents' credit", () => {
+  const read = (path: string) =>
+    readFileSync(resolve(import.meta.dirname, "../../app", path), "utf8");
+
+  it("is the shared line", () => {
+    expect(read("components/PitchCredit.vue")).toContain(
+      "SOURCES.kanjium.credit",
+    );
+  });
+
+  // Whatever draws an accent imports one of these from utils/pitch.
+  const drawing = ["components", "pages"].flatMap((dir) =>
+    readdirSync(resolve(import.meta.dirname, "../../app", dir), {
+      recursive: true,
+      encoding: "utf8",
+    })
+      .filter((file) => file.endsWith(".vue"))
+      .map((file) => `${dir}/${file}`)
+      .filter((path) => /<PitchDiagram|\bmarkFall\(/.test(read(path))),
+  );
+
+  it("finds the pages that draw one", () => {
+    expect(drawing).toContain("components/WordEntryView.vue");
+    expect(drawing).toContain("pages/patterns.vue");
+  });
+
+  it.each(drawing)("stands in %s", (path) => {
+    expect(read(path)).toMatch(/<PitchCredit|SOURCES\.kanjium\.credit/);
   });
 });

@@ -63,11 +63,16 @@
         </p>
       </li>
     </ul>
+    <!-- An entry with an accent has the credit under its own. -->
+    <PitchCredit
+      v-if="!entry.pitch?.length && words.some((w) => w.pitch?.length)"
+    />
   </section>
 </template>
 
 <script setup lang="ts">
 import JaText from "./JaText.vue";
+import PitchCredit from "./PitchCredit.vue";
 import { computed } from "vue";
 import { PITCH_TYPES, markFall, pitchTypesOf } from "../utils/pitch";
 import type { SoundAlike, WordEntry } from "~~/types/index";

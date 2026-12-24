@@ -187,6 +187,7 @@
           <JaText :text="MORA_NOTE" />
         </p>
       </details>
+      <PitchCredit />
     </section>
 
     <!-- Taken apart -->
@@ -486,6 +487,7 @@ import CharmCord from "./CharmCord.vue";
 import HintList from "./HintList.vue";
 import PitchDiagram from "./PitchDiagram.vue";
 import JumpNav from "./JumpNav.vue";
+import PitchCredit from "./PitchCredit.vue";
 import ExampleList from "./ExampleList.vue";
 import JaText from "./JaText.vue";
 import { JLPT_NOTE } from "~~/shared/jlpt";
