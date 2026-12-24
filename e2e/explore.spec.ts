@@ -19,7 +19,8 @@ const openGroup = async (
  *  so `expect.poll` keeps waiting instead of throwing. */
 const count = async (page: import("@playwright/test").Page) => {
   const text = await page.getByTestId("explore-count").textContent();
-  return Number(/^\s*(\d+) words?/.exec(text ?? "")?.[1] ?? Number.NaN);
+  const shown = /^\s*([\d,]+)\s+words?/.exec(text ?? "")?.[1];
+  return shown ? Number(shown.replaceAll(",", "")) : Number.NaN;
 };
 
 test("a level chip narrows the list, writes the URL, and Clear undoes it", async ({

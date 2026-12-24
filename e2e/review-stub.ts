@@ -198,6 +198,7 @@ export async function stubReviews(
         `/api/explore?level=N5&limit=${count + 12}`,
       );
       const { data } = await answer.json();
+      if (!data) throw new Error(`the words answered ${answer.status()}`);
       const left = data.words
         .slice(0, count)
         .filter((w: { date: string }) => !saved.some((s) => s.card === w.date));

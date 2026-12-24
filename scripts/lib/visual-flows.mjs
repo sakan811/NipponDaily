@@ -3,7 +3,7 @@
  * way a reader does and check what happened (the URL, a stored choice, the
  * class on <html>, a control that should show or hide). A flow is
  * `async ({ page, open, phone, shot }) => void` and throws on a failed
- * expectation; `shot(name)` saves a screenshot the agent can look at.
+ * expectation; `shot(name)` saves a screenshot to look at.
  *
  * Selectors are the `data-testid`s and ARIA labels the e2e tests use, so a
  * renamed control fails here and there together. The seasons are read from the
@@ -40,6 +40,17 @@ const audited = async (page, phone, what) => {
     (f) => f.level === "error",
   );
   check(!errors.length, `${what}: ${JSON.stringify(errors[0])}`);
+};
+
+/** Sets the reader's text size, and says what then runs past the screen. */
+const atTextSize = async (page, percent) => {
+  await page.evaluate((s) => {
+    document.documentElement.style.fontSize = `${s}%`;
+  }, percent);
+  await page.waitForTimeout(150);
+  return page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
 };
 
 /** Opens the phone menu when the nav lives in it. */
@@ -182,16 +193,28 @@ export const flows = {
     await open("/explore");
     await visible(page.getByTestId("explore-word"), "the word list");
     const input = page.getByTestId("explore-search");
+    const count = page.getByTestId("explore-count");
+    const all = (await count.textContent())?.trim();
     await input.fill("みず");
+    await page.waitForURL((u) => u.searchParams.get("q") === "みず", {
+      timeout: 6000,
+    });
     await page.waitForFunction(
-      () =>
-        document
+      (was) => {
+        const now = document
           .querySelector("[data-testid=explore-count]")
-          ?.textContent?.trim(),
-      null,
+          ?.textContent?.trim();
+        return now && now !== was && /words? of/.test(now);
+      },
+      all,
       { timeout: 6000 },
     );
-    await visible(page.getByTestId("explore-word"), "results for みず");
+    check(
+      (await page.getByTestId("explore-word").first().textContent())?.includes(
+        "みず",
+      ),
+      "the first result for みず is not read みず",
+    );
     await shot("search");
     await input.fill("zzzzqqqq");
     await visible(page.getByTestId("explore-empty"), "the empty state");
@@ -422,6 +445,14 @@ export const flows = {
       "music starts switched on",
     );
     await shot("music-menu");
+    const slider = page.locator("[data-bgm-volume]");
+    const before = Number(await slider.inputValue());
+    await slider.focus();
+    await page.keyboard.press("ArrowLeft");
+    check(
+      Number(await slider.inputValue()) === before - 1,
+      "the volume slider does not answer the arrow keys",
+    );
   },
 
   "docs: the page text clears the stitched line on a phone": async ({
@@ -637,6 +668,11 @@ export const flows = {
     await summary.click();
     const swinging = await page.locator(".omamori__swing.is-swinging").count();
     check(swinging === 0, "a charm swung while its stroke order was opened");
+    // The strokes are fetched as the list opens.
+    await visible(
+      page.locator("[data-testid^=kana-strokes-][open] svg"),
+      "the strokes",
+    );
     await shot("kana-strokes");
   },
 
@@ -1351,6 +1387,15 @@ export const flows = {
       8000,
     );
     await shot("error");
+    await page.unroute("**/api/daily-word*");
+    const retry = page.getByRole("button", { name: "Try Again" });
+    await retry.focus();
+    await page.keyboard.press("Enter");
+    await visible(page.getByTestId("today-term"), "today's word, tried again");
+    check(
+      await page.evaluate(() => document.activeElement?.id === "main"),
+      "focus was lost when “Try Again” went",
+    );
   },
 
   "errors: a page that breaks gives way to a charm with a way home": async ({
@@ -1513,6 +1558,53 @@ export const flows = {
     await shot("menu-large-text");
   },
 
+  "header: held sideways, the menu scrolls to its last link": async ({
+    page,
+    open,
+    phone,
+    shot,
+  }) => {
+    await page.setViewportSize({ width: 734, height: 343 });
+    await open("/");
+    await openMenu(page, phone);
+    const menu = page.getByTestId("header-menu");
+    await menu.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+    const box = await menu.getByRole("link").last().boundingBox();
+    check(
+      box && box.y >= 0 && box.y + box.height <= 343,
+      "the last link of the menu cannot be scrolled to",
+    );
+    await shot("menu-sideways");
+    // A press on the page beside the bar puts it away.
+    await page.locator(".header-bar").click({ position: { x: 300, y: 5 } });
+    await menu.waitFor({ state: "detached", timeout: 3000 });
+  },
+
+  "larger text: no page runs past a phone's screen": async ({
+    page,
+    open,
+    shot,
+  }) => {
+    for (const path of [
+      "/explore",
+      "/kana",
+      "/words/2012-02-27",
+      "/docs/api",
+      "/patterns",
+    ]) {
+      await open(path);
+      const over = await atTextSize(page, 200);
+      await shot(path.split("/").slice(1).join("-"));
+      check(over <= 1, `${path} runs ${over}px past the screen at 200% text`);
+    }
+    await stubReviews(page, { count: 2 });
+    await open("/learn?view=today");
+    await visible(page.getByTestId("today-decks"), "the decks of the day");
+    const over = await atTextSize(page, 200);
+    await shot("learn-today");
+    check(over <= 1, `the reviews run ${over}px past the screen at 200% text`);
+  },
+
   "kanji: 海 is found by typing, and Esc brings the index back": async ({
     page,
     open,
@@ -1556,6 +1648,12 @@ export const NOISY_FLOWS = new Set([
 export const FLOW_SIZES = {
   "phone menu opens and closes": ["phone"],
   "header: larger text never pushes the menu off a phone": ["phone"],
+  "header: held sideways, the menu scrolls to its last link": ["phone"],
+  "larger text: no page runs past a phone's screen": ["phone"],
+  "charms: a tapped tile stays put on a touch screen": ["phone"],
+  "learn: held sideways, a phone shows the card, not only its options": [
+    "phone",
+  ],
   "today's word opens its page": ["desktop"],
   "front search leads to Explore": ["desktop"],
   "word page: the headword and its sections": ["desktop"],

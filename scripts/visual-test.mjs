@@ -14,8 +14,8 @@
  * Then it plays the scripted flows in `scripts/lib/visual-flows.mjs` (navigation,
  * search, season and colour pickers, music, 404s, a failed API) at a desktop
  * and a phone size. Finally it writes `report.md`, `report.json` and contact
- * sheets (many pages per image) so a reviewer, human or agent, can look at the
- * whole app in a few images. The exit code is 1 when anything is an error.
+ * sheets (many pages per image) so a reviewer can look at the whole app in a
+ * few images. The exit code is 1 when anything is an error.
  *
  * Output goes to `--out` (default: a fresh folder under the system temp
  * directory), never into the repo. The app runs on its own port with a stale
@@ -77,7 +77,6 @@ const KEY_ROUTES = [
   "/patterns",
   "/kanji",
   "/kana",
-  "/learn?view=kana",
   "/learn",
   "/parts",
   "/docs/features",
@@ -163,9 +162,11 @@ const newContext = async (browser, vp, mode, season) => {
     hasTouch: vp.phone,
     isMobile: vp.phone,
     baseURL: BASE,
-    // The API limits one address; each job claims its own so a long sweep is not throttled.
+    // The API limits one address; each job claims its own so a long sweep is not
+    // throttled. From the range kept for benchmarks: a private one is not
+    // believed (server/utils/client-ip.ts), so all would count as one.
     extraHTTPHeaders: {
-      "x-forwarded-for": `10.${(n >> 8) & 255}.${n & 255}.1`,
+      "x-forwarded-for": `198.18.${(n >> 8) & 255}.${n & 255}`,
     },
   });
   await ctx.addInitScript(

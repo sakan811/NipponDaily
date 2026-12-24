@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { test, expect } from "./fixtures";
+import { test, expect, hydrated } from "./fixtures";
 
 /**
  * The seasonal ambient graphic (`SeasonalEffects.vue` and its CSS) in a real
@@ -145,6 +145,8 @@ const measure = (page: Page) =>
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".seasonal-effects")).toBeAttached();
+  // Starting up sets today's season, over one a test had just picked.
+  await hydrated(page);
 });
 
 test("every season draws its own particles, glyph and motion, light and dark", async ({

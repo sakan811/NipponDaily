@@ -5,6 +5,13 @@ import { test as base, expect } from "@playwright/test";
  * throws while hydrating still answers 200, so the HTTP tests miss it.
  */
 export const test = base.extend<{ problems: string[] }>({
+  // The API is rate limited per address (shared/endpoints.ts), so each test
+  // comes from one of its own, in the range kept for benchmarks.
+  // eslint-disable-next-line no-empty-pattern -- Playwright reads the names
+  extraHTTPHeaders: async ({}, use, { workerIndex, testId }) => {
+    const n = Number.parseInt(testId.slice(-4), 16) || workerIndex;
+    await use({ "x-forwarded-for": `198.18.${(n >> 8) & 255}.${n & 255}` });
+  },
   problems: [
     async ({ page }, use) => {
       const problems: string[] = [];
