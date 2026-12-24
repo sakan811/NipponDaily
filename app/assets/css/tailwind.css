@@ -72,18 +72,24 @@
 }
 
 /* A sideways-scrolling box shows a soft edge where more lies beyond: the
-   shadows sit on the box and fade away once the content is scrolled to them. */
+   shadows sit on the box and fade away once the content is scrolled to them.
+   Written property by property: the `background` shorthand would clear the
+   box's own colour, and the sticky bar would let the page show through. */
 @utility scroll-cue-x {
   @media (max-width: 40rem) {
-    background:
-      linear-gradient(to right, var(--canvas) 30%, transparent) left / 2rem 100%
-        no-repeat local,
-      linear-gradient(to left, var(--canvas) 30%, transparent) right / 2rem 100%
-        no-repeat local,
-      linear-gradient(to right, var(--scroll-shade), transparent) left / 0.75rem
-        100% no-repeat scroll,
-      linear-gradient(to left, var(--scroll-shade), transparent) right / 0.75rem
-        100% no-repeat scroll;
+    background-image:
+      linear-gradient(to right, var(--canvas) 30%, transparent),
+      linear-gradient(to left, var(--canvas) 30%, transparent),
+      linear-gradient(to right, var(--scroll-shade), transparent),
+      linear-gradient(to left, var(--scroll-shade), transparent);
+    background-position: left, right, left, right;
+    background-size:
+      2rem 100%,
+      2rem 100%,
+      0.75rem 100%,
+      0.75rem 100%;
+    background-repeat: no-repeat;
+    background-attachment: local, local, scroll, scroll;
   }
 }
 
