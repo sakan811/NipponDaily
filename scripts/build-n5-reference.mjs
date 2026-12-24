@@ -29,6 +29,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import kuromoji from "kuromoji";
 import { parseN5Csv, slugify } from "./lib/word-list.mjs";
 import { fetchWordListText, WORD_LIST_SOURCES } from "./word-list-source.mjs";
@@ -208,7 +209,7 @@ async function main() {
   );
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
   main().catch((err) => {
     console.error(err);
     process.exit(1);

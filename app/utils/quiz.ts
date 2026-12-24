@@ -1,6 +1,11 @@
 import type { KanaCard } from "../data/kana-guide";
 import type { KanaMode, LearnMode } from "./learn";
-import { searchFor } from "~~/shared/search-text";
+import {
+  foldForSearch,
+  searchFor,
+  soundOf,
+  kanaOf,
+} from "~~/shared/search-text";
 import { kanjiGradeGroup } from "~~/shared/word-labels";
 import type { ReviewKanji, ReviewWord } from "~~/types/index";
 
@@ -140,15 +145,23 @@ export function kanaCardChoices(
   return deal(right, wrong, right);
 }
 
-/** The kana a typed answer reads as, typed in kana or in romaji. */
-const readingOf = (typed: string): string => {
-  const { text, reading } = searchFor(typed);
-  return (reading ?? text).replace(/[\s・]/g, "");
-};
+const unspaced = (text: string): string => text.replace(/[\s・]/g, "");
 
-/** Whether what was typed is the word's reading. */
-export const isReading = (typed: string, kana: string): boolean =>
-  !!typed.trim() && readingOf(typed) === readingOf(kana);
+/** Whether what was typed is the word's reading: in kana as it is spelled, or
+ *  in romaji as it sounds. `zu` is both ず and づ, but `du` names づ alone. */
+export const isReading = (typed: string, kana: string): boolean => {
+  const { text, reading } = searchFor(typed);
+  if (!text) return false;
+  const spelled = unspaced(foldForSearch(kana));
+  if (!reading) return unspaced(text) === spelled;
+  return (
+    unspaced(reading) === unspaced(soundOf(kana)) &&
+    // The sound has a letter for each letter, so the two line up.
+    [...unspaced(kanaOf(text))].every(
+      (letter, i) => !"づぢ".includes(letter) || letter === spelled[i],
+    )
+  );
+};
 
 /** Whether what was typed is one of a kanji's readings, on or kun: a kun
  *  reading with its okurigana (what follows the dot) or without. */
@@ -168,4 +181,4 @@ export const isKanjiReading = (
 export const isSound = (typed: string, kana: string): boolean =>
   /^[a-z']+$/i.test(typed.trim()) &&
   (isReading(typed, kana) ||
-    (readingOf(kana) === "を" && typed.trim().toLowerCase() === "o"));
+    (foldForSearch(kana) === "を" && typed.trim().toLowerCase() === "o"));

@@ -24,7 +24,7 @@ import type {
   WordSummary,
 } from "~~/types/index";
 import { katakanaToHiragana } from "./japanese";
-import { foldForSearch, searchFor, type Search } from "./search-text";
+import { foldForSearch, searchFor, soundOf, type Search } from "./search-text";
 import { pitchTypesOf } from "../app/utils/pitch";
 import { PITCH_KEY_IDS } from "./explore-query";
 import { JLPT_LEVELS } from "./jlpt";
@@ -56,8 +56,14 @@ export interface Query {
 
 export function queryFor(raw: string): Query {
   const whole = searchFor(raw);
-  const parts = whole.text.split(/\s+/).filter(Boolean);
-  return { whole, words: parts.length > 1 ? parts.map(searchFor) : [] };
+  // A mark on its own (a dash between two words) or around a word asks for
+  // nothing. A dash after a letter stays: in romaji it is the long mark.
+  const parts = whole.text
+    .split(/\s+/)
+    .map((w) => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}-]+$/gu, ""))
+    .filter(Boolean);
+  if (parts.length === 1) return { whole: searchFor(parts[0]!), words: [] };
+  return { whole, words: parts.map(searchFor) };
 }
 
 /** The folded term, reading and meaning of one entry. Entries are immutable
@@ -65,6 +71,8 @@ export function queryFor(raw: string): Query {
 interface FoldedFields {
   term: string;
   kana: string;
+  /** The reading as a romaji search is matched against it. */
+  sound: string;
   meaning: string;
 }
 
@@ -84,6 +92,7 @@ function memoOnEntry<T>(compute: (e: WordEntry) => T): (e: WordEntry) => T {
 const foldedFieldsOf = memoOnEntry<FoldedFields>((e) => ({
   term: foldForSearch(e.term),
   kana: foldForSearch(e.kana),
+  sound: soundOf(e.kana),
   meaning: foldForSearch(e.meaning),
 }));
 
@@ -101,8 +110,12 @@ const sensesOf = memoOnEntry<string[]>((e) =>
 /** The meaning as words, each with a space before it, so " eat" is found at the
  *  start of a word and not inside "death". */
 const meaningWordsOf = memoOnEntry<string>(
-  (e) => ` ${foldForSearch(e.meaning).replace(/[^\p{L}\p{N}]+/gu, " ")}`,
+  (e) => ` ${wordsOnly(foldForSearch(e.meaning))}`,
 );
+
+/** The text with every run of punctuation as one space. */
+const wordsOnly = (text: string): string =>
+  text.replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
 const summaryOf = (e: WordEntry): WordSummary => ({
   date: e.date,
@@ -170,7 +183,7 @@ function fieldMatches(e: WordEntry, q: Search): boolean {
     [folded.term, folded.kana, folded.meaning].some((h) =>
       h.includes(q.text),
     ) ||
-    (q.reading !== undefined && folded.kana.includes(q.reading))
+    (q.reading !== undefined && folded.sound.includes(q.reading))
   );
 }
 
@@ -179,12 +192,12 @@ function fieldMatches(e: WordEntry, q: Search): boolean {
  *  start a word at, so it may be anywhere, as in a search of one word. */
 function wordMatches(e: WordEntry, q: Search): boolean {
   if (!/^[a-z]/.test(q.text)) return fieldMatches(e, q);
-  const { term, kana } = foldedFieldsOf(e);
+  const { term, kana, sound } = foldedFieldsOf(e);
   return (
     term.includes(q.text) ||
     kana.includes(q.text) ||
-    meaningWordsOf(e).includes(` ${q.text}`) ||
-    (q.reading !== undefined && kana.includes(q.reading))
+    meaningWordsOf(e).includes(` ${wordsOnly(q.text)}`) ||
+    (q.reading !== undefined && sound.includes(q.reading))
   );
 }
 
@@ -242,17 +255,18 @@ const hiraganaKanaOf = memoOnEntry<string>((e) => katakanaToHiragana(e.kana));
  *  kana against the reading. Nothing but the entry's own fields is consulted. */
 function fitOf(e: WordEntry, s: Search): number {
   const f = foldedFieldsOf(e);
-  const needles = [s.text, ...(s.reading ? [s.reading] : [])];
   const t = s.text;
   if (
     f.term === t ||
     f.kana === t ||
-    (s.reading !== undefined && f.kana === s.reading) ||
+    (s.reading !== undefined && f.sound === s.reading) ||
     sensesOf(e).includes(t)
   )
     return 0;
   if (
-    needles.some((n) => f.term.startsWith(n) || f.kana.startsWith(n)) ||
+    f.term.startsWith(t) ||
+    f.kana.startsWith(t) ||
+    (s.reading !== undefined && f.sound.startsWith(s.reading)) ||
     f.meaning.startsWith(t)
   )
     return 1;

@@ -78,7 +78,7 @@ import GroupedIndex from "../../components/GroupedIndex.vue";
 import { usePageSeo } from "../../composables/usePageSeo";
 import { usePartsIndex } from "../../composables/useParts";
 import { partPath } from "../../utils/seo";
-import { foldForSearch, type Search } from "~~/shared/search-text";
+import { foldForSearch, soundOf, type Search } from "~~/shared/search-text";
 import type { PartSummary } from "~~/types/index";
 
 const { index, loading, error, refresh } = usePartsIndex();
@@ -86,8 +86,9 @@ const { index, loading, error, refresh } = usePartsIndex();
 /** A part answers a search that is in its text, or in one of its readings
  *  (typed in kana, or in romaji, which is read as kana). */
 const matchPart = (p: PartSummary, { text, reading }: Search): boolean =>
-  foldForSearch(p.text).includes(reading ?? text) ||
-  p.readings.some((r) => foldForSearch(r).includes(reading ?? text));
+  [p.text, ...p.readings].some((of) =>
+    reading ? soundOf(of).includes(reading) : foldForSearch(of).includes(text),
+  );
 
 usePageSeo({
   title: "The parts words are built from",

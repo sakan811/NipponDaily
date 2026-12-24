@@ -178,8 +178,12 @@
             <td><code>q</code></td>
             <td>
               Term, kana or meaning. Katakana folds to hiragana; romaji reads as
-              kana and matches the readings only. Several words (split at any
-              space) keep a word that holds the whole text or every one of them.
+              kana and matches the readings only, by sound:
+              <code>tsuzuku</code> finds <span lang="ja">つづく</span>,
+              <code>dotchi</code> finds <span lang="ja">どっち</span> and
+              <code>koohii</code> finds <span lang="ja">コーヒー</span>. Several
+              words (split at any space, punctuation aside) keep a word that
+              holds the whole text or every one of them.
             </td>
           </tr>
           <tr>
