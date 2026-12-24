@@ -169,8 +169,8 @@
           <tr>
             <td>Daily words</td>
             <td>
-              Generated from the word-list snapshots, the Etymology pins, the
-              sentence snapshot, the pitch snapshot and the part-of-speech
+              Generated from the word-list snapshots, the etymology snapshot,
+              the sentence snapshot, the pitch snapshot and the part-of-speech
               codes, plus the hand-written headlines in
               <code>data/word-plan/</code>
             </td>
@@ -375,9 +375,10 @@
             contains;
           </li>
           <li>
-            an <code>unclear</code> entry quotes a hedged line, no snapshot pin
-            is orphaned, each pin sits in the shard of the month that plans its
-            word, and the snapshot records its source and licence.
+            an <code>unclear</code> entry quotes a hedged line, every page kept
+            in the etymology snapshot is one a word uses, each sits in the file
+            of the month that plans its word, and the snapshot records its
+            source and licence.
           </li>
         </ul>
       </li>

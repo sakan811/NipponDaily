@@ -1,9 +1,10 @@
 <template>
   <DocsBook slug="api">
     <template #lede>
-      Every JSON answer is <code>{ success, data, timestamp }</code>. Handlers
-      live in <code>server/api/</code> and <code>server/routes/</code>, and this
-      table is the list in <code>shared/endpoints.ts</code>.
+      A successful JSON answer is <code>{ success, data, timestamp }</code>, and
+      an error <code>{ error, statusCode, statusMessage, message, data }</code>.
+      Handlers live in <code>server/api/</code> and <code>server/routes/</code>,
+      and this table is the list in <code>shared/endpoints.ts</code>.
     </template>
 
     <h2>Endpoints</h2>
@@ -46,19 +47,20 @@
       >); what each failure looks like on a page is in
       <NuxtLink to="/docs/error-states">Error and fallback states</NuxtLink>. A
       path under <code>/api</code> that is not in this list, including
-      <code>/api</code> itself, answers a <code>404</code> in the same
-      <code>{ success, data, timestamp }</code> shape, never the HTML page.
+      <code>/api</code> itself, answers a <code>404</code> in the error shape,
+      never the HTML page.
     </p>
 
     <h2 id="rate-limit">Rate limit</h2>
     <p>
-      An address that asks an <code>/api/</code> endpoint or the share image
-      more than {{ RATE_LIMIT.limit }} times in
-      {{ RATE_LIMIT.windowMs / 1000 }} seconds gets a <code>429</code> with
-      <code>Retry-After</code>. The count is kept in memory, never stored, so
-      each server instance counts alone; an address is dropped at the first
-      sweep after its window ends (a sweep runs inside a request), and at most
-      {{ RATE_LIMIT.maxKeys }} addresses are held (the oldest go first).
+      An address that asks an <code>/api/</code> endpoint, the share image or a
+      page with a query it reads (a search, a set) more than
+      {{ RATE_LIMIT.limit }} times in {{ RATE_LIMIT.windowMs / 1000 }} seconds
+      gets a <code>429</code> with <code>Retry-After</code>. The count is kept
+      in memory, never stored, so each server instance counts alone; an address
+      is dropped at the first sweep after its window ends (a sweep runs inside a
+      request), and at most {{ RATE_LIMIT.maxKeys }} addresses are held (the
+      oldest go first).
     </p>
     <p>
       The share image has a budget of its own: an image not already in memory is

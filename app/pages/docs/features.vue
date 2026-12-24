@@ -23,13 +23,6 @@
         </p>
       </section>
     </template>
-
-    <p>
-      Next, <NuxtLink to="/docs/words">Daily words</NuxtLink> describes how the
-      words and pages are laid out, and
-      <NuxtLink to="/docs/data-integrity">Data integrity</NuxtLink> where every
-      claim comes from.
-    </p>
   </DocsBook>
 </template>
 
@@ -177,7 +170,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Which Layer, Which Process",
     description:
-      "Every entry shows JMdict's part-of-speech tags, a “Common” mark when JMdict counts the word as common, JMdict's own register, field and dialect tags where every sense the meaning matches carries them (colloquial, polite, baseball, Kansai-ben…), its layer when the spelling, KANJIDIC2's readings, JMdict's loan source or the quoted text establish it — native 和語, Sino-Japanese 漢語, loanword 外来語 or hybrid 混種語 — and the processes its Wiktionary text mentions, or JMdict records (compounding, rendaku, clipping, ateji, sound change…), each defined on the page. The word page sets these out in an At a glance list under the word, with a sticky nav of its sections; Daily words describes the order.",
+      "Every entry shows JMdict's part-of-speech tags, a “Common” mark when JMdict counts the word as common, JMdict's own register, field and dialect tags where every sense the meaning matches carries them (colloquial, polite, baseball, Kansai-ben…), its layer when the spelling, KANJIDIC2's readings, JMdict's loan source or the quoted text establish it — native 和語, Sino-Japanese 漢語, loanword 外来語 or hybrid 混種語 — and the processes its Wiktionary text mentions, or JMdict records (compounding, rendaku, clipping, ateji, sound change…), each defined on the page.  The word page sets these out in an At a glance list under the word.",
     group: READING,
     see: {
       to: "/docs/reading#processes",
@@ -239,7 +232,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Kana Reference",
     description:
-      "A hiragana/katakana chart with romaji and shape mnemonics at `/kana`, laid out as 学業守 omamori charms. Each kana in the main chart links to the words that use it in Explore, opens its stroke order (KanjiVG) on request, and a chart at the top jumps to each one. The example words in the sections below show their pitch accent. The Learn page turns the same chart into flashcards, kana or sound face up.",
+      "A hiragana/katakana chart with romaji and shape mnemonics at `/kana`, laid out as 学業守 omamori charms. Each kana in the main chart links to the words that use it in Explore, opens its stroke order (KanjiVG) on request, and a chart at the top jumps to each one. The example words in the sections below show their pitch accent. ",
     group: SEASONS,
   },
   {
@@ -258,7 +251,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Dark Mode & Fallbacks",
     description:
-      "A light and a dark palette for every season. When a fetch fails or the words run out, the page says so.",
+      "A light and a dark palette for every season. When a fetch fails, the page says so.",
     group: SEASONS,
     see: { to: "/docs/error-states", label: "Error and fallback states" },
   },

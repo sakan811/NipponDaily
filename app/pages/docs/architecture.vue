@@ -30,11 +30,9 @@
       <li>
         <strong>Nothing about a reader is stored by the app.</strong>
         No accounts, and no request to a third party: the fonts are served from
-        the app, the Japanese ones cut to the characters it can show. The server
-        sees a request only to answer it. The rate limiter counts addresses in
-        process memory only and writes them nowhere (<NuxtLink to="/docs/api"
-          >API</NuxtLink
-        >).
+        the app, the Japanese ones cut to the characters it can show. What
+        little stays in the browser is under
+        <NuxtLink to="/docs/core-theme">Core theme</NuxtLink>.
       </li>
     </ul>
 
@@ -53,6 +51,8 @@ shared/     code imported by both app/ and server/ (the ~~/shared alias); not au
 server/     api/ (handlers), routes/ (sitemap, robots, share images), middleware/ (bot and query guards, rate limit, response cache), plugins/ (caching), utils/, assets/og/ (share-image fonts)
 scripts/    data builders run with node: reference snapshots, etymology pins, example sentences, pitch accents, kanji records, strokes, kana strokes, kanji shapes, entry generator
 data/       word-plan/ (hand-written), words/ (generated), reference/ (generated evidence)
+supabase/   the database migrations of the owner's reviews
+public/     static files served as they are: icons, manifests, music
 types/      shared TypeScript shapes (index.ts)
 test/       the Vitest projects (see Development)
 e2e/        Playwright browser tests of the built app
@@ -154,6 +154,11 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <code>error.vue</code>).
       </li>
       <li>
+        <strong>Links:</strong> the code of a page is fetched when a pointer or
+        focus reaches a link to it, not for every link on screen (the phone menu
+        fetches its few as it opens).
+      </li>
+      <li>
         <strong>Components:</strong> <code>WordEntryView</code> (one entry, with
         its pitch accent), <code>PitchDiagram</code> (a reading with its accent
         drawn over it), <code>KanjiStrokes</code> (a kanji's strokes, one frame
@@ -201,24 +206,24 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         owner's could not be shown) with <code>SignInAgain</code> (the link that
         asks for a sign-in that ran out), <code>ProgressBar</code> (the
         dual-layer seen and well-known bar on <code>/progress</code>) with
-        <code>ProgressKey</code> (what its tones mean),
-        <code>ProgressTable</code> (a bar and its numbers for each level or
-        school grade), <code>ProgressDeck</code> (the kanji's or the kana's own
-        reviews), <code>ProgressPractice</code> (what the answers on one free
-        deck add up to) and <code>ProgressChart</code> (the reviews of each
-        day), <code>ExampleList</code> (a word's example sentences with their
-        credit, on its page and on a card), <code>LearnSentence</code> (a card's
-        first sentence, read only when asked for), <code>AppHeader</code>,
-        <code>AppFooter</code>, <code>AppShell</code> (the header, backdrop and
-        footer every page sits in), <code>DocsBook</code> (a docs page),
-        <code>DocDiagram</code>, <code>SeasonButton</code>,
-        <code>BgmControl</code>, <code>SeasonalEffects</code>,
-        <code>TrendingFallback</code> (the generic fetch-error card),
-        <code>OmamoriCharm</code> (the hanging charms of <code>/kana</code>,
-        which swing through <code>useCharmSwing</code>: on a mouse arriving,
-        never on focus or touch, never for a charm that holds controls),
-        <code>CharmCord</code> (the cord and knot a charm hangs from), the
-        book's own parts (<code>DocsContents</code>,
+        <code>ProgressKey</code> (what its tones mean), <code>StatTile</code> (a
+        number over its name), <code>ProgressTable</code> (a bar and its numbers
+        for each level or school grade), <code>ProgressDeck</code> (the kanji's
+        or the kana's own reviews), <code>ProgressPractice</code> (what the
+        answers on one free deck add up to) and <code>ProgressChart</code> (the
+        reviews of each day), <code>ExampleList</code> (a word's example
+        sentences with their credit, on its page and on a card),
+        <code>LearnSentence</code> (a card's first sentence, read only when
+        asked for), <code>AppHeader</code>, <code>AppFooter</code>,
+        <code>AppShell</code> (the header, backdrop and footer every page sits
+        in), <code>DocsBook</code> (a docs page), <code>DocDiagram</code>,
+        <code>SeasonButton</code>, <code>BgmControl</code>,
+        <code>SeasonalEffects</code>, <code>TrendingFallback</code> (the generic
+        fetch-error card), <code>OmamoriCharm</code> (the hanging charms of
+        <code>/kana</code>, which swing through <code>useCharmSwing</code>: on a
+        mouse arriving, never on focus or touch, never for a charm that holds
+        controls), <code>CharmCord</code> (the cord and knot a charm hangs
+        from), the book's own parts (<code>DocsContents</code>,
         <code>CatalogueRange</code>, <code>RichText</code> for the light markup
         in tables, <code>ColorSwatchBadge</code> and
         <code>ErrorStateHeading</code>), the shared <code>ErrorBody</code> of
@@ -350,22 +355,26 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
     <p id="crawlers">
       <strong>Crawlers and the free tier.</strong> A serverless host's free plan
       is measured in CPU time, so the app is built to answer a crawler without
-      rendering. Past days are written as static files at build time and the CDN
-      keeps every other page until midnight in Japan, so only the first request
-      for a URL is rendered. Four guards stop a crawler from making a URL new
-      each time. <code>robots.txt</code> turns away the bulk scrapers and asks
-      the rest to wait, to stay off the API and to skip query strings (the share
-      image stays allowed). The same scraper list is enforced by
-      <code>server/middleware/bot-guard.ts</code>, which answers
+      rendering. The CDN keeps every page after its first request, a past day's
+      for {{ PAST_DAY_CACHE_DAYS }} days and any other until midnight in Japan,
+      so only the first request for a URL is rendered. Four guards keep a
+      crawler from making URLs new. <code>robots.txt</code> turns away the bulk
+      scrapers and asks the rest to wait, to stay off the API and to skip query
+      strings (the share image stays allowed). The same scraper list is enforced
+      by <code>server/middleware/bot-guard.ts</code>, which answers
       <code>403</code> to one that ignores the file. A page request with a
       trailing slash, or a query parameter its path does not read, is sent with
       a <code>301</code> to the clean address by
       <code>server/middleware/query-guard.ts</code> (the names each path reads
       are <code>PAGE_QUERY_KEYS</code>), so <code>?x=1</code>,
       <code>?x=2</code>, … is one cached page and one cheap redirect each, not a
-      render each. A <code>404</code> page is kept by a CDN until midnight too,
-      so made-up paths cost one render each a day. The share-image route draws
-      at most a fixed number of new images a minute per instance
+      render each. New values of a parameter a page does read are new pages: the
+      rate limiter counts them with the API's requests (<NuxtLink
+        to="/docs/api#rate-limit"
+        >API</NuxtLink
+      >). A <code>404</code> is kept by a CDN until midnight too, so a made-up
+      path costs one render a day. The share-image route draws at most a fixed
+      number of new images a minute per instance
       (<code>OG_RENDERS_PER_MINUTE</code>) and answers <code>429</code> beyond
       it. The rate limiter keeps its count in one instance's memory, so on a
       serverless host it only softens a burst; the host's firewall (or a free
@@ -705,7 +714,7 @@ const sharedModules = [
   },
   {
     file: "word-labels.ts",
-    role: "`WORD_STRATA`, `STRATUM_KEYS`, `WORD_PROCESSES`, `POS_GROUPS` and `FREQUENCY_GROUPS` labels and definitions, `posGroupsOf()`, `frequencyOf()` and `isHedged()`. Data-free.",
+    role: "`WORD_STRATA`, `STRATUM_KEYS`, `WORD_PROCESSES`, `POS_GROUPS` and `FREQUENCY_GROUPS` labels and definitions, `posGroupsOf()`, `frequencyOf()`, `isHedged()` and `HEDGED`, what a hedge is called. Data-free.",
   },
   {
     file: "meanings.ts",

@@ -33,8 +33,9 @@
       <li>
         <strong>Dark mode</strong> is a <code>.dark</code> class on
         <code>&lt;html&gt;</code>, toggled by
-        <code>UColorModeButton</code> (persisted as <code>color-theme</code>)
-        and applied before hydration by an inline script.
+        <code>UColorModeButton</code> (persisted as
+        <code>{{ STORAGE_KEYS.colorTheme }}</code>) and applied before hydration
+        by an inline script.
       </li>
       <li>
         <strong>Text on colour.</strong> A solid <code>*-500</code> fill uses
@@ -172,6 +173,7 @@
 </template>
 
 <script setup lang="ts">
+import { STORAGE_KEYS } from "~~/shared/storage-keys";
 import { SECTION_PATHS } from "~~/shared/nav";
 import DocsBook from "../../components/DocsBook.vue";
 import ColorSwatchBadge from "../../components/ColorSwatchBadge.vue";

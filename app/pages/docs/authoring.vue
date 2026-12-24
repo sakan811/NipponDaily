@@ -57,9 +57,11 @@
       <code>data:pos</code>, <code>data:etymology</code>,
       <code>data:sentences</code>, <code>data:pitch</code>,
       <code>data:words</code>, <code>data:kanji</code>,
-      <code>data:strokes</code> and <code>data:components</code>. The entries
-      need the first six, and the last three read the entries and the kanji
-      snapshot.
+      <code>data:strokes</code>, <code>data:components</code> and
+      <code>data:kana</code>. The entries need the first six;
+      <code>data:kanji</code>, <code>data:strokes</code> and
+      <code>data:components</code> read the entries and the kanji snapshot, and
+      <code>data:kana</code> stands alone.
     </p>
     <p>
       <code>data:etymology</code> is offline and takes seconds: it reads the
@@ -112,6 +114,11 @@
     </p>
 
     <h2>Adding a month</h2>
+    <p>
+      All the pool words ({{ JLPT_RANGE }}), described in
+      <NuxtLink to="/docs/words#word-pool">The word pool</NuxtLink>, are already
+      planned, spelling and reading, so a new month needs a new word list first.
+    </p>
     <DocDiagram
       label="Adding a month, from choosing the words to a passing test run"
       :nodes="month.nodes"
@@ -119,11 +126,8 @@
     />
     <ol>
       <li>
-        <strong>Choose the words</strong> (a person or a model may do this).
-        Every one of the pool words ({{ JLPT_RANGE }}), described in
-        <NuxtLink to="/docs/words#word-pool">The word pool</NuxtLink>, is
-        already planned, spelling and reading, so a new month needs a new word
-        list first.
+        <strong>Choose the words</strong> from the new list (a person or a model
+        may do this).
       </li>
       <li>
         <strong>Write the plan</strong>
@@ -218,8 +222,8 @@
         Add to <code>VOCAB_FORM_CORRECTIONS</code> (wrong form or reading) or
         <code>VOCAB_MEANING_ENRICHMENTS</code> (fuller gloss) in
         <code>shared/meanings.ts</code>, keyed by <code>term kana</code>, with a
-        <code>reason</code> citing the JMdict entry id. The word's
-        <code>id</code> stays unchanged.
+        <code>reason</code> citing the JMdict entry id. The word keeps its
+        <code>id</code>, which is made from the list's own spelling.
       </li>
       <li>
         Rebuild: <code>pnpm data:reference</code> ({{ firstLevel }}) or
@@ -232,14 +236,17 @@
     <ol>
       <li>
         <strong>JMdict, KANJIDIC2 and word lists:</strong> bump
-        <code>WORD_LIST_SOURCES</code> and/or <code>JMDICT_SOURCE</code> (put
-        the new files in the repo root and record their date, size and
-        checksum), then run <code>pnpm data:reference</code> and
+        <code>WORD_LIST_SOURCES</code> (the commit, and each file's size and
+        checksum) and/or <code>JMDICT_SOURCE</code> (put the new files in the
+        repo root and record their date, size and checksum), then run
+        <code>pnpm data:reference</code> and
         <code>pnpm data:reference:jlpt</code> <em>together</em>, then
         <code>pnpm data:pos</code>, <code>pnpm data:sentences</code>,
-        <code>pnpm data:words</code> and <code>pnpm data:kanji</code>, and
-        review every diff. A newer JMdict can reword a tag or a gloss, and then
-        a test or a correction in <code>shared/meanings.ts</code> says so.
+        <code>pnpm data:pitch</code>, <code>pnpm data:words</code>,
+        <code>pnpm data:kanji</code>, <code>pnpm data:strokes</code> and
+        <code>pnpm data:components</code>, and review every diff. A newer JMdict
+        can reword a tag or a gloss, and then a test or a correction in
+        <code>shared/meanings.ts</code> says so.
       </li>
       <li>
         <strong>Wiktionary:</strong>

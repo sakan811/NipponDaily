@@ -71,9 +71,7 @@
         <code>{{ STORAGE_KEYS.seasonChoice }}</code> if there is one, else the
         season for this month in Japan, read from the month table and the day
         windows embedded in the script. A first visit therefore never flashes
-        the default palette, and blocked storage cannot stop it. The season is
-        applied in the browser, never in the HTML, which is why a page cached
-        for everyone is safe.
+        the default palette, and blocked storage cannot stop it.
       </li>
       <li>
         <strong>The daily check.</strong> Once the page is up,

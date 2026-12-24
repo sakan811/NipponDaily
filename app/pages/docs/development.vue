@@ -73,6 +73,11 @@ pnpm dev          # http://localhost:3000</code></pre>
         flashcards, which is right.
       </li>
     </ol>
+    <p>
+      To start over, empty <code>review_cards</code>, <code>review_log</code>,
+      <code>practice_log</code>, <code>deck_cards</code> and
+      <code>deck_log</code> in the Supabase project; nothing in the app does it.
+    </p>
 
     <h2>Commands</h2>
     <div class="table-wrap charm charm--tile charm--scroll">
@@ -109,9 +114,8 @@ pnpm dev          # http://localhost:3000</code></pre>
     <ul>
       <li>
         <strong><code>test/unit</code></strong> (happy-dom; the
-        <code>unit</code> project, <code>pnpm test:unit</code>): components and
-        pages (a kanji page draws one frame per stroke).
-        <code>test/setup.ts</code> mocks
+        <code>unit</code> project, <code>pnpm test:unit</code>): components,
+        pages, composables and helpers. <code>test/setup.ts</code> mocks
         <code>#app</code> (<code>useRoute</code>, <code>useRouter</code>, a
         working <code>useAsyncData</code>, no-op <code>useSeoMeta</code> and
         <code>useHead</code>); add to it and to <code>test/mocks/app.ts</code>
@@ -196,15 +200,19 @@ pnpm dev          # http://localhost:3000</code></pre>
       (<code>.github/workflows/webpage-test.yml</code>; every job sets up
       through <code>.github/actions/setup</code>, which names the pnpm version
       once and takes Node's from <code>engines</code> in
-      <code>package.json</code>) runs <code>pnpm exec vitest run</code> over
-      each of its folders in parallel jobs, the browser tests as one job per
-      Playwright project (<code
+      <code>package.json</code>) checks lint, formatting and types in one job,
+      runs <code>pnpm exec vitest run</code> over each of its folders in
+      parallel jobs, the browser tests as one job per Playwright project (<code
         >pnpm build && pnpm exec playwright test --project</code
       >
       with that project's name) and <code>pnpm test:e2e:dev</code>, the browser
       jobs inside the Playwright Docker image (its tag is the Playwright version
       in the lockfile), on pushes to <code>main</code> and on pull requests
       targeting it. A new push to a pull request cancels the run it supersedes.
+      A pull request from Dependabot for a minor or patch version is set to
+      merge by itself, by rebase, once the checks <code>main</code> requires
+      pass (<code>.github/workflows/dependabot-auto.yml</code>); a major version
+      waits for a person.
     </p>
     <h3 id="test-speed">Test speed</h3>
     <p>
@@ -293,8 +301,9 @@ pnpm dev          # http://localhost:3000</code></pre>
         source: the Node range against Nuxt's, the loudness in
         <code>shared/audio.ts</code> against ffmpeg's measure of the tracks
         (skipped without ffmpeg), the download sizes in Adding and fixing words
-        against the pins, a chapter that lists the same backers as another, a
-        link to the Roadmap while it is empty, and a word written twice.
+        against the pins, that every list of a sentence's furigana sources names
+        them all, a link to the Roadmap while it is empty, and a word typed
+        twice in a row.
       </li>
     </ul>
 
@@ -311,7 +320,10 @@ pnpm dev          # http://localhost:3000</code></pre>
       Playwright's Chromium across phone, narrow-phone and desktop viewports in
       light and dark modes (add <code>--full</code> for tablet and every season
       preset, <code>--quick</code> for a fast loop while editing, or
-      <code>--compare DIR</code> to diff screenshots against an earlier run).
+      <code>--compare DIR</code> to diff screenshots against an earlier run;
+      <code>--only TEXT</code> narrows the pages or playtests,
+      <code>--no-flows</code> leaves the playtests out). The browser is
+      installed once, with <code>pnpm exec playwright install chromium</code>.
       Output is written to <code>--out</code> outside the repository, never
       committed.
     </p>
@@ -442,6 +454,10 @@ pnpm dev          # http://localhost:3000</code></pre>
         <strong>Published tags are never moved or deleted.</strong> Fix a
         mistake in the notes with <code>gh release edit</code>.
       </li>
+      <li>
+        <strong>Notes are for readers of the app.</strong> Work on the
+        contributor tooling is left out.
+      </li>
       <li>Run <code>pnpm check-qa</code> on the commit being tagged.</li>
     </ul>
 
@@ -458,14 +474,17 @@ pnpm dev          # http://localhost:3000</code></pre>
         (<code>CDN-Cache-Control</code>, <code>s-maxage</code>).
       </li>
       <li>
-        Rate Limiting rule on <code>/api/*</code> and <code>/og.png</code>.
+        Rate Limiting rule on <code>/api/*</code>, <code>/og.png</code> and any
+        page with a query string.
       </li>
       <li>Turn on Bot Fight Mode.</li>
       <li>
         Self-hosted: run behind a Cloudflare Tunnel with
         <code>PRERENDER_PAST_DAYS</code> set (see
         <NuxtLink to="/docs/development#environment">Environment</NuxtLink>),
-        then <code>pnpm build</code> and <code>pnpm start</code>.
+        then <code>pnpm build</code> and <code>pnpm start</code>. Build and
+        restart at least weekly: the related lists on those pages are as of the
+        build.
       </li>
       <li>
         Set <code>NUXT_PUBLIC_SITE_URL</code>, so canonical and share-image
@@ -476,21 +495,23 @@ pnpm dev          # http://localhost:3000</code></pre>
       <table>
         <thead>
           <tr>
-            <th>Setup</th>
-            <th>Setting</th>
+            <th>How visitors reach the app</th>
+            <th>What to do</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td>The tunnel reaches the app directly</td>
-            <td><code>NUXT_TRUST_CF_CONNECTING_IP</code></td>
+            <td>
+              Set <code>NUXT_TRUST_CF_CONNECTING_IP</code> to <code>true</code>
+            </td>
           </tr>
           <tr>
             <td>
               A proxy in between puts the visitor's address in
               <code>X-Forwarded-For</code>
             </td>
-            <td>none</td>
+            <td>Nothing: the rate limiter reads that header</td>
           </tr>
           <tr>
             <td>
@@ -498,7 +519,7 @@ pnpm dev          # http://localhost:3000</code></pre>
               client there sends its own <code>X-Forwarded-For</code> and so
               chooses the address the rate limiter counts
             </td>
-            <td>close that address</td>
+            <td>Close that address</td>
           </tr>
         </tbody>
       </table>
@@ -562,11 +583,7 @@ pnpm dev          # http://localhost:3000</code></pre>
         command or a number updates the chapter that owns it and the credit line
         on every page that shows it, in the same change. The tests that read the
         docs (<code>docs-sync</code>, <code>docs-claims</code>) fail when a
-        chapter and the code disagree. A fact is never typed twice: it is read
-        from its owner, generated into the README, or typed once and given a
-        test (<NuxtLink to="/docs/architecture#single-sources"
-          >Architecture</NuxtLink
-        >).
+        chapter and the code disagree.
       </li>
       <li>
         <strong>One owner per topic.</strong> A chapter either owns a topic or
@@ -646,7 +663,10 @@ pnpm dev          # http://localhost:3000</code></pre>
               </tr>
               <tr>
                 <td>Development (this chapter)</td>
-                <td>setup, commands, tests</td>
+                <td>
+                  setup, commands, tests, releases, hosting, how these docs are
+                  kept
+                </td>
               </tr>
             </tbody>
           </table>
@@ -740,7 +760,19 @@ const env = [
   },
   {
     name: "PRERENDER_PAST_DAYS",
-    use: "Build time only. `1` writes the page of every past day as a static file; `0` turns that off. Unset, it is off (a local build skips the minutes of rendering). Set `PRERENDER_PAST_DAYS=1` for a production build you serve yourself, so a crawler walking the archive is answered from files. A serverless build leaves it off: thousands of files would count against the deploy's storage every time, and the host's CDN keeps each past day's page after its first request.",
+    use: "Build time only. `1` writes the page of every past day as a static file; `0` turns that off. Unset, it is off, on a serverless host too (a local build skips the minutes of rendering). Set `PRERENDER_PAST_DAYS=1` for a production build you serve yourself, so a crawler walking the archive is answered from files. Leave it off on a serverless host: thousands of files would count against the deploy's storage every time, and the host's CDN keeps each past day's page after its first request.",
+  },
+  {
+    name: "TATOEBA_DIR",
+    use: "Where `pnpm data:sentences` finds the extracted Tatoeba export, when it is not in the repo root (`--dir` says the same for one run).",
+  },
+  {
+    name: "CHROMIUM_PATH",
+    use: "The browser `pnpm assets:showcase` starts, when it is not the one Playwright installs.",
+  },
+  {
+    name: "TEST_REUSE_BUILD",
+    use: "`1` lets the integration test start the build already in `.output` when it is newer than its sources; `pnpm test:fast` sets it.",
   },
 ];
 

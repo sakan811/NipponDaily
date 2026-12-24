@@ -62,7 +62,7 @@ pnpm dev               # http://localhost:3000
 pnpm check-qa          # lint, format, type-check, build and test
 ```
 
-A copy is yours alone and runs on your own machine: the words come with the code, so it needs no account, key or database. Only the optional [reviews](app/pages/docs/learning.vue), a spaced repetition that keeps your answers and shows your progress, need a server set up for them.
+A copy is yours alone and runs on your own machine: the words come with the code, so it needs no account, key or database. Only the optional reviews (the Learning chapter of the in-app docs), a spaced repetition that keeps your answers and shows your progress, need a server set up for them.
 
 <!-- docs:begin stack -->Built with [Nuxt 4](https://nuxt.com/) (Vue 3, TypeScript), [Tailwind CSS 4](https://tailwindcss.com/) and [Vitest](https://vitest.dev/).<!-- docs:end stack -->
 

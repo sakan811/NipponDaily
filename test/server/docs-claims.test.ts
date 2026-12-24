@@ -3,10 +3,9 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BGM_LOUDNESS_LUFS } from "~~/shared/audio";
-import { OG_HEIGHT, OG_WIDTH } from "~~/shared/og-card";
 import { API_ENDPOINTS } from "~~/shared/endpoints";
 import { countWord } from "~~/shared/count";
-import { KANJI_FREQ_RANKS } from "~~/shared/limits";
+import { KANJI_FREQ_RANKS, OG_HEIGHT, OG_WIDTH } from "~~/shared/limits";
 import { restoredMonth, type StoredEntry } from "~~/shared/stored-words";
 import { nodeRangeText, stackOf } from "~~/shared/stack";
 import { ROOT, read } from "../helpers/repo";
@@ -177,7 +176,7 @@ describe("the browsers the Development chapter names", () => {
     const ci = read(".github/workflows/webpage-test.yml");
     const image = ci.match(/playwright:v([\d.]+)-/)?.[1];
     const pinned = read("pnpm-lock.yaml").match(
-      /"@playwright\/test@([\d.]+)"/,
+      /['"]@playwright\/test@([\d.]+)['"]/,
     )?.[1];
     expect(image).toBe(pinned);
   });

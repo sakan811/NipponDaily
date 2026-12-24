@@ -39,6 +39,17 @@
       </template>
     </dl>
 
+    <h2 id="common">How common a word is</h2>
+    <dl class="term-list">
+      <template v-for="(f, key) in FREQUENCY_GROUPS" :key="key">
+        <dt>{{ f.label }}</dt>
+        <dd>{{ f.description }}</dd>
+      </template>
+    </dl>
+
+    <h2 id="not-settled">{{ HEDGED.label }}</h2>
+    <p>{{ HEDGED.description }}</p>
+
     <h2 id="kanji">Kanji readings</h2>
     <dl class="term-list">
       <template v-for="(t, key) in KANJI_TERMS" :key="key">
@@ -76,11 +87,6 @@
       <NuxtLink to="/docs/data-integrity">Data integrity</NuxtLink> for how the
       sources are checked.
     </p>
-    <p>
-      Next, <NuxtLink to="/docs/learning">Learning</NuxtLink> turns these pages
-      into study, and <NuxtLink to="/docs/architecture">Architecture</NuxtLink>
-      shows how the app is built.
-    </p>
   </DocsBook>
 </template>
 
@@ -89,6 +95,8 @@ import DocsBook from "../../components/DocsBook.vue";
 import JaText from "../../components/JaText.vue";
 import { JLPT_NOTE } from "~~/shared/jlpt";
 import {
+  FREQUENCY_GROUPS,
+  HEDGED,
   KANJI_TERMS,
   STRATUM_UNSTATED,
   WORD_PROCESSES,

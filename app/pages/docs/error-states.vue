@@ -1,9 +1,9 @@
 <template>
   <DocsBook slug="error-states">
     <template #lede>
-      A live catalogue of every degraded, empty or failure UI the site can
-      render, so their look can be reviewed without triggering a real outage.
-      Each block below is the actual component with representative mock data.
+      A live catalogue of the site's degraded, empty and failure states, so
+      their look can be reviewed without triggering a real outage. Each block
+      below is the actual component with representative mock data.
     </template>
 
     <nav
@@ -14,7 +14,7 @@
         v-for="item in sections"
         :key="item.id"
         :href="`#${item.id}`"
-        class="tap-row text-xs font-mono px-2.5 py-1 season-chip bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:text-primary-600 dark:hover:text-primary-400 no-underline"
+        class="tap-row text-xs font-mono px-2.5 py-1 season-chip bg-stone-100 dark:bg-stone-900 text-stone-600 dark:text-stone-300 hover:text-primary-600 dark:hover:text-primary-400 no-underline"
       >
         {{ item.label }}
       </a>
@@ -286,8 +286,10 @@ const sections = [
 
 const badRequestSample = JSON.stringify(
   {
+    error: true,
     statusCode: 400,
     statusMessage: "Bad Request",
+    message: "Bad Request",
     data: {
       error: "Invalid query parameters",
       details: [{ path: "date", message: "Date cannot be in the future" }],
@@ -299,8 +301,10 @@ const badRequestSample = JSON.stringify(
 
 const notFoundSample = JSON.stringify(
   {
+    error: true,
     statusCode: 404,
     statusMessage: "Not Found",
+    message: "Not Found",
     data: { error: "There is no word for that date." },
   },
   null,
