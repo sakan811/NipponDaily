@@ -76,8 +76,14 @@ const everyDay = (days: readonly DayAnswers[], today: string): DayAnswers[] => {
   });
 };
 
-const comingDays = (due: ProgressState["due"], today: string) => {
+/** Today's number is the reviews' own, so the two pages agree. */
+const comingDays = (
+  due: ProgressState["due"],
+  dueToday: number,
+  today: string,
+) => {
   const waiting = new Map(due.map((d) => [d.date, d.count]));
+  waiting.set(today, dueToday);
   return Array.from({ length: PROGRESS_AHEAD_DAYS }, (_, i) => {
     const date = addDays(today, i);
     return { date, count: waiting.get(date) ?? 0 };
@@ -99,7 +105,7 @@ function progressOf(
     open: held.size,
     answers: state.answers,
     days: everyDay(state.days, today),
-    due: comingDays(state.due, today),
+    due: comingDays(state.due, session.dueCount, today),
     nextDue: session.nextDue ?? undefined,
     newLeft: newCardsLeft(deck, session, held.size),
     hard: state.hard.flatMap(({ date: text, times }) =>
@@ -148,13 +154,13 @@ export default defineEventHandler(async (event) => {
       deck,
       ...(await Promise.all([
         readProgress(config, deck, today),
-        readState(config, deck, today, 0),
+        readState(config, deck, today),
       ])),
       today,
     );
   const [state, session, decks, practice] = await Promise.all([
     readProgress(config, "word", today),
-    readState(config, "word", today, 0),
+    readState(config, "word", today),
     // The words' numbers do not wait for the later migrations.
     unlessBehind(
       Promise.all([deckOf("kanji"), deckOf("kana")]).then(([kanji, kana]) => ({
@@ -217,7 +223,7 @@ export default defineEventHandler(async (event) => {
     answers: state.answers,
     studiedDays: state.studiedDays,
     days: everyDay(state.days, today),
-    due: comingDays(state.due, today),
+    due: comingDays(state.due, session.dueCount, today),
     nextDue: session.nextDue ?? undefined,
     newLeft: newCardsLeft("word", session, open.length),
     hard: state.hard.flatMap(({ date, times }) => {

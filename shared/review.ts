@@ -96,6 +96,9 @@ export function schedule(
       reps: 0,
       lapses: from.lapses + (from.reps > 0 ? 1 : 0),
     };
+  // Known again before its day (a page left open, say): that proves nothing
+  // about the days it has yet to stay away.
+  if (from.dueOn > today) return from;
   const intervalDays = Math.min(REVIEW_MAX_INTERVAL_DAYS, nextInterval(from));
   return {
     dueOn: addDays(today, intervalDays),
