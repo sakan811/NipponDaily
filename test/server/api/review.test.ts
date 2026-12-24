@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createLocalJWKSet,
+  createRemoteJWKSet,
   exportJWK,
   generateKeyPair,
   SignJWT,
@@ -79,6 +80,27 @@ describe("who may open the reviews", () => {
     };
     for (const [why, t] of Object.entries(refused))
       expect(await allowed(t), why).toBe(false);
+  });
+
+  it("does not turn the owner away when the keys cannot be fetched", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const t = await token();
+    const keys = () =>
+      createRemoteJWKSet(new URL("https://team.test/cdn-cgi/access/certs"));
+    for (const answer of [
+      async () => new Response("down", { status: 503 }),
+      async () => new Response("<html>", { status: 200 }),
+      async () => new Response("{}", { status: 200 }),
+      async () => {
+        throw new TypeError("fetch failed");
+      },
+    ]) {
+      vi.stubGlobal("fetch", answer);
+      await expect(isOwnerToken(t, CONFIG, keys())).rejects.toMatchObject({
+        statusCode: 502,
+      });
+    }
+    log.mockRestore();
   });
 
   it("is off when any setting is missing", () => {
