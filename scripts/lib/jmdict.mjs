@@ -10,10 +10,9 @@
  * snapshots, not the files, are what CI checks. Bump the pin deliberately, then
  * re-run every `data:` script and review each diff.
  */
-import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
-import { sha256Hex } from "./pinned-file.mjs";
+import { pinnedFile } from "./pinned-file.mjs";
 import {
   hasKanji,
   KANJI_CHARS,
@@ -41,22 +40,19 @@ export const JMDICT_SOURCE = {
   },
 };
 
-async function ensureFile(root, pin) {
-  const path = join(root, pin.file);
-  if (!existsSync(path)) {
-    console.log(`Downloading ${pin.file}…`);
-    const res = await fetch(pin.url);
-    if (!res.ok) throw new Error(`GET ${pin.url} → ${res.status}`);
-    writeFileSync(path, Buffer.from(await res.arrayBuffer()));
-  }
-  const data = readFileSync(path);
-  const sha = sha256Hex(data);
-  if (statSync(path).size !== pin.bytes || sha !== pin.sha256)
+/** One of the two files, from the repo root or downloaded there. */
+const ensureFile = (root, pin) =>
+  pinnedFile({
+    cacheFile: join(root, pin.file),
+    url: pin.url,
+    label: pin.file,
+    what: pin.file,
+    pin,
+  }).catch((error) => {
     throw new Error(
-      `${path} is not the pinned ${pin.file} (expected ${pin.bytes} bytes and sha256 ${pin.sha256}, got ${statSync(path).size} and ${sha}). EDRDG overwrites it daily: restore the pinned copy, or bump the pin in scripts/lib/jmdict.mjs and re-run every data: script.`,
+      `${error.message}. EDRDG overwrites it daily: restore the pinned copy, or bump the pin in scripts/lib/jmdict.mjs and re-run every data: script.`,
     );
-  return data;
-}
+  });
 
 /** Reads both pinned files from `root` (downloading a missing one, then
  *  checking its size and checksum) and returns their text. */

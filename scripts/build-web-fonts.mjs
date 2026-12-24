@@ -42,13 +42,13 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ROOT } from "./lib/cli.mjs";
 import subsetFont from "subset-font";
 import { OG_FONT } from "./build-og-font.mjs";
 import { pinnedFile } from "./lib/pinned-file.mjs";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const FONT_DIR = "app/assets/fonts";
 const CSS_OUT = "app/assets/css/web-fonts.css";
 const MANIFEST = `${FONT_DIR}/chunks.json`;
@@ -60,6 +60,16 @@ const CHUNK = 64;
 const CODE_WEIGHT = 20;
 
 const GOOGLE = "https://raw.githubusercontent.com/google/fonts";
+/** One variable font serves both Noto weights (an instance is cut per weight). */
+const NOTO_SERIF_JP = {
+  file: "NotoSerifJP[wght].ttf",
+  url: `${GOOGLE}/main/ofl/notoserifjp/NotoSerifJP%5Bwght%5D.ttf`,
+  pin: {
+    bytes: 13574352,
+    sha256: "2fd527ba12b6a44ec30d796d633360da0aeba6c5d4af1304ce12bb4dc15a7dfc",
+  },
+  licence: "@fontsource/noto-serif-jp",
+};
 export const SOURCES = {
   "zen-old-mincho-400": {
     family: "Zen Old Mincho",
@@ -83,32 +93,17 @@ export const SOURCES = {
     pin: { bytes: OG_FONT.bytes, sha256: OG_FONT.sha256 },
     licence: "@fontsource/zen-old-mincho",
   },
-  // One variable font serves both weights (an instance is cut per weight).
   "noto-serif-jp-400": {
     family: "Noto Serif JP",
     weight: 400,
     flag: "--noto",
-    file: "NotoSerifJP[wght].ttf",
-    url: `${GOOGLE}/main/ofl/notoserifjp/NotoSerifJP%5Bwght%5D.ttf`,
-    pin: {
-      bytes: 13574352,
-      sha256:
-        "2fd527ba12b6a44ec30d796d633360da0aeba6c5d4af1304ce12bb4dc15a7dfc",
-    },
-    licence: "@fontsource/noto-serif-jp",
+    ...NOTO_SERIF_JP,
   },
   "noto-serif-jp-700": {
     family: "Noto Serif JP",
     weight: 700,
     flag: "--noto",
-    file: "NotoSerifJP[wght].ttf",
-    url: `${GOOGLE}/main/ofl/notoserifjp/NotoSerifJP%5Bwght%5D.ttf`,
-    pin: {
-      bytes: 13574352,
-      sha256:
-        "2fd527ba12b6a44ec30d796d633360da0aeba6c5d4af1304ce12bb4dc15a7dfc",
-    },
-    licence: "@fontsource/noto-serif-jp",
+    ...NOTO_SERIF_JP,
   },
 };
 

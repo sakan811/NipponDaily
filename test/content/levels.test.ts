@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { JLPT_LEVELS } from "~~/shared/jlpt";
 import { VOCAB_FORM_CORRECTIONS, servedVocab } from "~~/shared/meanings";
 import {
   checkMeaning,
@@ -9,18 +10,18 @@ import {
   loadReference,
   unsupportedSenses,
   vocabIndexes,
-} from "../reference";
+} from "./reference";
 
 /**
- * The N2 pool — every word it serves — checked against JMdict/KANJIDIC2
- * evidence in data/reference/n2-reference.json.
- * Mirrors test/content/n3/vocabulary.test.ts; see /docs/authoring.
+ * Each level's pool, every word it serves, checked against the JMdict and
+ * KANJIDIC2 evidence in data/reference/<level>-reference.json; see
+ * /docs/authoring. The first level, whose evidence is built on its own, has
+ * more checks in vocabulary.test.ts.
  */
+describe.each(JLPT_LEVELS.slice(1))("every served %s word", (level) => {
+  const reference = loadReference(level);
+  const { vocabBySeedKey } = vocabIndexes(reference);
 
-const reference = loadReference("N2");
-const { vocabBySeedKey } = vocabIndexes(reference);
-
-describe("every served N2 word", () => {
   it("is a real dictionary word with that reading", () => {
     // Evidence is a JMdict headword, or (recorded by the reference builder)
     // a bound affix kanji read as KANJIDIC2 says it can be, or a set phrase
@@ -46,10 +47,8 @@ describe("every served N2 word", () => {
       .filter(Boolean);
     expect(reversed).toEqual([]);
   });
-});
 
-describe("hand-written meanings are backed by JMdict", () => {
-  it("every N2 form correction's meaning is a real JMdict gloss", () => {
+  it("has a corrected meaning only where JMdict backs it", () => {
     const unsupported = Object.entries(VOCAB_FORM_CORRECTIONS)
       .filter(([key, fix]) => fix.meaning && vocabBySeedKey.has(key))
       .flatMap(([key, fix]) =>
@@ -60,18 +59,19 @@ describe("hand-written meanings are backed by JMdict", () => {
       );
     expect(unsupported).toEqual([]);
   });
-});
 
-describe("data/reference/n2-reference.json", () => {
   it("is up to date with shared/meanings.ts (else run pnpm data:reference:jlpt)", () => {
     const stale = reference.vocab.filter((v) => {
-      const seedKana = v.seedKey.slice(v.listTerm.length + 1);
       const served = servedVocab({
         term: v.listTerm,
-        kana: seedKana,
+        kana: v.seedKey.slice(v.listTerm.length + 1),
         meaning: v.meaning,
       });
-      return served.term !== v.term || served.kana !== v.kana;
+      return (
+        served.term !== v.term ||
+        served.kana !== v.kana ||
+        served.meaning !== v.meaning
+      );
     });
     expect(stale.map((v) => v.id)).toEqual([]);
   });

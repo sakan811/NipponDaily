@@ -14,13 +14,14 @@
  *
  *   node scripts/build-strokes-reference.mjs [--file <path>] [--check]
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { STROKE_SQUARE } from "../shared/limits.ts";
 import { LICENCES, SOURCES } from "../shared/sources.ts";
-import { ROOT, args, flagValue } from "./lib/cli.mjs";
+import { ROOT, flagValue } from "./lib/cli.mjs";
+import { writeOrCheck } from "./lib/write-or-check.mjs";
 import { pinnedFile } from "./lib/pinned-file.mjs";
 
 const OUT_FILE = "data/reference/strokes.json";
@@ -109,21 +110,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     kanji,
     parseStrokes(await releaseText(flagValue("--file"))),
   );
-  const next = `${JSON.stringify({ meta: snapshotMeta(), strokes })}\n`;
-  if (args.includes("--check")) {
-    const prev = existsSync(join(ROOT, OUT_FILE))
-      ? readFileSync(join(ROOT, OUT_FILE), "utf8")
-      : "";
-    if (prev !== next) {
-      console.error(`${OUT_FILE} is out of date: run pnpm data:strokes`);
-      process.exit(1);
-    }
-    console.log(`Checked ${OUT_FILE}`);
-  } else {
-    writeFileSync(join(ROOT, OUT_FILE), next);
-    const left = Object.keys(kanji).filter((c) => !(c in strokes));
-    console.log(
-      `Wrote strokes for ${Object.keys(strokes).length} of ${Object.keys(kanji).length} kanji into ${OUT_FILE}${left.length ? `; none for ${left.join("")}` : ""}`,
-    );
-  }
+  const left = Object.keys(kanji).filter((c) => !(c in strokes));
+  writeOrCheck({
+    file: OUT_FILE,
+    next: `${JSON.stringify({ meta: snapshotMeta(), strokes })}\n`,
+    command: "pnpm data:strokes",
+    note: `strokes for ${Object.keys(strokes).length} of ${Object.keys(kanji).length} kanji${left.length ? `; none for ${left.join("")}` : ""}`,
+  });
 }

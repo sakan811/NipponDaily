@@ -198,7 +198,7 @@ export const VOCAB_FORM_CORRECTIONS: Record<string, VocabFormCorrection> = {
   },
   // N3 (elzup/jlpt-word-list's n3.csv): interjections wrapped in a (かん)
   // part-of-speech tag, a term/kana mismatch, and は-particle rōmaji — found
-  // via `pnpm data:reference:jlpt`'s unresolvedInJmdict list and test/content/n3.
+  // via `pnpm data:reference:jlpt`'s unresolvedInJmdict list and test/content/levels.test.ts.
   "しまった (かん) しまった (かん)": {
     term: "しまった",
     kana: "しまった",
@@ -240,7 +240,7 @@ export const VOCAB_FORM_CORRECTIONS: Record<string, VocabFormCorrection> = {
   },
   // Meaning corrections — the source list pairs these words' kana with a
   // gloss that belongs to a different word (usually another reading of the
-  // same kanji). Found by `pnpm data:audit` and checked against the JMdict
+  // same kanji). Checked against the JMdict
   // entry that has the word's own reading.
   "盛り さかり": {
     meaning: "peak, height (of a season); prime",

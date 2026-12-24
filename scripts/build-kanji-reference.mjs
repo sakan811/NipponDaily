@@ -8,7 +8,7 @@
  * (data/words/), fetches nothing, and keeps a kanji only if a term uses it.
  * test/content/kanji.test.ts checks the file against both.
  */
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { JLPT_LEVELS, referenceFile } from "../shared/jlpt.ts";
@@ -16,6 +16,7 @@ import { kanjiIn } from "../shared/japanese.ts";
 import { SOURCES } from "../shared/sources.ts";
 import { ROOT } from "./lib/cli.mjs";
 import { JMDICT_SOURCE } from "./lib/jmdict.mjs";
+import { writeOrCheck } from "./lib/write-or-check.mjs";
 import { readJson as readJsonAt } from "./lib/month-shards.mjs";
 
 const OUT_FILE = "data/reference/kanji.json";
@@ -58,16 +59,10 @@ export function buildKanjiReference(root = ROOT) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const reference = buildKanjiReference();
-  const next = `${JSON.stringify(reference, null, 1)}\n`;
-  if (process.argv.includes("--check")) {
-    const prev = readFileSync(join(ROOT, OUT_FILE), "utf8");
-    if (prev !== next) {
-      console.error(`${OUT_FILE} is out of date: run pnpm data:kanji`);
-      process.exit(1);
-    }
-    console.log(`Checked ${OUT_FILE}`);
-  } else {
-    writeFileSync(join(ROOT, OUT_FILE), next);
-    console.log(`Wrote ${OUT_FILE}: ${reference.meta.count} kanji`);
-  }
+  writeOrCheck({
+    file: OUT_FILE,
+    next: `${JSON.stringify(reference, null, 1)}\n`,
+    command: "pnpm data:kanji",
+    note: `${reference.meta.count} kanji`,
+  });
 }

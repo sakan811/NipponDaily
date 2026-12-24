@@ -12,8 +12,6 @@
  *
  *   node scripts/build-kana-strokes-reference.mjs [--file <path>] [--check]
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { KANA_ROWS } from "../app/data/kana-guide.ts";
 import { STROKE_SQUARE } from "../shared/limits.ts";
@@ -22,7 +20,8 @@ import {
   releaseText,
   strokesMeta,
 } from "./build-strokes-reference.mjs";
-import { ROOT, args, flagValue } from "./lib/cli.mjs";
+import { writeOrCheck } from "./lib/write-or-check.mjs";
+import { flagValue } from "./lib/cli.mjs";
 
 const OUT_FILE = "data/reference/kana-strokes.json";
 
@@ -56,21 +55,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     kana,
     parseStrokes(await releaseText(flagValue("--file"))),
   );
-  const next = `${JSON.stringify({ meta: snapshotMeta(), strokes })}\n`;
-  if (args.includes("--check")) {
-    const prev = existsSync(join(ROOT, OUT_FILE))
-      ? readFileSync(join(ROOT, OUT_FILE), "utf8")
-      : "";
-    if (prev !== next) {
-      console.error(`${OUT_FILE} is out of date: run pnpm data:kana`);
-      process.exit(1);
-    }
-    console.log(`Checked ${OUT_FILE}`);
-  } else {
-    writeFileSync(join(ROOT, OUT_FILE), next);
-    const left = kana.filter((c) => !(c in strokes));
-    console.log(
-      `Wrote strokes for ${Object.keys(strokes).length} of ${kana.length} kana into ${OUT_FILE}${left.length ? `; none for ${left.join("")}` : ""}`,
-    );
-  }
+  const left = kana.filter((c) => !(c in strokes));
+  writeOrCheck({
+    file: OUT_FILE,
+    next: `${JSON.stringify({ meta: snapshotMeta(), strokes })}\n`,
+    command: "pnpm data:kana",
+    note: `strokes for ${Object.keys(strokes).length} of ${kana.length} kana${left.length ? `; none for ${left.join("")}` : ""}`,
+  });
 }

@@ -23,6 +23,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ROOT } from "./lib/cli.mjs";
 import * as prettier from "prettier";
 import { andList } from "../shared/count.ts";
 import { DOC_CHAPTERS } from "../shared/docs.ts";
@@ -30,8 +31,6 @@ import { JLPT_RANGE } from "../shared/jlpt.ts";
 import { DATA_SOURCES } from "../shared/sources.ts";
 import { stackOf } from "../shared/stack.ts";
 import { WORD_STRATA } from "../shared/word-labels.ts";
-
-const ROOT = fileURLToPath(new URL("../", import.meta.url));
 
 /** Every markdown file that may hold a generated region. */
 export function docFiles() {

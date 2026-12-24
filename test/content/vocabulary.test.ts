@@ -118,7 +118,11 @@ describe("data/reference/n5-reference.json", () => {
         kana: seedKana,
         meaning: v.meaning,
       });
-      return served.term !== v.term || served.kana !== v.kana;
+      return (
+        served.term !== v.term ||
+        served.kana !== v.kana ||
+        served.meaning !== v.meaning
+      );
     });
     expect(stale.map((v) => v.id)).toEqual([]);
   });

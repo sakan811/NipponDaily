@@ -34,13 +34,12 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ROOT } from "./lib/cli.mjs";
 import { createRequire } from "node:module";
 import subsetFont from "subset-font";
 import { assertPinned } from "./lib/pinned-file.mjs";
 
 const opentype = createRequire(import.meta.url)("opentype.js");
-
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 export const OG_FONT = {
   file: "ZenOldMincho-Bold.ttf",

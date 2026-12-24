@@ -23,15 +23,15 @@
  *
  *   node scripts/build-pitch-reference.mjs [--file <path>] [--unidic <sys.dic>] [--check]
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { toHiragana } from "wanakana";
 import { LICENCES, SOURCES } from "../shared/sources.ts";
-import { ROOT, args, flagValue } from "./lib/cli.mjs";
+import { ROOT, flagValue } from "./lib/cli.mjs";
 import { pinnedFile } from "./lib/pinned-file.mjs";
 import { poolWords, splitWordKey, wordKey } from "./lib/pool-words.mjs";
 import { moraeOf } from "../app/utils/pitch.ts";
+import { writeOrCheck } from "./lib/write-or-check.mjs";
 import {
   MecabDictionary,
   UNIDIC_ACCENT_SOURCE,
@@ -150,20 +150,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     buildPitch(poolWords(ROOT), table),
     dict,
   );
-  const next = `${JSON.stringify({ meta: snapshotMeta(), entries, heldBack }, null, 1)}\n`;
-  if (args.includes("--check")) {
-    const prev = existsSync(join(ROOT, OUT_FILE))
-      ? readFileSync(join(ROOT, OUT_FILE), "utf8")
-      : "";
-    if (prev !== next) {
-      console.error(`${OUT_FILE} is out of date: run pnpm data:pitch`);
-      process.exit(1);
-    }
-    console.log(`Checked ${OUT_FILE}`);
-  } else {
-    writeFileSync(join(ROOT, OUT_FILE), next);
-    console.log(
-      `Wrote pitch accents for ${Object.keys(entries).length} words into ${OUT_FILE}, ${Object.keys(heldBack).length} words with an accent held back`,
-    );
-  }
+  writeOrCheck({
+    file: OUT_FILE,
+    next: `${JSON.stringify({ meta: snapshotMeta(), entries, heldBack }, null, 1)}\n`,
+    command: "pnpm data:pitch",
+    note: `${Object.keys(entries).length} words, ${Object.keys(heldBack).length} with an accent held back`,
+  });
 }
