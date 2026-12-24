@@ -31,6 +31,7 @@ import {
   RESPONSE_CACHE_MIN_COMPRESS_BYTES,
 } from "~~/shared/limits";
 import { dayCacheControl, dayCacheMs, dayCdnCacheControl } from "./day-cache";
+import { splitQuery } from "./page-query";
 
 const brotli = promisify(brotliCompress);
 const gz = promisify(gzip);
@@ -88,7 +89,7 @@ export interface CacheHit {
  *  host and forwarding headers are in the key because pages carry absolute URLs
  *  built from them. */
 export function responseCacheKey(req: CacheRequest): string | undefined {
-  const [pathname = "", query = ""] = req.path.split("?");
+  const [pathname, query] = splitQuery(req.path);
   const params = new URLSearchParams(query);
   params.sort();
   const q = params.toString();
@@ -254,11 +255,13 @@ const etagMatches = (header: string | undefined, etag: string): boolean =>
 
 /** The answer for a request from a stored copy: the encoding it accepts, with
  *  the lifetime recomputed at `now` (the copy's `s-maxage` is what is left,
- *  never what it was when stored), or a `304` when its validator still matches. */
+ *  never what it was when stored), or a `304` when its validator still matches.
+ *  `startedAt` is when the request began, for the copy it has just made. */
 export function serveCached(
   entry: CachedResponse,
   req: CacheRequest,
   now: number,
+  startedAt: number = now,
 ): CacheHit {
   const variant =
     acceptedEncodings(req.acceptEncoding)
@@ -266,8 +269,8 @@ export function serveCached(
       .find(Boolean) ?? entry.variants[0]!;
   const headers: Record<string, string> = {
     ...entry.headers,
-    "cache-control": dayCacheControl(now, req.path),
-    "cdn-cache-control": dayCdnCacheControl(now, req.path),
+    "cache-control": dayCacheControl(now, req.path, startedAt),
+    "cdn-cache-control": dayCdnCacheControl(now, req.path, startedAt),
     vary: "Accept-Encoding",
     etag: variant.etag,
     "x-cache": "hit",

@@ -1,5 +1,12 @@
 import { PAGE_QUERY_KEYS } from "~~/shared/explore-query";
 
+/** A request path cut at its first `?`: the pathname and the query. A later
+ *  `?` is a legal character of the query, so it stays there. */
+export function splitQuery(path: string): [pathname: string, query: string] {
+  const at = path.indexOf("?");
+  return at < 0 ? [path, ""] : [path.slice(0, at), path.slice(at + 1)];
+}
+
 /**
  * The path a page request should have been made to: without a trailing slash,
  * and without every query parameter the path does not read
@@ -13,11 +20,10 @@ export function cleanPagePath(path: string): string | undefined {
   // point at another host.
   if (!path.startsWith("/") || path.startsWith("//") || path.includes("\\"))
     return;
-  const at = path.indexOf("?");
-  const pathname = at < 0 ? path : path.slice(0, at);
+  const [pathname, query] = splitQuery(path);
   const clean =
     pathname.length > 1 ? pathname.replace(/\/+$/, "") || "/" : pathname;
-  const params = new URLSearchParams(at < 0 ? "" : path.slice(at + 1));
+  const params = new URLSearchParams(query);
   let changed = clean !== pathname;
   const known = PAGE_QUERY_KEYS[clean] ?? [];
   for (const key of [...new Set(params.keys())]) {

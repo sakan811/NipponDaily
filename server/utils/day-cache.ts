@@ -10,6 +10,7 @@ import { PAST_DAY_CACHE_DAYS } from "~~/shared/endpoints";
 import { DAY_MS, msUntilJstMidnight } from "~~/shared/jst";
 import { API_PREFIX, ROUTES } from "~~/shared/routes";
 import { todayJst } from "~~/shared/words";
+import { splitQuery } from "./page-query";
 
 /** Milliseconds as whole seconds, rounded up, at least 1. */
 export const wholeSeconds = (ms: number): number =>
@@ -23,7 +24,7 @@ export function secondsUntilJstMidnight(now: number = Date.now()): number {
 /** The day a page or answer is about, when the path names one: `/words/<date>`,
  *  or `?date=` on the word and related endpoints. */
 function dayOf(path: string): string | undefined {
-  const [pathname = "", query = ""] = path.split("?");
+  const [pathname, query] = splitQuery(path);
   const page = /^\/words\/(\d{4}-\d{2}-\d{2})$/.exec(pathname);
   if (page) return page[1];
   if (pathname !== ROUTES.dailyWord && pathname !== ROUTES.related) return;
@@ -46,12 +47,16 @@ export function dayCacheMs(
     : msUntilJstMidnight(now);
 }
 
-/** `dayCacheMs` in whole seconds, rounded up, at least 1. */
+/** What is left of `dayCacheMs` in whole seconds, rounded up, at least 1. The
+ *  lifetime counts from `startedAt`, when the request began: an answer begun
+ *  before midnight and sent after it may hold yesterday's word, so it gets the
+ *  1 second and not the whole new day. */
 export function dayCacheSeconds(
   now: number = Date.now(),
   path: string = "",
+  startedAt: number = now,
 ): number {
-  return wholeSeconds(dayCacheMs(now, path));
+  return wholeSeconds(startedAt + dayCacheMs(startedAt, path) - now);
 }
 
 /** `s-maxage` only: shared caches keep it until midnight, a browser still
@@ -60,8 +65,9 @@ export function dayCacheSeconds(
 export function dayCacheControl(
   now: number = Date.now(),
   path: string = "",
+  startedAt: number = now,
 ): string {
-  return `public, max-age=0, s-maxage=${dayCacheSeconds(now, path)}`;
+  return `public, max-age=0, s-maxage=${dayCacheSeconds(now, path, startedAt)}`;
 }
 
 /** The same lifetime for a CDN placed in front of the host (Cloudflare reads
@@ -70,8 +76,9 @@ export function dayCacheControl(
 export function dayCdnCacheControl(
   now: number = Date.now(),
   path: string = "",
+  startedAt: number = now,
 ): string {
-  return `max-age=${dayCacheSeconds(now, path)}`;
+  return `max-age=${dayCacheSeconds(now, path, startedAt)}`;
 }
 
 /** Paths that are not ours to cache: the build's hashed assets. */

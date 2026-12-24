@@ -136,7 +136,7 @@ export default defineEventHandler((event) => {
       .then((built) => {
         if (!built) return flush(body);
         cache.set(key, built, Date.now());
-        const hit = serveCached(built, request, Date.now());
+        const hit = serveCached(built, request, Date.now(), now);
         for (const name of ["content-length", "etag", "content-encoding"])
           res.removeHeader(name);
         res.statusCode = hit.status;
