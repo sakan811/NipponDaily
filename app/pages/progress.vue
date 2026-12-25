@@ -156,6 +156,8 @@
             >
           </div>
 
+          <ProgressStreak :streak="progress.streak" />
+
           <!-- Which way it is going -->
           <section aria-labelledby="recent-heading" class="space-y-3">
             <h2 id="recent-heading" class="section-title below-header">
@@ -175,6 +177,8 @@
             </dl>
           </section>
         </template>
+
+        <ProgressPath v-if="view === 'all'" :levels="progress.levels" />
 
         <!-- The words, all time -->
         <dl
@@ -290,15 +294,11 @@
                     ></span
                   >
                 </div>
-                <span
-                  aria-hidden="true"
-                  class="mt-1 block charm-bar h-2 bg-stone-200/70 dark:bg-stone-800"
-                  ><span
-                    class="block h-full bg-primary-500"
-                    :style="{
-                      width: share(stage.count, progress.words.begun),
-                    }"
-                /></span>
+                <MeterBar
+                  class="mt-1"
+                  :value="stage.count"
+                  :of="progress.words.begun"
+                />
               </li>
             </ul>
           </section>
@@ -397,7 +397,16 @@
                 >
               </li>
             </ul>
+            <UButton
+              :to="revisePath('word')"
+              data-testid="progress-revise"
+              size="md"
+              variant="outline"
+              >Revise your weakest words</UButton
+            >
           </section>
+
+          <ProgressStamps :stamps="stamps" />
         </template>
 
         <!-- The kanji's and the kana's own reviews, then what the words show -->
@@ -573,6 +582,7 @@ import { computed, nextTick, ref } from "vue";
 import { useRoute } from "#app";
 import AppShell from "../components/AppShell.vue";
 import JaText from "../components/JaText.vue";
+import MeterBar from "../components/MeterBar.vue";
 import PageHero from "../components/PageHero.vue";
 import PageSkeleton from "../components/PageSkeleton.vue";
 import ProgressBar from "../components/ProgressBar.vue";
@@ -580,6 +590,9 @@ import ProgressChart from "../components/ProgressChart.vue";
 import ProgressDeck from "../components/ProgressDeck.vue";
 import ProgressKey from "../components/ProgressKey.vue";
 import ProgressPractice from "../components/ProgressPractice.vue";
+import ProgressPath from "../components/ProgressPath.vue";
+import ProgressStamps from "../components/ProgressStamps.vue";
+import ProgressStreak from "../components/ProgressStreak.vue";
 import ProgressTable from "../components/ProgressTable.vue";
 import StatTile from "../components/StatTile.vue";
 import ReviewTrouble from "../components/ReviewTrouble.vue";
@@ -601,7 +614,7 @@ import {
   recentStats,
   share,
 } from "../utils/progress";
-import { learnPath, todayPath } from "../utils/seo";
+import { learnPath, revisePath, todayPath } from "../utils/seo";
 import { docPath } from "~~/shared/docs";
 import {
   PROGRESS_AHEAD_DAYS,
@@ -620,6 +633,7 @@ import {
   SECTION_PATHS,
 } from "~~/shared/nav";
 import { CARD_DECKS } from "~~/shared/review";
+import { stampsOf } from "~~/shared/streak";
 
 /**
  * What the owner's saved answers add up to across words, kanji, and kana. The
@@ -662,6 +676,25 @@ const answered = computed(() => {
 const leads = computed(
   () => view.value === "all" && !trouble.value && answered.value,
 );
+
+const stamps = computed(() => {
+  const p = progress.value!;
+  const { word, kanji, kana } = p.practice ?? {};
+  const practised = [word, kanji, kana].map((deck) => deck?.answers ?? 0);
+  const answers = [
+    p.answers,
+    p.decks?.kanji.answers ?? 0,
+    p.decks?.kana.answers ?? 0,
+    ...practised,
+  ].reduce((n, count) => n + count, 0);
+  return stampsOf({
+    streak: p.streak.longest,
+    answers,
+    word: p.words.known,
+    kanji: p.decks?.kanji.known ?? 0,
+    kana: p.decks?.kana.known ?? 0,
+  });
+});
 
 const DECK_LINKS = [
   {

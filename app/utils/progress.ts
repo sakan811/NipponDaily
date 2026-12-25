@@ -1,13 +1,14 @@
 /** How the progress page puts its numbers into words and widths. */
 import { percentText } from "~~/shared/catalogue";
 import { andList } from "~~/shared/count";
-import { PROGRESS_RECENT_DAYS } from "~~/shared/limits";
+import { DAILY_GOAL, PROGRESS_RECENT_DAYS } from "~~/shared/limits";
 import {
   cardNoun,
   reviewStage,
   type CardDeck,
   type ReviewStage,
 } from "~~/shared/review";
+import type { Streak } from "~~/shared/streak";
 import type {
   DayAnswers,
   PracticeSummary,
@@ -38,6 +39,25 @@ const dayFormat = new Intl.DateTimeFormat("en-US", {
 });
 export const dayLabel = (iso: string): string =>
   dayFormat.format(new Date(iso));
+
+const weekdayFormat = new Intl.DateTimeFormat("en-US", {
+  weekday: "short",
+  timeZone: "UTC",
+});
+export const weekdayLabel = (iso: string): string =>
+  weekdayFormat.format(new Date(iso));
+
+export const daysText = (n: number): string =>
+  `${n} ${n === 1 ? "day" : "days"}`;
+
+export const streakText = ({ days }: Pick<Streak, "days">): string =>
+  days ? `${days}-day streak` : "A streak starts with one answer";
+
+/** "12 of 20 today", or that the goal is met. */
+export const goalText = ({ today }: Pick<Streak, "today">): string =>
+  today.answers >= DAILY_GOAL
+    ? `Goal met, ${today.answers} today`
+    : `${today.answers} of ${DAILY_GOAL} today`;
 
 /** "6 answers, 5 remembered", or "no answers". */
 export const answersText = ({

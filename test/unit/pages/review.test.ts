@@ -5,7 +5,9 @@ import { useRequestEvent, useRoute } from "#app";
 import LearnPage from "~/app/pages/learn.vue";
 import { REVIEW_DB_BEHIND, REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
 import { LEARN_BROWSE_PATH, PROGRESS_PATH, REVIEW_PATH } from "~~/shared/nav";
+import { DAILY_GOAL, REVIEW_NEW_PER_DAY, RUN_PRAISED } from "~~/shared/limits";
 import { REVIEW_GRADES } from "~~/shared/review";
+import { streakOf } from "~~/shared/streak";
 
 const word = (n: number) => ({
   date: `2010-01-0${n}`,
@@ -164,7 +166,7 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     expect(quiet.find("review-done").text()).toContain("due tomorrow");
     payload = { due: [], fresh: [], dueCount: 5, others: [] };
     const busy = await open();
-    expect(busy.find("review-more").text()).toBe("Review the rest");
+    expect(busy.find("review-more").text()).toBe("Next set");
   });
 
   it("does not repeat a next day read before the answers", async () => {
@@ -180,6 +182,94 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     await press("review-good");
     expect(find("review-done").text()).toContain("You answered 1 card.");
     expect(find("review-done").text()).not.toContain("due in");
+  });
+
+  const TODAY = "2012-10-09";
+  const answered = (answers: number) =>
+    streakOf([[{ date: TODAY, answers, knew: answers }]], TODAY);
+
+  it("counts each answer into the streak and the goal, and praises a good set", async () => {
+    payload = {
+      due: [1, 2, 3].map(word),
+      fresh: [],
+      dueCount: 3,
+      others: [4, 5, 6].map(word),
+      streak: answered(DAILY_GOAL - 4),
+    };
+    const { find, press } = await open();
+    for (let i = 1; i <= 3; i++) {
+      await press("quiz-right");
+      expect(find("review-run").exists()).toBe(i >= RUN_PRAISED);
+      await press("review-next");
+    }
+    expect(find("streak-strip").text()).toContain("1-day streak");
+    expect(find("streak-strip").text()).toContain(
+      `${DAILY_GOAL - 1} of ${DAILY_GOAL} today`,
+    );
+    expect(find("review-sum").text()).toBe(
+      "100% right · 3 in a row · 30 points",
+    );
+    expect(find("hanamaru").exists()).toBe(true);
+    expect(find("review-revise").attributes("to")).toBe(
+      "/learn?view=today&revise=1",
+    );
+  });
+
+  it("ends a set with a miss without the flower, and still says what it earned", async () => {
+    const { find, press } = await open();
+    await press("quiz-wrong");
+    await press("review-next");
+    for (let i = 0; i < 2; i++) {
+      await press("quiz-right");
+      await press("review-next");
+    }
+    expect(find("review-sum").text()).toContain("67% right");
+    expect(find("hanamaru").exists()).toBe(false);
+    // A database that cannot count the days shows no streak.
+    expect(find("streak-strip").exists()).toBe(false);
+  });
+
+  it("asks a word known for a while the harder way round", async () => {
+    payload = { ...payload, grown: ["2010-01-01"] };
+    const { find, press } = await open();
+    expect(find("learn-prompt").text()).toBe("word 1");
+    expect(find("quiz-right").text()).toBe("語1");
+    await press("learn-style-type");
+    expect(find("learn-prompt").text()).toBe("語1");
+  });
+
+  it("says so when fewer new words join", async () => {
+    expect((await open()).find("review-pace").text()).not.toContain("misses");
+    payload = { ...payload, newPerDay: 5 };
+    expect((await open()).find("review-pace").text()).toContain(
+      `up to 5 a day rather than ${REVIEW_NEW_PER_DAY.word}`,
+    );
+  });
+
+  it("revises the weakest words apart from the day's", async () => {
+    payload = {
+      due: [word(1)],
+      fresh: [],
+      dueCount: 1,
+      others: [3, 4, 5].map(word),
+      elsewhere: { word: 7 },
+    };
+    const { find, press, route } = await open({ view: "today", revise: "1" });
+    const asked = (global as any).$fetch.mock.calls.filter(
+      (c: any) => c[0] === "/api/review",
+    );
+    expect(asked[0][1].query).toEqual({ deck: "word", revise: "1" });
+    expect(find("revise-note").exists()).toBe(true);
+    expect(find("learn-levels").exists()).toBe(false);
+    await press("quiz-right");
+    await press("review-next");
+    expect(find("today-decks-word").text()).toContain("7 left today");
+    expect(find("review-done").text()).toContain("end of this revision");
+    expect(find("review-back").attributes("to")).toBe("/learn?view=today");
+    payload = { due: [], fresh: [], dueCount: 0, others: [] };
+    route.query = { view: "today", revise: "1", deck: "kana" };
+    await flushPromises();
+    expect(find("review-done").text()).toContain("no kana to revise");
   });
 
   /** The reviews fail; the free cards still answer. */

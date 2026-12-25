@@ -203,6 +203,20 @@ const features = computed<Feature[]>(() => [
     see: { to: "/docs/learning", label: "Learning" },
   },
   {
+    title: "Reviews That Adapt",
+    description:
+      "With the reviews set up, words, kanji and kana come back just before you would forget them. New words start from the easiest level and slow down while you miss a lot, a missed card returns after a few others, a word you know is asked the harder way round, and a revision gathers what you know least.",
+    group: READING,
+    see: { to: "/docs/learning#reviews", label: "Learning" },
+  },
+  {
+    title: "A Streak That Forgives",
+    description:
+      "The owner's days in a row, a daily goal, points, ranks and stamps, all counted from the answers already saved. A rest day does not break the streak, no answer is ever refused, and nothing runs out.",
+    group: READING,
+    see: { to: "/docs/learning#streak", label: "Learning" },
+  },
+  {
     title: "Your Progress",
     description:
       "With the reviews set up, `/progress` opens with what is left today, says how the last days compare with those before, counts the words, kanji and kana you have seen and know well, by JLPT level and school grade, and adds up what you answer on the free flashcards.",

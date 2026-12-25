@@ -195,27 +195,27 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
   {
     method: "GET",
     path: ROUTES.review,
-    query: "?deck=word&level=N5",
+    query: "?deck=word&level=N5 or ?deck=word&revise=1",
     returns:
       "The owner's spaced repetition, off (`404`) unless the server is set up for it, a `403` for anyone but the owner, and never cached. One deck at a time: `deck` is " +
       choicesText(CARD_DECKS) +
-      ", the words when left out. `{ due, fresh, dueCount, nextInDays, others, elsewhere }`: the cards due today, oldest first (at most " +
+      ", the words when left out. `{ due, fresh, dueCount, heldNew, newPerDay, weak, grown, nextInDays, others, elsewhere, streak }`: the cards due today, oldest first (at most " +
       REVIEW_SESSION_LIMIT +
       "), and the day's new ones, up to " +
       CARD_DECKS.map(
         (deck) => `${REVIEW_NEW_PER_DAY[deck]} ${cardNoun(deck, 2)}`,
       ).join(", ") +
-      " a day, of `level` (words), `grade` (kanji) or `script` (kana) when it is given. `others` holds other cards of the deck, for the wrong choices of a multiple-choice card, and `elsewhere` how many the other decks have left today.",
+      " a day, of `level` (words), `grade` (kanji) or `script` (kana) when it is given. `newPerDay` is that number at the pace of the last days' answers, and `heldNew` how many new ones wait until the due ones fit in one answer. With `revise=1` it deals the begun cards known least instead, `weak` of them. `grown` names the cards that already stay away for a while. `others` holds other cards of the deck, for the wrong choices of a multiple-choice card, and `elsewhere` how many the other decks have left today. `streak` is the days studied in a row over every deck and the free flashcards, `{ days, longest, today, points, week }`, or `null` while the database cannot count them.",
   },
   {
     method: "GET",
     path: ROUTES.progress,
     returns:
-      "What the owner's saved answers add up to: `{ words, levels, kanji, kana, answers, studiedDays, days, due, nextDue, newLeft, hard, decks, practice }`, the words begun by how well they are known and by level, the distinct kanji (by school grade too) and kana of the reviewed words, with the kana not seen yet, the answers of the last " +
+      "What the owner's saved answers add up to: `{ words, levels, kanji, kana, answers, studiedDays, days, due, nextDue, newLeft, hard, streak, decks, practice }`, the words begun by how well they are known and by level, the distinct kanji (by school grade too) and kana of the reviewed words, with the kana not seen yet, the answers of the last " +
       PROGRESS_DAYS +
       " days, the words due in the next " +
       PROGRESS_AHEAD_DAYS +
-      " and the first day due after today, the new words left today, and the words forgotten most often with the days each stays away now. `decks` holds the same sums for the kanji's and the kana's own reviews, or `null` while the database lacks their tables. `practice` holds the answers on the free flashcards for each deck (`word`, `kanji`, `kana`) and by day, or `null` while the database lacks the table for them. The same `404` and `403` as the reviews, and never cached.",
+      " and the first day due after today, the new words left today, and the words forgotten most often with the days each stays away now. `decks` holds the same sums for the kanji's and the kana's own reviews, or `null` while the database lacks their tables. `streak` is the same as the reviews'. `practice` holds the answers on the free flashcards for each deck (`word`, `kanji`, `kana`) and by day, or `null` while the database lacks the table for them. The same `404` and `403` as the reviews, and never cached.",
   },
   {
     method: "POST",

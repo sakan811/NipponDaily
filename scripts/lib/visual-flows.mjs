@@ -1196,6 +1196,56 @@ export const flows = {
       );
     },
 
+  "streak: a good set meets the goal, then a revision and the progress page":
+    async ({ page, open, phone, shot }) => {
+      await stubReviews(page, { count: 3 });
+      await open("/learn?view=today");
+      const strip = page.getByTestId("streak-strip");
+      await visible(strip, "the streak");
+      await shot("streak-start");
+      for (let i = 0; i < 3; i++) {
+        await page.getByTestId("quiz-right").click();
+        await visible(page.getByTestId("review-next"), "Next");
+        if (i === 2) {
+          await visible(page.getByTestId("review-run"), "the run");
+          await shot("streak-run");
+        }
+        await page.getByTestId("review-next").click();
+      }
+      await visible(page.getByTestId("hanamaru"), "the flower");
+      check(
+        /Goal met/.test((await strip.textContent()) ?? ""),
+        "three more answers did not meet the goal",
+      );
+      check(
+        /0 left today/.test(
+          (await page.getByTestId("today-decks-word").textContent()) ?? "",
+        ),
+        "the deck still counts cards that were answered",
+      );
+      await page.waitForTimeout(1400);
+      await audited(page, phone, "goal met");
+      await shot("streak-goal");
+      await page.getByTestId("review-revise").click();
+      await visible(page.getByTestId("revise-note"), "what a revision is");
+      await visible(page.getByTestId("learn-card"), "a card to revise");
+      await audited(page, phone, "revision");
+      await shot("streak-revision");
+      for (let i = 0; i < 2; i++) {
+        await page.getByTestId("quiz-right").click();
+        await page.getByTestId("review-next").click();
+      }
+      await visible(page.getByTestId("review-back"), "the revision's end");
+      await page.getByTestId("review-done-progress").click();
+      await visible(page.getByTestId("progress-streak"), "the streak card");
+      await audited(page, phone, "progress streak");
+      await shot("streak-progress");
+      await page.getByTestId("progress-path").scrollIntoViewIfNeeded();
+      await shot("streak-path");
+      await page.getByTestId("progress-stamps").scrollIntoViewIfNeeded();
+      await shot("streak-stamps");
+    },
+
   "reviews: unreachable, they offer another try and a sign-in": async ({
     page,
     open,

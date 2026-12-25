@@ -5,11 +5,15 @@
  * the review page and the tests share it.
  */
 import { wordNoun } from "./count";
-import { addDays } from "./jst";
+import { addDays, daysBetween } from "./jst";
 import {
+  PROGRESS_RECENT_DAYS,
   REVIEW_GROWING_DAYS,
   REVIEW_KNOWN_DAYS,
   REVIEW_MAX_INTERVAL_DAYS,
+  REVIEW_NEW_PER_DAY,
+  REVIEW_PACE,
+  REVIEW_PACE_LEAST_ANSWERS,
 } from "./limits";
 
 /** The answers a reader can give: the two choices under a card that was only
@@ -59,17 +63,24 @@ export const reviewStage = (days: number): ReviewStage =>
 
 const FIRST_EASE = 2.5;
 const MIN_EASE = 1.3;
-/** What a miss takes off the ease. */
+/** What a miss takes off the ease, and what a card known gives back, so one
+ *  hard week does not keep a card coming back often for good. */
 const MISS_EASE = 0.2;
+const KNOWN_EASE = 0.05;
+/** The share of the days a card was late that counts as time remembered. */
+const LATE_SHARE = 0.5;
 /** The first two intervals, before the ease takes over. */
 const FIRST_DAYS = 1;
 const SECOND_DAYS = 6;
 /** A known word stays away at least this much longer than last time. */
 const MIN_GROWTH = 1.2;
 
-function nextInterval(card: ReviewCard): number {
+const hundredths = (n: number) => Math.round(n * 100) / 100;
+
+function nextInterval(card: ReviewCard, today: string): number {
   if (card.reps === 0) return FIRST_DAYS;
-  const last = card.intervalDays;
+  const last =
+    card.intervalDays + Math.floor(LATE_SHARE * daysBetween(card.dueOn, today));
   if (card.reps === 1) return Math.max(last + 1, SECOND_DAYS);
   const least = Math.max(last + 1, Math.round(last * MIN_GROWTH)) + 1;
   return Math.max(least, Math.round(last * card.ease));
@@ -92,19 +103,42 @@ export function schedule(
     return {
       dueOn: today,
       intervalDays: 0,
-      ease: Math.max(MIN_EASE, Math.round((from.ease - MISS_EASE) * 100) / 100),
+      ease: Math.max(MIN_EASE, hundredths(from.ease - MISS_EASE)),
       reps: 0,
       lapses: from.lapses + (from.reps > 0 ? 1 : 0),
     };
   // Known again before its day (a page left open, say): that proves nothing
   // about the days it has yet to stay away.
   if (from.dueOn > today) return from;
-  const intervalDays = Math.min(REVIEW_MAX_INTERVAL_DAYS, nextInterval(from));
+  const intervalDays = Math.min(
+    REVIEW_MAX_INTERVAL_DAYS,
+    nextInterval(from, today),
+  );
   return {
     dueOn: addDays(today, intervalDays),
     intervalDays,
-    ease: from.ease,
+    ease: Math.min(FIRST_EASE, hundredths(from.ease + KNOWN_EASE)),
     reps: from.reps + 1,
     lapses: from.lapses,
   };
+}
+
+/** How many new cards a deck brings in today: fewer while many of the last
+ *  days' answers were misses, so what was begun settles first. */
+export function newPerDay(
+  deck: CardDeck,
+  days: readonly { date: string; answers: number; knew: number }[],
+  today: string,
+): number {
+  const recent = days.filter(
+    ({ date }) =>
+      date <= today && daysBetween(date, today) < PROGRESS_RECENT_DAYS,
+  );
+  const answers = recent.reduce((n, d) => n + d.answers, 0);
+  const knew = recent.reduce((n, d) => n + d.knew, 0);
+  const slower =
+    answers >= REVIEW_PACE_LEAST_ANSWERS
+      ? REVIEW_PACE.find(({ under }) => (100 * knew) / answers < under)
+      : undefined;
+  return Math.ceil(REVIEW_NEW_PER_DAY[deck] * (slower?.share ?? 1));
 }

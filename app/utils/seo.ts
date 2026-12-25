@@ -72,5 +72,9 @@ export const todayPath = (deck: CardDeck, pick?: string): string =>
     ...(pick ? [`${TODAY_PICKS[deck]}=${pick}`] : []),
   ].join("&");
 
+/** A revision of the deck's weakest cards, whatever is due. */
+export const revisePath = (deck: CardDeck): string =>
+  `${todayPath(deck)}&revise=1`;
+
 export const learnTodayPath = (level?: JlptLevel): string =>
   todayPath("word", level);

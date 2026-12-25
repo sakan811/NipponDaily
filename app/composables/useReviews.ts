@@ -1,9 +1,11 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { useRequestEvent, useState } from "#app";
 import { cardOf, deckOf } from "../utils/review-item";
+import { mixIn, retrySoon } from "../utils/session";
 import { troubleOf, type ReviewTrouble } from "../utils/review-trouble";
 import type { CardDeck, ReviewGrade } from "~~/shared/review";
 import { ROUTES } from "~~/shared/routes";
+import { withAnswer, type Streak } from "~~/shared/streak";
 import type {
   ApiResponse,
   ReviewItem,
@@ -30,7 +32,8 @@ export const useReviewsOn = () =>
  */
 export function useReviews(
   deck: () => CardDeck,
-  /** Where new cards come from: a level, a school grade or a script. */
+  /** Where new cards come from (a level, a school grade or a script), or that
+   *  the weakest cards are asked for instead. */
   pick: () => Record<string, string | undefined>,
 ) {
   const loading = ref(true);
@@ -39,18 +42,28 @@ export function useReviews(
   /** Cards to draw wrong choices from: the session's own, and some others. */
   const pool = ref<ReviewItem[]>([]);
   const done = ref(0);
-  /** Due cards this session does not hold. */
+  /** The day's cards this set does not hold, due and new. */
   const later = ref(0);
   const nextInDays = ref<number>();
   /** How many cards each deck has left today, as far as it is known. */
   const left = ref<Partial<Record<CardDeck, number>>>({});
+  /** How many of the set's answers were right. */
+  const knew = ref(0);
+  const streak = ref<Streak | null>(null);
+  const perDay = ref<number>();
+  /** How many cards a revision would hold. */
+  const weak = ref(0);
+  /** Cards known for a while, which are asked the harder way round. */
+  const grown = ref<readonly string[]>([]);
   const saving = ref<ReviewGrade | null>(null);
   const saveTrouble = ref<ReviewTrouble | null>(null);
 
+  /** The cards on screen are not of the day's own, so its count stays. */
+  let apart = false;
   /** The newest load; an older one that answers late is dropped. */
-  let run = 0;
+  let loads = 0;
   const load = async () => {
-    const mine = ++run;
+    const mine = ++loads;
     loading.value = true;
     trouble.value = null;
     saveTrouble.value = null;
@@ -60,20 +73,27 @@ export function useReviews(
         query: { deck: deck(), ...pick() },
         redirect: "error",
       });
-      if (mine !== run) return;
-      queue.value = [...data.due, ...data.fresh];
+      if (mine !== loads) return;
+      queue.value = mixIn(data.due, data.fresh);
       pool.value = [...queue.value, ...data.others];
-      later.value = data.dueCount - data.due.length;
+      later.value = data.dueCount - data.due.length + (data.heldNew ?? 0);
       nextInDays.value = data.nextInDays;
+      // The server tells the deck's own number only beside a revision.
+      apart = !!pick().revise;
       left.value = {
         ...data.elsewhere,
-        [deck()]: queue.value.length + later.value,
+        ...(apart ? {} : { [deck()]: queue.value.length + later.value }),
       };
+      streak.value = data.streak ?? null;
+      perDay.value = data.newPerDay;
+      weak.value = data.weak ?? 0;
+      grown.value = data.grown ?? [];
       done.value = 0;
+      knew.value = 0;
     } catch (error) {
-      if (mine === run) trouble.value = troubleOf(error);
+      if (mine === loads) trouble.value = troubleOf(error);
     } finally {
-      if (mine === run) loading.value = false;
+      if (mine === loads) loading.value = false;
     }
   };
   onMounted(load);
@@ -94,8 +114,8 @@ export function useReviews(
     const { again } = pending;
     pending = undefined;
     const rest = queue.value.slice(1);
-    queue.value = again ? [...rest, top] : rest;
-    if (!again)
+    queue.value = again ? retrySoon(queue.value) : rest;
+    if (!again && !apart)
       left.value = {
         ...left.value,
         [deck()]: queue.value.length + later.value,
@@ -118,7 +138,7 @@ export function useReviews(
       const now = queue.value[0];
       return now && cardOf(now) === card ? save(grade, hold) : false;
     }
-    const mine = run;
+    const mine = loads;
     if (sending?.card !== card)
       sending = { id: crypto.randomUUID(), deck: deckOf(top), card };
     saving.value = grade;
@@ -131,12 +151,15 @@ export function useReviews(
           redirect: "error",
         });
         sending = undefined;
-        if (mine !== run) return false;
+        if (mine !== loads) return false;
         pending = { card, again: data.again };
+        const right = grade !== "again";
+        knew.value += Number(right);
+        if (streak.value) streak.value = withAnswer(streak.value, right);
         if (!hold) advance();
         return true;
       } catch (error) {
-        if (mine === run) saveTrouble.value = troubleOf(error);
+        if (mine === loads) saveTrouble.value = troubleOf(error);
         return false;
       } finally {
         saving.value = null;
@@ -149,7 +172,7 @@ export function useReviews(
   };
 
   /** Saves the answer to the card on top, then moves on; one answered
-   *  "again" goes to the end. False when it was not saved. */
+   *  "again" comes back a few cards later. False when it was not saved. */
   const answer = (grade: ReviewGrade): Promise<boolean> => save(grade, false);
 
   /** Saves the answer while keeping the current card visible until `advance`. */
@@ -165,6 +188,11 @@ export function useReviews(
     later,
     nextInDays,
     left,
+    knew,
+    streak,
+    perDay,
+    weak,
+    grown,
     saving,
     saveTrouble,
     load,

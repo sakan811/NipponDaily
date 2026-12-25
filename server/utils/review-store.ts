@@ -4,9 +4,8 @@ import type { ReviewConfig } from "./review-access";
 import { REVIEW_DB_BEHIND, REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
 import {
   PROGRESS_AHEAD_DAYS,
-  PROGRESS_DAYS,
   PROGRESS_HARD_WORDS,
-  REVIEW_NEW_PER_DAY,
+  STREAK_HISTORY_DAYS,
 } from "~~/shared/limits";
 import {
   CARD_DECKS,
@@ -126,18 +125,15 @@ const expectShape = <T>(
   return value;
 };
 
-/** How many new cards a deck of `size` still brings in today. */
+/** How many new cards a deck of `size` still brings in today, at `perDay`. */
 export const newCardsLeft = (
-  deck: CardDeck,
   state: Pick<ReviewState, "introducedToday" | "seen">,
   size: number,
+  perDay: number,
 ): number =>
   Math.max(
     0,
-    Math.min(
-      REVIEW_NEW_PER_DAY[deck] - state.introducedToday,
-      size - state.seen.length,
-    ),
+    Math.min(perDay - state.introducedToday, size - state.seen.length),
   );
 
 /** Asks a function that answers for the words, or its twin, which is told the
@@ -219,7 +215,7 @@ export const readProgress = (
     ["review_progress", "deck_review_progress"],
     {
       p_today: today,
-      p_days: PROGRESS_DAYS,
+      p_days: STREAK_HISTORY_DAYS,
       p_ahead: PROGRESS_AHEAD_DAYS,
       p_hard: PROGRESS_HARD_WORDS,
     },

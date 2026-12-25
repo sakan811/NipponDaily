@@ -5,8 +5,7 @@ import type { CardDeck } from "~~/shared/review";
 import { openWords, todayJst } from "~~/shared/words";
 
 /**
- * Every card each deck holds on a day, in the order new ones are met: the open
- * words by their days, the kanji they are written with, most used first, and
+ * Every card each deck holds on a day: the open words by their days, the kanji they are written with, most used first, and
  * the kana of the guide in chart order. An answer to anything else is refused,
  * and a saved one is not counted.
  */

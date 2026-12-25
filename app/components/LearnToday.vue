@@ -10,20 +10,34 @@
         :choices="decks"
       />
     </div>
+    <StreakStrip v-if="streak && !shown" :streak="streak" />
     <ReviewTrouble v-if="shown" :trouble="shown" @retry="reload" />
 
     <template v-else>
+      <p
+        v-if="revising"
+        data-testid="revise-note"
+        class="mt-2 text-sm text-stone-700 dark:text-stone-300"
+      >
+        Revision: the {{ cardNoun(deck, 2) }} you know least. A miss brings one
+        back into today's reviews.
+        <NuxtLink
+          :to="todayPath(deck)"
+          class="underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
+          >Back to today's</NuxtLink
+        >
+      </p>
       <div class="mt-1.5 sm:mt-2 text-sm">
         <CardOptions :modes="picks" :mode="picked ?? ''">
           <LevelPicker
-            v-if="deck === 'word'"
+            v-if="deck === 'word' && !revising"
             label="New words by JLPT level"
             heading="New words from"
             :picked="level ? [level] : []"
             :link-to="learnTodayPath"
           />
           <LinkRow
-            v-else
+            v-else-if="!revising"
             testid="today-picks"
             :label="
               deck === 'kanji'
@@ -48,10 +62,18 @@
         :total="total"
         :prompt-label="question"
         :prompt-text="front"
-        prompt-lang="ja"
+        :prompt-lang="faces === 'meaning' ? undefined : 'ja'"
       >
         <template #prompt>
           <p
+            v-if="word && faces === 'meaning'"
+            data-testid="learn-prompt"
+            class="text-xl sm:text-3xl font-body-serif text-stone-900 dark:text-white break-words [overflow-wrap:anywhere] max-w-full"
+          >
+            <JaText :text="word.meaning" />
+          </p>
+          <p
+            v-else
             data-testid="learn-prompt"
             lang="ja"
             class="term-title leading-tight break-all max-w-full"
@@ -66,7 +88,7 @@
             :key="`${word.date}:${done}:${asks}`"
             v-model:revealed="revealed"
             :word="word"
-            mode="term"
+            :mode="faces"
             :asks="asks"
             :pool="words"
             :seed="String(done)"
@@ -92,7 +114,7 @@
           />
         </template>
         <template #answer>
-          <FlashAnswer v-if="word" :word="word" mode="term" />
+          <FlashAnswer v-if="word" :word="word" :mode="faces" />
           <KanjiAnswer v-else-if="kanji" :kanji="kanji" mode="kanji" />
           <KanaAnswer v-else-if="kana" :card="kana" mode="kana" />
         </template>
@@ -107,6 +129,14 @@
           >
         </template>
         <template #steps>
+          <p
+            v-if="right && run >= RUN_PRAISED"
+            data-testid="review-run"
+            role="status"
+            class="card-reveal col-span-full text-center text-sm font-semibold text-primary-700 dark:text-primary-300"
+          >
+            {{ run }} right in a row
+          </p>
           <!-- In the bar that stays on screen, over the button that tries again. -->
           <p
             v-if="saveTrouble"
@@ -164,12 +194,28 @@
         data-testid="review-done"
         class="charm mt-10 space-y-3 p-5 font-body-serif text-stone-700 dark:text-stone-300"
       >
-        <p v-if="done">
-          You answered {{ done }} {{ done === 1 ? "card" : "cards" }}.
-        </p>
+        <div v-if="done" class="flex items-center gap-4">
+          <HanamaruMark v-if="praised" />
+          <div class="space-y-1">
+            <p class="text-lg">
+              You answered {{ done }} {{ done === 1 ? "card" : "cards" }}.
+            </p>
+            <p data-testid="review-sum" class="text-sm">{{ sumText }}</p>
+            <p v-if="streak" data-testid="review-streak" class="text-sm">
+              {{ streakText(streak) }}. {{ goalText(streak) }}.
+            </p>
+          </div>
+        </div>
         <p v-if="later > 0">
           {{ later }} more {{ cardNoun(deck, later) }}
           {{ later === 1 ? "is" : "are" }} waiting.
+        </p>
+        <p v-else-if="revising">
+          {{
+            done
+              ? "That is the end of this revision."
+              : `There are no ${cardNoun(deck, 2)} to revise: begin some first, or come back once today's are done.`
+          }}
         </p>
         <p v-else-if="done">
           {{
@@ -187,8 +233,23 @@
           size="md"
           @click="reload"
         >
-          Review the rest
+          Next set
         </UButton>
+        <UButton
+          v-if="revising"
+          data-testid="review-back"
+          :to="todayPath(deck)"
+          size="md"
+          >Back to today's {{ cardNoun(deck, 2) }}</UButton
+        >
+        <UButton
+          v-else-if="later === 0 && (done || weak)"
+          data-testid="review-revise"
+          :to="revisePath(deck)"
+          size="md"
+          :variant="others.length ? 'outline' : 'solid'"
+          >Revise your weakest {{ cardNoun(deck, 2) }}</UButton
+        >
         <div v-if="others.length" class="flex flex-wrap gap-2">
           <UButton
             v-for="(other, i) in others"
@@ -196,7 +257,7 @@
             :data-testid="`review-go-${other.id}`"
             :to="other.to"
             size="md"
-            :variant="i || later > 0 ? 'outline' : 'solid'"
+            :variant="i || later > 0 || revising ? 'outline' : 'solid'"
           >
             Go on to {{ other.left }} {{ cardNoun(other.id, other.left) }}
           </UButton>
@@ -225,10 +286,21 @@
           >See your progress</NuxtLink
         >
       </p>
-      <p class="mt-2 text-sm text-stone-600 dark:text-stone-400">
+      <p
+        v-if="!revising"
+        data-testid="review-pace"
+        class="mt-2 text-sm text-stone-600 dark:text-stone-400"
+      >
         The {{ picker }} picks the new {{ cardNoun(deck, 2) }}, up to
-        {{ REVIEW_NEW_PER_DAY[deck] }} a day<template v-if="deck === 'kanji'"
+        {{ perDay ?? REVIEW_NEW_PER_DAY[deck] }} a day<template
+          v-if="perDay && perDay < REVIEW_NEW_PER_DAY[deck]"
+        >
+          rather than {{ REVIEW_NEW_PER_DAY[deck] }}, as many of the last days'
+          answers were misses</template
+        ><template v-if="deck === 'kanji'"
           >, those in the most words first</template
+        ><template v-else-if="deck === 'word'"
+          >, the easiest level first</template
         >; a {{ cardNoun(deck, 1) }} you have begun comes back whatever its
         {{ picker }}.
         <span class="touch:hidden"
@@ -249,6 +321,8 @@ import FlashAnswer from "./FlashAnswer.vue";
 import FlashDeck from "./FlashDeck.vue";
 import FlashMore from "./FlashMore.vue";
 import FlashQuiz from "./FlashQuiz.vue";
+import HanamaruMark from "./HanamaruMark.vue";
+import JaText from "./JaText.vue";
 import KanaAnswer from "./KanaAnswer.vue";
 import KanjiAnswer from "./KanjiAnswer.vue";
 import KanjiCredit from "./KanjiCredit.vue";
@@ -257,6 +331,7 @@ import LinkRow from "./LinkRow.vue";
 import PageSkeleton from "./PageSkeleton.vue";
 import ReviewTrouble from "./ReviewTrouble.vue";
 import SignInAgain from "./SignInAgain.vue";
+import StreakStrip from "./StreakStrip.vue";
 import StylePicker from "./StylePicker.vue";
 import WordQuiz from "./WordQuiz.vue";
 import { useCardStyle } from "../composables/useCardStyle";
@@ -272,6 +347,7 @@ import {
   KANJI_DECKS,
   wordQuestion,
   wordStyle,
+  type LearnMode,
 } from "../utils/learn";
 import {
   isKanjiReading,
@@ -285,9 +361,10 @@ import {
   type ReviewTrouble as Trouble,
 } from "../utils/review-trouble";
 import { isPlainPress, onQuestion } from "../utils/keys";
-import { kanjiPath, learnTodayPath, todayPath } from "../utils/seo";
+import { goalText, percent, streakText } from "../utils/progress";
+import { kanjiPath, learnTodayPath, revisePath, todayPath } from "../utils/seo";
 import { isJlptLevel, JLPT_LEVELS } from "~~/shared/jlpt";
-import { REVIEW_NEW_PER_DAY } from "~~/shared/limits";
+import { DAILY_GOAL, REVIEW_NEW_PER_DAY, RUN_PRAISED } from "~~/shared/limits";
 import { PROGRESS_PATH } from "~~/shared/nav";
 import {
   CARD_DECKS,
@@ -296,6 +373,7 @@ import {
   type CardDeck,
   type ReviewGrade,
 } from "~~/shared/review";
+import { pointsOf } from "~~/shared/streak";
 
 /**
  * The Learn page's reviews, for the site's owner: the words, kanji or kana due
@@ -333,9 +411,11 @@ const deckPicks = computed(() => {
     ? gradeChoices(grade.value, linkTo)
     : scriptChoices(script.value, linkTo);
 });
+/** A revision of the weakest cards, in place of the day's. */
+const revising = computed(() => route?.query?.revise === "1");
 /** The picks by name, for the button that folds them on a phone. */
 const picks = computed(() => [
-  { id: "", label: `Every ${picker.value}` },
+  { id: "", label: revising.value ? "Revision" : `Every ${picker.value}` },
   ...(deck.value === "word"
     ? JLPT_LEVELS.map((id) => ({ id: id as string, label: id as string }))
     : deckPicks.value.map(({ id, label, before }) => ({
@@ -353,6 +433,11 @@ const {
   later,
   nextInDays,
   left,
+  knew,
+  streak,
+  perDay,
+  weak,
+  grown,
   saving,
   saveTrouble,
   load,
@@ -361,7 +446,8 @@ const {
   advance,
 } = useReviews(
   () => deck.value,
-  () => ({ [picker.value]: picked.value }),
+  (): Record<string, string | undefined> =>
+    revising.value ? { revise: "1" } : { [picker.value]: picked.value },
 );
 
 const word = computed(() => (isWord(item.value) ? item.value : undefined));
@@ -372,9 +458,22 @@ const kana = computed(() => {
   const now = item.value;
   return isKana(now) ? kanaCards().find((c) => c.kana === now.kana) : undefined;
 });
-/** What faces up: the word, kanji or kana itself. */
+const style = useCardStyle();
+/** A word known for a while is asked the harder way round: which word it is. */
+const faces = computed<LearnMode>(() =>
+  style.value === "choose" &&
+  word.value &&
+  grown.value.includes(word.value.date)
+    ? "meaning"
+    : "term",
+);
+/** What faces up: the word (or its meaning), kanji or kana itself. */
 const front = computed(() =>
-  word.value ? word.value.term : item.value ? cardOf(item.value) : "",
+  word.value
+    ? word.value[faces.value === "meaning" ? "meaning" : "term"]
+    : item.value
+      ? cardOf(item.value)
+      : "",
 );
 
 const decks = computed<LinkChoice[]>(() =>
@@ -418,7 +517,29 @@ watch([item, done], () => {
 watch(revealed, (shown) => {
   if (!shown && autoSaving === null) right.value = null;
 });
-const style = useCardStyle();
+
+/** Right answers in a row, and the most of them, in this set. */
+const run = ref(0);
+const bestRun = ref(0);
+const countRun = (was: boolean) => {
+  run.value = was ? run.value + 1 : 0;
+  bestRun.value = Math.max(bestRun.value, run.value);
+};
+watch(loading, () => (run.value = bestRun.value = 0));
+/** A set with nothing missed, or one that ends on the day's goal met. */
+const praised = computed(
+  () =>
+    (done.value >= RUN_PRAISED && knew.value === done.value) ||
+    (streak.value?.today.answers ?? 0) >= DAILY_GOAL,
+);
+const sumText = computed(() => {
+  const points = pointsOf({ answers: done.value, knew: knew.value });
+  return [
+    `${percent(knew.value, done.value)} right`,
+    ...(bestRun.value >= RUN_PRAISED ? [`${bestRun.value} in a row`] : []),
+    `${points} points`,
+  ].join(" · ");
+});
 const choices = computed(() =>
   kanji.value
     ? kanjiChoices(kanji.value, pool.value.filter(isKanji), String(done.value))
@@ -429,7 +550,7 @@ const choices = computed(() =>
 /** How the card asks. A kanji with no reading to type offers choices, and one
  *  with nothing to choose from is only turned. */
 const asks = computed(() => {
-  if (word.value) return wordStyle(style.value, "term", word.value);
+  if (word.value) return wordStyle(style.value, faces.value, word.value);
   const typed =
     !kanji.value || kanji.value.on.length + kanji.value.kun.length > 0;
   if (style.value === "type" && typed) return "type";
@@ -442,7 +563,7 @@ const question = computed(() =>
       ? asks.value === "type"
         ? "How is it read?"
         : "What does this kanji mean?"
-      : wordQuestion("term", asks.value),
+      : wordQuestion(faces.value, asks.value),
 );
 
 const nextText = computed(() =>
@@ -478,6 +599,7 @@ const reload = async () => {
  *  keeping the answer visible until the reader advances. */
 const onAnswered = (was: boolean) => {
   right.value = was;
+  countRun(was);
   autoSaving = record(was ? "good" : "again");
 };
 
@@ -501,6 +623,7 @@ const next = async () => {
  *  to the closing words. */
 const give = async (grade: ReviewGrade) => {
   if (!(await answer(grade))) return;
+  countRun(grade !== "again");
   await focusAfterMove();
 };
 
