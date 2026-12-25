@@ -55,6 +55,12 @@ export function useReviews(
   const weak = ref(0);
   /** Cards known for a while, which are asked the harder way round. */
   const grown = ref<readonly string[]>([]);
+  /** The new cards not shown yet: each is taught before it is asked. */
+  const untaught = ref<readonly string[]>([]);
+  /** The cards the owner said to know before they were shown. */
+  let known: readonly string[] = [];
+  /** The set's missed cards, each once, to look at again. */
+  const missed = ref<ReviewItem[]>([]);
   const saving = ref<ReviewGrade | null>(null);
   const saveTrouble = ref<ReviewTrouble | null>(null);
 
@@ -88,6 +94,9 @@ export function useReviews(
       perDay.value = data.newPerDay;
       weak.value = data.weak ?? 0;
       grown.value = data.grown ?? [];
+      untaught.value = data.fresh.map(cardOf);
+      known = [];
+      missed.value = [];
       done.value = 0;
       knew.value = 0;
     } catch (error) {
@@ -99,8 +108,26 @@ export function useReviews(
   onMounted(load);
   watch(() => JSON.stringify([deck(), pick()]), load);
 
+  /** Whether the card on top is a new one, to be shown before it is asked. */
+  const teaching = computed(() => {
+    const top = queue.value[0];
+    return !!top && untaught.value.includes(cardOf(top));
+  });
+
+  /** Leaves a new card that was shown: it is asked a few cards later, or at once
+   *  when the owner says to know it. Nothing is saved until it is answered. */
+  const taught = (alreadyKnown = false) => {
+    const top = queue.value[0];
+    if (!top || !teaching.value) return;
+    const card = cardOf(top);
+    untaught.value = untaught.value.filter((c) => c !== card);
+    if (alreadyKnown) known = [...known, card];
+    else queue.value = retrySoon(queue.value);
+  };
+
   /** The answer being sent: a retry repeats its id, so it is counted once. */
-  let sending: { id: string; deck: CardDeck; card: string } | undefined;
+  let sending:
+    { id: string; deck: CardDeck; card: string; known?: true } | undefined;
   /** The outcome saved for the card on top, waiting for `advance()`. */
   let pending: { card: string; again: boolean } | undefined;
   /** An in-flight save promise, so `advance()` can wait for it. */
@@ -140,7 +167,12 @@ export function useReviews(
     }
     const mine = loads;
     if (sending?.card !== card)
-      sending = { id: crypto.randomUUID(), deck: deckOf(top), card };
+      sending = {
+        id: crypto.randomUUID(),
+        deck: deckOf(top),
+        card,
+        ...(known.includes(card) ? { known: true } : {}),
+      };
     saving.value = grade;
     saveTrouble.value = null;
     const task = (async () => {
@@ -155,6 +187,8 @@ export function useReviews(
         pending = { card, again: data.again };
         const right = grade !== "again";
         knew.value += Number(right);
+        if (!right && !missed.value.some((m) => cardOf(m) === card))
+          missed.value = [...missed.value, top];
         if (streak.value) streak.value = withAnswer(streak.value, right);
         if (!hold) advance();
         return true;
@@ -193,6 +227,9 @@ export function useReviews(
     perDay,
     weak,
     grown,
+    teaching,
+    taught,
+    missed,
     saving,
     saveTrouble,
     load,

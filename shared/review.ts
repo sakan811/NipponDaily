@@ -86,12 +86,22 @@ function nextInterval(card: ReviewCard, today: string): number {
   return Math.max(least, Math.round(last * card.ease));
 }
 
-/** The card after an answer on `today`; no card yet means a new word. */
+/** The card after an answer on `today`; no card yet means a new word. A new one
+ *  `known` before it was ever shown skips the first, short days. */
 export function schedule(
   card: ReviewCard | undefined,
   grade: ReviewGrade,
   today: string,
+  known = false,
 ): ReviewCard {
+  if (!card && known && grade === "good")
+    return {
+      dueOn: addDays(today, SECOND_DAYS),
+      intervalDays: SECOND_DAYS,
+      ease: FIRST_EASE,
+      reps: 2,
+      lapses: 0,
+    };
   const from = card ?? {
     dueOn: today,
     intervalDays: 0,

@@ -26,6 +26,20 @@
       {{ reading.list.join("・") }}
     </dd>
   </div>
+  <div v-if="kanji.words?.length" class="max-w-sm basis-full sm:max-w-none">
+    <dt class="kicker text-stone-600 dark:text-stone-400">In words</dt>
+    <dd
+      v-for="word in kanji.words"
+      :key="word.date"
+      data-testid="kanji-answer-word"
+      class="text-sm text-stone-700 dark:text-stone-300"
+    >
+      <span lang="ja" class="text-lg font-serif text-stone-900 dark:text-white"
+        >{{ word.term }}（{{ word.kana }}）</span
+      >
+      <JaText :text="word.meaning" />
+    </dd>
+  </div>
   <div>
     <dt class="kicker text-stone-600 dark:text-stone-400">Details</dt>
     <dd class="text-sm text-stone-700 dark:text-stone-300">
@@ -41,6 +55,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import JaText from "./JaText.vue";
 import type { KanjiMode } from "../utils/learn";
 import { wordNoun } from "~~/shared/count";
 import { KANJI_TERMS, kanjiGradeLabel } from "~~/shared/word-labels";

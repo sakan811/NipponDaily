@@ -1148,7 +1148,14 @@ export const flows = {
       const prompt = page.getByTestId("learn-prompt");
       const first = await prompt.textContent();
       await page.getByTestId("learn-reveal").focus();
-      await page.keyboard.press("1");
+      // The right one: a miss opens the sentence by itself.
+      const at = await page
+        .getByTestId("quiz-choices")
+        .getByRole("button")
+        .evaluateAll((all) =>
+          all.findIndex((c) => c.dataset.testid === "quiz-right"),
+        );
+      await page.keyboard.press(String(at + 1));
       await visible(page.getByTestId("review-next"), "Next");
       const sentence = page.getByTestId("learn-sentence-show");
       await sentence.focus();
@@ -1244,6 +1251,49 @@ export const flows = {
       await shot("streak-path");
       await page.getByTestId("progress-stamps").scrollIntoViewIfNeeded();
       await shot("streak-stamps");
+    },
+
+  "reviews: a new word is shown before it is asked, and a miss is explained":
+    async ({ page, open, phone, shot }) => {
+      const { saved } = await stubReviews(page, { count: 2, fresh: 2 });
+      await open("/learn?view=today");
+      await visible(page.getByTestId("review-learn"), "Got it");
+      await page
+        .getByTestId("learn-sentence")
+        .locator("[lang=ja]")
+        .first()
+        .waitFor();
+      check(
+        !(await page.getByTestId("quiz-choices").count()),
+        "a new word was asked before it was shown",
+      );
+      await shot("learn-new-word");
+      // Clear of the bar of buttons that stays on screen.
+      const toFoot = () =>
+        page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+      await toFoot();
+      await audited(page, phone, "new word");
+      await page.getByTestId("review-learn").click();
+      await page.getByTestId("review-known").click();
+      check(!saved.length, "a word only looked at was saved");
+      await page.getByTestId("quiz-wrong").first().click();
+      await visible(page.getByTestId("quiz-picked"), "what the pick was");
+      await page
+        .getByTestId("learn-sentence")
+        .locator("[lang=ja]")
+        .first()
+        .waitFor();
+      await shot("learn-miss");
+      await toFoot();
+      await audited(page, phone, "explained miss");
+      await page.getByTestId("review-next").click();
+      for (let i = 0; i < 2; i++) {
+        await page.getByTestId("quiz-right").click();
+        await page.getByTestId("review-next").click();
+      }
+      await visible(page.getByTestId("review-missed"), "the missed words");
+      await audited(page, phone, "missed words");
+      await shot("learn-missed-list");
     },
 
   "reviews: unreachable, they offer another try and a sign-in": async ({

@@ -23,7 +23,7 @@
   >
     Show a sentence
   </UButton>
-  <LearnSentence v-else :date="word.date" />
+  <LearnSentence v-else :date="word.date" :quiet="sentence" />
 </template>
 
 <script setup lang="ts">
@@ -34,6 +34,10 @@ import type { JlptLevel } from "~~/types/index";
 /** What a turned word card offers below its answer. Mount it by word (`:key`):
  *  hiding the answer or turning to another card then forgets that a sentence
  *  was asked for, so it never comes back unasked. */
-defineProps<{ word: { date: string; level: JlptLevel } }>();
-const asked = ref(false);
+const props = defineProps<{
+  word: { date: string; level: JlptLevel };
+  /** Opens with the sentence, for a word that needs one: new, or missed. */
+  sentence?: boolean;
+}>();
+const asked = ref(props.sentence);
 </script>

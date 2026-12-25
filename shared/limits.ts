@@ -134,8 +134,12 @@ export const REVIEW_PACE_LEAST_ANSWERS = 20;
  *  the rest follow in the next set, the new ones after them. */
 export const REVIEW_SESSION_LIMIT = 20;
 
-/** How many other cards come between a miss and the same card again. */
+/** How many other cards come between a miss, or a new card just shown, and the
+ *  same card again. */
 export const REVIEW_RETRY_GAP = 4;
+
+/** The words shown beside a reviewed kanji, those already begun first. */
+export const REVIEW_KANJI_WORDS = 3;
 
 /** The longest a reviewed word stays away, in days. */
 export const REVIEW_MAX_INTERVAL_DAYS = 365;

@@ -15,11 +15,13 @@ import {
 import { weakCards } from "../utils/weak-cards";
 import { KANA_SCRIPTS, kanaCards } from "~~/app/data/kana-guide";
 import { KANJI_DECKS } from "~~/app/utils/learn";
+import { distinctKanji } from "~~/shared/japanese";
 import { JLPT_LEVELS } from "~~/shared/jlpt";
 import { daysBetween } from "~~/shared/jst";
 import { kanjiCard, kanjiIndex } from "~~/shared/kanji";
 import {
   REVIEW_CHOICE_POOL,
+  REVIEW_KANJI_WORDS,
   REVIEW_SESSION_LIMIT,
   STREAK_HISTORY_DAYS,
 } from "~~/shared/limits";
@@ -32,7 +34,7 @@ import {
 import { streakOf } from "~~/shared/streak";
 import { kanjiGradeGroup } from "~~/shared/word-labels";
 import { entryForDate, openWords, todayJst } from "~~/shared/words";
-import type { ReviewItem, ReviewPayload } from "~~/types/index";
+import type { JlptLevel, ReviewItem, ReviewPayload } from "~~/types/index";
 
 const reviewQuerySchema = z.object({
   deck: z.enum(CARD_DECKS).default("word"),
@@ -49,14 +51,26 @@ function spread<T>(list: readonly T[]): T[] {
   return list.filter((_, i) => i % every === 0).slice(0, REVIEW_CHOICE_POOL);
 }
 
+/** The words already begun, by their days. */
+type Begun = ReadonlySet<string>;
+
+const byLevel = (a: { level: JlptLevel }, b: { level: JlptLevel }) =>
+  JLPT_LEVELS.indexOf(a.level) - JLPT_LEVELS.indexOf(b.level);
+
+/** `list` with what `first` holds for at its head, the order kept in each. */
+const ahead = <T>(list: readonly T[], first: (item: T) => boolean): T[] => [
+  ...list.filter(first),
+  ...list.filter((item) => !first(item)),
+];
+
 /** For each deck: the cards its new ones may come from, as the address picks
  *  them; a card as the page shows it; and other cards, not asked themselves,
  *  for the wrong choices. The page holds every kana, so none are sent. */
 const DECKS: Record<
   CardDeck,
   {
-    from: (pick: Pick, today: string) => readonly string[];
-    item: (card: string, today: string) => ReviewItem | undefined;
+    from: (pick: Pick, today: string, begun: Begun) => readonly string[];
+    item: (card: string, today: string, begun: Begun) => ReviewItem | undefined;
     others: (asked: ReadonlySet<string>, today: string) => ReviewItem[];
   }
 > = {
@@ -65,9 +79,7 @@ const DECKS: Record<
       openWords(today)
         .filter((e) => !level || level.includes(e.level))
         // The easiest level first; the days' order holds within each.
-        .sort(
-          (a, b) => JLPT_LEVELS.indexOf(a.level) - JLPT_LEVELS.indexOf(b.level),
-        )
+        .sort(byLevel)
         .map((e) => e.date),
     item: (date) => {
       const entry = entryForDate(date);
@@ -84,13 +96,33 @@ const DECKS: Record<
     },
   },
   kanji: {
-    from: ({ grade }, today) => {
+    // Those of the words already begun first, so one deck helps the other.
+    from: ({ grade }, today, begun) => {
       const group = KANJI_DECKS.find((d) => d.id === grade)?.group;
-      return kanjiIndex(today)
+      const met = new Set(
+        [...begun].flatMap((date) =>
+          distinctKanji(entryForDate(date)?.term ?? ""),
+        ),
+      );
+      const kanji = kanjiIndex(today)
         .filter((k) => !group || kanjiGradeGroup(k.grade) === group)
         .map((k) => k.char);
+      return ahead(kanji, (char) => met.has(char));
     },
-    item: kanjiCard,
+    item: (char, today, begun) => {
+      const card = kanjiCard(char, today);
+      const written = openWords(today)
+        .filter((e) => e.term.includes(char))
+        .sort(byLevel);
+      return (
+        card && {
+          ...card,
+          words: ahead(written, (e) => begun.has(e.date))
+            .slice(0, REVIEW_KANJI_WORDS)
+            .map(reviewWordOf),
+        }
+      );
+    },
     others: (asked, today) =>
       spread(kanjiIndex(today).filter((k) => !asked.has(k.char))).flatMap(
         (k) => kanjiCard(k.char, today) ?? [],
@@ -145,16 +177,21 @@ export default defineEventHandler(async (event) => {
   const revise = !!pick.revise;
   const due = revise ? weak : state.due.slice(0, REVIEW_SESSION_LIMIT);
   const seen = new Set(state.seen);
+  const begun: Begun = new Set(
+    deck === "word"
+      ? state.seen
+      : rest.find(([of]) => of === "word")?.[1]?.state.seen,
+  );
   const joining = revise
     ? []
-    : from(pick, today)
+    : from(pick, today, begun)
         .filter((card) => !seen.has(card))
         .slice(0, mine.newLeft);
   // New cards wait for the set that ends the due ones.
   const held = state.dueCount > REVIEW_SESSION_LIMIT;
   const fresh = held ? [] : joining;
   const items = (list: readonly string[]) =>
-    list.flatMap((card) => item(card, today) ?? []);
+    list.flatMap((card) => item(card, today, begun) ?? []);
   const leftOf = (of?: Awaited<ReturnType<typeof standing>> | null) =>
     of ? of.state.dueCount + of.newLeft : undefined;
   const asked = new Set([...due, ...fresh]);

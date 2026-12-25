@@ -67,6 +67,31 @@ describe("a card's choices", () => {
     expect(wordChoices(word({}), "term", same)).toEqual([]);
   });
 
+  it("say what a wrong one is the answer to", () => {
+    for (const mode of ["term", "meaning"] as const)
+      for (const { text, right, of } of wordChoices(pool[0]!, mode, pool)) {
+        if (right) expect(of).toBeUndefined();
+        else
+          expect(
+            pool.some((o) =>
+              mode === "term"
+                ? o.meaning === text && o.term === of
+                : o.term === text && o.meaning === of,
+            ),
+          ).toBe(true);
+      }
+    const [a] = kanaCards("hiragana");
+    for (const mode of ["kana", "sound"] as const)
+      for (const c of kanaCardChoices(a!, mode, kanaCards()))
+        if (!c.right)
+          expect(
+            isSound(
+              mode === "kana" ? c.text : c.of!,
+              mode === "kana" ? c.of! : c.text,
+            ),
+          ).toBe(true);
+  });
+
   it("put the right one in every place, not always the same", () => {
     const places = pool.map((w) =>
       wordChoices(w, "term", pool).findIndex((c) => c.right),

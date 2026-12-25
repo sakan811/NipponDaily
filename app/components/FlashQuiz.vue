@@ -79,11 +79,20 @@
     >
       {{ right === null ? "" : right ? "Right." : "Not this time." }}
     </p>
+    <!-- What the wrong pick is, so the two are not mixed up again. -->
+    <p
+      role="status"
+      data-testid="quiz-picked"
+      class="text-sm text-stone-700 dark:text-stone-300 break-words empty:-mt-2"
+    >
+      <JaText v-if="picked?.of" :text="`“${picked.text}” is ${picked.of}.`" />
+    </p>
   </div>
 </template>
 
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
+import JaText from "./JaText.vue";
 import { CHIP_ON, CHOICE, FIELD_CLASS } from "../utils/chip";
 import { numberPressed } from "../utils/keys";
 import { MAX_QUERY_LENGTH } from "~~/shared/limits";

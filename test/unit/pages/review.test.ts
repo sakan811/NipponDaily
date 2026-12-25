@@ -48,9 +48,9 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     (global as any).clearStates();
     setUp(true);
     payload = {
-      due: [word(1)],
-      fresh: [word(2)],
-      dueCount: 1,
+      due: [word(1), word(2)],
+      fresh: [],
+      dueCount: 2,
       others: [3, 4, 5].map(word),
     };
     posted = [];
@@ -270,6 +270,71 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     route.query = { view: "today", revise: "1", deck: "kana" };
     await flushPromises();
     expect(find("review-done").text()).toContain("no kana to revise");
+  });
+
+  it("shows a new word before it asks for it, and saves nothing until then", async () => {
+    payload = { ...payload, due: [word(1)], fresh: [word(2)], dueCount: 1 };
+    const { find, press } = await open();
+    await press("quiz-right");
+    await press("review-next");
+    expect(find("learn-card").text()).toContain("New word");
+    expect(find("learn-meaning").text()).toBe("word 2");
+    expect(find("learn-sentence").exists()).toBe(true);
+    for (const id of ["quiz-choices", "learn-reveal", "review-next"])
+      expect(find(id).exists(), id).toBe(false);
+    expect(document.activeElement).toBe(find("review-learn").element);
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "2" }));
+    await press("review-learn");
+    // The only card left: it is asked at once, face down.
+    expect(posted).toHaveLength(1);
+    expect(find("learn-prompt").text()).toBe("語2");
+    expect(find("learn-answer").exists()).toBe(false);
+    await press("quiz-right");
+    expect(posted[1]).toMatchObject({ card: "2010-01-02", grade: "good" });
+    expect(posted[1]).not.toHaveProperty("known");
+    await press("review-next");
+    expect(find("review-done").text()).toContain("You answered 2 cards.");
+  });
+
+  it("asks a new word at once when it is known already, and says so", async () => {
+    payload = { ...payload, due: [], fresh: [1, 2].map(word), dueCount: 0 };
+    const { find, press } = await open();
+    await press("review-known");
+    expect(find("learn-prompt").text()).toBe("語1");
+    expect(find("learn-answer").exists()).toBe(false);
+    await press("quiz-right");
+    expect(posted[0]).toMatchObject({ card: "2010-01-01", known: true });
+    await press("review-next");
+    expect(find("learn-card").text()).toContain("New word");
+    // Enter alone goes on, before anything has focus.
+    (document.activeElement as HTMLElement).blur();
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", cancelable: true }),
+    );
+    await flushPromises();
+    expect(find("quiz-choices").exists()).toBe(true);
+  });
+
+  it("tells what a wrong pick was, opens a sentence, and lists the miss at the end", async () => {
+    payload = { ...payload, due: [word(1)], dueCount: 1 };
+    const { find, press } = await open();
+    const picked = find("quiz-wrong").text();
+    await press("quiz-wrong");
+    expect(find("quiz-picked").text()).toBe(
+      `“${picked}” is 語${picked.slice(-1)}.`,
+    );
+    expect(find("learn-sentence").exists()).toBe(true);
+    // The sentence takes no focus from the card.
+    expect(document.activeElement).not.toBe(find("learn-sentence").element);
+    await press("review-next");
+    await press("quiz-right");
+    expect(find("quiz-picked").text()).toBe("");
+    expect(find("learn-sentence").exists()).toBe(false);
+    await press("review-next");
+    const link = find("review-missed").find("a");
+    expect(link.text()).toBe("語1");
+    expect(link.attributes("href")).toBe("/words/2010-01-01");
+    expect(find("review-missed").findAll("li")).toHaveLength(1);
   });
 
   /** The reviews fail; the free cards still answer. */
@@ -511,9 +576,9 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
 
   it("reviews the kanji: chosen by meaning or typed by reading, with their credit", async () => {
     payload = {
-      due: [kanji("水", "water")],
-      fresh: [kanji("火", "fire")],
-      dueCount: 1,
+      due: [kanji("水", "water"), kanji("火", "fire")],
+      fresh: [],
+      dueCount: 2,
       others: [kanji("木", "tree"), kanji("金", "gold")],
       elsewhere: { word: 3, kana: 0 },
     };
@@ -558,9 +623,9 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
 
   it("reviews the kana by their sound, and asks a missed one again", async () => {
     payload = {
-      due: [],
-      fresh: [{ kana: "ア" }],
-      dueCount: 0,
+      due: [{ kana: "ア" }],
+      fresh: [],
+      dueCount: 1,
       others: [],
       elsewhere: { word: 0, kanji: 0 },
     };
