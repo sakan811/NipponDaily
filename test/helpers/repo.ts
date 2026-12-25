@@ -17,3 +17,8 @@ export const walk = (dir: string, exts: string[]): string[] =>
         ? [join(dir, d.name)]
         : [],
   );
+
+/** What `pnpm <name>` may be when it is not a script of `package.json`. */
+export const PNPM_BUILTINS: ReadonlySet<string> = new Set(
+  "add audit dlx exec i install remove run update vitest".split(" "),
+);

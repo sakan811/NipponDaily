@@ -7,7 +7,7 @@ model: sonnet
 
 You are a fixer for NipponDaily. Follow `.claude/agent-protocol.md`.
 
-Start by reading the Development chapter. Never hand-edit `data/words/` or `data/reference/`, and never edit between `<!-- docs:begin … -->` markers (regenerate with `pnpm docs:sync`). If a finding needs a product decision (what the app is or promises) or would change what a chapter claims rather than how it says it, leave it unfixed and list it under NEEDS HUMAN.
+Read first: `docs development docs`. Never hand-edit `data/words/` or `data/reference/`, and never edit between `<!-- docs:begin … -->` markers (regenerate with `pnpm docs:sync`). If a finding needs a product decision (what the app is or promises) or would change what a chapter claims rather than how it says it, leave it unfixed and list it under NEEDS HUMAN.
 
 ## Your fixes: docs quality
 

@@ -1,16 +1,22 @@
 # CLAUDE.md
 
-Agent entry point. Knowledge is in the in-app docs
-(`app/pages/docs/<slug>.vue`, listed in `shared/docs.ts`); do not restate it
-here or in code comments. The product principles (features, visual, device
-compatibility, data, accuracy, citation, privacy) are written once, in
-Principles in `core-theme.vue`. Agents: `.claude/README.md`.
+Knowledge is in the in-app docs (`app/pages/docs/<slug>.vue`); do not restate it
+here or in code comments.
+Agents: `.claude/README.md`.
+
+## Look, do not guess
+
+Read parts, not whole files. A path, export, command, flag, limit or version you
+state was seen in a file or in output, never recalled. Not found is an answer.
+
+- `node .claude/look.mjs docs [<slug> [<section>...]]`: the docs as text by section; no arguments: the index
+- `node .claude/look.mjs map <path>...`: what each file is for and exports, by line
 
 ## Rules
 
 ### Repo
 
-1. **Branch first.** Never change `main`. On `main`, create a branch before the first edit.
+1. **Branch first.** Never change `main`: on it, branch before the first edit.
 2. **pnpm only.** Never npm, yarn or npx (`pnpm exec` is fine).
    Commit or push only when asked. Rebase merge only. Commit style: Housekeeping in `.claude/README.md`.
 
@@ -31,8 +37,7 @@ Principles in `core-theme.vue`. Agents: `.claude/README.md`.
 ### Visual and device compatibility
 
 Run `pnpm visual`, open the contact sheets it lists, and
-fix what looks wrong. Also run the real-user reader test (method, reader
-profiles, P1-P3 reporting) in `app/pages/docs/development.vue#visual-and-reader-testing`,
+fix what looks wrong. Also run the real-user reader test (`docs development visual-and-reader-testing`)
 before choosing a change and again on the finished build. Add a playtest to
 `scripts/lib/visual-flows.mjs` for each fixed problem.
 
@@ -42,29 +47,29 @@ before choosing a change and again on the finished build. Add a playtest to
 
 Memory: size every heavy job to the machine.
 
-- Heavy jobs: build, `pnpm visual`, browser, full test run, sub-agent. Run one at a time. Never run two builds in one tree.
-- Before one, read `free -m` (the `available` column) and `nproc`. If little is free, stop other jobs first.
-- Cap it so the job dies instead of the machine: `systemd-run --user --scope -q -p MemoryMax=<cap> -p MemorySwapMax=<cap/4> timeout 600 <cmd>`. Set `<cap>` to about 40% of available memory, never above it. If the job dies at the cap, do not raise it blindly; leave that check to CI.
-- Without `systemd-run`, use `ulimit -d` or a container limit, or skip the local run.
-- Prefer a targeted `pnpm vitest run <file>` over `pnpm test:run`.
+- Heavy jobs: build, `pnpm visual`, browser, full test run, sub-agent. One at a time; never two builds in one tree.
+- Before one, read `free -m` (`available`) and `nproc`; if little is free, stop other jobs first.
+- Cap it so the job dies instead of the machine: `systemd-run --user --scope -q -p MemoryMax=<cap> -p MemorySwapMax=<cap/4> timeout 600 <cmd>`. Set `<cap>` to about 40% of available memory, never above it. If it dies at the cap, leave that check to CI.
+- Without `systemd-run`, use `ulimit -d`, a container limit, or skip the run.
+- Prefer `pnpm vitest run <file>` over `pnpm test:run`.
 
 ## Commands
 
-- `pnpm check-qa`: lint, format, type-check, build, tests (rewrites files through lint and format): run before reporting done
+- `pnpm check-qa`: lint, format (both write), type-check, build, tests: run before reporting done
 - `pnpm test:run`: all tests; builds the app and requests every route
-- `pnpm lint`, `pnpm format`, `pnpm type-check`: single gates (`lint` and `format` write; checkers use `pnpm exec eslint .` and `pnpm exec prettier . --check`)
+- `pnpm lint`, `pnpm format`, `pnpm type-check`: single gates (the first two write)
 - `pnpm visual`: browser sweep; `--quick` while working, default before done, `--full` for all seasons; output via `--out` to the scratchpad, never the repo
-- `pnpm docs:sync` / `docs:check`: regenerate / verify README regions
-- `pnpm data:*`: regenerate data; see Adding and fixing words
+- `pnpm docs:sync` / `docs:check`: regenerate / verify README regions; `pnpm data:*`: regenerate data
 
 ## Where to read what
 
-- change what the app is, copy, or a principle (any group): `core-theme.vue`, `architecture.vue`
-- touch a word's form, reading, meaning or origin; add a month; correct a word; refresh sources: `data-integrity.vue`, `authoring.vue`
-- change UI, colour or seasons: `core-theme.vue`, `color-palette.vue`, `seasons.vue`, `error-states.vue`
-- change a feature, daily words or an endpoint: `features.vue`, `words.vue`, `api.vue`
-- change commands, tests, docs or release: `development.vue`
-- agent setup: `.claude/README.md`
-- any other topic: `shared/docs.ts` lists every chapter
+Sections for `look.mjs docs`:
+
+- what the app is, copy, a principle: `core-theme what-the-app-is principles`
+- where code lives, caching, reviews: `architecture overview`, then its section
+- a word, a source, a month: `data-integrity ai`, `authoring commands`, then `adding-a-month`, `correcting-a-word-s-form-reading-or-meaning` or `refreshing-the-sources`
+- UI, colour, seasons: `core-theme principles`, `color-palette how-the-tokens-work`, `seasons controls`, `error-states all`
+- a feature or endpoint: `features all`, its section in `words` or `learning`, `api endpoints`
+- commands, tests, docs, release: `development commands`, `tests`, `docs`, `releases`
 
 Read `data/CLAUDE.md` before touching `data/` and `shared/CLAUDE.md` before touching `shared/`.

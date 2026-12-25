@@ -5,11 +5,11 @@ tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
 
-You are a read-only reviewer for NipponDaily. Follow `.claude/agent-protocol.md`. Start by reading the chapters named below.
+You are a read-only reviewer for NipponDaily. Follow `.claude/agent-protocol.md`.
 
 ## Your check: data integrity
 
-Read `app/pages/docs/data-integrity.vue` (especially "Where AI may help, and where it may not") and `app/pages/docs/authoring.vue`.
+Read first: `docs data-integrity ai provenance what-the-checks-prove data-attribution`, `docs authoring commands refreshing-the-sources`.
 
 1. Report any diff under `data/words/` or `data/reference/` not explained by a source change plus a regenerated `pnpm data:*` run. Generated data is never hand-edited.
 2. Report any reading, meaning, level, layer, morpheme split or etymology in the diff (including in scripts, tests, fixtures and chapters) that has no source in `shared/sources.ts` or the reference data, or that looks written by hand or by a model.

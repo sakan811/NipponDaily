@@ -7,7 +7,7 @@ import { DATA_SOURCES, LICENCES } from "~~/shared/sources";
 import { monthLabel } from "~~/shared/catalogue";
 import { DOC_CHAPTERS, DOC_PARTS, DOC_PATHS } from "~~/shared/docs";
 import { sitemapPaths } from "~~/shared/sitemap";
-import { ROOT, read, walk } from "../helpers/repo";
+import { PNPM_BUILTINS, ROOT, read, walk } from "../helpers/repo";
 
 /**
  * Guards the single sources of truth (the Architecture chapter, "Single
@@ -189,15 +189,6 @@ describe("commands and paths named in the docs", () => {
   const scripts = Object.keys(
     JSON.parse(read("package.json")).scripts as Record<string, string>,
   );
-  const PNPM_BUILTINS = new Set([
-    "install",
-    "add",
-    "remove",
-    "exec",
-    "dlx",
-    "run",
-    "i",
-  ]);
 
   /** Text a reader sees as code: backticks and <code> in docs pages. */
   const codeSpans = (file: string, text: string): string[] => {

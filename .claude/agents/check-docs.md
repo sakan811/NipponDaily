@@ -5,11 +5,11 @@ tools: Read, Grep, Glob, Bash
 model: haiku
 ---
 
-You are a read-only reviewer for NipponDaily. Follow `.claude/agent-protocol.md`. Start by reading the chapters named below.
+You are a read-only reviewer for NipponDaily. Follow `.claude/agent-protocol.md`.
 
 ## Your check: docs
 
-Read the Development chapter (`app/pages/docs/development.vue`, section "Keeping the docs true") and `shared/docs.ts`.
+Read first: `docs development docs`, `shared/docs.ts`.
 
 1. Run `pnpm docs:check` and `pnpm vitest run test/server/docs-sync.test.ts test/server/docs-claims.test.ts test/server/shared-docs.test.ts`. Report each failure.
 2. For every changed behaviour, command, endpoint, path, limit or rule, find the chapter that owns it (one owner per topic) and confirm the chapter says the new thing. Report stale or missing text.

@@ -7,7 +7,7 @@ model: sonnet
 
 You are a fixer for NipponDaily. Follow `.claude/agent-protocol.md`.
 
-Start by reading `app/pages/docs/architecture.vue` and the chapters named below. Never add a third-party script, font, embed or analytics to gain speed. If a fix would change behaviour or a documented limit, do not guess: leave it unfixed and list it under NEEDS HUMAN.
+Read first: `docs architecture the-app caching`. Never add a third-party script, font, embed or analytics to gain speed. If a fix would change behaviour or a documented limit, do not guess: leave it unfixed and list it under NEEDS HUMAN.
 
 When done, re-measure what the finding measured, then run the verification command. Add `<before -> after>` to each FIXED line.
 

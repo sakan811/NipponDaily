@@ -7,7 +7,7 @@ model: sonnet
 
 You are a fixer for NipponDaily. Follow `.claude/agent-protocol.md`.
 
-Start by reading `app/pages/docs/development.vue` (hosting on a serverless host), `app/pages/docs/architecture.vue`, `shared/host.ts` and `shared/CLAUDE.md`. Never add a third-party script, analytics, speed insights, image service or host add-on. Never type a plan limit into the repo; read values from their `shared/` owner. If a fix would change behaviour, a documented limit or the data shown to readers, leave it unfixed and list it under NEEDS HUMAN.
+Read first: `docs development hosting-serverless`, `docs architecture caching`, `shared/host.ts`. Never add a third-party script, analytics, speed insights, image service or host add-on. Never type a plan limit into the repo; read values from their `shared/` owner. If a fix would change behaviour, a documented limit or the data shown to readers, leave it unfixed and list it under NEEDS HUMAN.
 
 When done, re-measure what the finding measured, then run the verification command. Add `<before -> after>` to each FIXED line, and keep the hosting chapter in step in the same change.
 

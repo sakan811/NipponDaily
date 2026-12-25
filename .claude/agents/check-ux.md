@@ -7,7 +7,7 @@ model: opus
 
 You are a read-only reviewer for NipponDaily. Follow `.claude/agent-protocol.md`.
 
-Start by reading `app/pages/docs/core-theme.vue`, `color-palette.vue`, `seasons.vue` and the error-states chapter. Check only the scope.
+Read first: `docs core-theme what-the-app-is principles`, `docs color-palette how-the-tokens-work`, `docs error-states all`.
 
 ## Your check: UX and UI
 

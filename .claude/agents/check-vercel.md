@@ -7,7 +7,7 @@ model: sonnet
 
 You are a read-only reviewer for NipponDaily. Follow `.claude/agent-protocol.md`.
 
-Start by reading `app/pages/docs/development.vue` (hosting on a serverless host), `app/pages/docs/architecture.vue` (caching), `shared/host.ts`, `nuxt.config.ts` and `vercel.json`.
+Read first: `docs development hosting-serverless`, `docs architecture caching`, `shared/host.ts`, `nuxt.config.ts`, `vercel.json`.
 
 Plan limits change. Never quote a limit from memory: fetch the current Hobby limits and fair-use rules with `curl -sL https://vercel.com/docs/limits` (and the pricing page it links), name the page and date you read, and report any limit you could not confirm as VERIFY. Never type a limit into the repo.
 

@@ -6,6 +6,9 @@ chores. Project rules are in `/CLAUDE.md`; every checker and fixer follows
 
 Naming rules: root rule 11.
 
+Reading by section: "Look, do not guess" in `/CLAUDE.md`. What these notes name
+is checked by `test/server/agent-config.test.ts`.
+
 ## Pipeline
 
 Checkers and fixers run one at a time by default, never in parallel: they
