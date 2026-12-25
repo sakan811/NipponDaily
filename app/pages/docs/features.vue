@@ -205,7 +205,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Reviews That Adapt",
     description:
-      "With the reviews set up, words, kanji and kana come back just before you would forget them. New words start from the easiest level and slow down while you miss a lot, a missed card returns after a few others, a word you know is asked the harder way round, and a revision gathers what you know least.",
+      "With the reviews set up, words, kanji and kana come back just before you would forget them. A new card is shown before it is asked, or skipped ahead when you know it already. New words start from the easiest level and slow down while you miss a lot, new kanji come from the words you have begun, a missed card says what you mixed it up with and returns after a few others, a word you know is asked the harder way round, and a revision gathers what you know least.",
     group: READING,
     see: { to: "/docs/learning#reviews", label: "Learning" },
   },

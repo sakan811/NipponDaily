@@ -12,6 +12,7 @@ import {
   PROGRESS_AHEAD_DAYS,
   PROGRESS_DAYS,
   REVIEW_CHOICE_POOL,
+  REVIEW_KANJI_WORDS,
   REVIEW_KNOWN_DAYS,
   REVIEW_NEW_PER_DAY,
   REVIEW_SESSION_LIMIT,
@@ -349,6 +350,44 @@ describe("/api/review", () => {
     const graded = await get({ deck: "kanji", grade: "1" });
     for (const k of graded.data.fresh) expect(k.grade).toBe(1);
     expect(graded.data.due).toHaveLength(1);
+  });
+
+  it("begins the kanji of the words already begun first, and shows those words", async () => {
+    const rare = kanjiIndex(TODAY).at(-1)!.char;
+    const own = openWords(TODAY).find((w) => w.term.includes(rare))!;
+    answers["rpc/review_state"] = state({ seen: [own.date] });
+    const { data } = await get({ deck: "kanji" });
+    const first = data.fresh.map((k: any) => k.char);
+    expect(own.term).toContain(first[0]);
+    const card = data.fresh.find((k: any) => own.term.includes(k.char));
+    expect(card.words[0].date).toBe(own.date);
+    for (const k of data.fresh) {
+      expect(k.words.length).toBeLessThanOrEqual(REVIEW_KANJI_WORDS);
+      for (const w of k.words) {
+        expect(w.term).toContain(k.char);
+        expect(w.date <= TODAY).toBe(true);
+      }
+    }
+    // A database without the words' reviews begun still deals by use.
+    answers["rpc/review_state"] = state();
+    expect((await get({ deck: "kanji" })).data.fresh[0].char).toBe(
+      kanjiIndex(TODAY)[0]!.char,
+    );
+  });
+
+  it("puts a new card known before it was shown off for longer", async () => {
+    answers["deck_cards"] = [];
+    answers["rpc/record_deck_review"] = true;
+    const answer = { id: ID, deck: "kana", card: "あ", grade: "good" };
+    const days = async (body: object) => {
+      await post(body);
+      return calls.at(-1)!.body.p_interval_days;
+    };
+    expect(await days(answer)).toBe(1);
+    expect(await days({ ...answer, known: true })).toBe(6);
+    expect((await failure(post({ ...answer, known: "yes" })))?.statusCode).toBe(
+      400,
+    );
   });
 
   it("deals the kana in chart order, of the script when one is picked", async () => {

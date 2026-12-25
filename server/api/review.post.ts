@@ -9,7 +9,11 @@ import { REVIEW_GRADE_IDS, schedule } from "~~/shared/review";
 import { todayJst } from "~~/shared/words";
 import type { ReviewSaved } from "~~/types/index";
 
-const gradedSchema = answerSchema.extend({ grade: z.enum(REVIEW_GRADE_IDS) });
+const gradedSchema = answerSchema.extend({
+  grade: z.enum(REVIEW_GRADE_IDS),
+  /** Said to be known before the card was ever shown. */
+  known: z.boolean().optional(),
+});
 
 /** Saves the owner's answer to one word, kanji or kana. */
 export default defineEventHandler(async (event) => {
@@ -23,7 +27,12 @@ export default defineEventHandler(async (event) => {
   const today = todayJst();
   if (!deckHolds(deck, id, today)) throw badRequest("There is no such card.");
 
-  let card = schedule(await readCard(config, deck, id), answer.grade, today);
+  let card = schedule(
+    await readCard(config, deck, id),
+    answer.grade,
+    today,
+    answer.known,
+  );
   // A retry of an answer already saved: report where that one left the card.
   if (!(await saveReview(config, answer, card, today)))
     card = (await readCard(config, deck, id)) ?? card;

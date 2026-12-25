@@ -82,7 +82,8 @@
         “{{ styleLabel.choose }}” shows a few answers to pick from, by tap or by
         the number keys. The wrong ones are other cards' own answers, from the
         same deck and near in level, and never one that could also be right (a
-        shared meaning, spelling or reading).
+        shared meaning, spelling or reading). A wrong pick is told apart from
+        the right one: the card says which word, kanji or kana it belongs to.
       </li>
       <li>
         “{{ styleLabel.type }}” asks for the reading, typed in kana as it is
@@ -165,6 +166,14 @@
     </p>
     <ul>
       <li>
+        A new card is shown before it is asked: its answer is open from the
+        start, a word with an example sentence. “Got it” asks for it
+        {{ REVIEW_RETRY_GAP }} cards later, or sooner in a short set. “I know it
+        already” asks at once, and a right answer then puts it off for days
+        instead of until tomorrow. Nothing is saved until it is answered, so a
+        card you only looked at is still new.
+      </li>
+      <li>
         When you choose or type an answer, the review saves it automatically
         (right moves the card ahead, wrong asks it again today) and shows a
         single “Next” button so you can move on right away. Enter or Space moves
@@ -174,6 +183,11 @@
       <li>
         When you only turn the card, pick {{ gradesText }} (keys 1 and 2). “Show
         a sentence” works as on the other cards.
+      </li>
+      <li>
+        A word you chose or typed wrong opens its example sentence by itself. A
+        kanji's answer shows up to {{ REVIEW_KANJI_WORDS }} words written with
+        it, those you have begun first.
       </li>
       <li>
         “{{ REVIEW_GRADES[0].label }}” asks the card once more after a few
@@ -196,9 +210,9 @@
         page says so when it slows down. The words come from the level, the
         kanji from the school grade and the kana from the script in the address,
         which “New words from” and its like pick. New words come from the
-        easiest level first, new kanji in the order of how many words use them,
-        new kana in the order of the chart. A card already begun comes back
-        whatever it is of.
+        easiest level first, new kanji from the words you have begun, then in
+        the order of how many words use them, new kana in the order of the
+        chart. A card already begun comes back whatever it is of.
       </li>
       <li>
         Each answer is saved as it is given, so the reviews go on from any
@@ -207,9 +221,10 @@
       </li>
       <li>
         After the last card the page says how many cards you answered, how many
-        were right and what they earned, and links to your progress, to a
-        revision and to the free cards. A teacher's flower (はなまる) is drawn
-        beside a set with no miss, or once the day's goal is met.
+        were right and what they earned, lists those you missed with their
+        meanings and pages, and links to your progress, to a revision and to the
+        free cards. A teacher's flower (<span lang="ja">はなまる</span>) is
+        drawn beside a set with no miss, or once the day's goal is met.
       </li>
       <li>
         When an answer is not saved, the card stays and can be answered again,
@@ -411,10 +426,12 @@ import {
   PROGRESS_DAYS,
   PROGRESS_RECENT_DAYS,
   REVIEW_GROWING_DAYS,
+  REVIEW_KANJI_WORDS,
   REVIEW_KNOWN_DAYS,
   REVIEW_MAX_INTERVAL_DAYS,
   REVIEW_NEW_PER_DAY,
   REVIEW_PACE,
+  REVIEW_RETRY_GAP,
   REVIEW_SESSION_LIMIT,
   STREAK_REST_DAYS,
 } from "~~/shared/limits";

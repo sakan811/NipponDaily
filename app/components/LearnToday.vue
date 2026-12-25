@@ -60,6 +60,7 @@
         v-model:revealed="revealed"
         :position="done"
         :total="total"
+        :shown="teaching"
         :prompt-label="question"
         :prompt-text="front"
         :prompt-lang="faces === 'meaning' ? undefined : 'ja'"
@@ -82,7 +83,7 @@
             {{ front }}
           </p>
         </template>
-        <template v-if="asks !== 'flip'" #ask>
+        <template v-if="asks !== 'flip' && !teaching" #ask>
           <WordQuiz
             v-if="word"
             :key="`${word.date}:${done}:${asks}`"
@@ -119,7 +120,12 @@
           <KanaAnswer v-else-if="kana" :card="kana" mode="kana" />
         </template>
         <template #more>
-          <FlashMore v-if="word" :key="word.date" :word="word" />
+          <FlashMore
+            v-if="word"
+            :key="word.date"
+            :word="word"
+            :sentence="teaching || right === false"
+          />
           <NuxtLink
             v-else-if="kanji"
             :to="kanjiPath(kanji.char)"
@@ -128,7 +134,30 @@
             >Open the kanji page</NuxtLink
           >
         </template>
-        <template #steps>
+        <template v-if="teaching" #steps>
+          <UButton
+            data-testid="review-known"
+            class="tap-target justify-center px-1!"
+            color="neutral"
+            variant="outline"
+            @click="learn(true)"
+          >
+            I know it already
+          </UButton>
+          <UButton
+            ref="learnButton"
+            data-testid="review-learn"
+            class="tap-target justify-center"
+            color="primary"
+            variant="solid"
+            icon="i-heroicons-arrow-right"
+            trailing
+            @click="learn()"
+          >
+            Got it
+          </UButton>
+        </template>
+        <template v-else #steps>
           <p
             v-if="right && run >= RUN_PRAISED"
             data-testid="review-run"
@@ -206,6 +235,7 @@
             </p>
           </div>
         </div>
+        <ReviewMissed v-if="missed.length" :missed="missed" />
         <p v-if="later > 0">
           {{ later }} more {{ cardNoun(deck, later) }}
           {{ later === 1 ? "is" : "are" }} waiting.
@@ -298,11 +328,11 @@
           rather than {{ REVIEW_NEW_PER_DAY[deck] }}, as many of the last days'
           answers were misses</template
         ><template v-if="deck === 'kanji'"
-          >, those in the most words first</template
+          >, those of the words you have begun first</template
         ><template v-else-if="deck === 'word'"
           >, the easiest level first</template
         >; a {{ cardNoun(deck, 1) }} you have begun comes back whatever its
-        {{ picker }}.
+        {{ picker }}. A new one is shown first and asked a few cards later.
         <span class="touch:hidden"
           >Enter or Space: show the answer, or move on. Number keys: pick a
           choice, or choose {{ gradeNames }}.</span
@@ -329,6 +359,7 @@ import KanjiCredit from "./KanjiCredit.vue";
 import LevelPicker from "./LevelPicker.vue";
 import LinkRow from "./LinkRow.vue";
 import PageSkeleton from "./PageSkeleton.vue";
+import ReviewMissed from "./ReviewMissed.vue";
 import ReviewTrouble from "./ReviewTrouble.vue";
 import SignInAgain from "./SignInAgain.vue";
 import StreakStrip from "./StreakStrip.vue";
@@ -438,6 +469,9 @@ const {
   perDay,
   weak,
   grown,
+  teaching,
+  taught,
+  missed,
   saving,
   saveTrouble,
   load,
@@ -508,8 +542,9 @@ const revealed = ref(false);
 const right = ref<boolean | null>(null);
 /** Tracks the in-flight auto-save when a quiz question is answered. */
 let autoSaving: Promise<boolean> | null = null;
-watch([item, done], () => {
-  revealed.value = false;
+watch([item, done, teaching], () => {
+  // A new card shows its answer from the start.
+  revealed.value = teaching.value;
   autoSaving = null;
   // Another card has no answer yet, even when the last one was put face down.
   right.value = null;
@@ -557,13 +592,15 @@ const asks = computed(() => {
   return style.value !== "flip" && choices.value.length ? "choose" : "flip";
 });
 const question = computed(() =>
-  kana.value
-    ? "How does it sound?"
-    : kanji.value
-      ? asks.value === "type"
-        ? "How is it read?"
-        : "What does this kanji mean?"
-      : wordQuestion(faces.value, asks.value),
+  teaching.value
+    ? `New ${cardNoun(deck.value, 1)}`
+    : kana.value
+      ? "How does it sound?"
+      : kanji.value
+        ? asks.value === "type"
+          ? "How is it read?"
+          : "What does this kanji mean?"
+        : wordQuestion(faces.value, asks.value),
 );
 
 const nextText = computed(() =>
@@ -577,10 +614,12 @@ const nextText = computed(() =>
 const gradeNames = REVIEW_GRADES.map((g) => g.label).join(" / ");
 
 const deckBox = ref<{ focusTurn: () => void } | null>(null);
+const learnButton = ref<{ $el?: HTMLElement } | null>(null);
 const finished = ref<HTMLElement | null>(null);
 const focusAfterMove = async () => {
   await nextTick();
-  if (deckBox.value) deckBox.value.focusTurn();
+  if (teaching.value) learnButton.value?.$el?.focus({ preventScroll: true });
+  else if (deckBox.value) deckBox.value.focusTurn();
   else finished.value?.focus();
 };
 
@@ -593,6 +632,12 @@ const reload = async () => {
     document
       .querySelector<HTMLElement>("[data-testid=review-retry]")
       ?.focus({ preventScroll: true });
+};
+
+/** Leaves a new card that was shown. */
+const learn = async (alreadyKnown = false) => {
+  taught(alreadyKnown);
+  await focusAfterMove();
 };
 
 /** Quiz answers auto-grade immediately (right → good, wrong → again) while
@@ -640,6 +685,13 @@ const onControl = (event: KeyboardEvent) => {
 /** Keys: Enter/Space advances an auto-graded card; 1/2 grade a turned flip card. */
 const onKey = (event: KeyboardEvent) => {
   if (!revealed.value || !isPlainPress(event)) return;
+  if (teaching.value) {
+    if ((event.key === "Enter" || event.key === " ") && !onControl(event)) {
+      event.preventDefault();
+      void learn();
+    }
+    return;
+  }
   if (right.value !== null) {
     if ((event.key === "Enter" || event.key === " ") && !onControl(event)) {
       event.preventDefault();

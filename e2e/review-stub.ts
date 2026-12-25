@@ -1,7 +1,11 @@
 import type { Page } from "@playwright/test";
 import { REVIEW_KEY_REFUSED } from "../shared/error-copy.ts";
 import { addDays, jstDate } from "../shared/jst.ts";
-import { PROGRESS_AHEAD_DAYS, PROGRESS_DAYS } from "../shared/limits.ts";
+import {
+  PROGRESS_AHEAD_DAYS,
+  PROGRESS_DAYS,
+  REVIEW_KANJI_WORDS,
+} from "../shared/limits.ts";
 import { ROUTES } from "../shared/routes.ts";
 import { streakOf } from "../shared/streak.ts";
 
@@ -153,24 +157,29 @@ const sampleKanji = (page: Page) =>
       (await (await page.request.get(path)).json()).data;
     const { kanji } = await get(ROUTES.kanji);
     return Promise.all(
-      kanji
-        .slice(0, 7)
-        .map(({ char }: { char: string }) =>
-          get(`${ROUTES.kanjiDetail}?char=${encodeURIComponent(char)}`),
-        ),
+      kanji.slice(0, 7).map(async ({ char }: { char: string }) => {
+        const detail = await get(
+          `${ROUTES.kanjiDetail}?char=${encodeURIComponent(char)}`,
+        );
+        return { ...detail, words: detail.words.slice(0, REVIEW_KANJI_WORDS) };
+      }),
     );
   })());
 
 /**
  * Answers `/api/review` in the browser, in place of the owner's database: the
  * built app under test has none, and a test must not need a sign-in. The words
- * are the app's own, read from Explore. `fail` makes the next answer be lost;
+ * are the app's own, read from Explore, the last `fresh` of them new. `fail` makes the next answer be lost;
  * `refused` answers as when the database refuses the server's key; `practised`
  * holds the answers given on the free cards.
  */
 export async function stubReviews(
   page: Page,
-  { count = 3, later = 0 }: { count?: number; later?: number } = {},
+  {
+    count = 3,
+    later = 0,
+    fresh = 0,
+  }: { count?: number; later?: number; fresh?: number } = {},
 ) {
   const saved: { id: string; deck: string; card: string; grade: string }[] = [];
   const practised: { id: string; deck: string; card: string; knew: boolean }[] =
@@ -259,10 +268,10 @@ export async function stubReviews(
         json: {
           data: {
             ...beside(),
-            due: left,
-            fresh: [],
+            due: left.slice(0, left.length - fresh),
+            fresh: left.slice(left.length - fresh),
             others: data.words.slice(count),
-            dueCount: left.length + later,
+            dueCount: left.length - fresh + later,
             nextInDays: 1,
             elsewhere,
           },

@@ -30,6 +30,15 @@ describe("the review schedule", () => {
     expect(after("good", "good", "good").intervalDays).toBe(15);
   });
 
+  it("starts a new word known before it was shown on longer days", () => {
+    const card = schedule(undefined, "good", TODAY, true);
+    expect(card).toMatchObject({ dueOn: "2027-01-05", intervalDays: 6 });
+    expect(schedule(card, "good", card.dueOn).intervalDays).toBe(15);
+    // Saying so earns nothing on a miss, nor on a card already begun.
+    expect(schedule(undefined, "again", TODAY, true)).toEqual(after("again"));
+    expect(schedule(after("again"), "good", TODAY, true).intervalDays).toBe(1);
+  });
+
   it("crosses the end of a year", () => {
     expect(after("good", "good").dueOn).toBe("2027-01-06");
   });

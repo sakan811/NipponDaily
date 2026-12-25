@@ -56,6 +56,7 @@
 
       <!-- One button that stays mounted and in place, so focus stays on it. -->
       <UButton
+        v-if="!shown"
         ref="revealButton"
         data-testid="learn-reveal"
         class="tap-target"
@@ -195,10 +196,12 @@ import {
  * buttons: they show once the card is turned, and there is no shuffling. The
  * `grade` slot asks, in the same bar, whether a turned card was known.
  */
-defineProps<{
+const props = defineProps<{
   position: number;
   total: number;
   shuffled?: boolean;
+  /** The card is shown with its answer, not asked: nothing turns it. */
+  shown?: boolean;
   /** The question the front asks, and what it shows, for a screen reader. */
   promptLabel: string;
   promptText: string;
@@ -282,7 +285,11 @@ const onPageKey = (event: KeyboardEvent) => {
     return;
   if (event.key === "ArrowLeft") move(() => emit("step", -1));
   else if (event.key === "ArrowRight") move(() => emit("step", 1));
-  else if ((event.key === "Enter" || event.key === " ") && !event.repeat)
+  else if (
+    (event.key === "Enter" || event.key === " ") &&
+    !event.repeat &&
+    !props.shown
+  )
     move(() => (revealed.value = !revealed.value));
   else return;
   event.preventDefault();

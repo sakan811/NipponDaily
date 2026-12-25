@@ -599,7 +599,11 @@ export interface ReviewWord {
 
 /** What a review card shows of a kanji. */
 export type ReviewKanji = KanjiSummary &
-  Pick<KanjiDetail, "strokeCount" | "on" | "kun" | "meanings">;
+  Pick<KanjiDetail, "strokeCount" | "on" | "kun" | "meanings"> & {
+    /** Some open words written with it, those begun first; only on a card
+     *  that is asked. */
+    words?: ReviewWord[];
+  };
 
 /** A kana to review: the page holds its sound and mnemonic. */
 export interface ReviewKana {

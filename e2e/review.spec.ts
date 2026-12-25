@@ -33,6 +33,37 @@ test("the owner's reviews: turn, answer, ask a forgotten word again, finish", as
   expect(saved.map((s) => s.grade)).toEqual(["again", "good", "good"]);
 });
 
+test("a new word is shown first, then asked, and a miss is explained and listed", async ({
+  page,
+}) => {
+  const { saved } = await stubReviews(page, { count: 2, fresh: 2 });
+  await page.goto("/learn?view=today");
+  await hydrated(page);
+  const card = page.getByTestId("learn-card");
+  await expect(card).toContainText("New word");
+  await expect(page.getByTestId("learn-meaning")).toBeVisible();
+  await expect(page.getByTestId("learn-sentence")).toBeVisible();
+  const first = await page.getByTestId("learn-prompt").innerText();
+  await page.getByTestId("review-learn").click();
+  await expect(page.getByTestId("review-learn")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("learn-prompt")).toHaveText(first);
+  expect(saved).toEqual([]);
+
+  await page.getByTestId("quiz-wrong").first().click();
+  await expect(page.getByTestId("quiz-picked")).toContainText(" is ");
+  await expect(page.getByTestId("learn-sentence")).toBeVisible();
+  await page.getByTestId("review-next").click();
+  for (let i = 0; i < 2; i++) {
+    await page.getByTestId("quiz-right").click();
+    await page.getByTestId("review-next").click();
+  }
+  await expect(page.getByTestId("review-missed").getByRole("link")).toHaveText([
+    first,
+  ]);
+  expect(saved.map((s) => s.grade)).toEqual(["again", "good", "good"]);
+});
+
 // The refusal is a 404 the browser reports as a console error, so this one
 // does not use the fixture that forbids them.
 plain("anyone else gets the free cards", async ({ page }) => {

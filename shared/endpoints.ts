@@ -199,7 +199,7 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     returns:
       "The owner's spaced repetition, off (`404`) unless the server is set up for it, a `403` for anyone but the owner, and never cached. One deck at a time: `deck` is " +
       choicesText(CARD_DECKS) +
-      ", the words when left out. `{ due, fresh, dueCount, heldNew, newPerDay, weak, grown, nextInDays, others, elsewhere, streak }`: the cards due today, oldest first (at most " +
+      ", the words when left out. `{ due, fresh, dueCount, heldNew, newPerDay, weak, grown, nextInDays, others, elsewhere, streak }`: the cards due today, oldest first, a kanji with some `words` written with it (at most " +
       REVIEW_SESSION_LIMIT +
       "), and the day's new ones, up to " +
       CARD_DECKS.map(
@@ -221,9 +221,9 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     method: "POST",
     path: ROUTES.review,
     returns:
-      "Saves the owner's answer to one word, kanji or kana, sent as JSON: `{ id, deck, card, grade }`, where `id` is a new UUID (a repeated one changes nothing), `card` is a word's day, a kanji of the open words or a kana, and `grade` is " +
+      "Saves the owner's answer to one word, kanji or kana, sent as JSON: `{ id, deck, card, grade, known? }`, where `id` is a new UUID (a repeated one changes nothing), `card` is a word's day, a kanji of the open words or a kana, and `grade` is " +
       choicesText(REVIEW_GRADE_IDS) +
-      ". Answers `{ card, again }`, `again` being whether the card is asked once more today. The same `404` and `403` as reading it.",
+      ". `known: true` says a new card was known before it was shown, so a right answer puts it off for longer. Answers `{ card, again }`, `again` being whether the card is asked once more today. The same `404` and `403` as reading it.",
   },
   {
     method: "GET",

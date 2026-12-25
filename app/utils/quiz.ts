@@ -20,7 +20,10 @@ import type { ReviewKanji, ReviewWord } from "~~/types/index";
 export interface Choice {
   text: string;
   right: boolean;
+  /** On a wrong one, what it is the answer to, to tell the two apart. */
+  of?: string;
 }
+type Wrong = Required<Omit<Choice, "right">>;
 
 /** Wrong answers offered beside the right one. */
 const WRONG_CHOICES = 3;
@@ -39,11 +42,22 @@ const byHash = <T>(items: readonly T[], key: (item: T) => string): T[] =>
     .map(([, item]) => item);
 
 /** The right answer among `wrong` ones, at a place `seed` decides. */
-const deal = (right: string, wrong: string[], seed: string): Choice[] =>
-  byHash([right, ...wrong], (text) => `${seed}:place:${text}`).map((text) => ({
-    text,
-    right: text === right,
-  }));
+const deal = (right: string, wrong: readonly Wrong[], seed: string): Choice[] =>
+  byHash(
+    [
+      { text: right, right: true },
+      ...wrong.map((w) => ({ ...w, right: false })),
+    ],
+    ({ text }) => `${seed}:place:${text}`,
+  );
+
+/** The first wrong choices, each text once and never the right one. */
+const pickWrong = (wrong: readonly Wrong[], right: string): Wrong[] => {
+  const byText = new Map<string, Wrong>();
+  for (const w of wrong)
+    if (w.text !== right && !byText.has(w.text)) byText.set(w.text, w);
+  return [...byText.values()].slice(0, WRONG_CHOICES);
+};
 
 /** A meaning's senses, bare: without notes in brackets, “to” or an article. */
 const senses = (meaning: string): string[] =>
@@ -89,10 +103,11 @@ export function wordChoices(
     (o) => `${key}:${o.date}`,
   )
     .sort((a, b) => closeness(b) - closeness(a))
-    .map((o) => answerOf(o, mode));
-  const picked = [...new Set(wrong)]
-    .filter((text) => text !== right)
-    .slice(0, WRONG_CHOICES);
+    .map((o) => ({
+      text: answerOf(o, mode),
+      of: mode === "term" ? o.term : o.meaning,
+    }));
+  const picked = pickWrong(wrong, right);
   return picked.length ? deal(right, picked, key) : [];
 }
 
@@ -123,9 +138,10 @@ export function kanjiChoices(
     (o) => `${key}:${o.char}`,
   )
     .sort((a, b) => away(a) - away(b))
-    .map(meaningsOf);
-  const picked = [...new Set(wrong)].slice(0, WRONG_CHOICES);
-  return picked.length ? deal(meaningsOf(kanji), picked, key) : [];
+    .map((o) => ({ text: meaningsOf(o), of: o.char }));
+  const right = meaningsOf(kanji);
+  const picked = pickWrong(wrong, right);
+  return picked.length ? deal(right, picked, key) : [];
 }
 
 /** The choices for a kana card, from the other cards of its script. */
@@ -138,12 +154,12 @@ export function kanaCardChoices(
   const right = card[face];
   const others = cards
     .filter((c) => c.script === card.script)
-    .map((c) => c[face]);
-  const wrong = byHash(
-    [...new Set(others)].filter((text) => text !== right),
-    (text) => `${right}:${text}`,
-  ).slice(0, WRONG_CHOICES);
-  return deal(right, wrong, right);
+    .map((c) => ({
+      text: c[face],
+      of: c[mode === "kana" ? "kana" : "romaji"],
+    }));
+  const wrong = byHash(others, ({ text }) => `${right}:${text}`);
+  return deal(right, pickWrong(wrong, right), right);
 }
 
 const unspaced = (text: string): string => text.replace(/[\s・]/g, "");

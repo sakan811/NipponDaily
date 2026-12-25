@@ -44,15 +44,21 @@ import ExampleList from "./ExampleList.vue";
 import { useDailyWord } from "../composables/useDailyWord";
 
 /**
- * One example sentence for a card's word, read only once the reader asks for
- * it (this component is mounted by that click), so a deck of cards costs no
- * request per word. It is the word page's own sentence, with its credit line.
+ * One example sentence for a card's word, read only once it is mounted: by the
+ * reader's click, or beside a review card that is new or was missed. A deck of
+ * cards so costs no request per word. It is the word page's own sentence, with its credit line.
  */
-const props = defineProps<{ date: string }>();
+const props = defineProps<{
+  date: string;
+  /** Opened with its card, not by a button: focus stays where it is. */
+  quiet?: boolean;
+}>();
 /** Focus moves here when the button that asked for the sentence goes, so a
  *  keyboard reader is not dropped to the top of the page. */
 const box = ref<HTMLElement | null>(null);
-onMounted(() => box.value?.focus());
+onMounted(() => {
+  if (!props.quiet) box.value?.focus();
+});
 const { payload, loading, error, refresh } = useDailyWord(() => props.date);
 /** The button leaves while the sentence loads, so focus moves to the box. */
 const retry = () => {
