@@ -131,7 +131,10 @@ describe("GET /api/daily-word", () => {
     at(`${addDays(LAST.date, 1)}T12:00:00Z`);
     expect(handler({} as any).data).toMatchObject({
       entry: { date: FIRST.date },
+      repeated: true,
     });
+    at(`${LAST.date}T12:00:00Z`);
+    expect(handler({} as any).data).not.toHaveProperty("repeated");
 
     // 70 days after the last word: the 70th word.
     at(`${addDays(LAST.date, 70)}T12:00:00Z`);

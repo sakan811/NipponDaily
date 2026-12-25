@@ -75,6 +75,15 @@
           </nav>
         </div>
 
+        <p
+          v-if="payload?.repeated && !loading && !error"
+          data-testid="today-repeated"
+          class="mt-2 text-sm text-stone-700 dark:text-stone-300"
+        >
+          Every word here has had its day, so they now come round again from the
+          first.
+        </p>
+
         <TrendingFallback
           v-if="error"
           class="mt-3"

@@ -54,5 +54,8 @@ export default defineEventHandler((event) => {
     );
   }
 
-  return ok(payloadFor(entry));
+  return ok({
+    ...payloadFor(entry),
+    ...(shown && shown.lap > 1 ? { repeated: true as const } : {}),
+  });
 });

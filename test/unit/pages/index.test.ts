@@ -79,6 +79,22 @@ describe("Index Page (Landing)", () => {
     expect(card.text()).toContain(entry.headline);
   });
 
+  it("says when the words come round again, and only then", async () => {
+    const first = mount(IndexPage);
+    await flushPromises();
+    expect(first.find('[data-testid="today-repeated"]').exists()).toBe(false);
+    (global as any).clearStates?.();
+    (global as any).$fetch.mockResolvedValue({
+      ...payload,
+      data: { ...payload.data, repeated: true },
+    });
+    const again = mount(IndexPage);
+    await flushPromises();
+    expect(again.find('[data-testid="today-repeated"]').text()).toContain(
+      "come round again from the first",
+    );
+  });
+
   it("shows the word's facts and one of its sentences on the card", async () => {
     const wrapper = mount(IndexPage);
     await flushPromises();
