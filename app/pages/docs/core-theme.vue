@@ -130,7 +130,9 @@
       open it daily, or never, and go straight to Explore, or to a search box
       under the word that only asks Explore for its answer. A word's own page is
       at <code>/words/&lt;date&gt;</code>, its permanent link; nothing in the
-      app lists, steps through or shows dates.
+      app lists, steps through or shows dates. Once the last word written has
+      had its day, the words come round again from the first, and the front page
+      says so.
     </p>
     <p>
       The front page also maps the sections of the site, each with a one-line

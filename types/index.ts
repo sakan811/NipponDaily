@@ -187,6 +187,8 @@ export interface WordNeighbor {
 /** What GET /api/daily-word returns: the entry. */
 export interface DailyWordPayload {
   entry: WordEntry;
+  /** Today's word had its day before: every word has opened, so they repeat. */
+  repeated?: true;
 }
 
 // --- PARTS (the morpheme index) ---

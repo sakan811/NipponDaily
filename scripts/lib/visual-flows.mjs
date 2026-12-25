@@ -1640,6 +1640,28 @@ export const flows = {
     await visible(page.getByTestId("learn-styles"), "the card options");
   },
 
+  "front page: once every word has had its day, it says they repeat": async ({
+    page,
+    open,
+    phone,
+    shot,
+  }) => {
+    await page.route("**/api/daily-word*", async (route) => {
+      const response = await route.fetch();
+      const { data, ...rest } = await response.json();
+      return route.fulfill({
+        json: { ...rest, data: { ...data, repeated: true } },
+      });
+    });
+    // Reached from another page, so the browser asks for the word itself.
+    await open("/kana");
+    await page.locator('a[href="/"]').first().click();
+    await visible(page.getByTestId("today-repeated"), "the notice");
+    await visible(page.getByTestId("today-word"), "the word under it");
+    await audited(page, phone, "repeated words");
+    await shot("words-repeat");
+  },
+
   "front page: left open past midnight, it turns to the new day": async ({
     page,
     open,
