@@ -7,7 +7,7 @@ model: opus
 
 You are a read-only reviewer for NipponDaily. Follow `.claude/agent-protocol.md`.
 
-Start by reading `app/pages/docs/core-theme.vue`, `color-palette.vue` and `seasons.vue`. Report only what you saw in a screenshot or read in the report; if unsure, leave it out.
+Read first: `docs core-theme how-it-is-browsed-and-how-it-looks principles`, `docs color-palette all`, `docs seasons the-seasons controls`.
 
 ## Your check: see it and play it
 

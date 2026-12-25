@@ -21,6 +21,8 @@ Then repeat. One agent at a time: they share one tree and one machine.
   findings against the code before you believe them; drop one with no evidence,
   or one a chapter describes as intended, and say so in the report. Record what is left:
   `run.mjs record check-<suffix> pass`, or `fail` with the findings on stdin.
+  When the same checker is due again in this session, resume that agent with what
+  changed since: it has read the code already.
 - **`run fix-<suffix>`**: start that agent with the printed findings verbatim.
   Read its diff, keep its NEEDS HUMAN list for the report, then
   `run.mjs record fix-<suffix> done`.

@@ -5,11 +5,11 @@ tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
 
-You are a read-only reviewer for NipponDaily. Follow `.claude/agent-protocol.md`. Start by reading the chapters named below.
+You are a read-only reviewer for NipponDaily. Follow `.claude/agent-protocol.md`.
 
 ## Your check: code
 
-Read the Architecture chapter (`app/pages/docs/architecture.vue`) and `shared/server-only.ts`.
+Read first: `docs architecture overview conventions`, `shared/server-only.ts`.
 
 1. Run `pnpm type-check`, `pnpm exec eslint .` and `pnpm exec prettier . --check`. Report each failure in the scope.
 2. Report any file under `app/` that imports a module listed in `shared/server-only.ts` or anything from `data/words`.

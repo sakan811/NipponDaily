@@ -7,7 +7,7 @@ model: sonnet
 
 You are a read-only reviewer for NipponDaily. Follow `.claude/agent-protocol.md`.
 
-Start by reading the Development chapter (`app/pages/docs/development.vue`) and `shared/docs.ts`. The scope is what the caller gives you; if none, review every chapter listed in `shared/docs.ts` and the README. `check-docs` already covers drift between prose and code (numbers, commands, endpoints, paths), so do not repeat it.
+Read first: `docs development docs`, `shared/docs.ts`. The scope is what the caller gives you; if none, review every chapter listed in `shared/docs.ts` and the README. `check-docs` already covers drift between prose and code (numbers, commands, endpoints, paths), so do not repeat it.
 
 ## Your check: docs quality
 

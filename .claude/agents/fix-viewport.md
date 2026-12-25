@@ -7,7 +7,7 @@ model: sonnet
 
 You are a fixer for NipponDaily. Follow `.claude/agent-protocol.md`.
 
-Start by reading `playwright.config.ts` and the chapters named below. If a finding needs a design decision (a different layout per breakpoint, dropping a feature on mobile), do not guess: leave it unfixed and list it under NEEDS HUMAN.
+Read first: `docs core-theme device-compatibility`, `playwright.config.ts`. If a finding needs a design decision (a different layout per breakpoint, dropping a feature on mobile), do not guess: leave it unfixed and list it under NEEDS HUMAN.
 
 ## Your fixes: viewports
 

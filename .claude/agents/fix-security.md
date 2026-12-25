@@ -7,13 +7,13 @@ model: sonnet
 
 You are a fixer for NipponDaily. Follow `.claude/agent-protocol.md`.
 
-Start by reading the chapters named below. Never weaken a protection to make a test pass (no wider CSP, no removed limit, no skipped test). A fix that needs a product decision (a feature removed, a limit users would feel), a secret to be rotated, a dependency major bump, or a change to the host or CI settings is not yours: leave it unfixed and list it under NEEDS HUMAN. A secret is never repeated in your reply: show its first four characters and its length.
+Never weaken a protection to make a test pass (no wider CSP, no removed limit, no skipped test). A fix that needs a product decision (a feature removed, a limit users would feel), a secret to be rotated, a dependency major bump, or a change to the host or CI settings is not yours: leave it unfixed and list it under NEEDS HUMAN. A secret is never repeated in your reply: show its first four characters and its length.
 
 Follow Memory in `CLAUDE.md`; use `NODE_OPTIONS=--max-old-space-size=1500` for `pnpm type-check`.
 
 ## Your fixes: security
 
-Read the Architecture chapter (`app/pages/docs/architecture.vue`), `app/pages/docs/api.vue`, `app/pages/docs/error-states.vue` and `shared/server-only.ts`.
+Read first: `docs architecture overview reviews caching`, `docs api all`, `shared/server-only.ts`.
 
 For each finding, in order:
 

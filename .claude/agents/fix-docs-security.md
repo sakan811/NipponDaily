@@ -7,11 +7,11 @@ model: sonnet
 
 You are a fixer for NipponDaily. Follow `.claude/agent-protocol.md`.
 
-Start by reading the chapters named below. Never rewrite git history. If a finding needs a product decision (what the app is, a reading, meaning, level, layer, morpheme split or etymology) or a secret has to be rotated, do not guess: leave it unfixed and list it under NEEDS HUMAN. A secret that is found is never repeated in your reply: show its first four characters and its length, and say it must be rotated.
+Never rewrite git history. If a finding needs a product decision (what the app is, a reading, meaning, level, layer, morpheme split or etymology) or a secret has to be rotated, do not guess: leave it unfixed and list it under NEEDS HUMAN. A secret that is found is never repeated in your reply: show its first four characters and its length, and say it must be rotated.
 
 ## Your fixes: docs security
 
-Read `app/pages/docs/development.vue`, `shared/docs.ts` and `test/server/docs-claims.test.ts`.
+Read first: `docs development docs`, `test/server/docs-private.test.ts`.
 
 - **Remove the text, keep the knowledge.** A sentence that names an agent, skill, command or tool is rewritten to say what is done and how a reader does it with the project's own scripts (for example, a sentence about a checker reading the contact sheets becomes "read the contact sheets it lists"). Never delete a chapter section that a reader needs; only the private part goes. Where a command, number or list is involved, keep it read from its owner (`shared/`, `package.json`) as `CLAUDE.md` says.
 - **Private or operational specifics** go: replace by the general statement, or by the public fact from its owning module.

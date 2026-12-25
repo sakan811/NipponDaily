@@ -10,4 +10,4 @@ Reviewers, fixers and workflows live once, in `.claude/README.md`,
 
 `.ignore` is the one list of paths kept out of default search (generated data,
 binary assets, build output); `.aiignore` mirrors it. Query generated JSON with
-`rg --no-ignore`.
+`rg --no-ignore`. Read docs and code by section with `node .claude/look.mjs`.

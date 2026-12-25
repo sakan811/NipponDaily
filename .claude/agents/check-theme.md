@@ -7,11 +7,9 @@ model: sonnet
 
 You are a read-only reviewer for NipponDaily. Follow `.claude/agent-protocol.md`.
 
-Start by reading the chapters named below.
-
 ## Your check: theme
 
-Read `app/pages/docs/core-theme.vue` (especially Principles), `app/pages/docs/color-palette.vue` and `app/pages/docs/seasons.vue`.
+Read first: `docs core-theme what-the-app-is principles`, `docs color-palette all`, `docs seasons all`.
 
 1. Walk the change through each principle in the chapter and report any it breaks. Quote the principle.
 2. Nothing leaves the app: report any export, download, analytics, form, or third-party script, font, embed or CDN link (in `app/`, `nuxt.config.ts`, `public/`, CSS), and any new dependency in `package.json` that loads from the network at runtime.

@@ -30,6 +30,8 @@ const DOCS = /^(README\.md$|app\/pages\/docs\/|shared\/docs\.ts$)/;
 const CODE = /\.(vue|ts|mjs|js|css|sql)$/;
 const UI =
   /^(app\/(?!pages\/docs\/)|public\/|shared\/seasons|nuxt\.config\.ts$|package\.json$)/;
+/** The agent notes: only the repo checker judges them, whatever their folder. */
+const NOTES = /^\.claude\/.*\.md$|(^|\/)(CLAUDE|AGENTS)\.md$/;
 const SERVED = /^(server\/|shared\/|nuxt\.config\.ts$|package\.json$)/;
 
 /** Cheap and basic first, so nothing costly judges code that does not compile.
@@ -40,10 +42,12 @@ export const STAGES = [
     name: "source",
     agents: {
       code: { on: [CODE, /^package\.json$/] },
-      data: { on: [/^(data|scripts|app\/data)\//, /^shared\/meanings\.ts$/] },
+      data: {
+        on: [/^(data|scripts|app\/data)\//, /^shared\/meanings\.ts$/],
+      },
       dry: { on: [CODE] },
       repo: {
-        on: [/^\.(github|claude)\//, /^[^/]+$/, /(^|\/)CLAUDE\.md$/],
+        on: [/^\.(github|claude)\//, /^[^/]+$/, NOTES],
         release: true,
       },
     },
@@ -73,7 +77,7 @@ export const STAGES = [
   {
     name: "documents",
     agents: {
-      docs: { on: [/./] },
+      docs: { on: [/^(?!\.claude\/)/] },
       "docs-quality": { on: [DOCS] },
       "docs-security": {
         on: [DOCS, /^(app|public|\.github)\//],
@@ -96,7 +100,11 @@ export function planFor(files, { release, all, only = [], with: extra = [] }) {
       throw new Error(`No agent "${name}". They are ${SUFFIXES.join(", ")}.`);
   return STAGES.flatMap(({ name: stage, agents }) =>
     Object.entries(agents).flatMap(([suffix, rule]) => {
-      const own = files.filter((f) => rule.on?.some((re) => re.test(f)));
+      const own = files.filter(
+        (f) =>
+          rule.on?.some((re) => re.test(f)) &&
+          (suffix === "repo" || !NOTES.test(f)),
+      );
       const named = only.includes(suffix) || extra.includes(suffix);
       const due = own.length > 0 || all || (release && rule.release);
       if (only.length ? !named : !named && !due) return [];

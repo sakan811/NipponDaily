@@ -11,7 +11,7 @@ test, a verdict, a gate), never in an opinion that the work looks done.
 
 ## 1. Brief
 
-Name the kind of task, read the chapters `CLAUDE.md` lists for it, and write
+Name the kind of task, read the docs sections `CLAUDE.md` lists for it, and write
 down what will be true when it is done, as checks someone could run. Ask only
 for a decision the repo cannot answer. On `main`, branch first.
 

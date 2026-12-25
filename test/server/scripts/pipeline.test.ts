@@ -54,7 +54,14 @@ describe("which agents a change calls for", () => {
   });
 
   it("sends agent and CI files to the repo checker", () => {
-    expect(suffixes([".claude/README.md"])).toEqual(["repo", "docs"]);
+    for (const note of [
+      ".claude/README.md",
+      "AGENTS.md",
+      "data/CLAUDE.md",
+      "data/AGENTS.md",
+      "shared/CLAUDE.md",
+    ])
+      expect(suffixes([note]), note).toEqual(["repo"]);
     expect(suffixes([".github/workflows/x.yml"])).toContain("repo");
   });
 
@@ -71,7 +78,7 @@ describe("which agents a change calls for", () => {
 });
 
 describe("the loop", () => {
-  const files = [".claude/README.md"]; // repo, then docs
+  const files = [".gitignore"]; // repo, then docs
 
   it("ends when every check and the gate pass", () => {
     const r = run(files);
