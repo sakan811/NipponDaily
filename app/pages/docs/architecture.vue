@@ -211,8 +211,13 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         for each level or school grade), <code>ProgressDeck</code> (the kanji's
         or the kana's own reviews), <code>ProgressPractice</code> (what the
         answers on one free deck add up to) and <code>ProgressChart</code> (the
-        reviews of each day), <code>ExampleList</code> (a word's example
-        sentences with their credit, on its page and on a card),
+        reviews of each day), <code>ProgressStreak</code>,
+        <code>ProgressPath</code> and <code>ProgressStamps</code> (the streak,
+        the levels and the milestones), <code>StreakStrip</code> (the streak and
+        the goal in one line, over the reviews), <code>MeterBar</code> (how far
+        a count is towards a number), <code>HanamaruMark</code> (the flower
+        drawn at the end of a good set), <code>ExampleList</code> (a word's
+        example sentences with their credit, on its page and on a card),
         <code>LearnSentence</code> (a card's first sentence, read only when
         asked for), <code>AppHeader</code>, <code>AppFooter</code>,
         <code>AppShell</code> (the header, backdrop and footer every page sits
@@ -282,12 +287,14 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       (the word's day, the kanji or the kana, and whether it was known) and
       never moves the schedule; the Learn page asks who is there before it sends
       one, so a visitor's never leaves their browser.
-      <code>shared/review.ts</code> works out the schedule (a plain form of
-      SM-2), and each answer carries an id of its own, so one sent twice counts
-      once. The progress page is counted from the same rows and stores nothing
-      more; what is left today comes from the function the reviews themselves
-      ask, so the two agree. The tables are in
-      <code>supabase/migrations/</code>.
+      <code>shared/review.ts</code> works out the schedule (a form of SM-2) and
+      the pace of new cards, <code>server/utils/weak-cards.ts</code> picks a
+      revision, <code>app/utils/session.ts</code> orders a set, and each answer
+      carries an id of its own, so one sent twice counts once. The progress page
+      is counted from the same rows and stores nothing more, and so are the
+      streak, the points and the stamps (<code>shared/streak.ts</code>); what is
+      left today comes from the function the reviews themselves ask, so the two
+      agree. The tables are in <code>supabase/migrations/</code>.
     </p>
 
     <h2 id="caching">Caching</h2>
@@ -731,7 +738,11 @@ const sharedModules = [
   },
   {
     file: "review.ts",
-    role: "Spaced repetition: the answers and when each brings a card back.",
+    role: "Spaced repetition: the answers, when each brings a card back, and how many new cards join a day.",
+  },
+  {
+    file: "streak.ts",
+    role: "The owner's streak, points, ranks and stamps, worked out from the saved answers.",
   },
   {
     file: "routes.ts",

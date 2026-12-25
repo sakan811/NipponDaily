@@ -123,6 +123,7 @@ describe("/api/review", () => {
     calls = [];
     answers = {
       "rpc/practice_progress": { days: [], cards: [] },
+      "rpc/review_progress": noReviews,
       "rpc/deck_review_state": state(),
       "rpc/deck_review_progress": noReviews,
     };
@@ -338,7 +339,8 @@ describe("/api/review", () => {
     for (const k of data.others) expect(asked).not.toContain(k.char);
     // What the other decks hold: due, and the new ones the day still allows.
     expect(data.elsewhere.word).toBe(4 + REVIEW_NEW_PER_DAY.word - 9);
-    expect(calls.map((c) => c.body.p_deck).sort()).toEqual([
+    const states = calls.filter((c) => c.url.endsWith("review_state"));
+    expect(states.map((c) => c.body.p_deck).sort()).toEqual([
       "kana",
       "kanji",
       undefined,
@@ -546,10 +548,88 @@ describe("/api/review", () => {
     const { data } = await get();
     expect(data.due).toHaveLength(REVIEW_SESSION_LIMIT);
     expect(data.dueCount).toBe(REVIEW_SESSION_LIMIT + 5);
+    // The new words wait for the set that ends the due ones.
+    expect(data.fresh).toEqual([]);
+    expect(data.heldNew).toBe(REVIEW_NEW_PER_DAY.word);
     expect((await get({ deck: "kana" })).data.elsewhere.word).toBe(
       REVIEW_SESSION_LIMIT + 5 + REVIEW_NEW_PER_DAY.word,
     );
     expect((await progress()).data.due[0].count).toBe(REVIEW_SESSION_LIMIT + 5);
+  });
+
+  it("brings in the easiest level first, by the days within it", async () => {
+    answers["rpc/review_state"] = state();
+    const easiest = openWords(TODAY).filter((w) => w.level === "N5");
+    const { data } = await get();
+    expect(data.fresh.map((w: any) => w.date)).toEqual(
+      easiest.slice(0, REVIEW_NEW_PER_DAY.word).map((w) => w.date),
+    );
+  });
+
+  it("brings in fewer new words after a week of misses, on both pages alike", async () => {
+    answers["rpc/review_state"] = state();
+    answers["rpc/review_progress"] = {
+      ...noReviews,
+      days: [{ date: "2012-10-08", answers: 40, knew: 20 }],
+    };
+    const { data } = await get();
+    expect(data.newPerDay).toBeLessThan(REVIEW_NEW_PER_DAY.word);
+    expect(data.fresh).toHaveLength(data.newPerDay);
+    expect((await progress()).data.newLeft).toBe(data.newPerDay);
+    expect((await get({ deck: "kana" })).data.elsewhere.word).toBe(
+      data.newPerDay,
+    );
+  });
+
+  it("revises the weakest words: begun, not due, not well known", async () => {
+    const [due, known, easy, missed, forgotten] = openWords(TODAY).map(
+      (w) => w.date,
+    ) as [string, string, string, string, string];
+    answers["rpc/review_state"] = state({
+      due: [due],
+      dueCount: 1,
+      seen: [due, known, easy, missed, forgotten],
+    });
+    answers["rpc/review_progress"] = {
+      ...noReviews,
+      words: [
+        [due, 0],
+        [known, REVIEW_KNOWN_DAYS],
+        [easy, 3],
+        [missed, 6],
+        [forgotten, 15],
+        ["1999-01-01", 1],
+      ],
+      hard: [{ date: forgotten, times: 4 }],
+    };
+    answers["rpc/practice_progress"] = {
+      days: [],
+      cards: [["word", missed, 2, 1, false]],
+    };
+    const { data } = await get({ revise: "1" });
+    expect(data.due.map((w: any) => w.date)).toEqual([forgotten, missed, easy]);
+    expect(data.fresh).toEqual([]);
+    expect(data.dueCount).toBe(3);
+    expect(data.grown).toEqual([forgotten]);
+    // What the day itself has left is told beside it.
+    expect(data.elsewhere.word).toBe(1 + REVIEW_NEW_PER_DAY.word);
+    expect((await get()).data.weak).toBe(3);
+    expect((await failure(get({ revise: "yes" })))?.statusCode).toBe(400);
+  });
+
+  it("counts the streak over every deck and the free cards, on both pages alike", async () => {
+    answers["rpc/review_state"] = state();
+    const day = (date: string) => ({ date, answers: 2, knew: 1 });
+    answers["rpc/review_progress"] = {
+      ...noReviews,
+      days: [day("2012-10-07")],
+    };
+    answers["rpc/practice_progress"] = { days: [day("2012-10-08")], cards: [] };
+    answers["rpc/deck_review_progress"] = { ...noReviews, days: [day(TODAY)] };
+    const { streak } = (await get()).data;
+    // The kanji and the kana both answer with today.
+    expect(streak).toMatchObject({ days: 3, today: { answers: 4, knew: 2 } });
+    expect((await progress()).data.streak).toEqual(streak);
   });
 
   it("brings in no new word once the day's are begun", async () => {

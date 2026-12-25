@@ -2105,6 +2105,30 @@ main:focus {
   }
 }
 
+/* The teacher's flower at the end of a good set is drawn once, spiral first;
+   with reduced motion it is simply there. */
+.hanamaru path {
+  stroke-dasharray: 1;
+  animation: hanamaru-draw 700ms ease-out backwards;
+}
+.hanamaru .hanamaru__petals {
+  animation-delay: 550ms;
+}
+@keyframes hanamaru-draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hanamaru path {
+    animation: none;
+  }
+}
+
 /* One visible focus ring for every keyboard focus. Components that style their
    own focus (BgmControl, UButton) keep their rings; this covers the rest.
    Layered in base so the utilities (focus:outline-none plus their own ring)

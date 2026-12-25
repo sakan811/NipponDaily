@@ -249,8 +249,8 @@
       <h3>Privacy</h3>
       <ul>
         <li>
-          <strong>No reader data.</strong> No accounts and no streaks, and no
-          progress but the owner's own. Nothing about a reader is stored by the
+          <strong>No reader data.</strong> No accounts, and no progress or
+          streak but the owner's own. Nothing about a reader is stored by the
           app: only a colour mode, a season pick and a music volume stay, in the
           reader's own browser. The server sees a request only to answer it (a
           page, a day, a search) and records nothing of it; the rate limiter's
@@ -262,7 +262,7 @@
         <li>
           <strong>One exception, the owner's own.</strong> The person who runs a
           copy can keep their own word reviews and flashcard answers in a
-          database of theirs, and see their progress (<NuxtLink
+          database of theirs, and see their progress and their streak (<NuxtLink
             to="/docs/learning#reviews"
             >Reviews</NuxtLink
           >). It is off unless they set it up, answers only them, and holds

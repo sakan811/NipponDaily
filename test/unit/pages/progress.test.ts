@@ -5,6 +5,7 @@ import { useRequestEvent, useRoute } from "#app";
 import ProgressPage from "~/app/pages/progress.vue";
 import { addDays } from "~~/shared/jst";
 import {
+  DAILY_GOAL,
   PROGRESS_AHEAD_DAYS,
   PROGRESS_DAYS,
   PROGRESS_RECENT_DAYS,
@@ -16,6 +17,7 @@ import {
   PROGRESS_VIEWS,
   REVIEW_PATH,
 } from "~~/shared/nav";
+import { streakOf } from "~~/shared/streak";
 
 const TODAY = "2012-10-09";
 const payload = (over = {}) => ({
@@ -82,6 +84,10 @@ const payload = (over = {}) => ({
     })),
   },
   decks: null as unknown,
+  streak: streakOf(
+    [[{ date: addDays(TODAY, -1), answers: 6, knew: 5 }]],
+    TODAY,
+  ),
   ...over,
 });
 
@@ -279,6 +285,9 @@ describe("The owner's progress (/progress)", () => {
   it("shows on each view only what is its own", async () => {
     const parts = [
       "next",
+      "streak",
+      "path",
+      "stamps",
       "recent",
       "totals",
       "overview",
@@ -292,7 +301,16 @@ describe("The owner's progress (/progress)", () => {
       "kana",
     ];
     const shown = {
-      all: ["next", "recent", "overview", "due", "hard"],
+      all: [
+        "next",
+        "streak",
+        "path",
+        "stamps",
+        "recent",
+        "overview",
+        "due",
+        "hard",
+      ],
       words: ["totals", "stages", "levels", "chart"],
       kanji: ["kanji", "grades"],
       kana: ["kana"],
@@ -305,6 +323,33 @@ describe("The owner's progress (/progress)", () => {
         id,
       ).toEqual(shown[id]);
     }
+  });
+
+  it("shows the streak, the path through the levels and the stamps", async () => {
+    answer(() => ({
+      data: payload({
+        levels: [
+          { level: "N5", begun: 80, known: 1, open: 80 },
+          { level: "N4", begun: 4, known: 0, open: 70 },
+          { level: "N3", begun: 0, known: 0, open: 0 },
+        ],
+        words: { begun: 84, learning: 2, growing: 71, known: 11 },
+      }),
+    }));
+    const { find, wrapper } = await open();
+    expect(find("progress-streak").text()).toContain("1-day streak");
+    expect(find("progress-goal").text()).toContain(`0 of ${DAILY_GOAL} today`);
+    expect(find("progress-week").text()).toContain("Oct 8: studied");
+    const steps = find("progress-path").findAll("a");
+    expect(steps.map((a) => a.attributes("aria-current"))).toEqual([
+      undefined,
+      "step",
+    ]);
+    expect(steps[1]!.attributes("href")).toBe("/learn?view=today&level=N4");
+    expect(find("progress-stamps").text()).toContain("11 words well known");
+    expect(
+      wrapper.find('[data-testid="progress-revise"]').attributes("to"),
+    ).toBe("/learn?view=today&revise=1");
   });
 
   it("keeps the view in the address, and asks for nothing again on a change", async () => {

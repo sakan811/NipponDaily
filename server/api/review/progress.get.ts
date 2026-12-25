@@ -23,9 +23,16 @@ import {
   PROGRESS_AHEAD_DAYS,
   PROGRESS_DAYS,
   PROGRESS_HARD_WORDS,
+  STREAK_HISTORY_DAYS,
 } from "~~/shared/limits";
 import { kanjiIndex } from "~~/shared/kanji";
-import { reviewStage, type CardDeck, type ReviewStage } from "~~/shared/review";
+import {
+  newPerDay,
+  reviewStage,
+  type CardDeck,
+  type ReviewStage,
+} from "~~/shared/review";
+import { streakOf } from "~~/shared/streak";
 import { kanjiGradeGroup } from "~~/shared/word-labels";
 import {
   entryForDate,
@@ -112,7 +119,11 @@ function progressOf(
     days: everyDay(state.days, today),
     due: comingDays(state.due, session.dueCount, today),
     nextDue: session.nextDue ?? undefined,
-    newLeft: newCardsLeft(deck, session, held.size),
+    newLeft: newCardsLeft(
+      session,
+      held.size,
+      newPerDay(deck, state.days, today),
+    ),
     hard: state.hard.flatMap(({ date: text, times }) =>
       held.has(text) ? [{ text, times, days: daysOf.get(text) ?? 0 }] : [],
     ),
@@ -154,26 +165,19 @@ function practiceOf(
 export default defineEventHandler(async (event) => {
   const config = await requireOwner(event);
   const today = todayJst();
-  const deckOf = async (deck: "kanji" | "kana") =>
-    progressOf(
-      deck,
-      ...(await Promise.all([
-        readProgress(config, deck, today),
-        readState(config, deck, today),
-      ])),
-      today,
-    );
-  const [state, session, decks, practice] = await Promise.all([
+  const deckOf = async (deck: "kanji" | "kana") => {
+    const [state, session] = await Promise.all([
+      readProgress(config, deck, today),
+      readState(config, deck, today),
+    ]);
+    return { days: state.days, sums: progressOf(deck, state, session, today) };
+  };
+  const [state, session, others, practice] = await Promise.all([
     readProgress(config, "word", today),
     readState(config, "word", today),
     // The words' numbers do not wait for the later migrations.
-    unlessBehind(
-      Promise.all([deckOf("kanji"), deckOf("kana")]).then(([kanji, kana]) => ({
-        kanji,
-        kana,
-      })),
-    ),
-    unlessBehind(readPractice(config, today, PROGRESS_DAYS)),
+    unlessBehind(Promise.all([deckOf("kanji"), deckOf("kana")])),
+    unlessBehind(readPractice(config, today, STREAK_HISTORY_DAYS)),
   ]);
 
   const begun = state.words.flatMap(([date, days]) => {
@@ -230,7 +234,11 @@ export default defineEventHandler(async (event) => {
     days: everyDay(state.days, today),
     due: comingDays(state.due, session.dueCount, today),
     nextDue: session.nextDue ?? undefined,
-    newLeft: newCardsLeft("word", session, open.length),
+    newLeft: newCardsLeft(
+      session,
+      open.length,
+      newPerDay("word", state.days, today),
+    ),
     hard: state.hard.flatMap(({ date, times }) => {
       const entry = openEntryForDate(date, today);
       return entry
@@ -243,7 +251,15 @@ export default defineEventHandler(async (event) => {
           ]
         : [];
     }),
-    decks,
+    decks: others && { kanji: others[0].sums, kana: others[1].sums },
+    streak: streakOf(
+      [
+        state.days,
+        ...(others ?? []).map((deck) => deck.days),
+        practice?.days ?? [],
+      ],
+      today,
+    ),
     practice: practice && practiceOf(practice, today),
   };
   return ok(payload);

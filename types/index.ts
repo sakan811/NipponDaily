@@ -1,5 +1,6 @@
 import type { PitchType } from "../app/utils/pitch";
 import type { CardDeck } from "../shared/review";
+import type { Streak } from "../shared/streak";
 
 export interface ApiResponse<T = unknown> {
   success: boolean;
@@ -615,6 +616,17 @@ export interface ReviewPayload {
   fresh: ReviewItem[];
   /** Every due card, when a session does not hold them all. */
   dueCount: number;
+  /** The day's new cards that wait until the due ones fit in one set. */
+  heldNew: number;
+  /** How many new cards join today at the pace of the last days' answers. */
+  newPerDay: number;
+  /** How many cards a revision would hold (`?revise=1`). */
+  weak: number;
+  /** The cards dealt that stay away for a while already, so a word is asked
+   *  the harder way round. */
+  grown: string[];
+  /** Null while the database cannot count the days. */
+  streak: Streak | null;
   /** Days until the next card is due, when one is waiting. */
   nextInDays?: number;
   /** Other cards of the deck, to draw wrong choices from. */
@@ -699,6 +711,8 @@ export interface ProgressPayload {
   /** The words forgotten most often, with how often, and the days each stays
    *  away now. */
   hard: { word: ReviewWord; times: number; days: number }[];
+  /** The days in a row over every deck, the free flashcards included. */
+  streak: Streak;
   /** The kanji's and the kana's own reviews; everything above is the words'.
    *  Null while the database has no place for them yet. */
   decks: Record<"kanji" | "kana", DeckProgress> | null;

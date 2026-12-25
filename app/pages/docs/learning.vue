@@ -156,10 +156,12 @@
       “Today” has three decks, “Words”, “Kanji” and “Kana”, each with a schedule
       of its own and the number of cards it has left today. The deck is in the
       address (<code>{{ todayPath("kanji") }}</code
-      >). A word asks for its meaning, or for its reading when you type; a kanji
-      for its meaning, or, typed, for any one of its readings, a kun reading
-      with its okurigana or without; a kana for its sound. When a deck is done,
-      buttons lead on to those that still have cards.
+      >). A word asks for its meaning, or for its reading when you type; one
+      that already stays away {{ REVIEW_GROWING_DAYS }} days or longer shows its
+      meaning and asks which word it is. A kanji asks for its meaning, or,
+      typed, for any one of its readings, a kun reading with its okurigana or
+      without; a kana for its sound. When a deck is done, buttons lead on to
+      those that still have cards.
     </p>
     <ul>
       <li>
@@ -174,17 +176,29 @@
         a sentence” works as on the other cards.
       </li>
       <li>
-        “{{ REVIEW_GRADES[0].label }}” asks the card once more today and starts
-        its days over. “{{ REVIEW_GRADES[1].label }}” puts it off further each
-        time, and never past {{ REVIEW_MAX_INTERVAL_DAYS }} days. On a card that
-        is not due yet it changes nothing.
+        “{{ REVIEW_GRADES[0].label }}” asks the card once more after a few
+        others and starts its days over. “{{ REVIEW_GRADES[1].label }}” puts it
+        off further each time, and never past
+        {{ REVIEW_MAX_INTERVAL_DAYS }} days. A card you still knew after its day
+        had passed is put off further than one you answered on time, and one you
+        missed before comes back less often again as you go on knowing it. On a
+        card that is not due yet it changes nothing.
       </li>
       <li>
-        Up to {{ newPerDay }} join a day. The words come from the level, the
+        Cards come in sets of up to {{ REVIEW_SESSION_LIMIT }} due ones, with
+        the day's new ones spread among them. When more are due, “Next set”
+        brings them, and the new ones wait for the last set.
+      </li>
+
+      <li>
+        Up to {{ newPerDay }} join a day, and fewer while under {{ paceUnder }}%
+        of the last {{ PROGRESS_RECENT_DAYS }} days' answers were right; the
+        page says so when it slows down. The words come from the level, the
         kanji from the school grade and the kana from the script in the address,
-        which “New words from” and its like pick. New kanji come in the order of
-        how many words use them, new kana in the order of the chart. A card
-        already begun comes back whatever it is of.
+        which “New words from” and its like pick. New words come from the
+        easiest level first, new kanji in the order of how many words use them,
+        new kana in the order of the chart. A card already begun comes back
+        whatever it is of.
       </li>
       <li>
         Each answer is saved as it is given, so the reviews go on from any
@@ -192,9 +206,10 @@
         of the site.
       </li>
       <li>
-        After the last card the page says how many cards you answered and links
-        to your progress and to the free cards. When more cards are due than one
-        session deals, “Review the rest” brings them.
+        After the last card the page says how many cards you answered, how many
+        were right and what they earned, and links to your progress, to a
+        revision and to the free cards. A teacher's flower (はなまる) is drawn
+        beside a set with no miss, or once the day's goal is met.
       </li>
       <li>
         When an answer is not saved, the card stays and can be answered again,
@@ -202,6 +217,47 @@
         again” is offered beside it when the reviews could not be reached.
       </li>
     </ul>
+
+    <h3 id="revision">Revision</h3>
+    <p>
+      “Revise your weakest words”, at the end of a set and on the progress page,
+      opens up to {{ REVIEW_SESSION_LIMIT }} cards you have begun, that are not
+      due today and that you do not know well yet: those you forgot most often
+      first, then those that come back soonest. A right answer leaves their days
+      as they were, a miss brings the card back into today's reviews. The
+      address is <code>{{ revisePath("word") }}</code>, and each deck has its
+      own.
+    </p>
+
+    <h3 id="streak">Streak, goal and stamps</h3>
+    <p>
+      One answer, in the reviews or on the free flashcards, makes a day count.
+      The line over the reviews shows the days in a row and how far today is
+      from the goal of {{ DAILY_GOAL }} answers. It is there to cheer you on and
+      nothing else: no answer is ever refused, nothing runs out, and nothing
+      asks you to come back.
+    </p>
+    <ul>
+      <li>
+        <strong>Rest days.</strong> One missed day in {{ STREAK_REST_DAYS }} is
+        a rest: it does not count, and it does not break the streak. A second
+        one begins a new streak, and the longest is kept.
+      </li>
+      <li>
+        <strong>Points and rank.</strong> A right answer earns
+        {{ ANSWER_POINTS.knew }} points and a miss {{ ANSWER_POINTS.missed }}.
+        They only ever add up, and each rank takes a little more than the one
+        before.
+      </li>
+      <li>
+        <strong>Stamps</strong> mark what you reached: the longest streak, the
+        answers given, and the words, kanji and kana you know well.
+      </li>
+    </ul>
+    <p>
+      All of it is worked out from the answers already saved, so nothing more is
+      kept, and it answers only you. A visitor has no streak.
+    </p>
 
     <h3 id="progress">Progress</h3>
     <p>
@@ -217,12 +273,13 @@
         “{{ progressView.all }}” is for what to do next. It opens with what is
         left today (the words, kanji and kana due, those overdue included, and
         the new ones still to come) and what you have answered so far. When
-        nothing is left it says when the next card is due. Under it are the last
-        {{ PROGRESS_RECENT_DAYS }} days beside the
-        {{ PROGRESS_RECENT_DAYS }} before them, an “At a glance” card each for
-        words, kanji and kana, the cards due in the next
-        {{ PROGRESS_AHEAD_DAYS }} days, and the words forgotten most often, each
-        with how well you know it now.
+        nothing is left it says when the next card is due. Under it are your
+        <a href="#streak">streak</a>, the last {{ PROGRESS_RECENT_DAYS }} days
+        beside the {{ PROGRESS_RECENT_DAYS }} before them, an “At a glance” card
+        each for words, kanji and kana, the cards due in the next
+        {{ PROGRESS_AHEAD_DAYS }} days, the words forgotten most often, each
+        with how well you know it now, and your stamps. “Your path” shows the
+        levels, easiest first, and marks the one new words come from.
       </li>
       <li>
         “{{ progressView.words }}” has the totals since you began, how well you
@@ -343,17 +400,23 @@
 <script setup lang="ts">
 import DocsBook from "../../components/DocsBook.vue";
 import JaText from "../../components/JaText.vue";
-import { todayPath } from "../../utils/seo";
+import { revisePath, todayPath } from "../../utils/seo";
 import { JLPT_LEVELS } from "~~/shared/jlpt";
 import { andList } from "~~/shared/count";
 import {
+  ANSWER_POINTS,
+  DAILY_GOAL,
   LEARN_SET_SIZE,
   PROGRESS_AHEAD_DAYS,
   PROGRESS_DAYS,
   PROGRESS_RECENT_DAYS,
+  REVIEW_GROWING_DAYS,
   REVIEW_KNOWN_DAYS,
   REVIEW_MAX_INTERVAL_DAYS,
   REVIEW_NEW_PER_DAY,
+  REVIEW_PACE,
+  REVIEW_SESSION_LIMIT,
+  STREAK_REST_DAYS,
 } from "~~/shared/limits";
 import {
   KANA_CARDS_PATH,
@@ -373,6 +436,7 @@ import { CARD_STYLES, LEARN_MODES } from "../../utils/learn";
 const newPerDay = andList(
   CARD_DECKS.map((d) => `${REVIEW_NEW_PER_DAY[d]} new ${cardNoun(d, 2)}`),
 );
+const paceUnder = Math.max(...REVIEW_PACE.map((p) => p.under));
 const gradesText = andList(REVIEW_GRADES.map((g) => `“${g.label}”`));
 
 const progressViews = andList(PROGRESS_VIEWS.map((v) => `“${v.label}”`));

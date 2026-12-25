@@ -121,8 +121,21 @@ export const FIRST_YEAR = 2025;
 /** How many new cards of each deck the owner's reviews bring in on one day. */
 export const REVIEW_NEW_PER_DAY = { word: 10, kanji: 5, kana: 10 } as const;
 
-/** The most due words one review session deals; the rest follow in the next. */
-export const REVIEW_SESSION_LIMIT = 100;
+/** Fewer new cards join while the last days' answers (`PROGRESS_RECENT_DAYS`)
+ *  went badly: under a percentage remembered, this share of the day's new
+ *  ones, the lowest first. Fewer answers than the least say nothing yet. */
+export const REVIEW_PACE = [
+  { under: 65, share: 0.25 },
+  { under: 80, share: 0.5 },
+] as const;
+export const REVIEW_PACE_LEAST_ANSWERS = 20;
+
+/** The most due cards one set of reviews deals, and the most a revision holds;
+ *  the rest follow in the next set, the new ones after them. */
+export const REVIEW_SESSION_LIMIT = 20;
+
+/** How many other cards come between a miss and the same card again. */
+export const REVIEW_RETRY_GAP = 4;
 
 /** The longest a reviewed word stays away, in days. */
 export const REVIEW_MAX_INTERVAL_DAYS = 365;
@@ -142,3 +155,17 @@ export const PROGRESS_AHEAD_DAYS = 7;
 /** The recent days it sums up, set beside as many before them. */
 export const PROGRESS_RECENT_DAYS = 7;
 export const PROGRESS_HARD_WORDS = 10;
+
+/** The answers that make a day's goal. Any one answer keeps the streak. */
+export const DAILY_GOAL = 20;
+/** A streak forgives one missed day in this many. */
+export const STREAK_REST_DAYS = 7;
+/** How far back the days studied are read, for the streak and the points. */
+export const STREAK_HISTORY_DAYS = 3660;
+/** What an answer earns. A miss earns too: it was still practice. */
+export const ANSWER_POINTS = { knew: 10, missed: 4 } as const;
+/** The points from the first rank to the second; each rank takes that much
+ *  more than the one before. */
+export const RANK_POINTS = 100;
+/** Right answers in a row worth a word of praise. */
+export const RUN_PRAISED = 3;

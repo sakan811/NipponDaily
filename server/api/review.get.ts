@@ -5,13 +5,31 @@ import { exploreFilterShape } from "../utils/explore-filters";
 import { parseQuery } from "../utils/http-query";
 import { requireOwner } from "../utils/review-access";
 import { reviewWordOf } from "../utils/review-word";
-import { newCardsLeft, readState, unlessBehind } from "../utils/review-store";
+import {
+  newCardsLeft,
+  readPractice,
+  readProgress,
+  readState,
+  unlessBehind,
+} from "../utils/review-store";
+import { weakCards } from "../utils/weak-cards";
 import { KANA_SCRIPTS, kanaCards } from "~~/app/data/kana-guide";
 import { KANJI_DECKS } from "~~/app/utils/learn";
+import { JLPT_LEVELS } from "~~/shared/jlpt";
 import { daysBetween } from "~~/shared/jst";
 import { kanjiCard, kanjiIndex } from "~~/shared/kanji";
-import { REVIEW_CHOICE_POOL, REVIEW_SESSION_LIMIT } from "~~/shared/limits";
-import { CARD_DECKS, type CardDeck } from "~~/shared/review";
+import {
+  REVIEW_CHOICE_POOL,
+  REVIEW_SESSION_LIMIT,
+  STREAK_HISTORY_DAYS,
+} from "~~/shared/limits";
+import {
+  CARD_DECKS,
+  newPerDay,
+  reviewStage,
+  type CardDeck,
+} from "~~/shared/review";
+import { streakOf } from "~~/shared/streak";
 import { kanjiGradeGroup } from "~~/shared/word-labels";
 import { entryForDate, openWords, todayJst } from "~~/shared/words";
 import type { ReviewItem, ReviewPayload } from "~~/types/index";
@@ -21,6 +39,7 @@ const reviewQuerySchema = z.object({
   level: exploreFilterShape.level,
   grade: z.enum(KANJI_DECKS.map((d) => d.id)).optional(),
   script: z.enum(KANA_SCRIPTS).optional(),
+  revise: z.literal("1").optional(),
 });
 type Pick = z.output<typeof reviewQuerySchema>;
 
@@ -45,6 +64,10 @@ const DECKS: Record<
     from: ({ level }, today) =>
       openWords(today)
         .filter((e) => !level || level.includes(e.level))
+        // The easiest level first; the days' order holds within each.
+        .sort(
+          (a, b) => JLPT_LEVELS.indexOf(a.level) - JLPT_LEVELS.indexOf(b.level),
+        )
         .map((e) => e.date),
     item: (date) => {
       const entry = entryForDate(date);
@@ -82,7 +105,8 @@ const DECKS: Record<
 
 /** Today's reviews of one deck, for the owner alone. The level, school grade
  *  or script picks the new cards only: one already begun comes back whatever
- *  it is of. */
+ *  it is of. With `revise`, the deck's weakest cards instead, due or new ones
+ *  left out. */
 export default defineEventHandler(async (event) => {
   const config = await requireOwner(event);
   const pick = parseQuery(event, reviewQuerySchema);
@@ -91,34 +115,77 @@ export default defineEventHandler(async (event) => {
 
   const today = todayJst();
   const cards = deckCards(today);
-  const [state, ...rest] = await Promise.all([
-    readState(config, deck, today),
+  /** Where a deck stands, and how many new cards it still brings in today. The
+   *  answers so far only pace them, so they do not wait for their migration. */
+  const standing = async (of: CardDeck) => {
+    const [state, progress] = await Promise.all([
+      readState(config, of, today),
+      unlessBehind(readProgress(config, of, today)),
+    ]);
+    const perDay = newPerDay(of, progress?.days ?? [], today);
+    return {
+      state,
+      progress,
+      perDay,
+      newLeft: newCardsLeft(state, cards[of].length, perDay),
+    };
+  };
+  const [mine, practice, ...rest] = await Promise.all([
+    standing(deck),
+    unlessBehind(readPractice(config, today, STREAK_HISTORY_DAYS)),
     // How much the other decks hold, which does not wait for their migration.
-    ...CARD_DECKS.filter((of) => of !== deck).map(async (of) => {
-      const other = await unlessBehind(readState(config, of, today));
-      return [
-        of,
-        other
-          ? other.dueCount + newCardsLeft(of, other, cards[of].length)
-          : undefined,
-      ] as const;
-    }),
+    ...CARD_DECKS.filter((of) => of !== deck).map(
+      async (of) => [of, await unlessBehind(standing(of))] as const,
+    ),
   ]);
-  const due = state.due.slice(0, REVIEW_SESSION_LIMIT);
+  const { state, progress } = mine;
+  const weak = progress
+    ? weakCards(deck, cards[deck], state.due, progress, practice)
+    : [];
+  const revise = !!pick.revise;
+  const due = revise ? weak : state.due.slice(0, REVIEW_SESSION_LIMIT);
   const seen = new Set(state.seen);
-  const fresh = from(pick, today)
-    .filter((card) => !seen.has(card))
-    .slice(0, newCardsLeft(deck, state, cards[deck].length));
+  const joining = revise
+    ? []
+    : from(pick, today)
+        .filter((card) => !seen.has(card))
+        .slice(0, mine.newLeft);
+  // New cards wait for the set that ends the due ones.
+  const held = state.dueCount > REVIEW_SESSION_LIMIT;
+  const fresh = held ? [] : joining;
   const items = (list: readonly string[]) =>
     list.flatMap((card) => item(card, today) ?? []);
+  const leftOf = (of?: Awaited<ReturnType<typeof standing>> | null) =>
+    of ? of.state.dueCount + of.newLeft : undefined;
+  const asked = new Set([...due, ...fresh]);
 
   const payload: ReviewPayload = {
     due: items(due),
     fresh: items(fresh),
-    dueCount: state.dueCount,
+    dueCount: revise ? due.length : state.dueCount,
+    heldNew: joining.length - fresh.length,
+    newPerDay: mine.perDay,
+    weak: weak.length,
+    grown: (progress?.words ?? []).flatMap(([card, days]) =>
+      asked.has(card) && reviewStage(days) !== "learning" ? [card] : [],
+    ),
     nextInDays: state.nextDue ? daysBetween(today, state.nextDue) : undefined,
-    others: others(new Set([...due, ...fresh]), today),
-    elsewhere: Object.fromEntries(rest),
+    others: others(asked, today),
+    elsewhere: Object.fromEntries([
+      ...rest.map(([of, other]) => [of, leftOf(other)]),
+      // A revision is not of today's cards, so its own deck's are told too.
+      ...(revise ? [[deck, leftOf(mine)]] : []),
+    ]),
+    streak:
+      progress &&
+      streakOf(
+        [
+          progress.days,
+          ...rest.map(([, other]) => other?.progress?.days ?? []),
+          practice?.days ?? [],
+        ],
+        today,
+      ),
   };
   return ok(payload);
 });

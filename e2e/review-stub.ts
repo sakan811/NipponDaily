@@ -3,6 +3,7 @@ import { REVIEW_KEY_REFUSED } from "../shared/error-copy.ts";
 import { addDays, jstDate } from "../shared/jst.ts";
 import { PROGRESS_AHEAD_DAYS, PROGRESS_DAYS } from "../shared/limits.ts";
 import { ROUTES } from "../shared/routes.ts";
+import { streakOf } from "../shared/streak.ts";
 
 const sampleDeck = (
   today: string,
@@ -27,6 +28,27 @@ const sampleDeck = (
   newLeft,
   hard: [...hard].map((text, i) => ({ text, times: 4 - i, days: i * 12 })),
 });
+
+/** Two weeks of study with one day of rest, and `now` answers today. */
+const sampleStreak = (now: number) => {
+  const today = jstDate();
+  const day = (ago: number, answers: number) => ({
+    date: addDays(today, -ago),
+    answers,
+    knew: Math.round(answers * 0.8),
+  });
+  return streakOf(
+    [
+      [
+        ...Array.from({ length: 14 }, (_, i) => day(i + 1, 24)).filter(
+          (_, i) => i !== 3,
+        ),
+        day(0, now),
+      ],
+    ],
+    today,
+  );
+};
 
 /** A made-up month of reviews, for the progress page to draw. */
 async function sampleProgress(page: Page) {
@@ -61,6 +83,7 @@ async function sampleProgress(page: Page) {
         ],
       },
     },
+    streak: sampleStreak(13),
     answers: 412,
     studiedDays: 24,
     days: Array.from({ length: PROGRESS_DAYS }, (_, i) => {
@@ -152,6 +175,14 @@ export async function stubReviews(
   const saved: { id: string; deck: string; card: string; grade: string }[] = [];
   const practised: { id: string; deck: string; card: string; knew: boolean }[] =
     [];
+  /** What every answer tells beside its cards. */
+  const beside = () => ({
+    heldNew: 0,
+    newPerDay: 10,
+    weak: 3,
+    grown: [],
+    streak: sampleStreak(17 + saved.length),
+  });
   const stub = { saved, practised, fail: false, refused: false };
   await page.route(/\/api\/review(?:[/?]|$)/, async (route) => {
     const request = route.request();
@@ -184,6 +215,7 @@ export async function stubReviews(
         return route.fulfill({
           json: {
             data: {
+              ...beside(),
               due: open.slice(0, size),
               fresh: [],
               others: open.slice(size),
@@ -199,12 +231,34 @@ export async function stubReviews(
       );
       const { data } = await answer.json();
       if (!data) throw new Error(`the words answered ${answer.status()}`);
+      if (new URL(request.url()).searchParams.has("revise")) {
+        const weak = data.words
+          .slice(count, count + 2)
+          .filter(
+            (w: { date: string }) => !saved.some((s) => s.card === w.date),
+          );
+        return route.fulfill({
+          json: {
+            data: {
+              ...beside(),
+              grown: weak.slice(0, 1).map((w: { date: string }) => w.date),
+              due: weak,
+              fresh: [],
+              others: data.words.slice(count + 2),
+              dueCount: weak.length,
+              nextInDays: 1,
+              elsewhere,
+            },
+          },
+        });
+      }
       const left = data.words
         .slice(0, count)
         .filter((w: { date: string }) => !saved.some((s) => s.card === w.date));
       return route.fulfill({
         json: {
           data: {
+            ...beside(),
             due: left,
             fresh: [],
             others: data.words.slice(count),

@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { REVIEW_MAX_INTERVAL_DAYS } from "~~/shared/limits";
-import { schedule, type ReviewCard, type ReviewGrade } from "~~/shared/review";
+import { addDays } from "~~/shared/jst";
+import {
+  PROGRESS_RECENT_DAYS,
+  REVIEW_MAX_INTERVAL_DAYS,
+  REVIEW_NEW_PER_DAY,
+} from "~~/shared/limits";
+import {
+  newPerDay,
+  schedule,
+  type ReviewCard,
+  type ReviewGrade,
+} from "~~/shared/review";
 
 const TODAY = "2026-12-30";
 const after = (...grades: ReviewGrade[]) =>
@@ -55,10 +65,46 @@ describe("the review schedule", () => {
     }
   });
 
+  it("lets the ease recover as a card is known again", () => {
+    const missed = after("good", "again");
+    const known = schedule(missed, "good", missed.dueOn);
+    expect(known.ease).toBeGreaterThan(missed.ease);
+    expect(after("good", "good").ease).toBe(2.5);
+  });
+
+  it("puts a card known in spite of coming late off further", () => {
+    const card = after("good", "good");
+    const late = addDays(card.dueOn, 10);
+    expect(schedule(card, "good", late).intervalDays).toBeGreaterThan(
+      schedule(card, "good", card.dueOn).intervalDays,
+    );
+  });
+
   it("keeps the ease and the interval within bounds", () => {
     const missed = after(...Array<ReviewGrade>(40).fill("again"));
     expect(missed.ease).toBe(1.3);
     const known = after(...Array<ReviewGrade>(40).fill("good"));
     expect(known.intervalDays).toBe(REVIEW_MAX_INTERVAL_DAYS);
+  });
+});
+
+describe("the pace of new cards", () => {
+  const pace = (answers: number, knew: number, ago = 0) =>
+    newPerDay("word", [{ date: addDays(TODAY, -ago), answers, knew }], TODAY);
+  const full = REVIEW_NEW_PER_DAY.word;
+
+  it("slows down while many answers are misses, and never stops", () => {
+    expect(pace(100, 95)).toBe(full);
+    const half = pace(100, 75);
+    const least = pace(100, 10);
+    expect(half).toBeLessThan(full);
+    expect(least).toBeLessThan(half);
+    expect(least).toBeGreaterThan(0);
+  });
+
+  it("goes by enough answers, and by the last days alone", () => {
+    expect(newPerDay("word", [], TODAY)).toBe(full);
+    expect(pace(3, 0)).toBe(full);
+    expect(pace(100, 0, PROGRESS_RECENT_DAYS)).toBe(full);
   });
 });
