@@ -17,13 +17,14 @@ node .claude/skills/pipeline/run.mjs start $ARGUMENTS
 
 Then repeat. One agent at a time: they share one tree and one machine.
 
-- **`run check-<suffix>`**: start that agent with the printed scope. Read its
+- **`run check-<suffix>`**: start the `AGENT` it prints (type, model, role) with
+  the role and the printed scope as the prompt. Read its
   findings against the code before you believe them; drop one with no evidence,
   or one a chapter describes as intended, and say so in the report. Record what is left:
   `run.mjs record check-<suffix> pass`, or `fail` with the findings on stdin.
   When the same checker is due again in this session, resume that agent with what
   changed since: it has read the code already.
-- **`run fix-<suffix>`**: start that agent with the printed findings verbatim.
+- **`run fix-<suffix>`**: the same, with the printed findings verbatim.
   Read its diff, keep its NEEDS HUMAN list for the report, then
   `run.mjs record fix-<suffix> done`.
 - **`run pnpm check-qa`**: `run.mjs record gate pass`, or `fail`.

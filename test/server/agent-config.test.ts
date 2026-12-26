@@ -9,8 +9,11 @@ import {
   chapter,
   fileMap,
   plain,
+  role,
+  roles,
   sectionsOf,
 } from "../../.claude/look.mjs";
+import { refusal } from "../../.claude/guard.mjs";
 import { SUFFIXES } from "../../.claude/skills/pipeline/run.mjs";
 
 /**
@@ -22,13 +25,20 @@ const ROOT_BUDGET = 5 * 1024;
 const AGENT_BUDGET = 4200;
 const FOLDER_LINES = 15;
 const MODELS = ["haiku", "sonnet", "opus"];
-const OPERATORS = ["ops-merge", "ops-deps"];
+/** Their descriptions load in every session, so a new job is a role. */
+const AGENTS = ["check", "fix", "ops-deps", "ops-merge"];
+const ROLE_BUDGET = 7 * 1024;
 
 const dir = ".claude/agents";
-const names = readdirSync(`${ROOT}${dir}`)
+const agents = readdirSync(`${ROOT}${dir}`)
   .filter((f) => f.endsWith(".md"))
   .map((f) => f.replace(/\.md$/, ""))
   .sort();
+/** What a note may call an agent: an operator, or a type in a role. */
+const names = [
+  ...agents.filter((a) => a.startsWith("ops-")),
+  ...roles().flatMap((r: string) => [`check-${r}`, `fix-${r}`]),
+];
 
 const frontmatter = (text: string): Record<string, string> => {
   const m = /^---\n([\s\S]*?)\n---\n/.exec(text);
@@ -43,7 +53,11 @@ const frontmatter = (text: string): Record<string, string> => {
 describe("agent files", () => {
   const readme = read(".claude/README.md");
 
-  it.each(names)("%s is well formed", (name) => {
+  it("are the four types, and no role of their own", () => {
+    expect(agents).toEqual(AGENTS);
+  });
+
+  it.each(agents)("%s is well formed", (name) => {
     const text = read(`${dir}/${name}.md`);
     const fm = frontmatter(text);
     expect(fm.name).toBe(name);
@@ -51,7 +65,7 @@ describe("agent files", () => {
     expect(fm.description).not.toMatch(/[.!?]\s+[A-Z]/);
     expect(MODELS).toContain(fm.model);
     const tools = (fm.tools ?? "").split(",").map((t) => t.trim());
-    if (name.startsWith("check-")) {
+    if (name === "check") {
       expect(tools).not.toContain("Edit");
       expect(tools).not.toContain("Write");
     }
@@ -59,18 +73,57 @@ describe("agent files", () => {
     expect(Buffer.byteLength(text)).toBeLessThanOrEqual(AGENT_BUDGET);
   });
 
-  it.each(names)("%s is in the README roster", (name) => {
-    const key = OPERATORS.includes(name) ? name : name.replace(/^[a-z]+-/, "");
-    expect(readme).toContain(`\`${key}\``);
+  it.each(roles() as string[])(
+    "role %s has a model and notes each way",
+    (r) => {
+      for (const kind of ["check", "fix"]) {
+        const { model, notes } = role(r, kind);
+        expect(MODELS).toContain(model);
+        expect(notes.length, kind).toBeGreaterThan(80);
+      }
+      const text = read(`.claude/roles/${r}.md`);
+      expect(text.match(/^## .*/gm)).toEqual(["## Check", "## Fix"]);
+      expect(Buffer.byteLength(text)).toBeLessThanOrEqual(ROLE_BUDGET);
+      expect(readme).toContain(`\`${r}\``);
+    },
+  );
+
+  it("a role that does not exist is answered with those that do", () => {
+    expect(() => role("nope", "check")).toThrow(/viewport/);
+    expect(() => role("ux", "")).toThrow(/check.*fix/);
+    expect(role("check-ux", "check")).toEqual(role("ux", "check"));
+  });
+});
+
+describe("the guard", () => {
+  const on = (branch: string) => (tool_name: string, tool_input: object) =>
+    refusal({ tool_name, tool_input }, () => branch);
+  const topic = on("topic");
+  const main = on("main");
+  const bash = (command: string) => topic("Bash", { command });
+
+  it("keeps generated data and main from being edited", () => {
+    const at = (path: string) => ({ file_path: `${ROOT}${path}` });
+    expect(topic("Edit", at("data/words/2015-04.json"))).toMatch(/Rule 7/);
+    expect(topic("Write", at("data/reference/x.json"))).toMatch(/Rule 7/);
+    expect(topic("Edit", at("data/word-plan/x.json"))).toBeUndefined();
+    expect(main("Edit", at("README.md"))).toMatch(/Rule 1/);
+    expect(main("Write", { file_path: "/tmp/x.txt" })).toBeUndefined();
   });
 
-  it("every checker has a fixer", () => {
-    for (const name of names.filter((n) => n.startsWith("check-"))) {
-      expect(names).toContain(name.replace("check-", "fix-"));
-    }
-    for (const name of names.filter((n) => n.startsWith("fix-"))) {
-      expect(names).toContain(name.replace("fix-", "check-"));
-    }
+  it("keeps to pnpm, and to a branch", () => {
+    for (const c of ["npm i", "cd x && npx vitest", "CI=1 yarn"])
+      expect(bash(c), c).toMatch(/Rule 2/);
+    for (const c of ["pnpm i", "rg npm README.md", "cat <<'E'\nnpm i\nE"])
+      expect(bash(c), c).toBeUndefined();
+    expect(bash("git push origin main")).toMatch(/Rule 1/);
+    expect(bash("git push -u origin topic")).toBeUndefined();
+    expect(bash("git commit -m x")).toBeUndefined();
+    expect(main("Bash", { command: "git commit -m x" })).toMatch(/Rule 1/);
+  });
+
+  it("is wired up", () => {
+    expect(read(".claude/settings.json")).toContain(".claude/guard.mjs");
   });
 });
 
@@ -117,7 +170,7 @@ describe("agent notes", () => {
       for (const re of bad) {
         // these agents quote `/home/...` as the pattern it hunts
         if (
-          /(?:check-docs-security|fix-repo)\.md$/.test(f) &&
+          /roles\/(?:docs-security|repo)\.md$/.test(f) &&
           re.source.includes("home")
         )
           continue;
@@ -142,7 +195,10 @@ describe("what the agent notes name", () => {
   const spans = (f: string): string[] =>
     [...read(f).matchAll(/`([^`\n]+)`/g)].map((m) => m[1]!);
   const tracked = new Set(
-    execFileSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8" })
+    execFileSync("git", ["ls-files", "-co", "--exclude-standard"], {
+      cwd: ROOT,
+      encoding: "utf8",
+    })
       .split("\n")
       .map((path) => basename(path)),
   );
@@ -152,7 +208,7 @@ describe("what the agent notes name", () => {
     const top =
       /^(?:app|server|shared|data|scripts|test|e2e|public|types|supabase|\.claude|\.github)\/[\w./[\]-]*$/;
     // Made on one machine, never committed.
-    const local = /^\.claude\/settings(?:\.local)?\.json$/;
+    const local = /^\.claude\/settings\.local\.json$/;
     // `data/`-relative and glob names are prose; a rooted path is a claim.
     const gone = spans(f).filter(
       (s) => top.test(s) && !local.test(s) && !existsSync(`${ROOT}${s}`),
@@ -313,6 +369,11 @@ const other = 1;
     );
   });
 
+  it("outlines a stylesheet by the comments that open its parts", () => {
+    const map = fileMap("a.css", "a {}\n/* ── Cards ── */\n.b {}\n");
+    expect(map).toContain("a.css (4 lines)\n  2 Cards");
+  });
+
   it("says which export is the default", () => {
     expect(fileMap("a.ts", "export default defineX((e) => e);\n")).toMatch(
       /default defineX:1$/,
@@ -362,8 +423,6 @@ describe("the skills", () => {
   });
 
   it("the pipeline can run every checker, and no other", () => {
-    expect(SUFFIXES.map((s: string) => `check-${s}`).sort()).toEqual(
-      names.filter((n) => n.startsWith("check-")),
-    );
+    expect([...SUFFIXES].sort()).toEqual(roles());
   });
 });

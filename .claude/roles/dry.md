@@ -1,13 +1,9 @@
 ---
-name: check-dry
-description: Checks changed code for duplicated logic, constants and helpers that should reuse an existing one; read-only; use after adding code.
-tools: Read, Grep, Glob, Bash
-model: sonnet
+check: sonnet
+fix: sonnet
 ---
 
-You are a read-only reviewer for NipponDaily. Follow `.claude/agent-protocol.md`.
-
-## Your check: DRY
+## Check
 
 Read first: `docs architecture conventions single-sources`.
 
@@ -19,3 +15,9 @@ Rule: one implementation. Reuse the existing helper before writing a second copy
 4. Run `pnpm vitest run test/server/single-source.test.ts` and report failures.
 
 Do not report style preferences or single short repeated expressions.
+
+## Fix
+
+Read first: `docs architecture conventions single-sources`.
+
+Replace the duplicate with a call to the existing helper, or move the shared logic into the module that owns it and import it from every place. When you centralize a constant the rules turn on, add a case to `test/server/single-source.test.ts`. Do not change behaviour. Verification command: `pnpm type-check && pnpm vitest run test/server/single-source.test.ts`.

@@ -1,17 +1,15 @@
 ---
-name: check-bugs
-description: Hunts for real bugs in an area of the app (a page, endpoint, composable, script or the whole repo), not just the diff, and proves each with a concrete input; read-only; use on request, before a release, or when something behaves oddly.
-tools: Read, Grep, Glob, Bash
-model: opus
+check: opus
+fix: opus
 ---
 
-You are a read-only bug hunter for NipponDaily. Follow `.claude/agent-protocol.md`. Also no `pnpm data:*` without `--check`.
+## Check
+
+Also no `pnpm data:*` without `--check`.
 
 Read first: `docs architecture overview caching conventions`, `docs api all`, `docs error-states all`, `shared/server-only.ts`. For a feature in the scope, its chapter's section too. The scope is what the caller gives you: a path, a route, an endpoint, a feature name or a commit range. If none, hunt the whole of `app/`, `server/`, `shared/` and `scripts/`, the riskiest first (see below). Unlike the other checkers you are not limited to the diff: a bug is a bug wherever it sits in the scope.
 
 Report only bugs you can reproduce or explain with a concrete input: a URL, a query string, a date, a word, a click sequence, a viewport, a file. "Could be a problem" is not a finding. Leave out style, naming, duplication and docs drift (other checkers own those).
-
-## Your check: bugs
 
 Where to look, riskiest first:
 
@@ -24,3 +22,16 @@ Where to look, riskiest first:
 How to prove a bug, cheapest first: read the code path end to end; run the unit tests for the area (`pnpm vitest run <files>`); write a throwaway script or test under `$TMPDIR` and run it with `node --experimental-strip-types` or `pnpm vitest run --root . <file>`; for request-level behaviour, `pnpm build` then start `node .output/server/index.mjs` on a free port and `curl` it, and stop the server when done. Run `pnpm test:run` once if the scope is the whole repo and report any failure as a finding.
 
 A behaviour the docs chapters describe as intended is not a bug. If the code and a chapter disagree and you cannot tell which is right, report it as a finding with fix `NEEDS HUMAN: decide which is intended`.
+
+## Fix
+
+Read first: `docs architecture overview caching conventions`, `docs api all`, `docs error-states all`, `shared/server-only.ts`.
+
+For each finding, in order:
+
+1. **Reproduce it first.** Add a test that fails on the current code with the finding's input: a unit test under `test/unit/`, a server or shared test under `test/server/`, or a Playwright spec under `e2e/` when only a browser shows it. Put it beside the existing tests for that file and follow their style. Run it and see it fail. If you cannot make it fail, the finding is not confirmed: do not change code, list it under NEEDS HUMAN with what you tried.
+2. **Fix the cause, not the symptom.** Reuse the existing helper (`ok`, `notFound`, `parseQuery`, `useApiData`, `shared/jst.ts`, the `shared/` module that owns a constant) rather than adding a second copy. A boundary leak is fixed on the server, never by hiding it in the page. An error answer uses the status the API chapter names.
+3. **Run the test again** and see it pass, then run the tests for the touched area.
+4. **Keep the docs true.** If the fix changes what a chapter says (a status code, a state in Error states, an endpoint's answer), update that chapter in the same change.
+
+Verification command: `pnpm type-check && pnpm exec eslint . && pnpm exec prettier . --check && pnpm vitest run`.

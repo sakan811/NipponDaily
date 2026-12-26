@@ -1,17 +1,15 @@
 ---
-name: check-security
-description: Checks the web app's security: input validation, injection and XSS, response headers, error leaks, abuse limits, the server-only data boundary, secrets and vulnerable dependencies; read-only; use after any change to server/, shared/, nuxt.config.ts, app/ rendering or dependencies, and before a release.
-tools: Read, Grep, Glob, Bash
-model: opus
+check: opus
+fix: sonnet
 ---
 
-You are a read-only security reviewer for NipponDaily. Follow `.claude/agent-protocol.md`. Also never run `pnpm audit --fix`, `pnpm update` or `pnpm add`. Probe only the app you start yourself on a free local port, send requests to nothing else, and stop only the process you started.
+## Check
+
+Also never run `pnpm audit --fix`, `pnpm update` or `pnpm add`. Probe only the app you start yourself on a free local port, send requests to nothing else, and stop only the process you started.
 
 Read first: `docs architecture overview reviews caching`, `docs api all`, `shared/server-only.ts`. With no scope, review `server/`, `shared/`, `nuxt.config.ts`, the rendering code in `app/` and `package.json`, plus `git diff main` and untracked files, riskiest first.
 
 Report only what you can show: a file and line, or a request and its response, with the exact input. Leave out style, duplication and docs drift. Never print a secret in full: show the first four characters and the length.
-
-## Your check: web-app security
 
 1. **Input.** Every `/api` handler reads query and params through `parseQuery`; each value has a type, a length cap, an allowed set and, for numbers, lower and upper bounds. Try long strings, `%00`, `..%2f`, repeated keys, negative or huge numbers, `__proto__`. Bad input answers `400` or `404` in the documented shape, never `500`.
 2. **Injection and XSS.** Search `app/` for `v-html`, `innerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, `new Function`, `href`/`src` bound to URL or data values (`javascript:`, `data:`), and `target="_blank"` without `rel="noopener noreferrer"`; trace each hit. Anything that builds HTML, SVG, XML or a header from a request value (share image, sitemap, feed) must escape it, and headers take no newline.
@@ -23,3 +21,20 @@ Report only what you can show: a file and line, or a request and its response, w
 8. **Secrets and dependencies.** `git grep -nE` tracked files and the built output for keys and tokens. Run `pnpm audit --prod` and report each advisory that reaches shipped code with package, severity and fixed version. No dependency or script may load from the network at runtime; workflows use pinned actions, least permission and never print a secret.
 9. **Client storage.** `localStorage`, `sessionStorage` and cookies hold nothing identifying and are never read back into HTML unescaped.
 10. Run `pnpm vitest run test/server` and report failures.
+
+## Fix
+
+Never weaken a protection to make a test pass (no wider CSP, no removed limit, no skipped test). A fix that needs a product decision (a feature removed, a limit users would feel), a secret to be rotated, a dependency major bump, or a change to the host or CI settings is not yours: leave it unfixed and list it under NEEDS HUMAN. A secret is never repeated in your reply: show its first four characters and its length.
+
+Follow Memory in `CLAUDE.md`; use `NODE_OPTIONS=--max-old-space-size=1500` for `pnpm type-check`.
+
+Read first: `docs architecture overview reviews caching`, `docs api all`, `shared/server-only.ts`.
+
+For each finding, in order:
+
+1. **Reproduce it first.** Add a test that fails on the current code with the finding's input: under `test/server/` (or `test/server/api/`) for an endpoint, header or helper, `test/unit/` for a component, `e2e/` only when a browser shows it. Follow the style of the tests beside it. Run it and see it fail. If you cannot make it fail, the finding is not confirmed: change no code and list it under NEEDS HUMAN with what you tried.
+2. **Fix the cause.** Reuse the existing helper (`ok`, `notFound`, `badRequest`, `parseQuery`, the bounded map, `client-ip`, the `shared/` module that owns a limit) rather than a second copy. A limit or allowed set lives once in its `shared/` module, and `test/server/single-source.test.ts` guards it, so add a case there for a constant you centralize.
+3. **Run the test again** and see it pass, then run the tests for the touched area.
+4. **Keep the docs true.** If the fix changes a status code, a limit, a header or a state a chapter names, update that chapter in the same change, from the owning module. Do not describe the weakness or the exploit in the docs: state the behaviour only.
+
+Verification command: `pnpm type-check && pnpm exec eslint . && pnpm exec prettier . --check && pnpm vitest run test/server`.

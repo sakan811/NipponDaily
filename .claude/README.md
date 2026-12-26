@@ -1,8 +1,21 @@
 # .claude/
 
 Agent setup for this repo. Not auto-loaded: read it when running reviews or
-chores. Project rules are in `/CLAUDE.md`; every checker and fixer follows
-`agent-protocol.md` (verdict and fix formats, read-only and git rules).
+chores. Project rules are in `/CLAUDE.md`.
+
+| Part                | Holds                                                                      |
+| ------------------- | -------------------------------------------------------------------------- |
+| `agents/`           | the agent types: `check` (read-only), `fix`, and the two operators         |
+| `roles/`            | one file per role: a model for each half, a `Check` list and a `Fix` list  |
+| `agent-protocol.md` | verdict and fix formats, read-only and git rules                           |
+| `look.mjs`          | prints one part of the docs, a file's outline, or a role with its protocol |
+| `guard.mjs`         | the hook that refuses what the root rules forbid (`.claude/settings.json`) |
+| `skills/`           | the workflows below                                                        |
+
+`check-<role>` and `fix-<role>` in these notes mean that agent in that role:
+start `check` or `fix`, name the role in the prompt, and pass the model at the
+head of its role file. Only the four agent descriptions load with a session; a
+role's text loads in the agent that takes it.
 
 Naming rules: root rule 11.
 
@@ -51,9 +64,9 @@ Agents per level: roster below (Level column).
 
 ## Roster
 
-Every checker has a fixer of the same suffix; the two operators have none. Models live only in each agent's frontmatter, and what calls for a checker only in `STAGES` (`skills/pipeline/run.mjs`).
+Models live only at the head of each role file, and what calls for a checker only in `STAGES` (`skills/pipeline/run.mjs`).
 
-| Suffix                             | Level          | Scope                                                                                               |
+| Role                               | Level          | Scope                                                                                               |
 | ---------------------------------- | -------------- | --------------------------------------------------------------------------------------------------- |
 | `docs`                             | docs           | docs, README and code agree                                                                         |
 | `theme`                            | app            | core theme, palette, seasons                                                                        |
