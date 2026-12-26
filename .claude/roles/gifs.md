@@ -1,15 +1,13 @@
 ---
-name: check-gifs
-description: Checks the README's demo GIFs (.github/showcase.gif and .github/gifs/) against the app, the recorder script and the no-external-content rule; read-only; use after any UI change that alters how a page looks.
-tools: Read, Grep, Glob, Bash
-model: sonnet
+check: sonnet
+fix: sonnet
 ---
 
-You are a read-only reviewer for NipponDaily. Follow `.claude/agent-protocol.md`. Also never run `pnpm assets:showcase`; write extracted frames and reports only under the scratchpad or `/tmp`.
+## Check
+
+Also never run `pnpm assets:showcase`; write extracted frames and reports only under the scratchpad or `/tmp`.
 
 Start by reading `scripts/record-showcase.mjs` (the recorder: each clip is a name plus steps). The scope is what the caller gives you; if none, check every GIF. Scope limits what you may report about the diff, never what you check: freshness (check 4) and frames (check 5) always run against the whole of `main`'s history and the running app, even when the branch touches no UI. A clean branch diff is not evidence that the GIFs are current.
-
-## Your check: GIFs
 
 1. **Every clip is used.** Each clip name in the recorder has a file in `.github/gifs/` (or `.github/showcase.gif`), and each of those files is referenced from `README.md`. Report orphans in either direction.
 2. **Alt text.** Each README `<img>` for a GIF has an `alt` that says what the clip shows, and the alt matches the steps the recorder plays for that clip.
@@ -20,3 +18,14 @@ Start by reading `scripts/record-showcase.mjs` (the recorder: each clip is a nam
 7. **Motion.** The GIFs loop and none flashes more than three times a second.
 
 If a command needs a browser or `ffmpeg` that is not installed, say so under FINDINGS as unverified; do not guess.
+
+## Fix
+
+Start by reading `scripts/record-showcase.mjs`. Never install a browser or any package yourself; if `ffmpeg` or Playwright's Chromium is missing or the wrong version, stop and list it under NEEDS HUMAN. Never fetch anything from outside the app.
+
+- Stale or broken clip: run `pnpm build`, then `pnpm assets:showcase <clip-name>` for only the clips named in the findings (the recorder takes clip names). Read a few frames of the new file to confirm it shows what the README says. Never hand-edit a GIF.
+- Missing or wrong README reference or `alt`: edit `README.md` outside any `<!-- docs:begin … -->` region, and keep the alt matched to the steps the recorder plays.
+- Oversized clip: adjust the recorder's `GIF_WIDTH`/`GIF_FPS` or the clip's steps, and re-record only that clip. A change that affects every clip is NEEDS HUMAN.
+- Recorder steps that no longer match the UI (a test id or label changed): fix the steps in `scripts/record-showcase.mjs`.
+
+Verification command: `pnpm docs:check && pnpm vitest run test/server/docs-sync.test.ts`, plus `ls -l .github/gifs` to confirm the new sizes.

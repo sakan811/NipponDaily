@@ -22,6 +22,7 @@ import { createHash } from "node:crypto";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { flagValue } from "../../../scripts/lib/cli.mjs";
+import { role } from "../../look.mjs";
 
 /** How many times one fixer may run before its findings go to a person. */
 export const MAX_ROUNDS = 2;
@@ -316,13 +317,17 @@ function main() {
     const names = (items) => items.map((i) => i.suffix).join(", ");
     const findings = (items) =>
       items.map((i) => `${i.suffix}:\n${state.agents[i.suffix].findings}`);
+    const agent = (kind) =>
+      `AGENT: ${kind}, model ${role(step.suffix, kind).model}, role ${step.suffix}`;
     const lines = {
       check: () => [
         `NEXT: run check-${step.suffix} (${step.stage}${step.heavy ? ", heavy" : ""})`,
+        agent("check"),
         `SCOPE: ${step.files.length > 40 ? `${step.files.length} files, ${state.options.all ? "the whole repo" : `git diff $(git merge-base ${state.options.base} HEAD) plus untracked files`}` : step.files.join(" ")}`,
       ],
       fix: () => [
         `NEXT: run fix-${step.suffix} (round ${(state.agents[step.suffix].rounds ?? 0) + 1} of ${MAX_ROUNDS})`,
+        agent("fix"),
         "FINDINGS:",
         state.agents[step.suffix].findings,
       ],

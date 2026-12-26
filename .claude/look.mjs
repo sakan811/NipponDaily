@@ -6,13 +6,14 @@
  *   look.mjs docs <slug>               one chapter: its lede and sections
  *   look.mjs docs <slug> <section>...  those sections as text (`all`: the lot)
  *   look.mjs map <path>...             each file's purpose and exports, by line
+ *   look.mjs role <role> check|fix     what an agent in that role must know
  *
  * A section is printed from its source, so it cannot be out of date. What a
  * page computes stays an expression: `{{ X }}` is a value to look up in the
  * module printed under the text, never one to guess.
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ROOT } from "../scripts/lib/cli.mjs";
@@ -192,6 +193,16 @@ const outline = (slug) =>
 /** What a source file is for and what it exports, each with its line. */
 export function fileMap(path, source) {
   const line = (at) => source.slice(0, at).split("\n").length;
+  if (path.endsWith(".css")) {
+    // A stylesheet's parts are the comments that open them.
+    const parts = [...source.matchAll(/^\/\*([\s\S]*?)\*\//gm)].map((m) => {
+      const text = m[1].replace(/[─*]+/g, " ").replace(/\s+/g, " ").trim();
+      return `  ${line(m.index)} ${text.slice(0, 70)}`;
+    });
+    return [`${path} (${source.split("\n").length} lines)`, ...parts].join(
+      "\n",
+    );
+  }
   const top = /^\s*(?:#!.*\n)?(?:<script[^>]*>\s*)?\/\*\*([\s\S]*?)\*\//.exec(
     source,
   );
@@ -225,6 +236,45 @@ export function fileMap(path, source) {
   return `${path} (${source.split("\n").length} lines)${purpose ? ` ${purpose}` : ""}${list ? `\n  ${list}` : ""}`;
 }
 
+const ROLES = ".claude/roles";
+/** Every role an agent can take, from the files themselves. */
+export const roles = () =>
+  readdirSync(join(ROOT, ROLES))
+    .filter((f) => f.endsWith(".md"))
+    .map((f) => f.slice(0, -3))
+    .sort();
+
+/** One role's half: the model it runs on, and its notes. */
+export function role(name = "", kind = "") {
+  const suffix = name.replace(/^(check|fix)-/, "");
+  if (!roles().includes(suffix))
+    throw new Error(`No role "${name}". They are ${roles().join(", ")}.`);
+  if (kind !== "check" && kind !== "fix")
+    throw new Error("Say `check` or `fix` after the role.");
+  const text = read(`${ROLES}/${suffix}.md`);
+  const heading = kind === "check" ? "Check" : "Fix";
+  return {
+    model: new RegExp(`^${kind}: (\\w+)$`, "m").exec(text)?.[1],
+    notes: part(text, heading),
+  };
+}
+
+/** The text under one `##` heading of a note. */
+const part = (text, heading) =>
+  text
+    .split(/\n(?=## )/)
+    .find((s) => s.startsWith(`## ${heading}\n`))
+    ?.trim();
+
+function brief(name, kind) {
+  const { notes } = role(name, kind);
+  const protocol = read(".claude/agent-protocol.md");
+  const own = kind === "check" ? "Checker" : "Fixer";
+  return [part(protocol, "Both kinds"), part(protocol, own), notes].join(
+    "\n\n",
+  );
+}
+
 function main([command, ...args]) {
   if (command === "docs") {
     const [slug, ...wanted] = args;
@@ -236,11 +286,16 @@ function main([command, ...args]) {
       .join("\n");
   }
   if (command === "map" && args.length) {
-    const files = tracked(...args).filter((f) => /\.(ts|mjs|js|vue)$/.test(f));
+    const files = tracked(...args).filter((f) =>
+      /\.(ts|mjs|js|vue|css)$/.test(f),
+    );
     if (!files.length) throw new Error(`No source file in ${args.join(", ")}.`);
     return files.map((f) => fileMap(f, read(f))).join("\n");
   }
-  throw new Error("Use `docs [slug [section...]]` or `map <path>...`.");
+  if (command === "role") return brief(...args);
+  throw new Error(
+    "Use `docs [slug [section...]]`, `map <path>...` or `role <role> check|fix`.",
+  );
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

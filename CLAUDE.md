@@ -1,5 +1,8 @@
 # CLAUDE.md
 
+NipponDaily is a personal JLPT study app. All public text is about learning:
+never who runs or may open it, hosting, or deployment.
+
 Knowledge is in the in-app docs (`app/pages/docs/<slug>.vue`); do not restate it
 here or in code comments.
 Agents: `.claude/README.md`.
@@ -16,8 +19,10 @@ state was seen in a file or in output, never recalled. Not found is an answer.
 
 ### Repo
 
-1. **Branch first.** Never change `main`: on it, branch before the first edit.
-2. **pnpm only.** Never npm, yarn or npx (`pnpm exec` is fine).
+`.claude/guard.mjs` refuses a call that breaks 1, 2 or 7.
+
+1. **Branch first.** Never change `main`.
+2. **pnpm only** (`pnpm exec`, not npx).
    Commit or push only when asked. Rebase merge only. Commit style: Housekeeping in `.claude/README.md`.
 
 ### Source code
@@ -29,7 +34,7 @@ state was seen in a file or in output, never recalled. Not found is an answer.
 
 ### Data, accuracy, citation, privacy
 
-7. **Never hand-edit generated data** (`data/words/`, `data/reference/`). Fix the source or parser and regenerate.
+7. **Never hand-edit generated data** (`data/words/`, `data/reference/`). Fix the source or parser.
 8. **AI never supplies** a reading, meaning, level, layer, morpheme split or etymology. It may pick words, draft headlines and write code. Hand such a fix to a human.
 9. **Cite what you show.** A page that shows a source's data shows its credit line from `shared/sources.ts`, never retyped; add it in the same change.
 10. **Nothing leaves the app.** No export, download, analytics, form or third-party script, font, embed (not `/review`).
@@ -37,13 +42,13 @@ state was seen in a file or in output, never recalled. Not found is an answer.
 ### Visual and device compatibility
 
 Run `pnpm visual`, open the contact sheets it lists, and
-fix what looks wrong. Also run the real-user reader test (`docs development visual-and-reader-testing`)
-before choosing a change and again on the finished build. Add a playtest to
+fix what looks wrong. Run the reader test (`docs development visual-and-reader-testing`)
+before and after a change. Add a playtest to
 `scripts/lib/visual-flows.mjs` for each fixed problem.
 
 ### Agentic development
 
-11. **Public text never mentions the AI tooling** (agents, skills, commands, `.claude`). README, in-app docs and app copy stay clean (`test/server/docs-private.test.ts`); only `CLAUDE.md`, `AGENTS.md` and `.claude/` may name them.
+11. **Public text never mentions the AI tooling** (agents, skills, commands, `.claude`). `test/server/docs-private.test.ts` holds README, docs and app copy to it.
 
 Memory: size every heavy job to the machine.
 

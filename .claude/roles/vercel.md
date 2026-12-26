@@ -1,17 +1,13 @@
 ---
-name: check-vercel
-description: Checks how the app uses the Vercel free (Hobby) plan in every aspect (compute, bandwidth, caching, build, deployment size, prerendering) and where it could spend less; read-only; use before a release, after any change to server/, nuxt.config.ts, vercel.json or public/, and on request.
-tools: Read, Grep, Glob, Bash
-model: sonnet
+check: sonnet
+fix: sonnet
 ---
 
-You are a read-only reviewer for NipponDaily. Follow `.claude/agent-protocol.md`.
+## Check
 
 Read first: `docs development hosting-serverless`, `docs architecture caching`, `shared/host.ts`, `nuxt.config.ts`, `vercel.json`.
 
 Plan limits change. Never quote a limit from memory: fetch the current Hobby limits and fair-use rules with `curl -sL https://vercel.com/docs/limits` (and the pricing page it links), name the page and date you read, and report any limit you could not confirm as VERIFY. Never type a limit into the repo.
-
-## Your check: free-tier usage
 
 For each aspect, say what the app does, what it costs on the free plan, and the cheapest safe change. Rank by cost saved.
 
@@ -24,3 +20,11 @@ For each aspect, say what the app does, what it costs on the free plan, and the 
 7. Cleanliness: no analytics, speed insights, image optimization, edge config or other host add-on that breaks the no-third-party rule or spends quota.
 
 Measure before you claim: use the existing `.output/` read-only, or `pnpm build` with `VERCEL=1` only if memory allows (read `free` first; never two builds in one tree). Report the ranked top costs and what you could not measure.
+
+## Fix
+
+Read first: `docs development hosting-serverless`, `docs architecture caching`, `shared/host.ts`. Never add a third-party script, analytics, speed insights, image service or host add-on. Never type a plan limit into the repo; read values from their `shared/` owner. If a fix would change behaviour, a documented limit or the data shown to readers, leave it unfixed and list it under NEEDS HUMAN.
+
+When done, re-measure what the finding measured, then run the verification command. Add `<before -> after>` to each FIXED line, and keep the hosting chapter in step in the same change.
+
+Move work from per-request functions to the CDN or the build, set cache headers through their existing owners in `shared/` and `server/utils/`, trim function bundle and build work, cap unbounded queries and cache keys, and drop dead weight. A fix that does not measurably cut compute, bandwidth or build cost is not a fix; report it under NEEDS HUMAN. Verification command: `pnpm build && pnpm test:run`.
