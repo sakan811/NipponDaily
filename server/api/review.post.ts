@@ -15,7 +15,7 @@ const gradedSchema = answerSchema.extend({
   known: z.boolean().optional(),
 });
 
-/** Saves the owner's answer to one word, kanji or kana. */
+/** Saves an answer to one word, kanji or kana. */
 export default defineEventHandler(async (event) => {
   const config = await requireOwner(event);
   const answer = await readJson(

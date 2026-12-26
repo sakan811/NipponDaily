@@ -1,12 +1,11 @@
 <template>
   <DocsBook slug="features">
     <template #lede>
-      What the app does, each part described once. What the app is and the
-      principles these follow are in
+      What the app does to help you study for the JLPT, each part described
+      once. The principles behind it are in
       <NuxtLink to="/docs/core-theme">Core theme</NuxtLink>. The front page
-      opens a word of the day and maps the sections of the site; the header
-      marks the section you are in, and the phone menu says what each holds.
-      Everything else is there to explore.
+      opens a word of the day and maps the sections of the app; the header marks
+      the section you are in, and the phone menu says what each holds.
     </template>
 
     <template v-for="group in groups" :key="group.title">
@@ -46,13 +45,14 @@ const wordsFeature = computed(() => {
   const base =
     "The front page shows one word, picked by the date alone, and a new one opens at midnight in Japan (JST), all from the JLPT " +
     JLPT_RANGE +
-    " vocabulary. A search box under it sends you to Explore for the words that match, and a map of the site's sections follows. Each section shows what its source holds for the word and otherwise says the data is missing.";
+    " vocabulary. A search box under it sends you to Explore for the words that match, and a map of the app's sections follows. Each section shows what its source holds for the word and otherwise says the data is missing.";
   const c = catalogue.value;
   return c
     ? `${base} ${c.total} words are written, ${rangeMonthsText(c)}, and ${c.open} have opened so far.`
     : base;
 });
 
+const LEARNING = "Studying";
 const READING = "Reading a word";
 const EXPLORING = "Exploring across words";
 const SEASONS = "Looks and extras";
@@ -198,34 +198,34 @@ const features = computed<Feature[]>(() => [
   {
     title: "Learn With It",
     description:
-      "Today's word at your JLPT level, starting points in Explore, flashcards of the open words and the kana at `/learn` (by level, or from an Explore search) that let you choose the answer, type it or turn the card, a card's sentence on request, any set opened by its number, the arrow keys to move between cards, a “Test yourself” switch on kanji, the kanji index by school grade and the pitch accent explained as you read it. Nothing about a visitor is saved.",
-    group: READING,
+      "Flashcards of the words, kanji and kana at `/learn`, by JLPT level, school grade or script, or from an Explore search. On the words and the kana you choose the answer, type it or turn the card. A card shows an example sentence when you ask for one. There is also today's word at your level, a “Test yourself” switch on kanji and the pitch accent explained as you read it.",
+    group: LEARNING,
     see: { to: "/docs/learning", label: "Learning" },
   },
   {
     title: "Reviews That Adapt",
     description:
-      "With the reviews set up, words, kanji and kana come back just before you would forget them. A new card is shown before it is asked, or skipped ahead when you know it already. New words start from the easiest level and slow down while you miss a lot, new kanji come from the words you have begun, a missed card says what you mixed it up with and returns after a few others, a word you know is asked the harder way round, and a revision gathers what you know least.",
-    group: READING,
+      "Spaced repetition: a word, kanji or kana you know comes back after a growing number of days, and one you missed comes back the same day. A new card is shown before it is asked, or put off for longer when you know it already. New words start from the easiest level and slow down while you miss a lot. New kanji come from the words you have started. A word you know is asked the harder way round, and a revision gathers what you know least.",
+    group: LEARNING,
     see: { to: "/docs/learning#reviews", label: "Learning" },
   },
   {
     title: "A Streak That Forgives",
     description:
-      "The owner's days in a row, a daily goal, points, ranks and stamps, all counted from the answers already saved. A rest day does not break the streak, no answer is ever refused, and nothing runs out.",
-    group: READING,
+      "Your days in a row, a daily goal, points, ranks and stamps, all counted from the answers you have saved. A rest day does not break the streak, and there is no limit on how much you study.",
+    group: LEARNING,
     see: { to: "/docs/learning#streak", label: "Learning" },
   },
   {
     title: "Your Progress",
     description:
-      "With the reviews set up, `/progress` opens with what is left today, says how the last days compare with those before, counts the words, kanji and kana you have seen and know well, by JLPT level and school grade, and adds up what you answer on the free flashcards.",
-    group: READING,
+      "`/progress` opens with what is left today, says how the last days compare with those before, counts the words, kanji and kana you have started and know well, by JLPT level and school grade, and adds up what you answer on the free flashcards.",
+    group: LEARNING,
     see: { to: "/docs/learning#progress", label: "Learning" },
   },
   {
     title: `${CountWord(SEASON_IDS.length)} Seasons`,
-    description: `The site follows the date in Japan: ${seasonsText}. Each one changes the palette, the shapes of cards, buttons and badges, and the falling petals, bubbles and fireflies, leaves or snow.`,
+    description: `The look follows the date in Japan: ${seasonsText}. Each one changes the palette, the shapes of cards, buttons and badges, and the falling petals, bubbles and fireflies, leaves or snow.`,
     group: SEASONS,
     see: { to: "/docs/seasons", label: "Seasons" },
   },
@@ -250,9 +250,9 @@ const features = computed<Feature[]>(() => [
     group: SEASONS,
   },
   {
-    title: "Nothing Stored About You",
+    title: "Only Your Answers Are Kept",
     description:
-      "No accounts, no tracking. The site fetches words and counts (the season is worked out in your browser), and sends nothing about you back. Only your colour mode, season choice and music volume are remembered, in your own browser. The one part that keeps anything, the reviews on `/learn` and your progress on `/progress`, is off until you set it up on a copy of your own, and then opens for you alone.",
+      "No tracking. With the reviews set up, the answers you give are saved in your study database, and your progress is counted from them. Your colour mode, season choice and music volume are remembered in your own browser. Nothing else is stored.",
     group: PRIVACY,
   },
   {
@@ -272,7 +272,7 @@ const features = computed<Feature[]>(() => [
 ]);
 
 const groups = computed(() =>
-  [READING, EXPLORING, SEASONS, PRIVACY].map((title) => ({
+  [LEARNING, READING, EXPLORING, SEASONS, PRIVACY].map((title) => ({
     title,
     features: features.value.filter((f) => f.group === title),
   })),

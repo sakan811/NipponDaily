@@ -1,6 +1,11 @@
 <template>
   <div>
-    <div class="mt-1.5 sm:mt-2 space-y-1.5 sm:space-y-2 text-sm">
+    <CardOptions
+      class="mt-1.5 sm:mt-2 text-sm"
+      :modes="KANJI_MODES"
+      :mode="mode"
+      :also="gradeLabel"
+    >
       <LinkRow
         testid="kanji-grades"
         label="Kanji by school grade"
@@ -17,7 +22,7 @@
         :mode="mode"
         @pick="setMode"
       />
-    </div>
+    </CardOptions>
 
     <TrendingFallback
       v-if="indexError"
@@ -127,20 +132,6 @@
         <div
           class="w-full border-t border-dashed border-(--charm-stitch) pt-3 space-y-2 text-sm"
         >
-          <div
-            v-if="detail.words.length"
-            class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1"
-          >
-            <span class="kicker text-stone-600 dark:text-stone-400">Words</span>
-            <NuxtLink
-              v-for="w in detail.words.slice(0, 4)"
-              :key="w.date"
-              :to="`/words/${w.date}`"
-              lang="ja"
-              class="tap-row underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
-              >{{ w.term }}</NuxtLink
-            >
-          </div>
           <p>
             <NuxtLink
               :to="kanjiPath(detail.char)"
@@ -163,6 +154,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useRoute } from "#app";
+import CardOptions from "./CardOptions.vue";
 import FlashDeck from "./FlashDeck.vue";
 import FlashHelp from "./FlashHelp.vue";
 import KanjiAnswer from "./KanjiAnswer.vue";
@@ -181,8 +173,8 @@ import { kanjiPath } from "../utils/seo";
 import { KANJI_CARDS_PATH } from "~~/shared/nav";
 import { kanjiGradeGroup } from "~~/shared/word-labels";
 
-/** The Learn page's kanji cards: character or meaning face up. The
- *  owner's answers are saved for the progress page; no one else's are. */
+/** The Learn page's kanji cards: character or meaning face up. The answers are
+ *  saved for the progress page where the reviews are set up. */
 const route = useRoute();
 const {
   index,
@@ -196,6 +188,11 @@ const gradeId = computed(() => {
   const text = Array.isArray(raw) ? raw[0] : raw;
   return KANJI_DECKS.find((g) => g.id === text)?.id ?? "all";
 });
+
+const gradeLabel = computed(
+  () =>
+    gradeChoices(gradeId.value, gradeLink).find((c) => c.current)?.label ?? "",
+);
 
 const gradeLink = (grade = "all") =>
   KANJI_DECKS.find((g) => g.id === grade)!.to;

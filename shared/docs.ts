@@ -31,21 +31,21 @@ export const DOC_CHAPTERS: readonly DocChapter[] = [
     part: "The idea",
     title: "Core theme",
     summary:
-      "What the app is, one person's study app of JLPT linguistic data shared as source code, and the principles every feature is checked against.",
+      "What the app is, a personal JLPT study app, and the principles every feature is checked against.",
   },
   {
     slug: "features",
     part: "The idea",
     title: "Core features",
     summary:
-      "What the app does: a word of the day, the linguistic data of every word to explore, patterns across the words, the evidence behind every claim, and no tracking.",
+      "What the app does: a word of the day, flashcards, reviews and progress, words to explore, and the evidence behind every claim.",
   },
   {
     slug: "learning",
     part: "The idea",
     title: "Learning",
     summary:
-      "How to learn with the app: a word at your level, places to start, flashcards of the open words and a guide to reading the pitch accent.",
+      "How to study with the app: a word at your level, flashcards, reviews, your streak and progress, and how to read the pitch accent.",
   },
   {
     slug: "reading",
@@ -79,7 +79,7 @@ export const DOC_CHAPTERS: readonly DocChapter[] = [
     part: "How it is built",
     title: "Seasons",
     summary:
-      "How the site's look follows the year: the date in Japan, the daily check and the reader's own pick.",
+      "How the app's look follows the year: the date in Japan, the daily check and your own pick.",
   },
   {
     slug: "color-palette",
@@ -114,7 +114,7 @@ export const DOC_CHAPTERS: readonly DocChapter[] = [
     part: "Working on it",
     title: "Development",
     summary:
-      "Setup, environment, hosting, commands, tests, releases, and how these docs are kept true.",
+      "Setup, environment, commands, tests, releases, and how these docs are kept true.",
   },
   {
     slug: "roadmap",

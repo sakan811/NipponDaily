@@ -39,6 +39,8 @@ import { CARD_STYLES } from "../utils/learn";
 const props = defineProps<{
   modes: readonly { id: string; label: string }[];
   mode: string;
+  /** What else is chosen, where the cards have no style to name. */
+  also?: string;
 }>();
 
 const open = ref(false);
@@ -46,7 +48,7 @@ const style = useCardStyle();
 const chosen = computed(() =>
   [
     props.modes.find((m) => m.id === props.mode)?.label,
-    CARD_STYLES.find((s) => s.id === style.value)?.label,
+    props.also ?? CARD_STYLES.find((s) => s.id === style.value)?.label,
   ].join(", "),
 );
 </script>

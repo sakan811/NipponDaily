@@ -28,14 +28,14 @@ export const kanjiPath = (char: string): string =>
 /** The front page: today's word. */
 export const HOME_PATH = "/";
 
-/** The Learn page's views, by name: the owner's reviews, where the server is
+/** The Learn page's views, by name: the reviews, where the server is
  *  set up for them, and the free practice everyone has: words, kanji and kana. */
 export const LEARN_TODAY_PATH = `${SECTION_PATHS.learn}?view=today`;
 export const LEARN_BROWSE_PATH = `${SECTION_PATHS.learn}?view=browse`;
 export const KANJI_CARDS_PATH = `${SECTION_PATHS.learn}?view=kanji`;
 export const KANA_CARDS_PATH = `${SECTION_PATHS.learn}?view=kana`;
 
-/** What the owner's reviews add up to. Like the reviews, for the owner alone. */
+/** What the reviews add up to; like them, only when signed in. */
 export const PROGRESS_PATH = "/progress";
 
 /** The progress page's views, as links: the plain address is all of them. */
@@ -69,7 +69,8 @@ export const NAV_SECTIONS: readonly NavSection[] = [
   {
     to: SECTION_PATHS.learn,
     label: "Learn",
-    summary: "Flashcards of the words, kanji and kana, at your level.",
+    summary:
+      "Reviews and flashcards of the words, kanji and kana, at your level.",
     icon: "i-heroicons-rectangle-stack",
   },
   {

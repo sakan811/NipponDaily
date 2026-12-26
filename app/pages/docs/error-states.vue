@@ -1,9 +1,9 @@
 <template>
   <DocsBook slug="error-states">
     <template #lede>
-      A live catalogue of the site's degraded, empty and failure states, so
-      their look can be reviewed without triggering a real outage. Each block
-      below is the actual component with representative mock data.
+      A live catalogue of the app's degraded, empty and failure states, so their
+      look can be checked without a real failure. Each block below is the actual
+      component with representative mock data.
     </template>
 
     <nav
@@ -210,16 +210,15 @@
           index="09"
           title="Progress closed, empty and failure states"
           component="pages/progress.vue · components/ReviewTrouble.vue"
-          trigger="On <code>/progress</code>, a 403 or 404 from <code>GET /api/review/progress</code> renders the closed state (<code>progress-closed</code>) with links to the flashcard decks and to setting the reviews up. Zero saved answers renders the empty state (<code>progress-empty</code>) with links to start reviewing or open a practice deck. Any other request failure renders <code>ReviewTrouble</code> with a “Try again” button, which asks again and, once answered, moves focus to what it brought; when the reviews could not be reached at all it adds “Sign in again”, a link to <code>/review</code>. Numbers already on screen are counted again when the reader comes back to the page; if that fails they stay, under a line that says when they were counted, with “Count again”. On <code>/learn</code> the same card stands in for the reviews, and an answer that was not saved says so in the bar of buttons that stays on screen, with the same link beside the message; under the free cards, answers not sent yet are counted with “Try again” (<code>practice-not-saved</code>). When the database lacks a table this version needs, the message names the migrations to run, and the progress page still shows the reviews."
+          trigger="On <code>/progress</code>, a 403 or 404 from <code>GET /api/review/progress</code> (the reviews are not set up, or you are not signed in) renders the closed state (<code>progress-closed</code>) with links to the flashcard decks and to setting the reviews up. Zero saved answers renders the empty state (<code>progress-empty</code>) with links to start reviewing or open a practice deck. Any other request failure renders <code>ReviewTrouble</code> with a “Try again” button, which asks again and, once answered, moves focus to what it brought; when the reviews could not be reached at all it adds “Sign in again”, a link to <code>/review</code>. Numbers already on screen are counted again when the reader comes back to the page; if that fails they stay, under a line that says when they were counted, with “Count again”. On <code>/learn</code> the same card stands in for the reviews, and an answer that was not saved says so in the bar of buttons that stays on screen, with the same link beside the message; under the free cards, answers not sent yet are counted with “Try again” (<code>practice-not-saved</code>). When the database lacks a table this version needs, the message names the migrations to run, and the progress page still shows the reviews."
         />
         <div
           class="charm p-5 space-y-3 font-body-serif text-stone-600 dark:text-stone-400"
         >
           <p>
-            There is no progress to show. It is counted from reviews, which this
-            copy of the app keeps for the one person who runs it: they are not
-            set up, or you are not signed in as that person. The flashcards work
-            without them and save nothing.
+            Your progress shows here once you review with your answers saved.
+            The reviews are not set up, or you are not signed in. Until then,
+            the flashcards are open to practise with; they save nothing.
           </p>
           <p>
             No answers saved yet. Review a few words or practise some cards, and

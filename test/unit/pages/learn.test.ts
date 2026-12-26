@@ -69,7 +69,7 @@ describe("Learn Page (/learn)", () => {
     const { words } = exploreWords({}, TODAY, LEARN_SET_SIZE);
 
     expect((global as any).$fetch).toHaveBeenLastCalledWith("/api/explore", {
-      query: {},
+      query: { limit: String(LEARN_SET_SIZE) },
     });
     expect(find("learn-position").text()).toBe(`Card 1 of ${words.length}`);
     expect(find("learn-prompt").text()).toBe(words[0]!.term);
@@ -81,7 +81,7 @@ describe("Learn Page (/learn)", () => {
     const { find } = await open({ level });
 
     expect((global as any).$fetch).toHaveBeenLastCalledWith("/api/explore", {
-      query: { level },
+      query: { level, limit: String(LEARN_SET_SIZE) },
     });
     expect(find(`learn-level-${level}`).attributes("aria-current")).toBe(
       "page",

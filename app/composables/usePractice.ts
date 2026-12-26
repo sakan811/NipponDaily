@@ -16,7 +16,7 @@ interface PracticeAnswer {
 
 /**
  * Whether the free cards save their answers, and the answers still to be sent.
- * They save for the owner alone: the server is asked who is there first, with
+ * They save only when signed in: the server is asked first, with
  * nothing in the question, so no one else's answer ever leaves the browser.
  * Kept in memory across the decks, and asked in the browser only.
  */

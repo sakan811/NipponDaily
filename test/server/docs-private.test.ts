@@ -10,7 +10,11 @@ import { ROOT } from "../helpers/repo";
  * add a pattern here, not in another test.
  */
 
-const PATTERNS: { name: string; re: RegExp; exempt?: string[] }[] = [
+const PATTERNS: {
+  name: string;
+  re: RegExp;
+  exempt?: string[];
+}[] = [
   {
     name: "tooling name",
     re: /\b(?:check|fix|ops)-(?!qa\b)[a-z]{2,}/i,
@@ -20,6 +24,18 @@ const PATTERNS: { name: string; re: RegExp; exempt?: string[] }[] = [
     name: "hosting vendor",
     re: /\bvercel\b/i,
     // the host announces itself with a variable of its own
+    exempt: ["shared/host.ts"],
+  },
+  // NipponDaily is a personal JLPT study app: its text is about learning, not
+  // about where the app runs, who runs it or who may open it.
+  {
+    name: "deployment talk",
+    re: /\b(?:re)?deploy(?:s|ed|ing|ments?)?\b|\bhosting\b|\bself-?host(?:s|ed|ing)?\b|\bserverless\s+(?:host|platform)|\bcloudflare\b|\bfree\s+(?:plan|tier|allowance)\b/i,
+    exempt: ["shared/host.ts"],
+  },
+  {
+    name: "talk of who runs or opens the app",
+    re: /\b(?:runs?|running)\s+(?:a|your|its|their)\s+(?:own\s+)?copy\b|\b(?:your\s+own|this)\s+copy\b|\bcopy\s+of\s+your\s+own\b|\bcopy\s+you\s+run\b|\bthe\s+owner\b|\bvisitors?\b|\bone\s+person's\b|\bservice\s+to\s+join\b|\banyone\s+else\b/i,
     exempt: ["shared/host.ts"],
   },
   { name: "subagent", re: /sub[- ]?agents?\b/i },

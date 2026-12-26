@@ -4,8 +4,8 @@ import { troubleOf, type ReviewTrouble } from "../utils/review-trouble";
 import { ROUTES } from "~~/shared/routes";
 import type { ApiResponse, ProgressPayload } from "~~/types/index";
 
-/** What the owner's answers add up to. Fetched in the browser only, like the
- *  reviews, so the page's HTML holds nothing of the owner's; and not at all
+/** What the saved answers add up to. Fetched in the browser only, like the
+ *  reviews, so the page's HTML holds none of them; and not at all
  *  where no reviews are set up. Counted again when the reader comes back to
  *  the page, so one left open does not go on telling an earlier state. */
 export function useProgress() {

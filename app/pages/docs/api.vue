@@ -37,8 +37,8 @@
       </table>
     </div>
     <p>
-      A successful answer, the owner's reviews aside, is cached until midnight
-      in Japan, or longer for a day that has passed (<NuxtLink
+      A successful answer, your reviews aside, is cached until midnight in
+      Japan, or longer for a day that has passed (<NuxtLink
         to="/docs/architecture#caching"
         >Caching</NuxtLink
       >, which also covers the in-process copy and its headers). A day's words
@@ -71,9 +71,7 @@
       <code>/robots.txt</code>, and a page asked with an unread query parameter
       or a trailing slash gets a <code>301</code> to the clean address. The
       reasons are in
-      <NuxtLink to="/docs/architecture#crawlers"
-        >Crawlers and the free tier</NuxtLink
-      >.
+      <NuxtLink to="/docs/architecture#crawlers">Crawlers</NuxtLink>.
     </p>
     <p>
       The address is the one that opened the connection, and an IPv6 address

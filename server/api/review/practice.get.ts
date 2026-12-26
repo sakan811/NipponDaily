@@ -5,7 +5,7 @@ import { todayJst } from "~~/shared/words";
 import type { PracticeToday } from "~~/types/index";
 
 /** Whether the free cards may save here, asked before any answer is sent: only
- *  the owner is answered, with how many they gave today. */
+ *  an answer means signed in, with how many were given today. */
 export default defineEventHandler(async (event) => {
   const config = await requireOwner(event);
   const { days } = await readPractice(config, todayJst(), 1);

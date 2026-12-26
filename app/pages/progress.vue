@@ -4,8 +4,8 @@
       class="relative z-10 container mx-auto page-gutter max-w-3xl pt-3 pb-8 sm:pt-6 flex-1"
     >
       <PageHero kicker="Learn" title="Your progress" compact>
-        What your reviews and flashcard answers add up to across words, kanji,
-        and kana.
+        How far you have come with the words, kanji and kana, and what to study
+        next.
         <template v-if="!leads && trouble !== 'closed'">
           <NuxtLink
             :to="LEARN_TODAY_PATH"
@@ -25,14 +25,14 @@
         <div
           class="charm p-5 font-body-serif text-stone-700 dark:text-stone-300"
         >
-          There is no progress to show. It is counted from reviews, which this
-          copy of the app keeps for the one person who runs it: they are not
+          Your progress shows here once you review with your answers saved. The
+          reviews are not
           <NuxtLink
             :to="`${docPath('development')}#reviews`"
             class="underline underline-offset-2"
             >set up</NuxtLink
-          >, or you are not signed in as that person. The flashcards work
-          without them and save nothing.
+          >, or you are not signed in. Until then, the flashcards are open to
+          practise with; they save nothing.
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <NuxtLink
@@ -69,8 +69,8 @@
         <div
           class="charm p-5 font-body-serif text-stone-700 dark:text-stone-300"
         >
-          No answers saved yet. Review a few words or practise some cards, and
-          your progress across words, kanji, and kana will be counted here.
+          Nothing answered yet. Review a few words or practise some cards, and
+          your progress will build up here.
         </div>
         <div class="flex flex-wrap gap-2">
           <NuxtLink :to="LEARN_TODAY_PATH" :class="[CHIP, CHIP_ON]"
@@ -161,7 +161,7 @@
           <!-- Which way it is going -->
           <section aria-labelledby="recent-heading" class="space-y-3">
             <h2 id="recent-heading" class="section-title below-header">
-              The last {{ PROGRESS_RECENT_DAYS }} days
+              Your last {{ PROGRESS_RECENT_DAYS }} days
             </h2>
             <dl
               data-testid="progress-recent"
@@ -253,7 +253,7 @@
                   v-if="card.reviewed"
                   class="text-sm tabular-nums text-stone-600 dark:text-stone-400"
                 >
-                  {{ card.reviewed }} begun in {{ card.id }} reviews
+                  {{ card.reviewed }} started in {{ card.id }} reviews
                 </p>
                 <p
                   v-if="card.practised"
@@ -343,7 +343,7 @@
               Due in the next {{ PROGRESS_AHEAD_DAYS }} days
             </h2>
             <p class="text-sm text-stone-600 dark:text-stone-400">
-              Words, kanji and kana you have begun; today's count holds those
+              Words, kanji and kana you have started; today's count holds those
               overdue.
             </p>
             <ul data-testid="progress-due" class="space-y-1.5 text-sm">
@@ -369,7 +369,7 @@
             class="space-y-3"
           >
             <h2 id="hard-heading" class="section-title below-header">
-              Words forgotten most often
+              Words you miss most
             </h2>
             <p class="text-sm text-stone-600 dark:text-stone-400">
               Counted since your first review, beside how well you know each
@@ -636,8 +636,8 @@ import { CARD_DECKS } from "~~/shared/review";
 import { stampsOf } from "~~/shared/streak";
 
 /**
- * What the owner's saved answers add up to across words, kanji, and kana. The
- * page's HTML holds no numbers: the browser asks for them, and only the owner
+ * What your saved answers add up to across words, kanji, and kana. The
+ * page's HTML holds no numbers: the browser asks for them, and only you, signed in,
  * is answered.
  */
 const { progress, trouble, staleSince, load, refresh } = useProgress();

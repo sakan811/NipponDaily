@@ -20,9 +20,9 @@ export const ROUTES = {
   patterns: "/api/patterns",
   related: "/api/related",
   catalogue: "/api/catalogue",
-  /** The owner's spaced repetition; off unless configured. */
+  /** Spaced repetition; off unless configured. */
   review: "/api/review",
-  /** The owner's answers on the free flashcards. */
+  /** The answers on the free flashcards. */
   practice: "/api/review/practice",
   /** What the reviews and those answers add up to. */
   progress: "/api/review/progress",

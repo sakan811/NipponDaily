@@ -314,8 +314,9 @@
       largest layer, the most common process and the most frequent process pair,
       each linked into Explore. A sticky contents nav follows the page's
       sections, and a long list is folded behind a “Show all” toggle: the first
-      {{ PATTERN_PREVIEW_ROWS }} rows of a list, or the first
-      {{ PATTERN_PREVIEW_GROUPS }} groups where it lists groups.
+      {{ PATTERN_PREVIEW_GROUPS }} processes, pairs, larger sets or groups of
+      words that sound the same show, and the first
+      {{ PATTERN_PREVIEW_ROWS }} readings under a sound change.
     </p>
 
     <h3 id="related-words">Related words</h3>
@@ -351,11 +352,11 @@
       anyone. It is derived from fields the entry already has, reads open days
       only and adds no claim. It is a {{ OG_WIDTH }} by {{ OG_HEIGHT }} PNG of
       the word, its reading, meaning, level, layer and headline, drawn as an
-      omamori like the site's own cards: a woven rim in the palette of the
-      season its day falls in, a silk face with a stitched line, and the knotted
-      cord. The credit of the sources it draws on runs along its foot. The
-      page's Open Graph and Twitter tags point at it, so a shared link unfolds
-      into the card. It is drawn on the server by satori and resvg
+      omamori like the app's own cards: a woven rim in the palette of the season
+      its day falls in, a silk face with a stitched line, and the knotted cord.
+      The credit of the sources it draws on runs along its foot. The page's Open
+      Graph and Twitter tags point at it, so a shared link unfolds into the
+      card. It is drawn on the server by satori and resvg
       (<code>shared/og-card.ts</code>, <code>server/utils/og-image.ts</code>)
       and is served outside <code>/api/</code> so that
       <code>robots.txt</code> does not stop a link preview from fetching it. A

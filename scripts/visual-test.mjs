@@ -659,7 +659,9 @@ const pool = async (tasks) => {
 const started = Date.now();
 await startServer();
 const started0 = Date.now(); // after the server (and any rebuild) is up
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH || undefined,
+});
 try {
   await readSeasons(browser);
   const routes = await discoverRoutes();

@@ -18,8 +18,8 @@
           data-testid="hero-lede"
           class="mt-2 sideways:mt-0 max-w-3xl mx-auto text-sm sm:upright:text-lg leading-snug text-balance text-stone-700 dark:text-stone-300 font-body-serif"
         >
-          Japanese words for the JLPT exam: how each one is read, what it means
-          and how it is used, with a source for every fact.
+          Learn a word, review it until it stays, and see how far you have come
+          towards the JLPT.
         </p>
       </div>
 
@@ -241,39 +241,6 @@
         />
       </section>
 
-      <!-- Longer explanation, below the day's word -->
-      <div class="charm mt-14 p-5 sm:p-7 text-center max-w-3xl mx-auto">
-        <p
-          class="text-base sm:text-lg leading-relaxed text-stone-700 dark:text-stone-300 max-w-2xl mx-auto font-body-serif"
-        >
-          Every day, a new JLPT {{ JLPT_RANGE }} word, with what its sources
-          say: the reading, meaning and pitch accent, example sentences, and the
-          kanji it is written with. Where a dictionary records how the word was
-          built, that is shown too, quoted and linked. Where the sources are
-          silent, the page says so instead of guessing.
-        </p>
-      </div>
-
-      <!-- How it works -->
-      <ol
-        data-testid="how-it-works"
-        class="mt-10 max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-4 text-center font-sans"
-        aria-label="How it works"
-      >
-        <li
-          v-for="(step, idx) in howItWorks"
-          :key="idx"
-          class="charm charm--tile space-y-1 p-4"
-        >
-          <p class="kicker text-primary-600 dark:text-primary-400">
-            {{ step.title }}
-          </p>
-          <p class="text-sm text-stone-700 dark:text-stone-300">
-            {{ step.text }}
-          </p>
-        </li>
-      </ol>
-
       <!-- A map of the site: each section, and what it holds -->
       <nav
         data-testid="site-map"
@@ -284,9 +251,11 @@
           id="site-map-heading"
           class="kicker text-center text-stone-600 dark:text-stone-400"
         >
-          Find your way around
+          What to study
         </h2>
-        <ul class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <ul
+          class="mt-5 grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"
+        >
           <li v-for="section in siteMap" :key="section.to">
             <NuxtLink :to="section.to" class="block h-full no-underline">
               <UPageCard
@@ -317,33 +286,36 @@
           </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div
-            v-for="(part, idx) in entryParts"
-            :key="idx"
-            :class="[
-              'group charm charm--tile flex items-start gap-4 p-5',
-              part.wide && 'md:col-span-2',
-            ]"
-          >
-            <span
-              class="font-serif text-2xl text-stone-600 dark:text-stone-400 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors duration-200 leading-none pt-0.5"
-              >{{ String(idx + 1).padStart(2, "0") }}</span
+        <PhoneFold id="entry-parts" testid="entry-parts-fold">
+          <template #label>See the parts of an entry</template>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div
+              v-for="(part, idx) in entryParts"
+              :key="idx"
+              :class="[
+                'group charm charm--tile flex items-start gap-4 p-5',
+                part.wide && 'md:col-span-2',
+              ]"
             >
-            <div class="space-y-1">
-              <h3
-                class="text-lg font-serif font-bold text-stone-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors duration-200"
+              <span
+                class="font-serif text-2xl text-stone-600 dark:text-stone-400 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors duration-200 leading-none pt-0.5"
+                >{{ String(idx + 1).padStart(2, "0") }}</span
               >
-                {{ part.title }}
-              </h3>
-              <p
-                class="text-sm leading-relaxed text-stone-700 dark:text-stone-300 font-sans"
-              >
-                <JaText :text="part.description" />
-              </p>
+              <div class="space-y-1">
+                <h3
+                  class="text-lg font-serif font-bold text-stone-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors duration-200"
+                >
+                  {{ part.title }}
+                </h3>
+                <p
+                  class="text-sm leading-relaxed text-stone-700 dark:text-stone-300 font-sans"
+                >
+                  <JaText :text="part.description" />
+                </p>
+              </div>
             </div>
           </div>
-        </div>
+        </PhoneFold>
       </section>
 
       <div class="rule-double my-12 sm:my-16" />
@@ -367,10 +339,9 @@
           disagree — or nobody knows — the entry says so instead of picking a
           winner. The words are the JLPT {{ JLPT_RANGE }} vocabulary, and a
           section with no source behind it says so instead of guessing. The
-          site's colours follow the seasons — {{ seasonsText }} — and the season
-          button in the header lets you pick your own. Nothing about you is
-          saved on a server, unless you set up the reviews on a copy of your
-          own.
+          app's colours follow the seasons — {{ seasonsText }} — and the season
+          button in the header lets you pick your own. Your review answers are
+          saved for your progress alone; nothing else about you is.
         </p>
       </section>
 
@@ -387,15 +358,13 @@
           </h2>
           <div class="rule-double max-w-[120px] mx-auto" />
           <p class="text-sm text-stone-700 dark:text-stone-300 font-sans">
-            NipponDaily is one person's study app, shared as source code for
-            anyone to run a copy of. This short book covers it: the idea, how it
-            is built, how every entry is made and checked, and how to work on
-            it.
+            A short book on the app: how to study with it, how every entry is
+            made and checked, and how it is built.
           </p>
         </div>
 
         <ol
-          class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto font-serif"
+          class="max-sm:hidden grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto font-serif"
         >
           <li v-for="chapter in DOC_CHAPTERS" :key="chapter.slug">
             <NuxtLink
@@ -440,6 +409,7 @@ import {
   wordTitle,
 } from "../utils/seo";
 import { withSubscripts } from "../utils/subscripts";
+import PhoneFold from "../components/PhoneFold.vue";
 import JaText from "../components/JaText.vue";
 import { isJlptLevel, JLPT_LEVELS, JLPT_RANGE } from "~~/shared/jlpt";
 import { filtersFromQuery } from "~~/shared/explore-query";
@@ -530,29 +500,14 @@ usePageSeo({
   title: "One JLPT word a day, with its sources",
   description: () =>
     payload.value
-      ? `Today: ${wordTitle(payload.value.entry)}. NipponDaily is a web app of linguistic data on JLPT words: reading, meaning, pitch accent and examples and, where the sources record it, parts, layer and origin, quoted from Wiktionary.`
-      : "NipponDaily is a web app of linguistic data on JLPT words: reading, meaning, pitch accent and examples and, where the sources record it, parts, layer and origin, quoted from Wiktionary.",
+      ? `Today: ${wordTitle(payload.value.entry)}. NipponDaily is a personal JLPT study app: a word a day with its reading, meaning, pitch accent and examples, flashcards, spaced reviews and your progress.`
+      : "NipponDaily is a personal JLPT study app: a word a day with its reading, meaning, pitch accent and examples, flashcards, spaced reviews and your progress.",
   path: "/",
   // The word shown is always one whose day has opened.
   image: () =>
     payload.value ? shareImagePath(payload.value.entry.date) : undefined,
   imageAlt: () => (payload.value ? wordTitle(payload.value.entry) : undefined),
 });
-
-const howItWorks = [
-  {
-    title: "1 · Today's word",
-    text: "The front page opens one word, new every day at midnight in Japan. Today's is above.",
-  },
-  {
-    title: "2 · Read what is known",
-    text: "Open it to see its reading, pitch and examples and, where the sources record it, its parts and origin.",
-  },
-  {
-    title: "3 · Explore the rest",
-    text: "Search and filter every word that has opened, or browse its patterns, parts and kanji. Once all have had a day, the front page goes round again.",
-  },
-];
 
 const entryParts = [
   {

@@ -1,29 +1,32 @@
 <template>
   <DocsBook slug="core-theme">
     <template #lede>
-      NipponDaily is a web app about the {{ JLPT_RANGE }} words of the JLPT,
-      made to browse a little each day. Every word comes with what its sources
-      say: its reading, meaning, pitch accent, example sentences and kanji and,
-      where a dictionary records how it was built, its morphemes, its layer of
-      the vocabulary, the processes that shaped it and the Wiktionary lines that
-      back every claim. Each term is defined in
-      <NuxtLink to="/docs/reading">Reading a word page</NuxtLink>. The front
-      page opens one word of the day; the rest is there to explore.
+      NipponDaily is a personal JLPT study app: a word a day, flashcards,
+      spaced-repetition reviews and your progress through the
+      {{ JLPT_RANGE }} words, with the sources behind every word. Study a little
+      each day, or as much as you like.
     </template>
 
     <h2>What the app is</h2>
     <p>
-      NipponDaily is one person's study app, shared as source code. There is no
-      service to join: whoever wants it runs a copy, and that copy is theirs
-      (<NuxtLink to="/docs/development">Development</NuxtLink>). In these docs
-      “you” and “the reader” are whoever has the app open, and “the owner” is
-      the one person who runs that copy.
+      The app helps you learn the words of the JLPT and keep them. The front
+      page opens one word of the day. Flashcards let you practise the words, the
+      kanji and the kana, reviews bring each one back before you would forget
+      it, and your progress shows how much you know at each level (<NuxtLink
+        to="/docs/learning"
+        >Learning</NuxtLink
+      >).
     </p>
     <p>
-      The layers are <JaText :text="strataText" />; the processes are
-      compounding, rendaku, clipping, ateji and the like. Reading
-      <em>across</em> the words, by counting and grouping what the entries
-      already say, shows the patterns in the language itself.
+      Every word comes with what its sources say: its reading, meaning, pitch
+      accent, example sentences and kanji and, where a dictionary records how it
+      was built, its morphemes, its layer of the vocabulary (<JaText
+        :text="strataText"
+      />), the processes that shaped it (compounding, rendaku, clipping, ateji
+      and the like) and the Wiktionary lines behind them. Seeing how a word is
+      built, and what it shares with others, makes it easier to remember. Each
+      term is defined in
+      <NuxtLink to="/docs/reading">Reading a word page</NuxtLink>.
     </p>
 
     <h3>Automation and citation</h3>
@@ -34,9 +37,9 @@
       verified by tests, so none depends on what a person remembers.
       <strong>Source citation:</strong> every claim about a word names where it
       came from (only the one-line headline is written by hand, and it is a
-      hook, not a claim), so a reader can follow the link and check it, and
-      where a source cannot back a claim the app says it has no data rather than
-      guess. It was made by someone still learning Japanese, which is why it
+      hook, not a claim), so you can follow the link and check it, and where a
+      source cannot back a claim the app says it has no data rather than guess.
+      A learner cannot be expected to spot a wrong reading, which is why the app
       works this way.
     </p>
 
@@ -55,7 +58,7 @@
       guessing or disappearing.
     </p>
     <p>
-      The app is about words, not grammar, and stays that way. None of its
+      The app teaches words, not grammar, and stays that way. None of its
       sources gives a citable, checkable list of grammar points with what each
       one means, and a grammar note written from memory or by a model would be a
       claim with no source behind it, which the app never makes. A grammar
@@ -66,11 +69,9 @@
     <p>
       Every word has a reading, a meaning and a JLPT level. Everything else
       appears only where a source holds it, so each part of an entry reaches a
-      different share of the words. The app began as an etymology app and the
-      vocabulary grew past what the etymology sources cover, which is why it
-      leads with the first group and treats the origin as a depth, not a
-      promise. The counts are those of the words that have opened, read from the
-      API.
+      different share of the words. An entry therefore leads with what you need
+      to learn the word and treats its origin as extra depth, not a promise. The
+      counts are those of the words that have opened, read from the API.
     </p>
     <div
       v-if="coverageRows.length"
@@ -98,18 +99,20 @@
       </table>
     </div>
 
-    <h2>How it is browsed and how it looks</h2>
+    <h2 id="how-it-is-browsed-and-how-it-looks">
+      How it is used and how it looks
+    </h2>
     <p>
-      The theme is the data: the words and what is known about them. A reader
-      who wants more than today's word explores the data itself, by searching
-      and filtering the words, by the patterns across them, by their parts and
-      by their kanji (<NuxtLink to="/docs/features">Core features</NuxtLink>).
-      Two things still follow the date in Japan: which word the front page
-      shows, and the season the site is dressed in.
+      The words are the theme. When you want more than today's word, practise
+      with the flashcards, do the day's reviews, or look further by searching
+      the words, by the patterns across them, by their parts and by their kanji
+      (<NuxtLink to="/docs/features">Core features</NuxtLink>). The date in
+      Japan sets the word on the front page, the season the app is dressed in
+      and the day your reviews are due.
     </p>
 
     <DocDiagram
-      label="The date in Japan sets the front page's word and the site's look; neither needs the reader to have visited before"
+      label="The date in Japan sets the front page's word and the app's look"
       :nodes="clocks.nodes"
       :edges="clocks.edges"
       :groups="clocks.groups"
@@ -125,17 +128,17 @@
     <h3>The front page: a word of the day</h3>
     <p>
       The front page shows one word, and which word depends only on the date
-      (and on the level in the address, if a reader picks one), so the page is
-      complete on every visit. It is a way in, not the whole app: a reader may
-      open it daily, or never, and go straight to Explore, or to a search box
-      under the word that only asks Explore for its answer. A word's own page is
-      at <code>/words/&lt;date&gt;</code>, its permanent link; nothing in the
-      app lists, steps through or shows dates. Once the last word written has
-      had its day, the words come round again from the first, and the front page
+      (and on the level in the address, if you pick one), so the page is
+      complete on every visit. It is a way in, not the whole app: you can go
+      straight to the flashcards or to Explore, or use the search box under the
+      word, which asks Explore for its answer. A word's own page is at
+      <code>/words/&lt;date&gt;</code>, its permanent link; nothing in the app
+      lists, steps through or shows dates. Once the last word written has had
+      its day, the words come round again from the first, and the front page
       says so.
     </p>
     <p>
-      The front page also maps the sections of the site, each with a one-line
+      The front page also maps the sections of the app, each with a one-line
       summary, under a “Find your way around” heading. The map leaves out the
       docs, which have their own part further down the page.
     </p>
@@ -151,10 +154,10 @@
       <h3>Features</h3>
       <ul>
         <li>
-          <strong>Fits whenever a reader comes.</strong> Daily is ideal but
-          never required. Every page stands alone, nothing assumes yesterday was
-          read, and the front page always shows a word (a level a reader picks
-          is the one exception: it shows a word only once that level has an open
+          <strong>Fits whenever you study.</strong> A little every day is ideal
+          but never required. Every page stands alone, reviews wait until you
+          come back, and the front page always shows a word (a level you pick is
+          the one exception: it shows a word only once that level has an open
           word).
         </li>
         <li>
@@ -251,36 +254,29 @@
       <h3>Privacy</h3>
       <ul>
         <li>
-          <strong>No reader data.</strong> No accounts, and no progress or
-          streak but the owner's own. Nothing about a reader is stored by the
-          app: only a colour mode, a season pick and a music volume stay, in the
-          reader's own browser. The server sees a request only to answer it (a
-          page, a day, a search) and records nothing of it; the rate limiter's
-          count per address is kept in memory and written nowhere (<NuxtLink
-            to="/docs/api"
-            >API</NuxtLink
-          >). Without the reviews below, a page is the same whoever opens it.
-        </li>
-        <li>
-          <strong>One exception, the owner's own.</strong> The person who runs a
-          copy can keep their own word reviews and flashcard answers in a
-          database of theirs, and see their progress and their streak (<NuxtLink
+          <strong>Only your answers are kept.</strong> With the reviews set up,
+          the answers you give are saved in your study database, and your
+          progress, streak and stamps are counted from them (<NuxtLink
             to="/docs/learning#reviews"
             >Reviews</NuxtLink
-          >). It is off unless they set it up, answers only them, and holds
-          nothing about anyone else.
+          >). They are read only when you are signed in. Without the reviews no
+          answer is stored.
         </li>
         <li>
-          <strong>Nothing leaves the app.</strong> Everything the app offers is
-          read in the app. It exports nothing (no download, no file for another
-          tool), sends nothing about a reader to anyone (no analytics, no
-          sign-in, no form that collects anything; the search box only asks the
-          app for its answer), loads no third-party script, font or embed, and
-          keeps the data it shows committed beside the code. The server keeps
-          nothing outside its own process, the owner's reviews aside. A link to
-          a source is a citation the reader may follow, not something the app
-          sends. A page that other sites preview is still served by the app, and
-          no one is told who read it.
+          <strong>No tracking.</strong> No analytics and no profile. Your colour
+          mode, season pick and music volume stay in your own browser. The
+          server sees a request only to answer it (a page, a day, a search) and
+          records nothing of it; the rate limiter's count per address is kept in
+          memory and written nowhere (<NuxtLink to="/docs/api">API</NuxtLink>).
+        </li>
+        <li>
+          <strong>Nothing leaves the app.</strong> Your own answers go to your
+          study database and nowhere else. The app exports nothing (no download,
+          no file for another tool), sends nothing about you to anyone, loads no
+          third-party script, font or embed, and keeps the word data it shows
+          committed beside the code. The search box only asks the app for its
+          answer. A link to a source is a citation you may follow, not something
+          the app sends.
         </li>
       </ul>
     </div>
@@ -345,7 +341,7 @@ const clocks: Required<DiagramSpec> = {
     },
     {
       id: "look",
-      label: "The site's look",
+      label: "The app's look",
       sub: "data-season",
       col: 2,
       row: 0.1,

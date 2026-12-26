@@ -244,7 +244,7 @@
           {{
             done
               ? "That is the end of this revision."
-              : `There are no ${cardNoun(deck, 2)} to revise: begin some first, or come back once today's are done.`
+              : `There are no ${cardNoun(deck, 2)} to revise: start some first, or come back once today's are done.`
           }}
         </p>
         <p v-else-if="done">
@@ -328,10 +328,10 @@
           rather than {{ REVIEW_NEW_PER_DAY[deck] }}, as many of the last days'
           answers were misses</template
         ><template v-if="deck === 'kanji'"
-          >, those of the words you have begun first</template
+          >, those in words you have started first</template
         ><template v-else-if="deck === 'word'"
           >, the easiest level first</template
-        >; a {{ cardNoun(deck, 1) }} you have begun comes back whatever its
+        >; a {{ cardNoun(deck, 1) }} you have started comes back whatever its
         {{ picker }}. A new one is shown first and asked a few cards later.
         <span class="touch:hidden"
           >Enter or Space: show the answer, or move on. Number keys: pick a

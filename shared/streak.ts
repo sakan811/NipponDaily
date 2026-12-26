@@ -1,6 +1,6 @@
 /**
- * The streak, the points, the rank and the stamps: what makes the owner's
- * study a game. All of it is worked out from the answers already saved, so
+ * The streak, the points, the rank and the stamps: what makes
+ * studying a game. All of it is worked out from the answers already saved, so
  * nothing of it is stored. Pure and data-free, so the server, the pages and
  * the tests share it.
  */
@@ -18,7 +18,7 @@ interface Answers {
 }
 type Day = Answers & { date: string };
 
-/** Where the owner's streak stands. */
+/** Where the streak stands. */
 export interface Streak {
   /** Days studied in a row, today included once it has an answer. */
   days: number;
