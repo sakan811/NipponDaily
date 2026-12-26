@@ -216,12 +216,12 @@
           class="charm p-5 space-y-3 font-body-serif text-stone-600 dark:text-stone-400"
         >
           <p>
-            Your progress shows here once you review with your answers saved.
-            The reviews are not set up, or you are not signed in. Until then,
-            the flashcards are open to practise with; they save nothing.
+            Your progress builds up here from your answers. To save them, set up
+            the reviews. Until then, practise with the flashcards below; they
+            save nothing.
           </p>
           <p>
-            No answers saved yet. Review a few words or practise some cards, and
+            Nothing answered yet. Review a few words or practise some cards, and
             your progress across words, kanji, and kana will be counted here.
           </p>
         </div>

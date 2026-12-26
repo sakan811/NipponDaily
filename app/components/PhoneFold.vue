@@ -5,7 +5,7 @@
       :data-testid="testid"
       :aria-expanded="open"
       :aria-controls="id"
-      class="flex w-full items-center justify-center gap-2 cursor-pointer sm:hidden!"
+      class="flex min-h-11 w-full items-center justify-center gap-2 cursor-pointer sm:hidden!"
       :class="[CHIP, CHIP_OFF]"
       @click="open = !open"
     >

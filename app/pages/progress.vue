@@ -25,14 +25,20 @@
         <div
           class="charm p-5 font-body-serif text-stone-700 dark:text-stone-300"
         >
-          Your progress shows here once you review with your answers saved. The
-          reviews are not
-          <NuxtLink
-            :to="`${docPath('development')}#reviews`"
-            class="underline underline-offset-2"
-            >set up</NuxtLink
-          >, or you are not signed in. Until then, the flashcards are open to
-          practise with; they save nothing.
+          <template v-if="reviewsOn">
+            Your progress builds up here from your answers.
+            <SignInAgain /> to see it, or practise with the flashcards below;
+            until then they save nothing.
+          </template>
+          <template v-else>
+            Your progress builds up here from your answers. To save them,
+            <NuxtLink
+              :to="`${docPath('development')}#reviews`"
+              class="underline underline-offset-2"
+              >set up the reviews</NuxtLink
+            >. Until then, practise with the flashcards below; they save
+            nothing.
+          </template>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <NuxtLink
@@ -229,7 +235,8 @@
                 <span
                   class="text-xs tabular-nums text-stone-600 dark:text-stone-400"
                 >
-                  {{ percent(card.begun, card.open) }} seen
+                  {{ percent(card.begun, card.open) }}
+                  {{ card.id === "words" ? "started" : "seen" }}
                 </span>
               </div>
               <div class="space-y-1.5">
@@ -244,7 +251,8 @@
                   <strong class="font-semibold">{{
                     formatCount(card.begun)
                   }}</strong>
-                  of {{ formatCount(card.open) }} seen
+                  of {{ formatCount(card.open) }}
+                  {{ card.id === "words" ? "started" : "seen" }}
                   <span class="text-stone-600 dark:text-stone-400">
                     ({{ formatCount(card.known) }} well known)
                   </span>
@@ -595,8 +603,10 @@ import ProgressStamps from "../components/ProgressStamps.vue";
 import ProgressStreak from "../components/ProgressStreak.vue";
 import ProgressTable from "../components/ProgressTable.vue";
 import StatTile from "../components/StatTile.vue";
+import SignInAgain from "../components/SignInAgain.vue";
 import ReviewTrouble from "../components/ReviewTrouble.vue";
 import { usePageSeo } from "../composables/usePageSeo";
+import { useReviewsOn } from "../composables/useReviews";
 import { useProgress } from "../composables/useProgress";
 import { nothingFocused } from "../utils/keys";
 import { CHIP, CHIP_OFF, CHIP_ON } from "../utils/chip";
@@ -640,6 +650,7 @@ import { stampsOf } from "~~/shared/streak";
  * page's HTML holds no numbers: the browser asks for them, and only you, signed in,
  * is answered.
  */
+const reviewsOn = useReviewsOn();
 const { progress, trouble, staleSince, load, refresh } = useProgress();
 
 /** “Try again” leaves the page when pressed, so what it brought takes the
@@ -752,7 +763,7 @@ const gradeRows = computed(() =>
 const totals = computed(() => {
   const p = progress.value!;
   return [
-    { label: "Words seen", value: p.words.begun },
+    { label: "Words started", value: p.words.begun },
     { label: "Words well known", value: p.words.known },
     { label: "Reviews", value: p.answers },
     { label: "Days studied", value: p.studiedDays },

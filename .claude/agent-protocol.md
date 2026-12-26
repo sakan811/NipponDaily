@@ -1,7 +1,7 @@
 # Agent protocol
 
 Shared by every agent. `node .claude/look.mjs role <role> check|fix` prints the
-parts a role needs, so an agent never opens this file.
+parts `check` and `fix` need; the operators read "Both kinds" here.
 
 ## Both kinds
 

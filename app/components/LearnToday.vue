@@ -407,7 +407,7 @@ import {
 import { pointsOf } from "~~/shared/streak";
 
 /**
- * The Learn page's reviews, for the site's owner: the words, kanji or kana due
+ * The Learn page's reviews: the words, kanji or kana due
  * today and the day's new ones, each answer saved. Tells the page when they opened, or why
  * they did not.
  */

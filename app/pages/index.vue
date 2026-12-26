@@ -340,8 +340,9 @@
           winner. The words are the JLPT {{ JLPT_RANGE }} vocabulary, and a
           section with no source behind it says so instead of guessing. The
           app's colours follow the seasons — {{ seasonsText }} — and the season
-          button in the header lets you pick your own. Your review answers are
-          saved for your progress alone; nothing else about you is.
+          button in the header lets you pick your own. With the reviews set up,
+          your answers are saved to plan them and to count your progress;
+          nothing else about you is kept.
         </p>
       </section>
 

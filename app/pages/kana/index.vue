@@ -32,6 +32,7 @@
           :href="`#kana-${entry.romaji}`"
           :style="{ gridColumnStart: entry.column }"
           class="charm charm--tile flex min-h-11 flex-col items-center justify-center py-1 no-underline"
+          @click="openTarget(`kana-${entry.romaji}`)"
         >
           <span
             lang="ja"
@@ -127,7 +128,7 @@
           :key="group.row"
           :open="openRows.has(group.row)"
           testid="kana-row"
-          class="space-y-4 max-sm:mt-2!"
+          class="space-y-4 max-sm:mb-2!"
           @update:open="(open) => setRow(group.row, open)"
         >
           <template #label
@@ -351,8 +352,7 @@ const setRow = (row: string, open: boolean) => {
   openRows.value = next;
 };
 const route = useRoute();
-const openTarget = async () => {
-  const id = route?.hash?.slice(1);
+const openTarget = async (id = route?.hash?.slice(1)) => {
   const row = kanaRows.find((r) =>
     r.entries.some((e) => `kana-${e.romaji}` === id),
   )?.row;
@@ -361,8 +361,12 @@ const openTarget = async () => {
   await nextTick();
   document.getElementById(id!)?.scrollIntoView?.();
 };
-onMounted(openTarget);
-watch(() => route?.hash, openTarget, { flush: "post" });
+onMounted(() => openTarget());
+watch(
+  () => route?.hash,
+  () => openTarget(),
+  { flush: "post" },
+);
 /** The sounds of every row, each under its vowel as in a printed chart. */
 const chart = KANA_ROWS.flatMap((r) =>
   r.entries.map((entry) => ({

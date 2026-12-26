@@ -151,8 +151,8 @@ describe("Your progress (/progress)", () => {
       "/words/2010-01-01",
     );
     expect(find("progress-hard").text()).toContain("3 times · well known");
-    expect(find("progress-overview-words").text()).toContain("4 of 80 seen");
-    expect(find("progress-overview-words").text()).toContain("5% seen");
+    expect(find("progress-overview-words").text()).toContain("4 of 80 started");
+    expect(find("progress-overview-words").text()).toContain("5% started");
     expect(find("progress-overview-kanji").text()).toContain("6 of 50 seen");
     expect(find("progress-overview-kana").text()).toContain("19 of 76 seen");
   });
@@ -647,7 +647,9 @@ describe("Your progress (/progress)", () => {
       throw { statusCode: 502 };
     });
     const failed = await open();
-    expect(failed.find("review-trouble").text()).toContain("did not answer");
+    expect(failed.find("review-trouble").text()).toContain(
+      "could not be loaded",
+    );
     answer(() => ({ data: payload() }));
     expect(failed.find("review-sign-in").exists()).toBe(false);
     await failed.find("review-retry").trigger("click");
