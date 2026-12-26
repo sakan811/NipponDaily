@@ -121,8 +121,24 @@
           </p>
         </div>
 
-        <div v-for="group in kanaRows" :key="group.row" class="space-y-4">
-          <p class="kicker text-stone-700 dark:text-stone-300">
+        <PhoneFold
+          v-for="group in kanaRows"
+          :id="`row-${group.row}`"
+          :key="group.row"
+          :open="openRows.has(group.row)"
+          testid="kana-row"
+          class="space-y-4 max-sm:mt-2!"
+          @update:open="(open) => setRow(group.row, open)"
+        >
+          <template #label
+            >{{ group.row }}-row
+            <span lang="ja" class="font-serif">{{
+              group.entries.map((e) => e.hiragana).join(" ")
+            }}</span></template
+          >
+          <p
+            class="kicker mb-4 max-sm:hidden text-stone-700 dark:text-stone-300"
+          >
             {{ group.row }}-row
           </p>
           <div class="grid grid-cols-2 lg:grid-cols-5 gap-x-3 gap-y-4">
@@ -171,7 +187,7 @@
               </div>
             </OmamoriCharm>
           </div>
-        </div>
+        </PhoneFold>
       </section>
 
       <div class="rule-double my-10 sm:my-14" />
@@ -301,11 +317,14 @@
 </template>
 
 <script setup lang="ts">
+import { nextTick, onMounted, ref, watch } from "vue";
+import { useRoute } from "#app";
 import { KANA_CARDS_PATH, SECTION_PATHS } from "~~/shared/nav";
 import AppShell from "../../components/AppShell.vue";
 import PageHero from "../../components/PageHero.vue";
 import { usePageSeo } from "../../composables/usePageSeo";
 import { explorePath } from "../../utils/seo";
+import PhoneFold from "../../components/PhoneFold.vue";
 import OmamoriCharm from "../../components/OmamoriCharm.vue";
 import JaText from "../../components/JaText.vue";
 import JumpNav from "../../components/JumpNav.vue";
@@ -323,6 +342,27 @@ import {
 } from "../../data/kana-guide";
 
 const kanaRows = KANA_ROWS;
+/** The rows a phone has unfolded. A sound picked in the chart opens its own. */
+const openRows = ref(new Set<string>());
+const setRow = (row: string, open: boolean) => {
+  const next = new Set(openRows.value);
+  if (open) next.add(row);
+  else next.delete(row);
+  openRows.value = next;
+};
+const route = useRoute();
+const openTarget = async () => {
+  const id = route?.hash?.slice(1);
+  const row = kanaRows.find((r) =>
+    r.entries.some((e) => `kana-${e.romaji}` === id),
+  )?.row;
+  if (!row || openRows.value.has(row)) return;
+  setRow(row, true);
+  await nextTick();
+  document.getElementById(id!)?.scrollIntoView?.();
+};
+onMounted(openTarget);
+watch(() => route?.hash, openTarget, { flush: "post" });
 /** The sounds of every row, each under its vowel as in a printed chart. */
 const chart = KANA_ROWS.flatMap((r) =>
   r.entries.map((entry) => ({

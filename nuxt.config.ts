@@ -37,7 +37,7 @@ const woff2Only = {
 
 // satori (the share images) shapes text with harfbuzzjs, which reads its
 // hb.wasm from beside its own script by a computed path that the file tracer
-// cannot see, so the deployed server would lack it. Resolve it through satori
+// cannot see, so the built server would lack it. Resolve it through satori
 // (pnpm nests it) and ask Nitro to ship it.
 const HARFBUZZ_WASM = createRequire(
   createRequire(import.meta.url).resolve("satori"),
@@ -196,7 +196,7 @@ export default defineNuxtConfig({
     // reachable through Cloudflare alone: the rate limiter then counts by
     // CF-Connecting-IP.
     trustCfConnectingIp: false,
-    // Server only. The owner's spaced repetition (on `/learn`): off unless all
+    // Server only. Spaced repetition (on `/learn`): off unless all
     // five are set (NUXT_REVIEW_SUPABASE_URL and so on, see `.env.example`).
     review: {
       supabaseUrl: "",

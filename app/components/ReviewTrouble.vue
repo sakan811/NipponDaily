@@ -18,7 +18,7 @@
 import SignInAgain from "./SignInAgain.vue";
 import { TROUBLE_TEXT } from "../utils/review-trouble";
 
-/** Why something of the owner's could not be shown, and a way to try again. */
+/** Why your reviews or progress could not be shown, and a way to try again. */
 defineProps<{ trouble: keyof typeof TROUBLE_TEXT }>();
 defineEmits<{ retry: [] }>();
 </script>

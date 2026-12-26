@@ -81,7 +81,7 @@ const NEVER = [/^\/_/];
 
 const isNeverCached = (path: string): boolean =>
   NEVER.some((re) => re.test(path)) ||
-  // The owner's reviews are nobody else's to be served.
+  // The reviews are nobody else's to be served.
   `${path}/`.startsWith(`${ROUTES.review}/`);
 
 /** Whether a CDN may keep the `404` at `path` for the day: any made-up address

@@ -264,7 +264,7 @@ import type { ExploreFilters, JlptLevel } from "~~/types/index";
 
 /**
  * The Learn page's free practice: any deck of the open words, in any order.
- * The owner's answers are saved for the progress page; no one else's are.
+ * The answers are saved for the progress page where the reviews are set up.
  */
 const route = useRoute();
 const reviewsOn = useReviewsOn();

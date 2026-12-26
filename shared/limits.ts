@@ -10,7 +10,7 @@ export const MAX_QUERY_LENGTH = 50;
 
 /** How many matches Explore lists at a time; "Show more" asks for another page.
  *  The list is every word that has opened, so it grows by one each day. */
-export const EXPLORE_PAGE_SIZE = 100;
+export const EXPLORE_PAGE_SIZE = 50;
 
 /** The most words one Explore request lists (`limit`), so a request cannot
  *  pull the whole list; a larger `limit` is a `400`. "Show more" stops here. */
@@ -118,7 +118,7 @@ export const KANJI_FREQ_RANKS = 2500;
  *  commit is 2025-10; data/words/ starts earlier, so it is not derived from it). */
 export const FIRST_YEAR = 2025;
 
-/** How many new cards of each deck the owner's reviews bring in on one day. */
+/** How many new cards of each deck the reviews bring in on one day. */
 export const REVIEW_NEW_PER_DAY = { word: 10, kanji: 5, kana: 10 } as const;
 
 /** Fewer new cards join while the last days' answers (`PROGRESS_RECENT_DAYS`)

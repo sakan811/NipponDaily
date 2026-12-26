@@ -3,7 +3,7 @@ import { REVIEW_SESSION_LIMIT } from "~~/shared/limits";
 import { reviewStage, type CardDeck } from "~~/shared/review";
 
 /**
- * The cards a deck's owner knows least, for a revision between the reviews:
+ * The cards you know least in a deck, for a revision between the reviews:
  * begun, not due today and not well known yet. Those forgotten most often come
  * first, a miss on the free flashcards counting as one, then those that stay
  * away for the fewest days.

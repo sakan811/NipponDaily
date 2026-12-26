@@ -190,7 +190,14 @@
             data-testid="pattern-processes"
             class="charm space-y-3 p-4 sm:p-5"
           >
-            <li v-for="row in patterns.processes" :key="row.value">
+            <li
+              v-for="row in shown(
+                'processes',
+                patterns.processes,
+                PATTERN_PREVIEW_GROUPS,
+              )"
+              :key="row.value"
+            >
               <NuxtLink
                 :to="explorePath({ process: [row.value] })"
                 class="group block touch:flex touch:min-h-11 touch:flex-col touch:justify-center"
@@ -230,6 +237,13 @@
               </NuxtLink>
             </li>
           </ul>
+          <ShowAllButton
+            v-if="patterns.processes.length > PATTERN_PREVIEW_GROUPS"
+            :open="isOpen('processes')"
+            :total="patterns.processes.length"
+            noun="processes"
+            @toggle="toggle('processes')"
+          />
         </section>
 
         <!-- Pairs -->
@@ -246,7 +260,11 @@
             class="grid grid-cols-1 md:grid-cols-2 gap-3"
           >
             <li
-              v-for="pair in patterns.pairs"
+              v-for="pair in shown(
+                'pairs',
+                patterns.pairs,
+                PATTERN_PREVIEW_GROUPS,
+              )"
               :key="`${pair.a}-${pair.b}`"
               class="charm charm--tile px-4 py-3"
             >
@@ -274,6 +292,13 @@
               </p>
             </li>
           </ul>
+          <ShowAllButton
+            v-if="patterns.pairs.length > PATTERN_PREVIEW_GROUPS"
+            :open="isOpen('pairs')"
+            :total="patterns.pairs.length"
+            noun="pairs"
+            @toggle="toggle('pairs')"
+          />
         </section>
 
         <!-- Larger combinations -->
@@ -297,7 +322,11 @@
             class="grid grid-cols-1 md:grid-cols-2 gap-3"
           >
             <li
-              v-for="combo in patterns.combinations"
+              v-for="combo in shown(
+                'combinations',
+                patterns.combinations,
+                PATTERN_PREVIEW_GROUPS,
+              )"
               :key="combinationKey(combo)"
               class="charm charm--tile px-4 py-3"
             >
@@ -326,6 +355,13 @@
               </p>
             </li>
           </ul>
+          <ShowAllButton
+            v-if="patterns.combinations.length > PATTERN_PREVIEW_GROUPS"
+            :open="isOpen('combinations')"
+            :total="patterns.combinations.length"
+            noun="sets"
+            @toggle="toggle('combinations')"
+          />
         </section>
 
         <!-- Rendaku -->
@@ -356,7 +392,11 @@
 
           <ul data-testid="rendaku-voiced" class="space-y-3">
             <li
-              v-for="sound in patterns.rendaku.voiced"
+              v-for="sound in shown(
+                'voiced',
+                patterns.rendaku.voiced,
+                PATTERN_PREVIEW_GROUPS,
+              )"
               :key="sound.from"
               class="charm charm--tile px-4 py-3"
             >
@@ -404,6 +444,13 @@
               />
             </li>
           </ul>
+          <ShowAllButton
+            v-if="patterns.rendaku.voiced.length > PATTERN_PREVIEW_GROUPS"
+            :open="isOpen('voiced')"
+            :total="patterns.rendaku.voiced.length"
+            noun="sound changes"
+            @toggle="toggle('voiced')"
+          />
 
           <div
             v-for="group in otherChanges"

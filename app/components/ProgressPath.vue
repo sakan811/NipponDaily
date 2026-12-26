@@ -59,7 +59,7 @@ const steps = computed(() => {
     ...l,
     here: l.level === here,
     done: l.begun >= l.open,
-    text: `${formatCount(l.begun)} of ${formatCount(l.open)} begun`,
+    text: `${formatCount(l.begun)} of ${formatCount(l.open)} started`,
   }));
 });
 </script>

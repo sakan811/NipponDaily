@@ -125,7 +125,7 @@ const setUp = (on: boolean) =>
 const answer = (act: () => unknown) =>
   (global as any).$fetch.mockImplementation(async () => act());
 
-describe("The owner's progress (/progress)", () => {
+describe("Your progress (/progress)", () => {
   beforeEach(() => {
     (global as any).clearStates();
     (global as any).$fetch.mockReset();
@@ -221,11 +221,11 @@ describe("The owner's progress (/progress)", () => {
     );
     expect(all.find("progress-due").find("li").text()).toContain("2");
     expect(all.find("progress-overview-kanji").text()).toContain(
-      "7 begun in kanji reviews",
+      "7 started in kanji reviews",
     );
 
     const own = await open({ view: "kanji" });
-    expect(own.find("progress-deck").text()).toContain("7 of 50 begun");
+    expect(own.find("progress-deck").text()).toContain("7 of 50 started");
     expect(own.find("progress-deck-hard").find("a").attributes("href")).toBe(
       `/kanji/${encodeURIComponent("水")}`,
     );

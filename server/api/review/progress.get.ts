@@ -161,7 +161,7 @@ function practiceOf(
   };
 }
 
-/** What the owner's saved answers add up to, for the owner alone. */
+/** What the saved answers add up to. */
 export default defineEventHandler(async (event) => {
   const config = await requireOwner(event);
   const today = todayJst();

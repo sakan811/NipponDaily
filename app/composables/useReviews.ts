@@ -14,7 +14,7 @@ import type {
 } from "~~/types/index";
 
 /**
- * Whether this server has the owner's reviews set up. The server says so with
+ * Whether this server has the reviews set up. The server says so with
  * every page (`server/middleware/reviews.ts`), so the Learn page knows without
  * asking; it is the same for everyone, and says nothing of who is reading.
  */
@@ -25,10 +25,10 @@ export const useReviewsOn = () =>
   );
 
 /**
- * The owner's reviews of the day, one deck at a time: the cards left to ask,
+ * The day's reviews, one deck at a time: the cards left to ask,
  * and saving an answer.
  * Fetched in the browser only, never while the server renders, so the page's
- * HTML holds nothing of the owner's and is the same for everyone.
+ * HTML holds none of them and is the same for everyone.
  */
 export function useReviews(
   deck: () => CardDeck,
@@ -57,7 +57,7 @@ export function useReviews(
   const grown = ref<readonly string[]>([]);
   /** The new cards not shown yet: each is taught before it is asked. */
   const untaught = ref<readonly string[]>([]);
-  /** The cards the owner said to know before they were shown. */
+  /** The cards said to be known before they were shown. */
   let known: readonly string[] = [];
   /** The set's missed cards, each once, to look at again. */
   const missed = ref<ReviewItem[]>([]);
@@ -115,7 +115,7 @@ export function useReviews(
   });
 
   /** Leaves a new card that was shown: it is asked a few cards later, or at once
-   *  when the owner says to know it. Nothing is saved until it is answered. */
+   *  when it is said to be known. Nothing is saved until it is answered. */
   const taught = (alreadyKnown = false) => {
     const top = queue.value[0];
     if (!top || !teaching.value) return;

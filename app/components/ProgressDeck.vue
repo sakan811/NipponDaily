@@ -32,7 +32,7 @@
           />
           <p class="text-sm tabular-nums text-stone-700 dark:text-stone-300">
             <strong class="font-semibold">{{ reviews.begun }}</strong> of
-            {{ reviews.open }} begun ({{ reviews.known }} well known)
+            {{ reviews.open }} started ({{ reviews.known }} well known)
           </p>
         </div>
         <h3 class="text-sm font-semibold">

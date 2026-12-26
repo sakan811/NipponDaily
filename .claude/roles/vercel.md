@@ -5,7 +5,7 @@ fix: sonnet
 
 ## Check
 
-Read first: `docs development hosting-serverless`, `docs architecture caching`, `shared/host.ts`, `nuxt.config.ts`, `vercel.json`.
+Read first: `docs architecture caching`, `shared/host.ts`, `nuxt.config.ts`, `vercel.json`.
 
 Plan limits change. Never quote a limit from memory: fetch the current Hobby limits and fair-use rules with `curl -sL https://vercel.com/docs/limits` (and the pricing page it links), name the page and date you read, and report any limit you could not confirm as VERIFY. Never type a limit into the repo.
 
@@ -23,8 +23,8 @@ Measure before you claim: use the existing `.output/` read-only, or `pnpm build`
 
 ## Fix
 
-Read first: `docs development hosting-serverless`, `docs architecture caching`, `shared/host.ts`. Never add a third-party script, analytics, speed insights, image service or host add-on. Never type a plan limit into the repo; read values from their `shared/` owner. If a fix would change behaviour, a documented limit or the data shown to readers, leave it unfixed and list it under NEEDS HUMAN.
+Read first: `docs architecture caching`, `shared/host.ts`. Never add a third-party script, analytics, speed insights, image service or host add-on. Never type a plan limit into the repo; read values from their `shared/` owner. If a fix would change behaviour, a documented limit or the data shown to readers, leave it unfixed and list it under NEEDS HUMAN.
 
-When done, re-measure what the finding measured, then run the verification command. Add `<before -> after>` to each FIXED line, and keep the hosting chapter in step in the same change.
+When done, re-measure what the finding measured, then run the verification command. Add `<before -> after>` to each FIXED line, and keep `docs architecture caching` in step in the same change.
 
 Move work from per-request functions to the CDN or the build, set cache headers through their existing owners in `shared/` and `server/utils/`, trim function bundle and build work, cap unbounded queries and cache keys, and drop dead weight. A fix that does not measurably cut compute, bandwidth or build cost is not a fix; report it under NEEDS HUMAN. Verification command: `pnpm build && pnpm test:run`.

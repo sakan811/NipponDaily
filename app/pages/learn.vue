@@ -49,10 +49,7 @@
           >Cards</span
         >
         <div
-          class="grid gap-1.5 sm:gap-2 sm:flex-1"
-          :class="
-            views.length > 3 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'
-          "
+          class="grid grid-cols-[repeat(auto-fit,minmax(3.75rem,1fr))] gap-1.5 sm:gap-2 sm:flex-1"
         >
           <NuxtLink
             v-for="choice in views"
@@ -62,7 +59,7 @@
             :aria-current="choice.current ? 'page' : undefined"
             :class="[
               CHIP,
-              'justify-center text-center',
+              'justify-center px-1! text-center',
               choice.current ? CHIP_ON : CHIP_OFF,
             ]"
             >{{ choice.label }}</NuxtLink
@@ -104,11 +101,11 @@ import {
 const route = useRoute();
 const reviewsOn = useReviewsOn();
 
-/** The reviews turned this visitor away: the cards for everyone take over. */
+/** The reviews are closed (not set up, or signed out): the free cards take over. */
 const closed = ref(false);
 /** The reviews have been on screen; trouble after that is told in place. */
 let opened = false;
-/** The reviews never answered at the plain address, which may be a visitor who
+/** The reviews never answered at the plain address, which may be someone who
  *  is not signed in: they get the free cards, and can still pick Today. */
 const away = ref(false);
 

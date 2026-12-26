@@ -48,7 +48,7 @@ export async function fetchPage<T>(
     const status = (err as { statusCode?: number } | null)?.statusCode;
     if (status === 400 || status === 404) {
       // Asking for what is not there (a crawler's `/parts/null`, a day not yet
-      // open) is the visitor's mistake, not the server's, so it is not logged.
+      // open) is the request's mistake, not the server's, so it is not logged.
       if (import.meta.server) {
         const event = useRequestEvent(nuxtApp);
         if (event) setResponseStatus(event, 404);

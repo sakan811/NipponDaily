@@ -70,19 +70,11 @@
         {{ revealed ? "Hide the answer" : "Show the answer" }}
       </UButton>
 
-      <!-- The margin keeps the answer clear of the header above and the bar of
-           buttons that sticks below, when it is scrolled into view. -->
-      <div
-        id="learn-answer"
-        ref="answerBox"
-        aria-live="polite"
-        class="w-full scroll-mt-28"
-        :class="$slots.grade ? 'scroll-mb-40' : 'scroll-mb-28'"
-      >
+      <div id="learn-answer" ref="answerBox" aria-live="polite" class="w-full">
         <dl
           v-if="revealed"
           data-testid="learn-answer"
-          class="card-reveal w-full border-t border-dashed border-(--charm-stitch) pt-3 flex flex-col sm:flex-row sm:flex-wrap items-center sm:items-start justify-center gap-2 sm:gap-x-10 text-center"
+          class="card-reveal w-full border-t border-dashed border-(--charm-stitch) pt-3 flex flex-row flex-wrap items-start justify-center gap-x-8 gap-y-2 sm:gap-x-10 text-center"
         >
           <slot name="answer" />
         </dl>
@@ -96,6 +88,7 @@
              page's own steps wrap when the reader's text is large. -->
     <div
       v-if="!$slots.steps || revealed"
+      ref="stepsBar"
       data-testid="learn-steps"
       :class="[
         $slots.steps
@@ -219,15 +212,23 @@ const revealed = defineModel<boolean>("revealed", { required: true });
  *  card and the arrow keys still reach the deck; or to the box a card is
  *  answered in, so typing goes on. */
 const card = ref<HTMLElement | null>(null);
+/** Where a card rests on the screen once it is scrolled: clear of the sticky
+ *  header and of its own cord (px). */
+const CARD_TOP = 84;
+const scrollBy = (top: number, behavior: ScrollBehavior = "auto") =>
+  window.scrollBy?.({ top, behavior });
 const revealButton = ref<{ $el?: HTMLElement } | null>(null);
 const move = (act: () => void) => {
   act();
-  void nextTick(() =>
+  void nextTick(() => {
     (
       card.value?.querySelector<HTMLElement>("[data-deck-focus]") ??
       revealButton.value?.$el
-    )?.focus({ preventScroll: true }),
-  );
+    )?.focus({ preventScroll: true });
+    // A long answer read to its end leaves the next card above the screen.
+    if (card.value && card.value.getBoundingClientRect().top < CARD_TOP)
+      scrollBy(card.value.getBoundingClientRect().top - CARD_TOP);
+  });
 };
 /** For a page with its own buttons, which leave the screen when pressed. */
 defineExpose({ focusTurn: () => move(() => {}) });
@@ -256,17 +257,28 @@ const onAnsweredKey = (event: KeyboardEvent) => {
   move(() => emit("step", 1));
 };
 
-/** An answer that opens below the fold, or under the bar of buttons, is
- *  scrolled just far enough to be read. */
+/** An answer that opens below the fold, or under the bar of buttons, brings the
+ *  card to the top of the screen, always to the same place, so the deck does
+ *  not wander from card to card. Only a taller answer moves it further, never
+ *  past its own first line. */
 const answerBox = ref<HTMLElement | null>(null);
+const stepsBar = ref<HTMLElement | null>(null);
 watch(revealed, async (shown) => {
   if (!shown) return;
   await nextTick();
+  const box = answerBox.value?.getBoundingClientRect();
+  const face = card.value?.getBoundingClientRect();
+  if (!box || !face) return;
+  /** How far `bottom` lies under the bar of buttons, or below the screen. */
+  const under = (bottom: number) =>
+    bottom + 8 + (stepsBar.value?.offsetHeight ?? 0) - window.innerHeight;
+  if (under(face.bottom) <= 0) return;
+  const toTop = face.top - CARD_TOP;
   const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  answerBox.value?.scrollIntoView?.({
-    block: "nearest",
-    behavior: still ? "auto" : "smooth",
-  });
+  scrollBy(
+    Math.max(toTop, Math.min(under(box.bottom), box.top - CARD_TOP)),
+    still ? "auto" : "smooth",
+  );
 });
 
 /** The same keys before anything on the page has focus, so the deck can be

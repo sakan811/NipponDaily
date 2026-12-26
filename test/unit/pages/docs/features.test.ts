@@ -48,7 +48,7 @@ describe("Features chapter", () => {
       "Verified in CI",
       `${CountWord(SEASON_IDS.length)} Seasons`,
       "Pick Your Season",
-      "Nothing Stored About You",
+      "Only Your Answers Are Kept",
     ]) {
       expect(text).toContain(title);
     }

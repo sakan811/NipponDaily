@@ -135,7 +135,7 @@ const DECKS: Record<
   },
 };
 
-/** Today's reviews of one deck, for the owner alone. The level, school grade
+/** Today's reviews of one deck. The level, school grade
  *  or script picks the new cards only: one already begun comes back whatever
  *  it is of. With `revise`, the deck's weakest cards instead, due or new ones
  *  left out. */

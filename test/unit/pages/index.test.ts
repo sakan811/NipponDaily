@@ -59,8 +59,7 @@ describe("Index Page (Landing)", () => {
 
     expect(wrapper.text()).toContain("One JLPT word a day,");
     expect(wrapper.text()).toContain("with its sources.");
-    expect(wrapper.text()).toContain("with what its sources say");
-    expect(wrapper.text()).toContain("the page says so");
+    expect(wrapper.text()).toContain("see how far you have come");
     expect(wrapper.text()).toContain("Search and filter every word");
   });
 
@@ -237,19 +236,17 @@ describe("Index Page (Landing)", () => {
     );
   });
 
-  it("puts the word of the day right under the heading, the explanation and the steps after it", () => {
+  it("puts the word of the day right under the heading, the rest after it", () => {
     const wrapper = mount(IndexPage);
 
     const h1 = wrapper.find("h1").element;
     const today = wrapper.find('[aria-labelledby="today-heading"]').element;
-    const explain = wrapper.find("main > div > div.mt-14 p").element;
-    const steps = wrapper.find('[data-testid="how-it-works"]').element;
+    const map = wrapper.find('[data-testid="site-map"]').element;
     const follows = (a: Element, b: Element) =>
       (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 
     expect(follows(h1, today)).toBe(true);
-    expect(follows(today, explain)).toBe(true);
-    expect(follows(explain, steps)).toBe(true);
+    expect(follows(today, map)).toBe(true);
   });
 
   it("maps every section but the docs, each with what it holds", () => {

@@ -6,10 +6,10 @@
  * right, skipping private hops, takes the first public address, which is what
  * the nearest proxy saw. Entries further left are client-supplied and ignored.
  *
- * `CF-Connecting-IP` is read only when the owner opts in
+ * `CF-Connecting-IP` is read only when switched on
  * (`NUXT_TRUST_CF_CONNECTING_IP`), because it is only true when the server is
  * reachable through Cloudflare alone. Without it, a site behind Cloudflare's
- * edge from a public peer counts every visitor under the edge's address.
+ * edge from a public peer counts every request under the edge's address.
  */
 
 import { isIP } from "node:net";

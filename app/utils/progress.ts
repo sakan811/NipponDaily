@@ -23,7 +23,7 @@ export const percent = (n: number, of: number): string =>
 
 export const STAGE_LABELS: Record<ReviewStage, string> = {
   learning: "Learning",
-  growing: "Growing",
+  growing: "Familiar",
   known: "Well known",
 };
 

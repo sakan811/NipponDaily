@@ -9,7 +9,7 @@ import { todayJst } from "~~/shared/words";
 
 const practiceSchema = answerSchema.extend({ knew: z.boolean() });
 
-/** Saves the owner's answer to one free flashcard. It never touches the review
+/** Saves an answer to one free flashcard. It never touches the review
  *  schedule. */
 export default defineEventHandler(async (event) => {
   const config = await requireOwner(event);

@@ -4,7 +4,7 @@
       NipponDaily is a Nuxt {{ stack.nuxt }} app (Vue {{ stack.vue }},
       TypeScript, pnpm) with a small Nitro API. The words are JSON in the repo,
       served by date and never before their day arrives; the pages are rendered
-      on the server, so the HTML a crawler gets already holds the word.
+      on the server, so the HTML already holds the word.
     </template>
 
     <h2>Overview</h2>
@@ -24,14 +24,14 @@
         <strong>The server stores nothing.</strong> The words are in-repo data
         and the season is worked out from the date in the browser, so the app
         needs no datastore and no required configuration. The one exception is
-        optional: the owner's reviews keep their schedule in a Supabase database
-        (<a href="#reviews">below</a>).
+        optional: your reviews keep your answers and their schedule in a
+        Supabase database (<a href="#reviews">below</a>).
       </li>
       <li>
-        <strong>Nothing about a reader is stored by the app.</strong>
-        No accounts, and no request to a third party: the fonts are served from
-        the app, the Japanese ones cut to the characters it can show. What
-        little stays in the browser is under
+        <strong>Only your answers are stored.</strong> No tracking, and no page
+        loads anything from a third party: the fonts are served from the app,
+        the Japanese ones cut to the characters it can show. What little stays
+        in the browser is under
         <NuxtLink to="/docs/core-theme">Core theme</NuxtLink>.
       </li>
     </ul>
@@ -51,7 +51,7 @@ shared/     code imported by both app/ and server/ (the ~~/shared alias); not au
 server/     api/ (handlers), routes/ (sitemap, robots, share images), middleware/ (bot and query guards, rate limit, response cache), plugins/ (caching), utils/, assets/og/ (share-image fonts)
 scripts/    data builders run with node: reference snapshots, etymology pins, example sentences, pitch accents, kanji records, strokes, kana strokes, kanji shapes, entry generator
 data/       word-plan/ (hand-written), words/ (generated), reference/ (generated evidence)
-supabase/   the database migrations of the owner's reviews
+supabase/   the database migrations of the reviews
 public/     static files served as they are: icons, manifests, music
 types/      shared TypeScript shapes (index.ts)
 test/       the Vitest projects (see Development)
@@ -106,17 +106,17 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <code>/parts</code>, <code>/parts/&lt;text&gt;</code>,
         <code>/kanji</code>, <code>/kanji/&lt;character&gt;</code>,
         <code>/kana</code>, <code>/learn</code> (flashcards of the open words,
-        read from <code>/api/explore</code>, and of the kana, and the owner's
-        spaced repetition where it is set up), <code>/progress</code> (what
-        those reviews add up to), <code>/docs/*</code> (this book) and a
-        catch-all that answers a real <code>404</code> and is
-        <code>noindex</code>. A page that cannot be rendered at all gives way to
-        <code>app/error.vue</code>, which shows the same
-        <code>ErrorBody</code> with the error's status and none of its details.
-        Old links to <code>/game</code> and <code>/vocab/**</code> redirect to
-        <code>/</code>, the old lessons under <code>/learn/*/**</code> to
-        <code>/learn</code>, <code>/kana/cards</code> to the Learn page's kana,
-        and <code>/words</code> itself, which lists no dates, to
+        read from <code>/api/explore</code>, and of the kana, and your reviews
+        where they are set up), <code>/progress</code> (what those reviews add
+        up to), <code>/docs/*</code> (this book) and a catch-all that answers a
+        real <code>404</code> and is <code>noindex</code>. A page that cannot be
+        rendered at all gives way to <code>app/error.vue</code>, which shows the
+        same <code>ErrorBody</code> with the error's status and none of its
+        details. Old links to <code>/game</code> and
+        <code>/vocab/**</code> redirect to <code>/</code>, the old lessons under
+        <code>/learn/*/**</code> to <code>/learn</code>,
+        <code>/kana/cards</code> to the Learn page's kana, and
+        <code>/words</code> itself, which lists no dates, to
         <code>/explore</code> (<code>routeRules</code> in
         <code>nuxt.config.ts</code>).
       </li>
@@ -139,7 +139,7 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <code>useReviews</code>, <code>useProgress</code>,
         <code>usePracticeSaving</code> and <code>usePractice</code> stand apart:
         they fetch in the browser only, so the HTML of <code>/learn</code> and
-        <code>/progress</code> holds nothing of the owner's.
+        <code>/progress</code> holds none of your answers.
         <code>useRelatedWords</code> is the one call that passes
         <code>quiet</code>, because its failure must never make the page a
         <code>404</code>. Besides these are <code>usePageSeo</code> (with
@@ -169,8 +169,9 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         form of Explore), <code>SearchField</code> (the search box of the front
         page and Explore), <code>ClearFiltersButton</code> (Explore's reset),
         <code>ShowAllButton</code> (the “Show all” fold of a long list on
-        Patterns), <code>ReadingChangeRow</code> (one changed reading on
-        Patterns: its part, its base and reading, and example words),
+        Patterns), <code>PhoneFold</code> (detail a phone folds behind one
+        button), <code>ReadingChangeRow</code> (one changed reading on Patterns:
+        its part, its base and reading, and example words),
         <code>JumpNav</code> (the sticky bar of links to a page's sections, on a
         word and on Patterns), <code>HintList</code> (the one-line explanations
         under a control or a section), <code>JaText</code> (text that mixes
@@ -195,16 +196,16 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         side and the level links, which the Learn page's two views of words,
         <code>LearnToday</code> and <code>LearnBrowse</code>, share with
         <code>FlashMore</code>, the links and sentence under an answer),
-        <code>PracticeGrade</code> (the owner's “knew it” or “missed” under a
-        free card that was only turned), <code>LearnKanji</code> (its view of
-        the kanji), <code>LearnKana</code> (its view of the kana),
+        <code>PracticeGrade</code> (your “knew it” or “missed” under a free card
+        that was only turned), <code>LearnKanji</code> (its view of the kanji),
+        <code>LearnKana</code> (its view of the kana),
         <code>KanjiAnswer</code> with <code>KanjiCredit</code> and
         <code>KanaAnswer</code> (their answer sides, in the free cards and the
         reviews), <code>PitchCredit</code> (the accents' source, under every
         page that shows one), <code>LinkRow</code> (a row of chips whose choice
-        is in the address), <code>ReviewTrouble</code> (why something of the
-        owner's could not be shown) with <code>SignInAgain</code> (the link that
-        asks for a sign-in that ran out), <code>ProgressBar</code> (the
+        is in the address), <code>ReviewTrouble</code> (why your reviews or
+        progress could not be shown) with <code>SignInAgain</code> (the link
+        that asks for a sign-in that ran out), <code>ProgressBar</code> (the
         dual-layer seen and well-known bar on <code>/progress</code>) with
         <code>ProgressKey</code> (what its tones mean), <code>StatTile</code> (a
         number over its name), <code>ProgressTable</code> (a bar and its numbers
@@ -255,25 +256,29 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       </li>
     </ul>
 
-    <h2 id="reviews">The owner's reviews</h2>
+    <h2 id="reviews">Your reviews</h2>
     <p>
-      They are a view of <code>/learn</code>, whose HTML is the same for
-      everyone and holds no data: only whether the server has reviews at all
+      They are a view of <code>/learn</code>, whose HTML holds none of your
+      data: only whether the reviews are set up
       (<code>server/middleware/reviews.ts</code>). The data is behind
       <code>/api/review</code>, <code>/api/review/practice</code> for the free
       flashcards and, for the progress page, <code>/api/review/progress</code>,
-      which are never cached and let one person through:
+      which are never cached and answer only when you are signed in:
     </p>
     <ol>
       <li>
-        Cloudflare Access stands in front of those paths and of
-        <code>/review</code>, which only leads to the Learn page once the
-        visitor has signed in, so the app holds no password.
+        A sign-in service stands in front of those paths and of
+        <code>/review</code>, which only leads to the Learn page once you have
+        signed in, so the app holds no password (<NuxtLink
+          to="/docs/development#reviews"
+          >Setting up the reviews</NuxtLink
+        >).
       </li>
       <li>
         <code>server/utils/review-access.ts</code> checks the signed token again
-        on every request (its signature, issuer, audience, expiry and email),
-        because the host's own address does not pass through Access.
+        on every request (its signature, issuer, audience, expiry and email) and
+        answers a <code>403</code> without a valid one, or a
+        <code>404</code> when the reviews are not set up.
       </li>
       <li>
         <code>server/utils/review-store.ts</code> asks the database with a key
@@ -286,8 +291,8 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       words have tables of their own; the kanji and the kana share a pair, told
       apart by their deck. An answer on a free flashcard is a row of its own
       (the word's day, the kanji or the kana, and whether it was known) and
-      never moves the schedule; the Learn page asks who is there before it sends
-      one, so a visitor's never leaves their browser.
+      never moves the schedule; the Learn page asks whether you are signed in
+      before it sends one, and otherwise the answer never leaves the browser.
       <code>shared/review.ts</code> works out the schedule (a form of SM-2) and
       the pace of new cards, <code>server/utils/weak-cards.ts</code> picks a
       revision, <code>app/utils/session.ts</code> orders a set, and each answer
@@ -300,9 +305,9 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
 
     <h2 id="caching">Caching</h2>
     <p>
-      The owner's reviews aside, the site has no per-reader state, so every
-      successful page and API answer is the same for everyone until the next
-      midnight in Japan, when the day's word opens.
+      Your reviews aside, no answer depends on who asks, so every successful
+      page and API answer stays the same until the next midnight in Japan, when
+      the day's word opens.
       <code>server/plugins/day-cache.ts</code> marks each successful
       <code>GET</code> with <code>s-maxage</code> set to the seconds left until
       then (<code>server/utils/day-cache.ts</code>), so a CDN serves it without
@@ -353,23 +358,22 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       <code>/_nuxt/**</code> files are sent
       <code>public, max-age=31536000, immutable</code> by the Node server
       itself, and the icons in <code>public/</code> keep a day
-      (<code>PUBLIC_FILE_CACHE_CONTROL</code>). On a serverless host (it
-      announces itself, or <code>SERVERLESS=1</code>; see
-      <code>shared/host.ts</code>) both are switched off: its network compresses
-      and caches in front of short-lived instances, so the in-process cache and
-      the <code>.br</code> and <code>.gz</code> copies would only cost memory
-      and deploy size.
+      (<code>PUBLIC_FILE_CACHE_CONTROL</code>). Where a CDN fronts short-lived
+      instances (<code>onServerlessHost()</code> in <code>shared/host.ts</code>,
+      or <code>SERVERLESS=1</code>) both are switched off: the CDN compresses
+      and caches, so the in-process cache and the <code>.br</code> and
+      <code>.gz</code> files would only cost memory and build size.
     </p>
     <p id="crawlers">
-      <strong>Crawlers and the free tier.</strong> A serverless host's free plan
-      is measured in CPU time, so the app is built to answer a crawler without
-      rendering. The CDN keeps every page after its first request, a past day's
-      for {{ PAST_DAY_CACHE_DAYS }} days and any other until midnight in Japan,
-      so only the first request for a URL is rendered. Four guards keep a
-      crawler from making URLs new. <code>robots.txt</code> turns away the bulk
-      scrapers and asks the rest to wait, to stay off the API and to skip query
-      strings (the share image stays allowed). The same scraper list is enforced
-      by <code>server/middleware/bot-guard.ts</code>, which answers
+      <strong>Crawlers.</strong> Rendering a page costs CPU time, so the app is
+      built to answer a crawler without it. A CDN keeps every page after its
+      first request, a past day's for {{ PAST_DAY_CACHE_DAYS }} days and any
+      other until midnight in Japan, so only the first request for a URL is
+      rendered. Four guards keep a crawler from making URLs new.
+      <code>robots.txt</code> turns away the bulk scrapers and asks the rest to
+      wait, to stay off the API and to skip query strings (the share image stays
+      allowed). The same scraper list is enforced by
+      <code>server/middleware/bot-guard.ts</code>, which answers
       <code>403</code> to one that ignores the file. A page request with a
       trailing slash, or a query parameter its path does not read, is sent with
       a <code>301</code> to the clean address by
@@ -384,11 +388,8 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       path costs one render a day. The share-image route draws at most a fixed
       number of new images a minute per instance
       (<code>OG_RENDERS_PER_MINUTE</code>) and answers <code>429</code> beyond
-      it. The rate limiter keeps its count in one instance's memory, so on a
-      serverless host it only softens a burst; the host's firewall (or a free
-      CDN proxy in front, with the address header trusted as described under
-      <NuxtLink to="/docs/development#environment">Environment</NuxtLink>) is
-      the place for a hard limit.
+      it. The rate limiter keeps its count in one instance's memory, so with
+      several instances it only softens a burst.
     </p>
     <p>
       <strong>Headers on every response.</strong> One Nitro plugin
@@ -430,14 +431,13 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       <code>/api/daily-word</code> and <code>/api/related</code> answers, are
       kept for {{ PAST_DAY_CACHE_DAYS }} days. Its word cannot change, but a
       crawler walks every word page, and rendering all of them again at each
-      midnight would spend the host's free allowance. The cost is that the
-      related list beside an old word can be that many days behind a word that
-      has just opened.
+      midnight would waste CPU time. The cost is that the related list beside an
+      old word can be that many days behind a word that has just opened.
     </p>
     <p>
-      A build you serve yourself can go further and write those pages to disk.
-      The build prerenders <code>/words/&lt;date&gt;</code> for every day before
-      today (<code>scripts/lib/past-day-routes.ts</code>, read by
+      A build can go further and write those pages to disk. It prerenders
+      <code>/words/&lt;date&gt;</code> for every day before today
+      (<code>scripts/lib/past-day-routes.ts</code>, read by
       <code>nuxt.config.ts</code>) when <code>PRERENDER_PAST_DAYS</code> asks
       for it (<NuxtLink to="/docs/development#environment"
         >Development</NuxtLink
@@ -445,11 +445,10 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       says when to set it), and the server serves those files without running
       the app. Today and every later day stay dynamic, so an upcoming word is
       still a <code>404</code>. The related lists on a prerendered page are as
-      of the build, so a deploy at least weekly keeps them current. The same
-      responses carry <code>CDN-Cache-Control</code>, the header a CDN such as
-      Cloudflare reads, and <code>robots.txt</code> turns bulk scrapers away, AI
-      and SEO crawlers alike and the sitemap lists only the newest days, so a
-      crawler does not walk every date route.
+      of the build. The same responses carry <code>CDN-Cache-Control</code>, the
+      header a CDN reads first, and <code>robots.txt</code> turns bulk scrapers
+      away, AI and SEO crawlers alike and the sitemap lists only the newest
+      days, so a crawler does not walk every date route.
     </p>
     <p>
       This saves invocations, not computation: with every entry in memory a
@@ -472,8 +471,8 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       memory for the life of the process. <code>scripts/lib/data-files.ts</code>
       writes them as files in the server's own output directory, read once when
       first needed. That directory is never served, so an upcoming word is no
-      easier to reach. Node also holds on to freed memory by default: a small
-      host can start it with
+      easier to reach. Node also holds on to freed memory by default: with
+      little memory, start it with
       <code>--max-semi-space-size=2 --optimize-for-size</code>, which costs some
       speed on an uncached page.
     </p>
@@ -488,9 +487,9 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
     <ul>
       <li>
         <strong>No service layer.</strong> The server holds no state of its own
-        beyond the day memos and the response cache in the Caching section, and
-        calls nothing outside the process: the daily words are in-repo data, so
-        handlers read them through <code>shared/</code>.
+        beyond the day memos and the response cache in the Caching section, and,
+        your reviews aside, calls nothing outside the process: the daily words
+        are in-repo data, so handlers read them through <code>shared/</code>.
       </li>
       <li>
         <strong>Configuration</strong> is optional environment variables, listed
@@ -518,7 +517,7 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <code>scripts/lib/</code> for the data scripts. A number or name the
         rules turn on goes in the <code>shared/</code> module that owns it (see
         below). <code>test/server/single-source.test.ts</code> fails when one of
-        those facts is typed again beside its owner.
+        those facts is typed again elsewhere.
       </li>
       <li><strong>Package manager</strong> is <code>pnpm</code> only.</li>
     </ul>
@@ -735,7 +734,7 @@ const sharedModules = [
   { file: "sources.ts", role: "Data sources, licences and credit lines." },
   {
     file: "host.ts",
-    role: "`onServerlessHost()`: whether the app runs where a CDN fronts short-lived instances, read by the build and the response cache.",
+    role: "`onServerlessHost()`: whether a CDN fronts short-lived instances, read by the build and the response cache.",
   },
   {
     file: "review.ts",
@@ -743,7 +742,7 @@ const sharedModules = [
   },
   {
     file: "streak.ts",
-    role: "The owner's streak, points, ranks and stamps, worked out from the saved answers.",
+    role: "Your streak, points, ranks and stamps, worked out from the saved answers.",
   },
   {
     file: "routes.ts",

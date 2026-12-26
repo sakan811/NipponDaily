@@ -197,7 +197,7 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     path: ROUTES.review,
     query: "?deck=word&level=N5 or ?deck=word&revise=1",
     returns:
-      "The owner's spaced repetition, off (`404`) unless the server is set up for it, a `403` for anyone but the owner, and never cached. One deck at a time: `deck` is " +
+      "Your spaced-repetition reviews, never cached: a `404` when they are not set up, a `403` when you are not signed in. One deck at a time: `deck` is " +
       choicesText(CARD_DECKS) +
       ", the words when left out. `{ due, fresh, dueCount, heldNew, newPerDay, weak, grown, nextInDays, others, elsewhere, streak }`: the cards due today, oldest first, a kanji with some `words` written with it (at most " +
       REVIEW_SESSION_LIMIT +
@@ -211,7 +211,7 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     method: "GET",
     path: ROUTES.progress,
     returns:
-      "What the owner's saved answers add up to: `{ words, levels, kanji, kana, answers, studiedDays, days, due, nextDue, newLeft, hard, streak, decks, practice }`, the words begun by how well they are known and by level, the distinct kanji (by school grade too) and kana of the reviewed words, with the kana not seen yet, the answers of the last " +
+      "What your saved answers add up to: `{ words, levels, kanji, kana, answers, studiedDays, days, due, nextDue, newLeft, hard, streak, decks, practice }`, the words begun by how well they are known and by level, the distinct kanji (by school grade too) and kana of the reviewed words, with the kana not seen yet, the answers of the last " +
       PROGRESS_DAYS +
       " days, the words due in the next " +
       PROGRESS_AHEAD_DAYS +
@@ -221,7 +221,7 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     method: "POST",
     path: ROUTES.review,
     returns:
-      "Saves the owner's answer to one word, kanji or kana, sent as JSON: `{ id, deck, card, grade, known? }`, where `id` is a new UUID (a repeated one changes nothing), `card` is a word's day, a kanji of the open words or a kana, and `grade` is " +
+      "Saves your answer to one word, kanji or kana, sent as JSON: `{ id, deck, card, grade, known? }`, where `id` is a new UUID (a repeated one changes nothing), `card` is a word's day, a kanji of the open words or a kana, and `grade` is " +
       choicesText(REVIEW_GRADE_IDS) +
       ". `known: true` says a new card was known before it was shown, so a right answer puts it off for longer. Answers `{ card, again }`, `again` being whether the card is asked once more today. The same `404` and `403` as reading it.",
   },
@@ -229,13 +229,13 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     method: "GET",
     path: ROUTES.practice,
     returns:
-      "Whether the free flashcards may save: `{ answers }`, how many the owner gave today. The Learn page asks it before it sends any answer. The same `404` and `403` as the reviews, and never cached.",
+      "Whether the free flashcards may save: `{ answers }`, how many you gave today. The Learn page asks it before it sends any answer. The same `404` and `403` as the reviews, and never cached.",
   },
   {
     method: "POST",
     path: ROUTES.practice,
     returns:
-      "Saves the owner's answer to one free flashcard, sent as JSON: `{ id, deck, card, knew }`, where `id` is a new UUID (a repeated one changes nothing), `deck` is " +
+      "Saves your answer to one free flashcard, sent as JSON: `{ id, deck, card, knew }`, where `id` is a new UUID (a repeated one changes nothing), `deck` is " +
       choicesText(CARD_DECKS) +
       " and `card` is a word's day, a kanji of the open words or a kana. It never changes the review schedule. A card no deck holds is a `400`.",
   },

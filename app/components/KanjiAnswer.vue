@@ -29,7 +29,7 @@
   <div v-if="kanji.words?.length" class="max-w-sm basis-full sm:max-w-none">
     <dt class="kicker text-stone-600 dark:text-stone-400">In words</dt>
     <dd
-      v-for="word in kanji.words"
+      v-for="word in kanji.words.slice(0, REVIEW_KANJI_WORDS)"
       :key="word.date"
       data-testid="kanji-answer-word"
       class="text-sm text-stone-700 dark:text-stone-300"
@@ -56,12 +56,14 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import JaText from "./JaText.vue";
+import { REVIEW_KANJI_WORDS } from "~~/shared/limits";
 import type { KanjiMode } from "../utils/learn";
 import { wordNoun } from "~~/shared/count";
 import { KANJI_TERMS, kanjiGradeLabel } from "~~/shared/word-labels";
 import type { ReviewKanji } from "~~/types/index";
 
-/** The answer side of a kanji's flashcard: all but the side that faced up. */
+/** The answer side of a kanji's flashcard: all but the side that faced up. A
+ *  few words stand for the many: the kanji's page lists them all. */
 const props = defineProps<{ kanji: ReviewKanji; mode: KanjiMode }>();
 
 const readings = computed(() =>

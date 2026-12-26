@@ -11,6 +11,7 @@
  */
 import { stubReviews } from "../../e2e/review-stub.ts";
 import { ERROR_COPY } from "../../shared/error-copy.ts";
+import { EXPLORE_PAGE_SIZE } from "../../shared/limits.ts";
 import { NAV_SECTIONS, PROGRESS_VIEWS } from "../../shared/nav.ts";
 import { STORAGE_KEYS } from "../../shared/storage-keys.ts";
 import { EXPLORE_SORT_IDS } from "../../shared/word-labels.ts";
@@ -256,9 +257,9 @@ export const flows = {
     await page.getByTestId("explore-more").click();
     const words = page.getByTestId("explore-word");
     await page.waitForFunction(
-      () =>
-        document.querySelectorAll("[data-testid=explore-word]").length > 100,
-      null,
+      (first) =>
+        document.querySelectorAll("[data-testid=explore-word]").length > first,
+      EXPLORE_PAGE_SIZE,
       { timeout: 6000 },
     );
     const shown = await words.count();
@@ -657,9 +658,12 @@ export const flows = {
   "kana: a charm holding the stroke order stays still": async ({
     page,
     open,
+    phone,
     shot,
   }) => {
     await open("/kana");
+    // A phone folds the rows of the guide.
+    if (phone) await page.getByTestId("kana-row").first().click();
     const summary = page
       .locator("[data-testid^=kana-strokes-] summary")
       .first();
@@ -1332,6 +1336,7 @@ export const flows = {
       const res = await open("/learn?view=kanji");
       check(res?.status() === 200, `the kanji cards answered ${res?.status()}`);
       await visible(page.getByTestId("learn-card"), "the first kanji card");
+      if (phone) await page.getByTestId("learn-options").click();
       await visible(page.getByTestId("kanji-grades"), "the grade filter");
       await audited(page, phone, "kanji flashcards");
       await page.getByTestId("learn-reveal").click();
@@ -1621,6 +1626,50 @@ export const flows = {
     );
   },
 
+  "learn: a kanji's answer fits, and the next card is where the last one was":
+    async ({ page, open, shot }) => {
+      await page.setViewportSize({ width: 390, height: 664 });
+      await open("/learn?view=kanji");
+      const box = (id) =>
+        page.getByTestId(id).evaluate((el) => {
+          const { top, height } = el.getBoundingClientRect();
+          return { top: Math.round(top), height };
+        });
+      const tops = [];
+      for (let i = 0; i < 3; i++) {
+        await page.getByTestId("learn-reveal").click();
+        await visible(
+          page.getByTestId("kanji-open-page"),
+          "the kanji's answer",
+        );
+        await page.waitForTimeout(500); // the scroll to the answer
+        const { height } = await box("learn-answer");
+        check(height < 664, `the answer is ${height}px tall on a phone`);
+        if (!i) await shot("answer");
+        await page.getByTestId("learn-next").click();
+        await page.waitForTimeout(300);
+        tops.push((await box("learn-card")).top);
+      }
+      check(
+        tops[0] >= 0 && new Set(tops).size === 1,
+        `the card wanders: its top is at ${tops.join(", ")}`,
+      );
+    },
+
+  "kana: a sound picked in the chart opens its row on a phone": async ({
+    page,
+    open,
+  }) => {
+    await open("/kana");
+    const card = page.locator("#kana-ku");
+    check(!(await card.isVisible()), "the rows start open on a phone");
+    await page.locator('a[href$="#kana-ku"]').first().click();
+    await visible(card, "the picked sound's card");
+    await page.waitForTimeout(500);
+    const top = await card.evaluate((el) => el.getBoundingClientRect().top);
+    check(top >= 0 && top < 400, `the picked card is at ${top}px`);
+  },
+
   "learn: held sideways, a phone shows the card, not only its options": async ({
     page,
     open,
@@ -1808,6 +1857,10 @@ export const NOISY_FLOWS = new Set([
 /** Flows whose result does not depend on the screen size run at desktop only. */
 export const FLOW_SIZES = {
   "phone menu opens and closes": ["phone"],
+  "learn: a kanji's answer fits, and the next card is where the last one was": [
+    "phone",
+  ],
+  "kana: a sound picked in the chart opens its row on a phone": ["phone"],
   "header: larger text never pushes the menu off a phone": ["phone"],
   "header: held sideways, the menu scrolls to its last link": ["phone"],
   "larger text: no page runs past a phone's screen": ["phone"],

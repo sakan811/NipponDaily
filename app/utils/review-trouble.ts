@@ -1,7 +1,7 @@
 import { REVIEW_DB_BEHIND, REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
 
-/** Why something of the owner's is not on screen: closed to this visitor (or not set up),
- *  signed out or offline, or the database behind them failed, refused the
+/** Why the reviews or the progress are not on screen: closed (not set up, or not
+ *  signed in), signed out or offline, or the database behind them failed, refused the
  *  server's key, or lacks what this version asks for. */
 export type ReviewTrouble =
   "closed" | "unreachable" | "failed" | "refused" | "behind";
@@ -21,14 +21,14 @@ export function troubleOf(error: unknown): ReviewTrouble {
   return status ? "failed" : "unreachable";
 }
 
-/** What the owner is told. Someone turned away is shown the page for everyone. */
+/** What the learner is told. Closed, the page shows the free cards instead. */
 export const TROUBLE_TEXT = {
   unreachable:
-    "The reviews could not be reached. You may be offline, or need to sign in again.",
+    "Your reviews could not be reached. You may be offline, or need to sign in again.",
   failed:
-    "The review database did not answer. It may be paused; try again shortly.",
+    "Your reviews did not answer. Their database may be paused; try again shortly.",
   refused:
-    "The review database refused this site's key. Check the secret key in the hosting settings, then deploy again.",
+    "The review database refused the app's key. Check the secret key in the settings, then start the app again.",
   behind:
     "The review database is behind this version of the app. Run the newest files in supabase/migrations/ on it.",
 } as const;

@@ -1,9 +1,8 @@
 <template>
   <DocsBook slug="development">
     <template #lede>
-      Everything for running a copy of your own and working on the code: setup,
-      environment, commands, tests, releases, hosting behind Cloudflare or a
-      serverless host, and the rules that keep these docs true. Use
+      Everything for working on the code: setup, environment, commands, tests,
+      releases, and the rules that keep these docs true. Use
       <strong>pnpm</strong> only.
     </template>
 
@@ -13,7 +12,7 @@
 cp .env.example .env
 pnpm dev          # http://localhost:3000</code></pre>
     <p>
-      The site needs no configuration: the daily words are in-repo data and the
+      The app needs no configuration: the daily words are in-repo data and the
       season is worked out in the browser from the date. The data scripts
       (<code>scripts/build-*.mjs</code>) run through the
       <code>data:*</code> commands under plain <code>node</code> and need no
@@ -47,30 +46,31 @@ pnpm dev          # http://localhost:3000</code></pre>
 
     <h2 id="reviews">Setting up the reviews</h2>
     <p>
-      Optional, and for one person: you, on the copy you run. The site's domain
-      must go through Cloudflare's proxy.
+      Optional. The reviews save your answers in a study database, and your
+      progress is counted from them. Without them the flashcards work and save
+      nothing.
     </p>
     <ol>
       <li>
-        Create a Supabase project and run the files in
-        <code>supabase/migrations/</code> on it, oldest first; after an update,
-        run any new one before you deploy.
+        <strong>Database.</strong> Create a Supabase project and run the files
+        in <code>supabase/migrations/</code> on it, oldest first. After an
+        update, run any new one.
       </li>
       <li>
-        In Cloudflare Zero Trust, add one self-hosted Access application, with a
-        policy that allows your email address alone. Cover the paths
-        <code>review</code> and <code>api/review</code> (which covers what is
-        under it), or <a href="#hosting-private">the whole site</a>.
+        <strong>Sign-in.</strong> The app holds no password. A sign-in service
+        in front of <code>/review</code> and <code>/api/review</code> (with what
+        is under it) adds a signed token to each request, in the
+        <code>Cf-Access-Jwt-Assertion</code> header, and the server checks it.
       </li>
       <li>
-        Set the <code>NUXT_REVIEW_</code> variables above on the host and deploy
-        again. The key is the one that starts with <code>sb_secret_</code>; with
-        the publishable one, the page says the database refused the key.
+        <strong>Settings.</strong> Set the five <code>NUXT_REVIEW_</code>
+        variables above. The key is the one that starts with
+        <code>sb_secret_</code>; with the publishable one, the page says the
+        database refused the key.
       </li>
       <li>
-        Open <code>/review</code> on the domain: it signs you in and leads to
-        the Learn page's reviews. On the host's own address you get the free
-        flashcards, which is right.
+        Open <code>/review</code>: it signs you in and leads to the reviews on
+        the Learn page.
       </li>
     </ol>
     <p>
@@ -455,112 +455,11 @@ pnpm dev          # http://localhost:3000</code></pre>
         mistake in the notes with <code>gh release edit</code>.
       </li>
       <li>
-        <strong>Notes are for readers of the app.</strong> Work on the
-        contributor tooling is left out.
+        <strong>Notes are about the app.</strong> Work on the contributor
+        tooling is left out.
       </li>
       <li>Run <code>pnpm check-qa</code> on the commit being tagged.</li>
     </ul>
-
-    <h2 id="hosting-cloudflare">Hosting behind Cloudflare</h2>
-    <p>
-      Whichever host runs the app, a free Cloudflare zone in front of it keeps
-      crawlers off the compute. In order:
-    </p>
-    <ol>
-      <li>Proxy the hostname (orange cloud).</li>
-      <li>
-        Cache Rule: cache <code>/words/*</code>, <code>/api/*</code> and
-        <code>/og.png</code>, using the origin's lifetime
-        (<code>CDN-Cache-Control</code>, <code>s-maxage</code>).
-      </li>
-      <li>
-        Rate Limiting rule on <code>/api/*</code>, <code>/og.png</code> and any
-        page with a query string.
-      </li>
-      <li>Turn on Bot Fight Mode.</li>
-      <li>
-        Self-hosted: run behind a Cloudflare Tunnel with
-        <code>PRERENDER_PAST_DAYS</code> set (see
-        <NuxtLink to="/docs/development#environment">Environment</NuxtLink>),
-        then <code>pnpm build</code> and <code>pnpm start</code>. Build and
-        restart at least weekly: the related lists on those pages are as of the
-        build.
-      </li>
-      <li>
-        Set <code>NUXT_PUBLIC_SITE_URL</code>, so canonical and share-image
-        links never follow a made-up <code>Host</code> header.
-      </li>
-    </ol>
-    <div class="table-wrap charm charm--tile charm--scroll">
-      <table>
-        <thead>
-          <tr>
-            <th>How visitors reach the app</th>
-            <th>What to do</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>The tunnel reaches the app directly</td>
-            <td>
-              Set <code>NUXT_TRUST_CF_CONNECTING_IP</code> to <code>true</code>
-            </td>
-          </tr>
-          <tr>
-            <td>
-              A proxy in between puts the visitor's address in
-              <code>X-Forwarded-For</code>
-            </td>
-            <td>Nothing: the rate limiter reads that header</td>
-          </tr>
-          <tr>
-            <td>
-              The app is also open on a private or loopback address (do not): a
-              client there sends its own <code>X-Forwarded-For</code> and so
-              chooses the address the rate limiter counts
-            </td>
-            <td>Close that address</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <p>
-      The app sends <code>Strict-Transport-Security</code> itself on HTTPS
-      requests (see
-      <NuxtLink to="/docs/architecture#caching">Architecture</NuxtLink>); a
-      proxy that rewrites headers must keep it.
-    </p>
-
-    <h2 id="hosting-private">Keeping your copy to yourself</h2>
-    <p>
-      The app is made for one person and has no accounts, so a login goes in
-      front of it. With the domain proxied by Cloudflare:
-    </p>
-    <ol>
-      <li>
-        Add a self-hosted Access application for the whole domain that allows
-        your email address alone. If the host renews its own certificate, add a
-        second one for <code>/.well-known/acme-challenge</code> that lets
-        everyone through.
-      </li>
-      <li>
-        Close the ways around it. The host's own address, and a request sent
-        straight to the host, never meet Cloudflare: add a Request Header
-        Transform Rule that sets a secret header, and a firewall rule on the
-        host that refuses any request without it. Keep the secret out of the
-        repository.
-      </li>
-    </ol>
-
-    <h2 id="hosting-serverless">Hosting on a serverless host</h2>
-    <p>
-      The build leaves the past days to the host's CDN, which keeps each page
-      after its first request, so a deploy stores no archive. Build only the
-      main branch, so previews do not pile up. The in-process rate limiter
-      counts per instance and so cannot hold there: add the host's own rate
-      limit rule on <code>/api/*</code> and <code>/og.png</code>, turn on its
-      bot protection, and set a short deployment retention.
-    </p>
 
     <h2 id="docs">Keeping the docs true</h2>
     <p>
@@ -586,7 +485,7 @@ pnpm dev          # http://localhost:3000</code></pre>
         chapter and the code disagree.
       </li>
       <li>
-        <strong>One owner per topic.</strong> A chapter either owns a topic or
+        <strong>One chapter per topic.</strong> A chapter either owns a topic or
         links to the one that does.
         <div class="table-wrap charm charm--tile charm--scroll">
           <table>
@@ -664,8 +563,7 @@ pnpm dev          # http://localhost:3000</code></pre>
               <tr>
                 <td>Development (this chapter)</td>
                 <td>
-                  setup, commands, tests, releases, hosting, how these docs are
-                  kept
+                  setup, commands, tests, releases, how these docs are kept
                 </td>
               </tr>
             </tbody>
@@ -687,10 +585,10 @@ pnpm dev          # http://localhost:3000</code></pre>
         module that owns it (move the constant into <code>shared/</code> first
         if it is private, and use <code>countWord()</code> for a count in
         words); <strong>generate it</strong> where the page is Markdown, with a
-        <code>pnpm docs:sync</code> region; and only when the owner cannot be
+        <code>pnpm docs:sync</code> region; and only when that module cannot be
         imported (a pin in a script, a measurement of a file) type it once and
         add a case to <code>test/server/docs-claims.test.ts</code> that checks
-        it against the owner.
+        it against its source.
       </li>
       <li>
         <strong><code>pnpm docs:sync</code></strong> fills the generated regions
@@ -728,39 +626,39 @@ const stack = stackOf(pkg);
 const env = [
   {
     name: "NUXT_PUBLIC_SITE_URL",
-    use: "Optional canonical origin for canonical and Open Graph URLs and the sitemap; otherwise each request's own origin. Set it on a self-hosted server: the in-memory page cache then keys on the path alone, not on the Host header.",
+    use: "Optional canonical origin for canonical and Open Graph URLs and the sitemap; otherwise each request's own origin. With it set, the in-memory page cache keys on the path alone, not on the Host header.",
   },
   {
     name: "NUXT_TRUST_CF_CONNECTING_IP",
-    use: "Set `true` only when the server is reachable through Cloudflare alone: the rate limiter then counts by `CF-Connecting-IP`. Off by default, because the header can be forged on any other route; without it, Cloudflare's public edge addresses stand in for visitors, so many share one count.",
+    use: "Set `true` only when every request comes through a proxy that sets `CF-Connecting-IP`: the rate limiter then counts by that address. Off by default, because the header can be forged on any other route.",
   },
   {
     name: "NUXT_REVIEW_SUPABASE_URL",
-    use: "The owner's reviews, off unless this and the four below are all set: the address of the Supabase project.",
+    use: "Your reviews and progress, off unless this and the four below are all set: the address of the study database (a Supabase project).",
   },
   {
     name: "NUXT_REVIEW_SUPABASE_SECRET_KEY",
-    use: "The project's secret key. It opens the whole database, so keep it on the server.",
+    use: "The database's secret key. It opens the whole database, so keep it on the server.",
   },
   {
     name: "NUXT_REVIEW_ACCESS_ISSUER",
-    use: "The Cloudflare Access team address, with its `https://`.",
+    use: "Sign-in: the issuer of the signed token, with its `https://`. Its public keys are read from there.",
   },
   {
     name: "NUXT_REVIEW_ACCESS_AUDIENCE",
-    use: "The audience tag of the Access application.",
+    use: "Sign-in: the audience tag the token must carry.",
   },
   {
     name: "NUXT_REVIEW_OWNER_EMAIL",
-    use: "The one email address let in.",
+    use: "Sign-in: the email address you sign in with.",
   },
   {
     name: "SERVERLESS",
-    use: "`1` runs the app as on a serverless host: no in-process response cache and no pre-compressed `.br` or `.gz` copies or developer modules in the build. `0` turns that off where a host would switch it on. A host that announces itself needs neither.",
+    use: "`1` leaves caching and compression to a CDN in front: no in-process response cache and no pre-compressed `.br` or `.gz` files or developer modules in the build. `0` keeps them in the app. Unset, it is worked out from the environment (`shared/host.ts`).",
   },
   {
     name: "PRERENDER_PAST_DAYS",
-    use: "Build time only. `1` writes the page of every past day as a static file; `0` turns that off. Unset, it is off, on a serverless host too (a local build skips the minutes of rendering). Set `PRERENDER_PAST_DAYS=1` for a production build you serve yourself, so a crawler walking the archive is answered from files. Leave it off on a serverless host: thousands of files would count against the deploy's storage every time, and the host's CDN keeps each past day's page after its first request.",
+    use: "Build time only. `1` writes the page of every past day as a static file; `0` turns that off. Unset, it is off, since it adds minutes of rendering and thousands of files to a build.",
   },
   {
     name: "TATOEBA_DIR",
@@ -768,7 +666,7 @@ const env = [
   },
   {
     name: "CHROMIUM_PATH",
-    use: "The browser `pnpm assets:showcase` starts, when it is not the one Playwright installs.",
+    use: "The browser `pnpm visual` and `pnpm assets:showcase` start, when it is not the one Playwright installs.",
   },
   {
     name: "TEST_REUSE_BUILD",
