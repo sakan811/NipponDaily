@@ -11,7 +11,7 @@
 Every word is shown with what its sources say: the reading, meaning, pitch accent, example sentences and kanji. Where a dictionary records how the word was built, the entry shows that too: its morphemes, its layer of the vocabulary (<!-- docs:begin strata -->和語 Native Japanese, 漢語 Sino-Japanese, 外来語 Loanword, 混種語 Hybrid<!-- docs:end strata -->), the processes that shaped it, and the Wiktionary lines behind every claim. No tracking.
 
 <p align="center">
-  <img src="./.github/showcase.gif" alt="A tour of NipponDaily: the word of the day and its entry, a search and a level filter in Explore, a kanji's stroke order, then dark mode and a change of season" />
+  <img src="./.github/showcase.gif" alt="A tour of NipponDaily: the word of the day, an entry's pitch accent and parts, two flashcards answered, a kanji's stroke order, a search in Explore, then dark mode" />
 </p>
 
 [![Web App Test](https://github.com/sakan811/NipponDaily/actions/workflows/webpage-test.yml/badge.svg)](https://github.com/sakan811/NipponDaily/actions/workflows/webpage-test.yml)
@@ -24,28 +24,20 @@ A word of the day, new at midnight in Japan (JST) · **Learn** flashcards of the
 
 <table>
   <tr>
-    <td width="50%" valign="top"><b>Word of the day</b><br />The front page opens a word, new at midnight in Japan, and its entry reads down from the meaning to the sources.<br /><img src="./.github/gifs/word-of-the-day.gif" alt="The front page's word of the day, opened and read down its entry" /></td>
-    <td width="50%" valign="top"><b>Learn</b><br />Flashcards of the words, kanji and kana, to answer or to turn.<br /><img src="./.github/gifs/learn.gif" alt="Choosing a flashcard's answer, the next card, the meaning side face up, a sentence for the card, a jump to another set, then a kana card" /></td>
+    <td width="50%" valign="top"><b>Learn</b><br />Flashcards of the words, kanji and kana, to answer or to turn.<br /><img src="./.github/gifs/learn.gif" alt="Answering a flashcard right, the next one wrong with the right answer shown, then turning a kanji card" /></td>
+    <td width="50%" valign="top"><b>Word of the day</b><br />The front page opens a word, new at midnight in Japan, with its meaning, its pitch accent and Tatoeba sentences with furigana.<br /><img src="./.github/gifs/word-of-the-day.gif" alt="The front page's word of the day, opened and read down to its pitch accent and example sentences" /></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><b>Kana guide</b><br />The kana, with their sounds, to look up while reading.<br /><img src="./.github/gifs/kana.gif" alt="Scrolling the kana guide" /></td>
-    <td width="50%" valign="top"><b>Explore</b><br />Search the words by Japanese or romaji and filter them by level and more.<br /><img src="./.github/gifs/explore.gif" alt="Typing a search in Explore, then choosing the N5 level" /></td>
+    <td width="50%" valign="top"><b>Kana guide</b><br />The kana, with their sounds, a way to remember each and their stroke order.<br /><img src="./.github/gifs/kana.gif" alt="The kana chart, then a tap on か opening its row of cards" /></td>
+    <td width="50%" valign="top"><b>Kanji</b><br />KANJIDIC2 facts for each kanji, with KanjiVG stroke order drawn out.<br /><img src="./.github/gifs/kanji.gif" alt="The page of 水: its readings, its stroke order and the words written with it" /></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><b>Example sentences</b><br />Tatoeba sentences with furigana, each linked to its source.<br /><img src="./.github/gifs/examples.gif" alt="A word's example sentences with furigana" /></td>
+    <td width="50%" valign="top"><b>Explore</b><br />Search the words by Japanese or romaji and filter them by level and more.<br /><img src="./.github/gifs/explore.gif" alt="Typing a search in Explore, then opening the filters and choosing N5" /></td>
     <td width="50%" valign="top"><b>Pitch accent</b><br />The accent of a word with how to read it, and the words read alike set side by side.<br /><img src="./.github/gifs/pitch-accent.gif" alt="A word's pitch accent, the legend that explains it opened, then the other words read alike" /></td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><b>Kanji</b><br />KANJIDIC2 facts for each kanji, with KanjiVG stroke order drawn out.<br /><img src="./.github/gifs/kanji.gif" alt="The Kanji index and one kanji's page with its stroke order" /></td>
-    <td width="50%" valign="top"><b>Parts</b><br />An index of every morpheme, and the words each one builds.<br /><img src="./.github/gifs/parts.gif" alt="The Parts index and one part's page" /></td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><b>Patterns</b><br />What the words have in common: their levels, layers, processes and sound changes.<br /><img src="./.github/gifs/patterns.gif" alt="Scrolling the Patterns page" /></td>
-    <td width="50%" valign="top"><b>Origins</b><br />The Wiktionary lines behind a word's origin, quoted as they are, with the hedges marked.<br /><img src="./.github/gifs/word-origins.gif" alt="A word's morphemes, then the Wiktionary lines quoted as its origin" /></td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><b>Seasons</b><br />Dark mode and seasons that restyle the whole interface.<br /><img src="./.github/gifs/seasons.gif" alt="Toggling dark mode, then choosing three seasons" /></td>
-    <td width="50%" valign="top"></td>
+    <td width="50%" valign="top"><b>Origins</b><br />The parts of a word, and the Wiktionary lines behind its origin, quoted as they are.<br /><img src="./.github/gifs/word-origins.gif" alt="A word taken apart, then the Wiktionary lines quoted as its origin" /></td>
+    <td width="50%" valign="top"><b>Seasons</b><br />Dark mode and seasons that restyle the whole interface.<br /><img src="./.github/gifs/seasons.gif" alt="Choosing summer, then autumn, then dark mode" /></td>
   </tr>
 </table>
 

@@ -25,7 +25,7 @@ Start by reading `scripts/record-showcase.mjs`. Never install a browser or any p
 
 - Stale or broken clip: run `pnpm build`, then `pnpm assets:showcase <clip-name>` for only the clips named in the findings (the recorder takes clip names). Read a few frames of the new file to confirm it shows what the README says. Never hand-edit a GIF.
 - Missing or wrong README reference or `alt`: edit `README.md` outside any `<!-- docs:begin … -->` region, and keep the alt matched to the steps the recorder plays.
-- Oversized clip: adjust the recorder's `GIF_WIDTH`/`GIF_FPS` or the clip's steps, and re-record only that clip. A change that affects every clip is NEEDS HUMAN.
+- Oversized clip: shorten the clip's steps (a scroll costs most), or adjust the recorder's `GIF_FPS`, and re-record only that clip. A change that affects every clip is NEEDS HUMAN.
 - Recorder steps that no longer match the UI (a test id or label changed): fix the steps in `scripts/record-showcase.mjs`.
 
 Verification command: `pnpm docs:check && pnpm vitest run test/server/docs-sync.test.ts`, plus `ls -l .github/gifs` to confirm the new sizes.
