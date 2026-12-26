@@ -1,8 +1,8 @@
 /**
  * Records the README's GIFs from the built app in Chromium, encoded with
- * ffmpeg: the tour (`.github/showcase.gif`: the word of the day, Explore, a
- * kanji page, dark mode and a change of season) and one short clip per
- * feature in `.github/gifs/`.
+ * ffmpeg: the tour (`.github/showcase.gif`, on a wide screen) and one short
+ * clip per feature in `.github/gifs/`, at a phone's size so that its text can
+ * be read in the README at the size it is shown.
  *
  *   pnpm build && pnpm assets:showcase
  *
@@ -11,24 +11,33 @@
  * is stopped afterwards; nothing is fetched from outside it.
  */
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, rmSync, readdirSync, statSync } from "node:fs";
+import {
+  mkdtempSync,
+  mkdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import { startBuiltServer } from "./lib/built-server.mjs";
 import { ROOT, args } from "./lib/cli.mjs";
 import { hydrated } from "../e2e/hydrated.ts";
+import { STORAGE_KEYS } from "../shared/storage-keys.ts";
 
 const PORT = 3200;
 const BASE = `http://127.0.0.1:${PORT}`;
 const GIFS = join(ROOT, ".github/gifs");
-const SIZE = { width: 1280, height: 800 };
-/** The GIF's width and frame rate: small enough for a README, smooth enough to follow. */
-const GIF_WIDTH = 560;
-const GIF_FPS = 6;
+/** The page a clip is recorded on, and the width of its GIF. */
+const PHONE = { width: 390, height: 600, gif: 390 };
+const WIDE = { width: 1024, height: 640, gif: 832 };
+const GIF_FPS = 10;
+/** One season for every clip, so they match whatever the month they are recorded in. */
+const SEASON = "sakura";
 
 /**
- * The entry that the pitch accent, origin and example clips record, by its route date: a
+ * The entry that the pitch accent and origin clips record, by its route date: a
  * word chosen from the generated data for having a Wiktionary etymology, morphemes,
  * a pitch accent, example sentences and another word read alike (一人, whose
  * "Also read" set has 独り). It is opened by route, so the clips do not change
@@ -36,235 +45,288 @@ const GIF_FPS = 6;
  * recording an empty state.
  */
 const SHOWN_WORD = "2009-10-27";
+const KANJI = `/kanji/${encodeURIComponent("水")}`;
 
 /** Each clip: a file name and the steps that play on a page of the built app. */
 const clips = {
-  showcase: async ({ page, open, pause, scroll }) => {
+  showcase: async ({ page, open, pause, tap, scrollTo }) => {
     await open("/");
-    await page.getByTestId("today-term").waitFor();
-    await pause(2000);
-    await page.getByTestId("today-word").click();
+    await pause(1800);
+    await tap(page.getByTestId("today-word"));
     await page.getByTestId("word-term").waitFor();
-    await pause(1200);
-    await scroll(900);
-    await pause(1200);
-    await exploreSearch({ page, open, pause });
-    await kanjiStrokes({ page, open, pause, scroll });
-    await seasons({ page, open, pause }, ["sakura"]);
-  },
-  "word-of-the-day": async ({ page, open, pause, scroll }) => {
-    await open("/");
-    await page.getByTestId("today-term").waitFor();
-    await pause(2000);
-    await page.getByTestId("today-word").click();
-    await page.getByTestId("word-term").waitFor();
-    await pause(1200);
-    await scroll(900);
     await pause(1500);
-  },
-  explore: async (c) => exploreSearch(c),
-  patterns: async ({ open, pause, scroll }) => {
-    await open("/patterns");
-    await pause(1200);
-    await scroll(1400, 16);
-    await pause(1200);
-    await scroll(1400, 16);
-    await pause(1200);
-  },
-  parts: async ({ page, open, pause, scroll }) => {
-    await open("/parts");
-    await pause(1200);
-    await scroll(800);
-    await page.getByTestId("part-link").first().click();
-    await page.getByTestId("part-detail").waitFor();
-    await pause(1200);
-    await scroll(600);
-    await pause(1200);
-  },
-  learn: async ({ page, open, pause }) => {
+    // The day's word may lack a section; this one has them all.
+    await open(`/words/${SHOWN_WORD}`);
+    await pause(600);
+    await scrollTo("#pitch-heading");
+    await pause(2000);
     await open("/learn?level=N5");
-    await page.getByTestId("learn-card").waitFor();
+    await pause(1200);
+    await tap(page.getByTestId("quiz-right"));
     await pause(1500);
-    await page.getByTestId("quiz-right").click();
+    await tap(page.getByTestId("learn-next"));
+    await pause(900);
+    await tap(page.getByTestId("quiz-right"));
+    await pause(1500);
+    await open(KANJI);
+    await pause(1000);
+    await scrollTo("#strokes-heading");
     await pause(1800);
-    await page.getByTestId("learn-next").click();
-    await pause(1200);
-    await page.getByTestId("learn-mode-meaning").click();
-    await pause(1200);
-    await page.getByTestId("learn-reveal").click();
+    await open("/explore");
+    await search(page, pause);
+    await open("/");
+    await pause(600);
+    await tap(page.getByRole("button", { name: "Toggle color mode" }));
     await pause(1800);
-    await page.getByTestId("learn-sentence-show").click();
+  },
+  "word-of-the-day": async ({ page, open, pause, tap, scrollTo }) => {
+    await open("/");
+    await scrollTo("#today-heading");
+    await pause(1500);
+    await tap(page.getByTestId("today-word"));
+    await page.getByTestId("word-term").waitFor();
+    await pause(1500);
+    await scrollTo("#pitch-heading");
+    await pause(1500);
+    await scrollTo("#examples-heading");
     await pause(2200);
-    await page.getByTestId("learn-set-jump").fill("2");
-    await pause(800);
-    await page.getByTestId("learn-set-go").click();
-    await pause(1800);
-    await page.getByTestId("learn-view-kana").click();
+  },
+  learn: async ({ page, open, pause, tap }) => {
+    await open("/learn?level=N5");
     await pause(1500);
-    await page.getByTestId("quiz-right").click();
-    await pause(1800);
+    await tap(page.getByTestId("quiz-right"));
+    await pause(1500);
+    await tap(page.getByTestId("learn-next"));
+    await pause(1200);
+    await tap(page.getByTestId("quiz-wrong").first());
+    await pause(2000);
+    await tap(page.getByTestId("learn-next"));
+    await pause(1200);
+    await open("/learn?view=kanji");
+    await pause(1200);
+    await tap(page.getByTestId("learn-reveal"));
+    await pause(2200);
   },
-  kanji: async (c) => {
-    await c.open("/kanji");
-    await c.pause(1200);
-    await kanjiStrokes(c);
-  },
-  "pitch-accent": wordSection(["word-pitch"], {
-    date: SHOWN_WORD,
-    after: async ({ page, pause, scroll }) => {
-      await page.getByText("How to read the diagram").click();
-      await pause(1500);
-      await scrollTo(page, scroll, "#sound-alikes-heading");
-      await pause(2000);
-    },
-  }),
-  "word-origins": wordSection(["word-morphemes", "word-sources"], {
-    date: SHOWN_WORD,
-    after: async ({ page, pause, scroll }) => {
-      await scrollTo(page, scroll, "#sources-heading");
-      await pause(2500);
-    },
-  }),
-  examples: wordSection(["word-examples"], { date: SHOWN_WORD }),
-  seasons: async (c) => {
-    await c.open("/");
-    await c.pause(800);
-    await seasons(c);
-  },
-  kana: async ({ open, pause, scroll }) => {
+  kana: async ({ page, open, pause, tap, scrollTo }) => {
     await open("/kana");
+    await pause(1000);
+    await scrollTo('[data-testid="kana-chart"]');
     await pause(1200);
-    await scroll(900);
-    await pause(1200);
+    await tap(page.getByTestId("kana-chart").getByRole("link").nth(5));
+    await pause(2500);
+  },
+  explore: async ({ page, open, pause, tap, scrollTo }) => {
+    await open("/explore");
+    await search(page, pause);
+    await page.getByTestId("explore-search").fill("");
+    await tap(page.getByTestId("filter-toggle"));
+    await pause(700);
+    await tap(page.getByTestId("facet-tab-level"));
+    await pause(500);
+    await tap(
+      page.getByTestId("facet-level").getByRole("button", { name: /N5/ }),
+    );
+    await pause(900);
+    await scrollTo('[data-testid="explore-answer"]');
+    await pause(2000);
+  },
+  "pitch-accent": async ({ page, open, pause, tap, scrollTo }) => {
+    await open(`/words/${SHOWN_WORD}`);
+    await page.getByTestId("word-pitch").waitFor();
+    await scrollTo("#pitch-heading");
+    await pause(1800);
+    await tap(page.getByText("How to read the diagram"));
+    await pause(2000);
+    await scrollTo("#sound-alikes-heading");
+    await pause(2500);
+  },
+  kanji: async ({ open, pause, scrollTo }) => {
+    await open(KANJI);
+    await pause(1500);
+    await scrollTo("#read-heading");
+    await pause(1500);
+    await scrollTo("#strokes-heading");
+    await pause(2000);
+    await scrollTo("#words-heading");
+    await pause(2000);
+  },
+  "word-origins": async ({ page, open, pause, scrollTo }) => {
+    await open(`/words/${SHOWN_WORD}`);
+    await page.getByTestId("word-morphemes").waitFor();
+    await scrollTo("#parts-heading");
+    await pause(2200);
+    await scrollTo("#sources-heading");
+    await pause(2800);
+  },
+  seasons: async ({ page, open, pause, tap }) => {
+    await open("/");
+    await pause(1000);
+    // Picks for the clip, not the season list (shared/seasons.ts owns that). A
+    // season that no longer exists fails here, as its menu button is gone.
+    for (const season of ["summer", "autumn"]) {
+      await tap(page.getByRole("button", { name: "Change season" }));
+      await pause(500);
+      await tap(page.locator(`[data-season-option="${season}"]`));
+      await pause(1500);
+    }
+    await tap(page.getByRole("button", { name: "Toggle color mode" }));
+    await pause(1800);
   },
 };
 
-async function exploreSearch({ page, open, pause }) {
-  await open("/explore");
-  const search = page.getByTestId("explore-search");
-  await pause(800);
-  await search.pressSequentially("みず", { delay: 200 });
-  await pause(1500);
-  await search.fill("");
-  await page.getByTestId("facet-tab-level").click();
-  await pause(500);
+async function search(page, pause) {
+  await pause(700);
   await page
-    .getByTestId("facet-level")
-    .getByRole("button", { name: /N5/ })
-    .click();
-  await pause(1500);
+    .getByTestId("explore-search")
+    .pressSequentially("みず", { delay: 250 });
+  await pause(1800);
 }
 
-/** One kanji's page, then its stroke order. */
-async function kanjiStrokes({ page, open, pause, scroll }) {
-  await open(`/kanji/${encodeURIComponent("水")}`);
-  await pause(1200);
-  await scrollTo(page, scroll, "#strokes-heading");
-  await pause(2500);
-}
+/** Moves the page by `dy` at the pace of a thumb. */
+const glide = (page, dy) =>
+  page.evaluate(
+    (by) =>
+      new Promise((done) => {
+        const from = scrollY;
+        const start = performance.now();
+        const step = (now) => {
+          const t = Math.min(1, (now - start) / 700);
+          scrollTo({
+            top: from + by * (1 - (1 - t) ** 3),
+            behavior: "instant",
+          });
+          if (t < 1) requestAnimationFrame(step);
+          else done();
+        };
+        requestAnimationFrame(step);
+      }),
+    dy,
+  );
 
-/** Dark mode, then the seasons restyle the page. */
-async function seasons(
-  { page, open, pause },
-  picks = ["sakura", "summer", "autumn"],
-) {
-  await open("/");
-  await pause(800);
-  await page.getByRole("button", { name: "Toggle color mode" }).click();
-  await pause(1500);
-  // A pick for the tour, not the season list (shared/seasons.ts owns that;
-  // Node cannot load it, as it imports without extensions). A season that no
-  // longer exists fails here, as its menu button is gone.
-  for (const season of picks) {
-    await page.getByRole("button", { name: "Change season" }).click();
-    await pause(500);
-    await page.locator(`[data-season-option="${season}"]`).click();
-    await pause(1800);
-  }
-}
+/** Shows where the next tap lands. */
+const ring = (page, { x, y }) =>
+  page.evaluate(
+    ([left, top]) => {
+      const dot = document.createElement("div");
+      dot.style.cssText = `position:fixed;left:${left - 18}px;top:${top - 18}px;width:36px;height:36px;border-radius:50%;background:#0005;border:2px solid #fffc;z-index:2147483647;pointer-events:none`;
+      document.documentElement.append(dot);
+      setTimeout(() => dot.remove(), 300);
+    },
+    [x, y],
+  );
 
-/** Scrolls so that the element matching `selector` sits just below the header. */
-async function scrollTo(page, scroll, selector) {
-  const target = page.locator(selector).first();
-  await target.waitFor();
-  const top = await target.evaluate((el) => el.getBoundingClientRect().top);
-  await scroll(Math.max(0, top - 220), 14);
-}
-
-/**
- * An entry scrolled to its section: one of the `testIds` (a section with no data
- * shows an empty state with none of them, which fails the clip). The
- * entry is opened by its route `date`. `after` plays the clip's own ending;
- * without it the clip stays on the section.
- */
-function wordSection(testIds, { date, after }) {
-  return async (c) => {
-    const { page, open, pause, scroll } = c;
-    await open(`/words/${date}`);
-    await page.getByTestId("word-term").waitFor();
-    await pause(800);
-    let section = page.getByTestId(testIds[0]);
-    for (const id of testIds.slice(1))
-      section = section.or(page.getByTestId(id));
-    section = section.first();
-    await section.waitFor({ timeout: 5000 });
-    const top = await section.evaluate((el) => el.getBoundingClientRect().top);
-    await scroll(Math.max(0, top - 220), 14);
-    await pause(2500);
-    if (after) await after(c);
-  };
-}
+/** Encodes frames, each shown until the next one's time (in seconds). */
+const encode = (dir, frames, end, width, out) => {
+  const list = frames.flatMap(({ at, data }, i) => {
+    const file = join(dir, `${i}.png`);
+    writeFileSync(file, Buffer.from(data, "base64"));
+    const until = frames[i + 1]?.at ?? end;
+    return [`file '${file}'`, `duration ${Math.max(0.001, until - at)}`];
+  });
+  // The concat reader ignores the last duration unless a file follows it.
+  list.push(`file '${join(dir, `${frames.length - 1}.png`)}'`);
+  const index = join(dir, "frames.txt");
+  writeFileSync(index, list.join("\n"));
+  execFileSync(
+    "ffmpeg",
+    [
+      "-y",
+      "-loglevel",
+      "error",
+      "-f",
+      "concat",
+      "-safe",
+      "0",
+      "-i",
+      index,
+      "-vf",
+      `fps=${GIF_FPS},scale=${width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle`,
+      out,
+    ],
+    { stdio: "inherit" },
+  );
+};
 
 const record = async (browser, name, run) => {
   const dir = mkdtempSync(join(tmpdir(), "showcase-"));
+  const { gif, ...viewport } = name === "showcase" ? WIDE : PHONE;
   try {
     const context = await browser.newContext({
-      viewport: SIZE,
-      recordVideo: { dir, size: SIZE },
+      viewport,
       colorScheme: "light",
+      // Falling petals would redraw every frame of the GIF.
+      reducedMotion: "reduce",
     });
+    await context.addInitScript(
+      ([key, season]) =>
+        localStorage.getItem(key) ?? localStorage.setItem(key, season),
+      [STORAGE_KEYS.seasonChoice, SEASON],
+    );
     const page = await context.newPage();
-    // The video starts with the page; the GIF starts at the first painted one.
-    const recordingFrom = Date.now();
-    let trim = null;
     const pause = (ms) => page.waitForTimeout(ms);
-    // Clicks before hydration are lost.
+
+    // The browser's own frames, sharper than a video of them. A page that is
+    // still loading is cut: `cut` is the time taken out so far.
+    const frames = [];
+    let cut = 0;
+    let loading = true;
+    const now = () => Date.now() / 1000;
+    const cdp = await context.newCDPSession(page);
+    cdp.on("Page.screencastFrame", ({ data, metadata, sessionId }) => {
+      if (!loading) frames.push({ at: metadata.timestamp - cut, data });
+      cdp.send("Page.screencastFrameAck", { sessionId }).catch(() => {});
+    });
+    await cdp.send("Page.startScreencast", { format: "png" });
+
     const open = async (path) => {
+      loading = true;
+      const from = now();
       await page.goto(`${BASE}${path}`);
       await hydrated(page);
-      trim ??= (Date.now() - recordingFrom) / 1000;
+      await page.evaluate(() => document.fonts.ready);
+      await pause(700);
+      const { data } = await cdp.send("Page.captureScreenshot", {
+        format: "png",
+      });
+      cut += now() - from;
+      frames.push({ at: now() - cut, data });
+      loading = false;
     };
-    const scroll = async (dy, steps = 12) => {
-      for (let i = 0; i < steps; i++) {
-        await page.mouse.wheel(0, dy / steps);
-        await pause(60);
+    const scrollTo = async (selector) => {
+      const target = page.locator(selector).first();
+      await target.waitFor({ timeout: 5000 });
+      const top = await target.evaluate((el) => el.getBoundingClientRect().top);
+      await glide(page, top - 110);
+    };
+    const tap = async (target) => {
+      await target.waitFor({ timeout: 5000 });
+      // Left where it is if it shows; the header or a sticky bar may cover it.
+      const shows = await target.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const at = document.elementFromPoint(
+          box.x + box.width / 2,
+          box.y + box.height / 2,
+        );
+        return el.contains(at);
+      });
+      if (!shows) {
+        const box = await target.boundingBox();
+        await glide(page, box.y + box.height / 2 - viewport.height / 2);
       }
+      const { x, y, width, height } = await target.boundingBox();
+      await ring(page, { x: x + width / 2, y: y + height / 2 });
+      await pause(350);
+      await target.click();
     };
-    await run({ page, open, pause, scroll });
+    await run({ page, open, pause, tap, scrollTo });
+    const end = now() - cut;
     await context.close();
 
-    const video = readdirSync(dir).find((f) => f.endsWith(".webm"));
-    if (!video) throw new Error("Playwright wrote no video.");
     const out =
       name === "showcase"
         ? join(ROOT, ".github/showcase.gif")
         : join(GIFS, `${name}.gif`);
-    execFileSync(
-      "ffmpeg",
-      [
-        "-y",
-        "-loglevel",
-        "error",
-        "-ss",
-        String(trim ?? 0),
-        "-i",
-        join(dir, video),
-        "-vf",
-        `fps=${GIF_FPS},scale=${GIF_WIDTH}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`,
-        out,
-      ],
-      { stdio: "inherit" },
-    );
+    encode(dir, frames, end, gif, out);
     console.log(`Wrote ${out} (${Math.round(statSync(out).size / 1024)} kB)`);
   } finally {
     rmSync(dir, { recursive: true, force: true });
