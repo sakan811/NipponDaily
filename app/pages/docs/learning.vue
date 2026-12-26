@@ -1,9 +1,9 @@
 <template>
   <DocsBook slug="learning">
     <template #lede>
-      How to study for the JLPT with NipponDaily: pick a level, practise with
-      flashcards, let the reviews bring back what you learned, and watch your
-      progress grow. What each term on a word's page means is in
+      How to study for the JLPT with NipponDaily: practise with flashcards, let
+      the reviews bring back what you learned, and watch your progress grow.
+      What each term on a word's page means is in
       <NuxtLink to="/docs/reading">Reading a word page</NuxtLink>.
     </template>
 
@@ -173,8 +173,8 @@
       </li>
       <li>
         <strong>“{{ REVIEW_GRADES[0].label }}”</strong> brings the card back
-        after a few others and starts its days over. A missed word opens its
-        example sentence by itself.
+        after a few others and starts its days over. A word you chose or typed
+        wrong opens its example sentence by itself.
       </li>
       <li>
         <strong>“{{ REVIEW_GRADES[1].label }}”</strong> puts the card off
@@ -191,11 +191,12 @@
       <li>
         <strong>New cards a day:</strong> up to {{ newPerDay }}, and fewer while
         under {{ paceUnder }}% of the last {{ PROGRESS_RECENT_DAYS }} days'
-        answers were right; the page says when it slows down. You can pick the
-        level, school grade or script they come from. Otherwise words start from
-        the easiest level, kanji from the words you have started, then the most
-        used, and kana from the top of the chart. A started card comes back
-        whatever you pick.
+        answers were right, once there are {{ REVIEW_PACE_LEAST_ANSWERS }} of
+        them; the page says when it slows down. You can pick the level, school
+        grade or script they come from. Otherwise words start from the easiest
+        level, kanji from the words you have started, then the most used, and
+        kana from the top of the chart. A started card comes back whatever you
+        pick.
       </li>
       <li>
         <strong>The end of a set</strong> says how many cards you answered, how
@@ -408,6 +409,7 @@ import {
   REVIEW_MAX_INTERVAL_DAYS,
   REVIEW_NEW_PER_DAY,
   REVIEW_PACE,
+  REVIEW_PACE_LEAST_ANSWERS,
   REVIEW_RETRY_GAP,
   REVIEW_SESSION_LIMIT,
   STREAK_REST_DAYS,

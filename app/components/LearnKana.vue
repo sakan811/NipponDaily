@@ -94,8 +94,8 @@ import { KANA_MODES, type KanaMode } from "../utils/learn";
 import { isSound, kanaCardChoices } from "../utils/quiz";
 import { KANA_CARDS_PATH } from "~~/shared/nav";
 
-/** The Learn page's kana cards: the kana or its sound. The
- *  answers are saved for the progress page; no one else's are. */
+/** The Learn page's kana cards: the kana or its sound. The answers
+ *  are saved for the progress page where the reviews are set up. */
 const route = useRoute();
 /** The script in the address (`?script=katakana`); anything else is both. */
 const script = computed(() =>

@@ -64,7 +64,7 @@ Agents per level: roster below (Level column).
 
 ## Roster
 
-Models live only at the head of each role file, and what calls for a checker only in `STAGES` (`skills/pipeline/run.mjs`).
+A role's model is at the head of its role file (an operator's in its agent file), and what calls for a checker only in `STAGES` (`skills/pipeline/run.mjs`).
 
 | Role                               | Level          | Scope                                                                                               |
 | ---------------------------------- | -------------- | --------------------------------------------------------------------------------------------------- |

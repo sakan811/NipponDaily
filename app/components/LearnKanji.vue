@@ -189,10 +189,11 @@ const gradeId = computed(() => {
   return KANJI_DECKS.find((g) => g.id === text)?.id ?? "all";
 });
 
-const gradeLabel = computed(
-  () =>
-    gradeChoices(gradeId.value, gradeLink).find((c) => c.current)?.label ?? "",
-);
+const gradeLabel = computed(() => {
+  const c = gradeChoices(gradeId.value, gradeLink).find((g) => g.current);
+  if (!c || c.id === "all") return "Every grade";
+  return c.before ? `${c.before} ${c.label}` : c.label;
+});
 
 const gradeLink = (grade = "all") =>
   KANJI_DECKS.find((g) => g.id === grade)!.to;

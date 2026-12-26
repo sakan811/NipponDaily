@@ -45,7 +45,7 @@
     <div
       ref="card"
       data-testid="learn-card"
-      class="charm charm--featured mt-5! px-5 py-4 sm:px-10 sm:py-5 sideways:py-3 min-h-44 flex flex-col items-center justify-center gap-3 sideways:gap-2 text-center"
+      class="charm charm--featured scroll-mt-[calc(var(--header-height)+1.05rem)] mt-5! px-5 py-4 sm:px-10 sm:py-5 sideways:py-3 min-h-44 flex flex-col items-center justify-center gap-3 sideways:gap-2 text-center"
     >
       <CharmCord />
       <p class="kicker text-stone-600 dark:text-stone-400">
@@ -212,9 +212,12 @@ const revealed = defineModel<boolean>("revealed", { required: true });
  *  card and the arrow keys still reach the deck; or to the box a card is
  *  answered in, so typing goes on. */
 const card = ref<HTMLElement | null>(null);
-/** Where a card rests on the screen once it is scrolled: clear of the sticky
- *  header and of its own cord (px). */
-const CARD_TOP = 84;
+/** Where a card rests on the screen once it is scrolled (px): its own scroll
+ *  margin, which clears the sticky header at any text size. */
+const cardTop = () =>
+  card.value
+    ? parseFloat(getComputedStyle(card.value).scrollMarginTop) || 0
+    : 0;
 const scrollBy = (top: number, behavior: ScrollBehavior = "auto") =>
   window.scrollBy?.({ top, behavior });
 const revealButton = ref<{ $el?: HTMLElement } | null>(null);
@@ -226,8 +229,8 @@ const move = (act: () => void) => {
       revealButton.value?.$el
     )?.focus({ preventScroll: true });
     // A long answer read to its end leaves the next card above the screen.
-    if (card.value && card.value.getBoundingClientRect().top < CARD_TOP)
-      scrollBy(card.value.getBoundingClientRect().top - CARD_TOP);
+    if (card.value && card.value.getBoundingClientRect().top < cardTop())
+      scrollBy(card.value.getBoundingClientRect().top - cardTop());
   });
 };
 /** For a page with its own buttons, which leave the screen when pressed. */
@@ -273,10 +276,10 @@ watch(revealed, async (shown) => {
   const under = (bottom: number) =>
     bottom + 8 + (stepsBar.value?.offsetHeight ?? 0) - window.innerHeight;
   if (under(face.bottom) <= 0) return;
-  const toTop = face.top - CARD_TOP;
+  const toTop = face.top - cardTop();
   const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   scrollBy(
-    Math.max(toTop, Math.min(under(box.bottom), box.top - CARD_TOP)),
+    Math.max(toTop, Math.min(under(box.bottom), box.top - cardTop())),
     still ? "auto" : "smooth",
   );
 });

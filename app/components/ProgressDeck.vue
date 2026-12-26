@@ -40,7 +40,9 @@
         </h3>
         <ProgressChart :days="reviews.days" />
         <template v-if="reviews.hard.length">
-          <h3 class="text-sm font-semibold">Forgotten most often</h3>
+          <h3 class="text-sm font-semibold">
+            The {{ cardNoun(deck, 2) }} you miss most
+          </h3>
           <ul data-testid="progress-deck-hard" class="space-y-2">
             <li
               v-for="{ text, times, days } in reviews.hard"
@@ -78,6 +80,7 @@ import { forgottenText, nextStep } from "../utils/progress";
 import { TROUBLE_TEXT } from "../utils/review-trouble";
 import { kanjiPath, todayPath } from "../utils/seo";
 import { PROGRESS_DAYS } from "~~/shared/limits";
+import { cardNoun } from "~~/shared/review";
 import type { DeckProgress } from "~~/types/index";
 
 /** What the kanji's or the kana's own reviews add up to; null where the

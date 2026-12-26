@@ -26,7 +26,7 @@ export const TROUBLE_TEXT = {
   unreachable:
     "Your reviews could not be reached. You may be offline, or need to sign in again.",
   failed:
-    "Your reviews did not answer. Their database may be paused; try again shortly.",
+    "Your reviews could not be loaded. Their database may be paused; try again shortly.",
   refused:
     "The review database refused the app's key. Check the secret key in the settings, then start the app again.",
   behind:

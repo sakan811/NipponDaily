@@ -1,3 +1,4 @@
+import { EXPLORE_PAGE_SIZE } from "../shared/limits";
 import { test, expect, hydrated } from "./fixtures";
 
 /** Unfolds one filter group, as a visitor would (one is open at a time). On a
@@ -254,7 +255,7 @@ test("Back from a word returns to the same results, as long as they were", async
   await openExplore(page);
   await page.getByTestId("explore-more").click();
   const words = page.getByTestId("explore-word");
-  await expect.poll(() => words.count()).toBeGreaterThan(100);
+  await expect.poll(() => words.count()).toBeGreaterThan(EXPLORE_PAGE_SIZE);
   const shown = await words.count();
   const card = words.nth(shown - 5);
   await card.scrollIntoViewIfNeeded();

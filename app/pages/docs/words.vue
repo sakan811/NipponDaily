@@ -314,8 +314,8 @@
       largest layer, the most common process and the most frequent process pair,
       each linked into Explore. A sticky contents nav follows the page's
       sections, and a long list is folded behind a “Show all” toggle: the first
-      {{ PATTERN_PREVIEW_GROUPS }} processes, pairs, larger sets or groups of
-      words that sound the same show, and the first
+      {{ PATTERN_PREVIEW_GROUPS }} processes, pairs, larger sets, sound changes
+      or groups of words that sound the same show, and the first
       {{ PATTERN_PREVIEW_ROWS }} readings under a sound change.
     </p>
 

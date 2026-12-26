@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-NipponDaily is a personal JLPT study app. All public text is about learning:
+NipponDaily is a personal JLPT study app. Public text is about learning:
 never who runs or may open it, hosting, or deployment.
 
 Knowledge is in the in-app docs (`app/pages/docs/<slug>.vue`); do not restate it
@@ -19,7 +19,7 @@ state was seen in a file or in output, never recalled. Not found is an answer.
 
 ### Repo
 
-`.claude/guard.mjs` refuses a call that breaks 1, 2 or 7.
+`.claude/guard.mjs` refuses what it sees break 1, 2 or 7.
 
 1. **Branch first.** Never change `main`.
 2. **pnpm only** (`pnpm exec`, not npx).

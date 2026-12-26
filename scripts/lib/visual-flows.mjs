@@ -1654,6 +1654,16 @@ export const flows = {
         tops[0] >= 0 && new Set(tops).size === 1,
         `the card wanders: its top is at ${tops.join(", ")}`,
       );
+      await atTextSize(page, 200);
+      await page.getByTestId("learn-reveal").click();
+      await page.waitForTimeout(500);
+      await page.getByTestId("learn-next").click();
+      await page.waitForTimeout(300);
+      const header = await page
+        .locator(".u-header .header-bar")
+        .evaluate((el) => el.getBoundingClientRect().bottom);
+      const { top } = await box("learn-card");
+      check(top >= header, `large text: the card starts under the header`);
     },
 
   "kana: a sound picked in the chart opens its row on a phone": async ({
@@ -1668,6 +1678,11 @@ export const flows = {
     await page.waitForTimeout(500);
     const top = await card.evaluate((el) => el.getBoundingClientRect().top);
     check(top >= 0 && top < 400, `the picked card is at ${top}px`);
+    // Folded again, the same sound opens it again.
+    await page.getByTestId("kana-row").nth(1).click();
+    check(!(await card.isVisible()), "the row did not fold");
+    await page.locator('a[href$="#kana-ku"]').first().click();
+    await visible(card, "the same sound's card, picked again");
   },
 
   "learn: held sideways, a phone shows the card, not only its options": async ({

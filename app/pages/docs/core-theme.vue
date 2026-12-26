@@ -139,8 +139,8 @@
     </p>
     <p>
       The front page also maps the sections of the app, each with a one-line
-      summary, under a “Find your way around” heading. The map leaves out the
-      docs, which have their own part further down the page.
+      summary, under a “What to study” heading. The map leaves out the docs,
+      which have their own part further down the page.
     </p>
 
     <h2>Principles</h2>

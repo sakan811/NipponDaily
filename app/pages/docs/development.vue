@@ -61,6 +61,9 @@ pnpm dev          # http://localhost:3000</code></pre>
         in front of <code>/review</code> and <code>/api/review</code> (with what
         is under it) adds a signed token to each request, in the
         <code>Cf-Access-Jwt-Assertion</code> header, and the server checks it.
+        The token is an RS256 JWT with <code>exp</code>, <code>iss</code>,
+        <code>aud</code> and <code>email</code> claims, and its public keys are
+        at <code>/cdn-cgi/access/certs</code> under the issuer's address.
       </li>
       <li>
         <strong>Settings.</strong> Set the five <code>NUXT_REVIEW_</code>
@@ -642,7 +645,7 @@ const env = [
   },
   {
     name: "NUXT_REVIEW_ACCESS_ISSUER",
-    use: "Sign-in: the issuer of the signed token, with its `https://`. Its public keys are read from there.",
+    use: "Sign-in: the issuer of the signed token, with its `https://`. Its public keys are read from `/cdn-cgi/access/certs` under it.",
   },
   {
     name: "NUXT_REVIEW_ACCESS_AUDIENCE",
