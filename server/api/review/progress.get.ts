@@ -9,7 +9,6 @@ import {
   unlessBehind,
   type PracticeState,
   type ProgressState,
-  type ReviewState,
 } from "../../utils/review-store";
 import { reviewWordOf } from "../../utils/review-word";
 import {
@@ -88,14 +87,18 @@ const everyDay = (days: readonly DayAnswers[], today: string): DayAnswers[] => {
   });
 };
 
+type Session = Awaited<ReturnType<typeof readState>>;
+
 /** Today's number is the reviews' own, so the two pages agree. */
 const comingDays = (
   due: ProgressState["due"],
-  dueToday: number,
+  { dueCount, lostDue }: Session,
   today: string,
 ) => {
   const waiting = new Map(due.map((d) => [d.date, d.count]));
-  waiting.set(today, dueToday);
+  for (const date of lostDue)
+    waiting.set(date, Math.max(0, (waiting.get(date) ?? 0) - 1));
+  waiting.set(today, dueCount);
   return Array.from({ length: PROGRESS_AHEAD_DAYS }, (_, i) => {
     const date = addDays(today, i);
     return { date, count: waiting.get(date) ?? 0 };
@@ -105,7 +108,7 @@ const comingDays = (
 function progressOf(
   deck: "kanji" | "kana",
   state: ProgressState,
-  session: ReviewState,
+  session: Session,
   today: string,
 ): DeckProgress {
   const held = new Set(deckCards(today)[deck]);
@@ -117,7 +120,7 @@ function progressOf(
     open: held.size,
     answers: state.answers,
     days: everyDay(state.days, today),
-    due: comingDays(state.due, session.dueCount, today),
+    due: comingDays(state.due, session, today),
     nextDue: session.nextDue ?? undefined,
     newLeft: newCardsLeft(
       session,
@@ -234,7 +237,7 @@ export default defineEventHandler(async (event) => {
     answers: state.answers,
     studiedDays: state.studiedDays,
     days: everyDay(state.days, today),
-    due: comingDays(state.due, session.dueCount, today),
+    due: comingDays(state.due, session, today),
     nextDue: session.nextDue ?? undefined,
     newLeft: newCardsLeft(
       session,

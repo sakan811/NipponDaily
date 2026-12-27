@@ -77,9 +77,10 @@ pnpm dev          # http://localhost:3000</code></pre>
       </li>
     </ol>
     <p>
-      To start over, empty <code>review_cards</code>, <code>review_log</code>,
-      <code>practice_log</code>, <code>deck_cards</code> and
-      <code>deck_log</code> in the Supabase project; nothing in the app does it.
+      To start over, empty <code>review_log</code>, <code>deck_log</code>,
+      <code>practice_log</code>, <code>review_cards</code> and
+      <code>deck_cards</code> in the Supabase project, in that order (the logs
+      point at the cards); nothing in the app does it.
     </p>
 
     <h2>Commands</h2>
