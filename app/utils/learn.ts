@@ -7,6 +7,7 @@ import type { CardDeck } from "~~/shared/review";
 import {
   KANJI_PRIMARY_GRADES,
   KANJI_UNGRADED_GROUP,
+  kanjiGradeGroup,
 } from "~~/shared/word-labels";
 
 /**
@@ -60,6 +61,12 @@ export const KANJI_DECKS: readonly {
     { id: "other", label: "Ungraded", group: KANJI_UNGRADED_GROUP },
   ].map((deck) => ({ ...deck, to: `${KANJI_CARDS_PATH}&grade=${deck.id}` })),
 ];
+
+/** The short name of the deck a school grade is dealt in: “Grade 1”, “Names”. */
+export const kanjiDeckName = (grade: number): string => {
+  const deck = KANJI_DECKS.find((d) => d.group === kanjiGradeGroup(grade));
+  return deck?.numbered ? `Grade ${deck.label}` : (deck?.label ?? "");
+};
 
 /** What each deck is called, and where its free cards are. */
 export const DECK_INFO: Record<CardDeck, { label: string; free: string }> = {

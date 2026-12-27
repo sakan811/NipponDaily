@@ -106,12 +106,15 @@ describe("Kanji cards (/learn?view=kanji)", () => {
       kana: "ひ",
       meaning: "day",
     }));
-    onDetail = async (char) => ({ data: { ...DETAILS[char], kun, words } });
+    onDetail = async (char) => ({
+      data: { ...DETAILS[char], kun, words, grade: 1 },
+    });
     const { wrapper, find } = await open();
     await find("learn-reveal").trigger("click");
     const answer = find("learn-answer");
     expect(answer.text()).toContain(kun.slice(0, CARD_READINGS).join("・"));
     expect(answer.text()).not.toContain(kun[CARD_READINGS]);
+    expect(answer.text()).toContain("4 strokes · Grade 1");
     expect(find("kanji-answer-more").text()).toBe("+3 more");
     expect(wrapper.findAll('[data-testid="kanji-answer-word"]')).toHaveLength(
       REVIEW_KANJI_WORDS,
