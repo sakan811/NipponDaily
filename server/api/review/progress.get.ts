@@ -124,9 +124,11 @@ function progressOf(
       held.size,
       newPerDay(deck, state.days, today),
     ),
-    hard: state.hard.flatMap(({ date: text, times }) =>
-      held.has(text) ? [{ text, times, days: daysOf.get(text) ?? 0 }] : [],
-    ),
+    hard: state.hard
+      .flatMap(({ date: text, times }) =>
+        held.has(text) ? [{ text, times, days: daysOf.get(text) ?? 0 }] : [],
+      )
+      .slice(0, PROGRESS_HARD_WORDS),
   };
 }
 
@@ -239,18 +241,20 @@ export default defineEventHandler(async (event) => {
       open.length,
       newPerDay("word", state.days, today),
     ),
-    hard: state.hard.flatMap(({ date, times }) => {
-      const entry = openEntryForDate(date, today);
-      return entry
-        ? [
-            {
-              word: reviewWordOf(entry),
-              times,
-              days: daysOf.get(date) ?? 0,
-            },
-          ]
-        : [];
-    }),
+    hard: state.hard
+      .flatMap(({ date, times }) => {
+        const entry = openEntryForDate(date, today);
+        return entry
+          ? [
+              {
+                word: reviewWordOf(entry),
+                times,
+                days: daysOf.get(date) ?? 0,
+              },
+            ]
+          : [];
+      })
+      .slice(0, PROGRESS_HARD_WORDS),
     decks: others && { kanji: others[0].sums, kana: others[1].sums },
     streak: streakOf(
       [

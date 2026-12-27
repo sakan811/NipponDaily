@@ -6,6 +6,7 @@ import LearnPage from "~/app/pages/learn.vue";
 import { REVIEW_DB_BEHIND, REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
 import { LEARN_BROWSE_PATH, PROGRESS_PATH, REVIEW_PATH } from "~~/shared/nav";
 import { DAILY_GOAL, REVIEW_NEW_PER_DAY, RUN_PRAISED } from "~~/shared/limits";
+import { jstDate } from "~~/shared/jst";
 import { REVIEW_GRADES } from "~~/shared/review";
 import { streakOf } from "~~/shared/streak";
 
@@ -131,6 +132,99 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     await press("review-good");
     expect(find("learn-prompt").text()).toBe("語2");
     expect(posted[1]!.id).toBe(posted[0]!.id);
+  });
+
+  it("sends a changed answer as another one, as the first may have been saved", async () => {
+    onPost = () => {
+      if (posted.length === 1)
+        throw Object.assign(new Error(), { statusCode: 502 });
+    };
+    const { press } = await open();
+    await press("learn-reveal");
+    await press("review-good");
+    await press("review-again");
+    expect(posted.map((p) => p.grade)).toEqual(["good", "again"]);
+    expect(posted[1]!.id).not.toBe(posted[0]!.id);
+  });
+
+  it("forgets an unsaved answer once the cards are loaded again", async () => {
+    payload = { due: [], fresh: [word(1)], dueCount: 0, others: [] };
+    onPost = () => {
+      if (posted.length === 1)
+        throw Object.assign(new Error(), { statusCode: 502 });
+    };
+    const { press, route } = await open();
+    await press("review-known");
+    await press("learn-reveal");
+    await press("review-good");
+    expect(posted[0]).toMatchObject({ known: true });
+    route.query = { view: "today", level: "N5" };
+    await flushPromises();
+    await press("review-learn");
+    await press("learn-reveal");
+    await press("review-good");
+    expect(posted[1]).not.toHaveProperty("known");
+    expect(posted[1]!.id).not.toBe(posted[0]!.id);
+  });
+
+  describe("left open past midnight in Japan", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-12-24T14:00:00Z"));
+    });
+    afterEach(() => void vi.useRealTimers());
+    const wake = async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+      await flushPromises();
+    };
+    const dayOf = (cards: number[]) => {
+      const today = jstDate();
+      return {
+        due: cards.map(word),
+        fresh: [],
+        dueCount: cards.length,
+        others: [],
+        streak: streakOf([[{ date: today, answers: 1, knew: 1 }]], today),
+      };
+    };
+    const turnDay = () => {
+      vi.setSystemTime(new Date("2026-12-24T15:00:05Z"));
+      payload = dayOf([3, 4]);
+    };
+
+    it("takes up the new day's cards at once when none is being answered", async () => {
+      payload = dayOf([1, 2]);
+      const { find } = await open();
+      await wake();
+      expect(find("learn-prompt").text()).toBe("語1");
+      turnDay();
+      await wake();
+      expect(find("learn-prompt").text()).toBe("語3");
+    });
+
+    it("leaves a turned card to be answered first", async () => {
+      payload = dayOf([1, 2]);
+      const { find, press } = await open();
+      await press("learn-reveal");
+      turnDay();
+      await wake();
+      expect(find("learn-prompt").text()).toBe("語1");
+      await press("review-good");
+      expect(posted).toMatchObject([{ card: word(1).date }]);
+      expect(find("learn-prompt").text()).toBe("語3");
+    });
+
+    it("leaves a reading being typed", async () => {
+      payload = dayOf([1, 2]);
+      const { wrapper, find, press } = await open();
+      await press("learn-style-type");
+      const box = wrapper.find<HTMLInputElement>("input");
+      box.element.focus();
+      await box.setValue("g");
+      turnDay();
+      await wake();
+      expect(find("learn-prompt").text()).toBe("語1");
+    });
   });
 
   it("answers a turned flip card with key 1 or 2", async () => {

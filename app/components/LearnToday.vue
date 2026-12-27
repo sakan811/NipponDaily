@@ -359,6 +359,7 @@ import StreakStrip from "./StreakStrip.vue";
 import StylePicker from "./StylePicker.vue";
 import WordQuiz from "./WordQuiz.vue";
 import { useCardStyle } from "../composables/useCardStyle";
+import { useNewDay } from "../composables/useNewDay";
 import { useReviews } from "../composables/useReviews";
 import { KANA_SCRIPTS, kanaCards } from "../data/kana-guide";
 import {
@@ -384,10 +385,11 @@ import {
   TROUBLE_TEXT,
   type ReviewTrouble as Trouble,
 } from "../utils/review-trouble";
-import { isPlainPress, onQuestion } from "../utils/keys";
+import { isPlainPress, nothingFocused, onQuestion } from "../utils/keys";
 import { goalText, percent, streakText } from "../utils/progress";
 import { learnTodayPath, revisePath, todayPath } from "../utils/seo";
 import { isJlptLevel, JLPT_LEVELS } from "~~/shared/jlpt";
+import { jstDate } from "~~/shared/jst";
 import { DAILY_GOAL, REVIEW_NEW_PER_DAY, RUN_PRAISED } from "~~/shared/limits";
 import { PROGRESS_PATH } from "~~/shared/nav";
 import {
@@ -546,6 +548,9 @@ watch(revealed, (shown) => {
   if (!shown && autoSaving === null) right.value = null;
 });
 
+/** The day in Japan turned while a card was being answered. */
+let dayTurned = false;
+
 /** Right answers in a row, and the most of them, in this set. */
 const run = ref(0);
 const bestRun = ref(0);
@@ -553,7 +558,10 @@ const countRun = (was: boolean) => {
   run.value = was ? run.value + 1 : 0;
   bestRun.value = Math.max(bestRun.value, run.value);
 };
-watch(loading, () => (run.value = bestRun.value = 0));
+watch(loading, () => {
+  run.value = bestRun.value = 0;
+  dayTurned = false;
+});
 /** A set with nothing missed, or one that ends on the day's goal met. */
 const praised = computed(
   () =>
@@ -627,6 +635,29 @@ const reload = async () => {
       ?.focus({ preventScroll: true });
 };
 
+/** Whether the card on top is being answered: turned, typed into or saved. */
+const answering = () =>
+  !!saving.value ||
+  right.value !== null ||
+  (revealed.value && !teaching.value) ||
+  (document.activeElement instanceof HTMLInputElement &&
+    !!document.activeElement.value);
+const startDay = async () => {
+  await load();
+  if (nothingFocused()) await focusAfterMove();
+};
+/** A page left open overnight takes up the new day's cards and counts, once
+ *  the card on screen is answered. */
+useNewDay(
+  () => {
+    if (item.value && answering()) dayTurned = true;
+    else void startDay();
+  },
+  () => streak.value?.week.at(-1)?.date ?? jstDate(),
+);
+/** After an answer: the next card, or the new day. */
+const moveOn = () => (dayTurned ? startDay() : focusAfterMove());
+
 /** Leaves a new card that was shown. */
 const learn = async (alreadyKnown = false) => {
   taught(alreadyKnown);
@@ -654,7 +685,7 @@ const next = async () => {
   }
   autoSaving = null;
   if (!advance()) return;
-  await focusAfterMove();
+  await moveOn();
 };
 
 /** Saves a self-graded answer (flip mode); focus moves to the next card, or
@@ -662,7 +693,7 @@ const next = async () => {
 const give = async (grade: ReviewGrade) => {
   if (!(await answer(grade))) return;
   countRun(grade !== "again");
-  await focusAfterMove();
+  await moveOn();
 };
 
 /** Whether a control has focus that Enter and Space already work. The quiz is

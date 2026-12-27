@@ -11,6 +11,7 @@ import { isOwnerToken, reviewConfigOf } from "~/server/utils/review-access";
 import {
   PROGRESS_AHEAD_DAYS,
   PROGRESS_DAYS,
+  PROGRESS_HARD_WORDS,
   REVIEW_CHOICE_POOL,
   REVIEW_KANJI_WORDS,
   REVIEW_KNOWN_DAYS,
@@ -516,6 +517,14 @@ describe("/api/review", () => {
     expect(calls).toHaveLength(4);
   });
 
+  it("dates the count of the free cards' answers", async () => {
+    answers["rpc/practice_progress"] = {
+      days: [{ date: TODAY, answers: 3, knew: 1 }],
+      cards: [],
+    };
+    expect((await practice()).data).toEqual({ date: TODAY, answers: 3 });
+  });
+
   it("refuses an answer to a card no deck holds", async () => {
     const good = { id: ID, deck: "kana", card: "あ", knew: true };
     for (const body of [
@@ -654,6 +663,38 @@ describe("/api/review", () => {
     expect(data.elsewhere.word).toBe(1 + REVIEW_NEW_PER_DAY.word);
     expect((await get()).data.weak).toBe(3);
     expect((await failure(get({ revise: "yes" })))?.statusCode).toBe(400);
+  });
+
+  it("ranks a revision by every missed word, and the progress page shows the top ones", async () => {
+    const dates = openWords(TODAY).map((w) => w.date);
+    const settled = dates.slice(0, PROGRESS_HARD_WORDS);
+    const [missed, never] = dates.slice(PROGRESS_HARD_WORDS) as [
+      string,
+      string,
+    ];
+    answers["rpc/review_state"] = state({ seen: [...settled, missed, never] });
+    const hard = [
+      ...settled.map((date) => ({ date, times: 9 })),
+      { date: missed, times: 8 },
+    ];
+    // As the database does, it lists no more than it was asked for.
+    const real = globalThis.fetch;
+    vi.stubGlobal("fetch", async (input: any, init: any = {}) => {
+      if (String(input).endsWith("rpc/review_progress"))
+        answers["rpc/review_progress"] = {
+          ...noReviews,
+          words: [
+            ...settled.map((date) => [date, REVIEW_KNOWN_DAYS]),
+            [missed, 6],
+            [never, 1],
+          ],
+          hard: hard.slice(0, JSON.parse(init.body).p_hard),
+        };
+      return real(input, init);
+    });
+    const { data } = await get({ revise: "1" });
+    expect(data.due.map((w: any) => w.date)).toEqual([missed, never]);
+    expect((await progress()).data.hard).toHaveLength(PROGRESS_HARD_WORDS);
   });
 
   it("counts the streak over every deck and the free cards, on both pages alike", async () => {

@@ -1,7 +1,9 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { useState } from "#app";
+import { useNewDay } from "./useNewDay";
 import { useReviewsOn } from "./useReviews";
 import { troubleOf, type ReviewTrouble } from "../utils/review-trouble";
+import { jstDate } from "~~/shared/jst";
 import type { CardDeck } from "~~/shared/review";
 import { ROUTES } from "~~/shared/routes";
 import type { ApiResponse, PracticeToday } from "~~/types/index";
@@ -25,6 +27,8 @@ export function usePracticeSaving() {
   const saving = useState("practice-saving", () => false);
   /** Answers given today, once the server has said so. */
   const today = useState("practice-today", () => 0);
+  /** The day in Japan they were given on, as the server dated it. */
+  const day = useState("practice-day", () => "");
   const waiting = useState<PracticeAnswer[]>("practice-waiting", () => []);
   /** Why the waiting answers were not saved, or why saving did not start. */
   const trouble = useState<ReviewTrouble | null>(
@@ -33,18 +37,21 @@ export function usePracticeSaving() {
   );
   const sending = useState("practice-sending", () => false);
 
+  /** Asks whether answers are saved, then again only once the day has turned,
+   *  which leaves the trouble of an answer still waiting as it is. */
   const check = async () => {
-    if (!reviewsOn.value || saving.value) return;
-    trouble.value = null;
+    if (!reviewsOn.value || (saving.value && day.value >= jstDate())) return;
+    if (!saving.value) trouble.value = null;
     try {
       const { data } = await $fetch<ApiResponse<PracticeToday>>(
         ROUTES.practice,
         { redirect: "error" },
       );
       today.value = data.answers;
+      day.value = data.date;
       saving.value = true;
     } catch (error) {
-      trouble.value = troubleOf(error);
+      if (!saving.value) trouble.value = troubleOf(error);
     }
   };
 
@@ -76,7 +83,7 @@ export function usePracticeSaving() {
     return send();
   };
 
-  return { saving, today, waiting, trouble, sending, check, send, add };
+  return { saving, today, day, waiting, trouble, sending, check, send, add };
 }
 
 /** The answer to the free card on screen: saved once each time it is asked. */
@@ -88,8 +95,12 @@ export function usePractice(
   /** Moves the deck on once the reader has said whether they knew the card. */
   next: () => void,
 ) {
-  const { saving, check, add } = usePracticeSaving();
+  const { saving, day, check, add } = usePracticeSaving();
   onMounted(check);
+  useNewDay(
+    () => void check(),
+    () => (saving.value ? day.value : jstDate()),
+  );
 
   const answered = ref(false);
   watch([card, mode], () => (answered.value = false), { flush: "sync" });

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 import { reactive } from "vue";
 import { useRequestEvent, useRoute } from "#app";
+import { jstDate } from "~~/shared/jst";
 import LearnPage from "~/app/pages/learn.vue";
 import { kanaCards } from "~/app/data/kana-guide";
 
@@ -38,7 +39,7 @@ describe("Answers on the free cards", () => {
     setUp(true);
     posted = [];
     asked = 0;
-    onAsk = () => ({ data: { answers: 4 } });
+    onAsk = () => ({ data: { date: jstDate(), answers: 4 } });
     onPost = () => ({ data: { saved: true } });
     (global as any).$fetch.mockReset();
     (global as any).$fetch.mockImplementation(
@@ -100,6 +101,23 @@ describe("Answers on the free cards", () => {
     await press("learn-next");
     await press("quiz-wrong");
     expect(posted[1]).toMatchObject({ card: second!.kana, knew: false });
+  });
+
+  it("counts from nothing again once the day in Japan has turned", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-24T14:00:00Z"));
+    try {
+      const { find } = await open();
+      expect(find("practice-saving").text()).toContain("4 so far today");
+      vi.setSystemTime(new Date("2026-12-24T15:00:05Z"));
+      onAsk = () => ({ data: { date: jstDate(), answers: 0 } });
+      document.dispatchEvent(new Event("visibilitychange"));
+      await flushPromises();
+      expect(find("practice-saving").text()).toContain("0 so far today");
+      expect(asked).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("asks whether a card only turned was known, saves it and moves on", async () => {
