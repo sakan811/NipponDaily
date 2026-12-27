@@ -128,21 +128,6 @@
       <template v-if="asksKnew && detail && !detailLoading" #grade>
         <PracticeGrade @graded="grade" />
       </template>
-      <template v-if="detail && !detailLoading" #more>
-        <div
-          class="w-full border-t border-dashed border-(--charm-stitch) pt-3 space-y-2 text-sm"
-        >
-          <p>
-            <NuxtLink
-              :to="kanjiPath(detail.char)"
-              data-testid="kanji-open-page"
-              class="tap-row underline underline-offset-2 text-stone-700 dark:text-stone-300 hover:text-primary-600 dark:hover:text-primary-400"
-              >Open the kanji page for
-              <span lang="ja">{{ detail.char }}</span></NuxtLink
-            >
-          </p>
-        </div>
-      </template>
     </FlashDeck>
 
     <FlashHelp :keys="!!summary" />
@@ -169,7 +154,6 @@ import { useFlashDeck } from "../composables/useFlashDeck";
 import { useKanji, useKanjiIndex } from "../composables/useKanji";
 import { gradeChoices } from "../utils/deck-picks";
 import { KANJI_DECKS, KANJI_MODES, type KanjiMode } from "../utils/learn";
-import { kanjiPath } from "../utils/seo";
 import { KANJI_CARDS_PATH } from "~~/shared/nav";
 import { kanjiGradeGroup } from "~~/shared/word-labels";
 

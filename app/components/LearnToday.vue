@@ -126,13 +126,6 @@
             :word="word"
             :sentence="teaching || right === false"
           />
-          <NuxtLink
-            v-else-if="kanji"
-            :to="kanjiPath(kanji.char)"
-            data-testid="kanji-open-page"
-            class="hint tap-row text-sm underline hover:text-primary-600 dark:hover:text-primary-400"
-            >Open the kanji page</NuxtLink
-          >
         </template>
         <template v-if="teaching" #steps>
           <UButton
@@ -393,7 +386,7 @@ import {
 } from "../utils/review-trouble";
 import { isPlainPress, onQuestion } from "../utils/keys";
 import { goalText, percent, streakText } from "../utils/progress";
-import { kanjiPath, learnTodayPath, revisePath, todayPath } from "../utils/seo";
+import { learnTodayPath, revisePath, todayPath } from "../utils/seo";
 import { isJlptLevel, JLPT_LEVELS } from "~~/shared/jlpt";
 import { DAILY_GOAL, REVIEW_NEW_PER_DAY, RUN_PRAISED } from "~~/shared/limits";
 import { PROGRESS_PATH } from "~~/shared/nav";

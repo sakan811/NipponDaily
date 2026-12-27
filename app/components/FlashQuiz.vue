@@ -146,7 +146,8 @@ const look = (choice: Choice): string => {
   if (choice.right) return CHIP_ON;
   return choice === picked.value
     ? "border-error-500 text-error-600 dark:text-error-400"
-    : "border-stone-300 dark:border-stone-700 text-stone-600 dark:text-stone-400";
+    : // Of no more use, and a phone needs the room for the answer.
+      "max-sm:hidden border-stone-300 dark:border-stone-700 text-stone-600 dark:text-stone-400";
 };
 
 const choiceButtons = ref<HTMLButtonElement[]>([]);

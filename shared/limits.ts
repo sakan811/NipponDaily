@@ -139,7 +139,10 @@ export const REVIEW_SESSION_LIMIT = 20;
 export const REVIEW_RETRY_GAP = 4;
 
 /** The words shown beside a reviewed kanji, those already begun first. */
-export const REVIEW_KANJI_WORDS = 3;
+export const REVIEW_KANJI_WORDS = 2;
+
+/** The on'yomi, and the kun'yomi, a kanji's card shows before “more”. */
+export const CARD_READINGS = 4;
 
 /** The longest a reviewed word stays away, in days. */
 export const REVIEW_MAX_INTERVAL_DAYS = 365;
