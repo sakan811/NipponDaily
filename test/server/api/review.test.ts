@@ -124,6 +124,8 @@ describe("/api/review", () => {
   beforeEach(async () => {
     calls = [];
     answers = {
+      review_cards: [],
+      deck_cards: [],
       "rpc/practice_progress": { days: [], cards: [] },
       "rpc/review_progress": noReviews,
       "rpc/deck_review_state": state(),
@@ -604,6 +606,55 @@ describe("/api/review", () => {
     );
     expect((await progress()).data.due[0].count).toBe(REVIEW_SESSION_LIMIT + 5);
   });
+
+  it.each([
+    ["word", "1999-01-01", "review_cards", "rpc/review"],
+    ["kanji", "〇", "deck_cards", "rpc/deck_review"],
+  ])(
+    "lets a %s its deck no longer holds count for nothing",
+    async (deck, gone, table, rpc) => {
+      answers["rpc/review_state"] = state();
+      answers[`${rpc}_state`] = state({
+        seen: [gone],
+        introducedToday: 1,
+        nextDue: "2012-10-10",
+      });
+      answers[`${rpc}_progress`] = {
+        ...noReviews,
+        words: [[gone, 1]],
+        due: [
+          { date: "2012-10-10", count: 1 },
+          { date: "2012-10-12", count: 2 },
+        ],
+      };
+      const real = globalThis.fetch;
+      vi.stubGlobal("fetch", async (input: any, init: any) => {
+        const answer = await real(input, init);
+        const { pathname, searchParams } = new URL(String(input));
+        if (!pathname.endsWith(`/${table}`)) return answer;
+        const card = searchParams.get(deck === "word" ? "word_date" : "card");
+        return Response.json(
+          card === `in.(${gone})`
+            ? [{ due_on: "2012-10-10", introduced_on: TODAY }]
+            : card === `not.in.(${gone})` &&
+                searchParams.get("due_on") === `gt.${TODAY}`
+              ? [{ due_on: "2012-10-12" }]
+              : [],
+        );
+      });
+      const { data } = await get({ deck });
+      expect(data.nextInDays).toBe(3);
+      expect(data.fresh).toHaveLength(
+        REVIEW_NEW_PER_DAY[deck as "word" | "kanji"],
+      );
+      const all = (await progress()).data;
+      const sums = deck === "word" ? all : all.decks.kanji;
+      expect(sums.nextDue).toBe("2012-10-12");
+      expect(sums.due.slice(0, 4).map((d: any) => d.count)).toEqual([
+        0, 0, 0, 2,
+      ]);
+    },
+  );
 
   it("brings in the easiest level first, by the days within it", async () => {
     answers["rpc/review_state"] = state();

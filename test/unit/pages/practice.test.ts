@@ -103,6 +103,22 @@ describe("Answers on the free cards", () => {
     expect(posted[1]).toMatchObject({ card: second!.kana, knew: false });
   });
 
+  it("drops an answer the server refuses for good, and saves the next", async () => {
+    onPost = () => {
+      if (posted.length === 1)
+        throw Object.assign(new Error(), { statusCode: 400 });
+      return { data: { saved: true } };
+    };
+    const { find, press } = await open();
+    await press("quiz-right");
+    expect(find("practice-not-saved").exists()).toBe(false);
+    expect(find("practice-saving").text()).toContain("4 so far today");
+    await press("learn-next");
+    await press("quiz-right");
+    expect(posted.map((p) => p.card)).toEqual([first!.kana, second!.kana]);
+    expect(find("practice-saving").text()).toContain("5 so far today");
+  });
+
   it("counts from nothing again once the day in Japan has turned", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-12-24T14:00:00Z"));

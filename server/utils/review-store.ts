@@ -156,14 +156,54 @@ const askDeck = async <T>(
 /** More than any deck holds, so the database lists every due or missed card. */
 const EVERY_CARD = 100_000;
 
+interface LostCard {
+  due_on: string;
+  introduced_on: string;
+}
+const isDueList = (v: unknown): v is { due_on: string }[] =>
+  Array.isArray(v) &&
+  v.every((row) => isRecord(row) && typeof row.due_on === "string");
+const isLostList = (v: unknown): v is LostCard[] =>
+  isDueList(v) &&
+  v.every(
+    (row) => typeof (row as Partial<LostCard>).introduced_on === "string",
+  );
+
+/** What the database counted of the cards a deck no longer holds, and the day
+ *  the next of the others is due. */
+async function readLost(
+  config: ReviewConfig,
+  deck: CardDeck,
+  cards: readonly string[],
+  today: string,
+) {
+  const [table, name] =
+    deck === "word"
+      ? ["review_cards?", "word_date"]
+      : [`deck_cards?deck=eq.${deck}&`, "card"];
+  const list = `in.(${cards.map(encodeURIComponent).join(",")})`;
+  const [lost, next] = await Promise.all([
+    ask<unknown>(
+      config,
+      `${table}${name}=${list}&select=due_on,introduced_on`,
+    ).then((rows) => expectShape("the lost cards", rows, isLostList)),
+    ask<unknown>(
+      config,
+      `${table}${name}=not.${list}&due_on=gt.${today}&select=due_on&order=due_on&limit=1`,
+    ).then((rows) => expectShape("the next card", rows, isDueList)),
+  ]);
+  return { lost, nextDue: next[0]?.due_on ?? null };
+}
+
 /** Where a deck's reviews stand today. A saved card the deck no longer holds
  *  (its word was taken out) can never be asked, so it is not counted; only the
- *  app knows what a deck holds, so the count is made here. */
+ *  app knows what a deck holds, so the count is made here. `lostDue` has the
+ *  days such cards are due, for a count by day to leave them out too. */
 export const readState = async (
   config: ReviewConfig,
   deck: CardDeck,
   today: string,
-): Promise<ReviewState> => {
+): Promise<ReviewState & { lostDue: string[] }> => {
   const state = await askDeck(
     config,
     deck,
@@ -173,8 +213,16 @@ export const readState = async (
   );
   const held = new Set(deckCards(today)[deck]);
   const due = state.due.filter((card) => held.has(card));
+  const gone = state.seen.filter((card) => !held.has(card));
+  const { lost, nextDue } = gone.length
+    ? await readLost(config, deck, gone, today)
+    : { lost: [], nextDue: state.nextDue };
   return {
-    ...state,
+    introducedToday:
+      state.introducedToday -
+      lost.filter((card) => card.introduced_on === today).length,
+    nextDue,
+    lostDue: lost.map((card) => card.due_on),
     due,
     dueCount: due.length,
     seen: state.seen.filter((card) => held.has(card)),

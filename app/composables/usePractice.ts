@@ -56,20 +56,27 @@ export function usePracticeSaving() {
   };
 
   /** Sends the waiting answers in order; the first that fails stays, with
-   *  those after it, for the next try. */
+   *  those after it, for the next try. One the server refuses for good (its
+   *  card was taken out) is dropped, so it does not hold up the others. */
   const send = async () => {
     if (sending.value) return;
     sending.value = true;
     trouble.value = null;
     try {
       while (waiting.value[0]) {
-        await $fetch(ROUTES.practice, {
+        const taken = await $fetch(ROUTES.practice, {
           method: "POST",
           body: waiting.value[0],
           redirect: "error",
-        });
+        }).then(
+          () => true,
+          (error) => {
+            if (error?.statusCode !== 400) throw error;
+            return false;
+          },
+        );
         waiting.value = waiting.value.slice(1);
-        today.value += 1;
+        if (taken) today.value += 1;
       }
     } catch (error) {
       trouble.value = troubleOf(error);
