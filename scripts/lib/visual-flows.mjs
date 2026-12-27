@@ -988,6 +988,9 @@ export const flows = {
       await shot("practice-not-saved");
       await page.getByTestId("practice-retry").click();
       await lost.waitFor({ state: "detached", timeout: 6000 });
+      // The note goes as the answer is sent, a moment before it arrives.
+      for (let i = 0; i < 20 && !stub.practised.length; i++)
+        await page.waitForTimeout(50);
       check(stub.practised.length === 1, "the answer was not saved once");
       await page.getByTestId("learn-view-browse").click();
       await page.getByTestId("learn-reveal").click();
@@ -1386,7 +1389,7 @@ export const flows = {
       await page.getByTestId("learn-reveal").click();
       await visible(page.getByTestId("kanji-answer-meaning"), "its answer");
       check(
-        /grade 1 /.test(
+        /Grade 1(?!\d)/.test(
           (await page.getByTestId("learn-answer").textContent()) ?? "",
         ),
         "the grade 1 deck deals another grade",

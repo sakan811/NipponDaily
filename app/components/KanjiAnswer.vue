@@ -21,7 +21,7 @@
   <div
     v-for="reading in readings"
     :key="reading.label"
-    class="flex flex-wrap items-baseline justify-center gap-x-2"
+    class="flex flex-wrap items-center justify-center gap-x-2"
   >
     <dt class="kicker text-stone-600 dark:text-stone-400">
       {{ reading.label }}
@@ -59,7 +59,7 @@
         {{ kanji.strokeCount }}
         {{ kanji.strokeCount === 1 ? "stroke" : "strokes"
         }}<template v-if="kanji.grade">
-          · {{ kanjiGradeLabel(kanji.grade) }}</template
+          · {{ kanjiDeckName(kanji.grade) }}</template
         >
       </span>
       <NuxtLink
@@ -76,9 +76,9 @@
 import { computed } from "vue";
 import JaText from "./JaText.vue";
 import { CARD_READINGS, REVIEW_KANJI_WORDS } from "~~/shared/limits";
-import type { KanjiMode } from "../utils/learn";
+import { kanjiDeckName, type KanjiMode } from "../utils/learn";
 import { kanjiPath } from "../utils/seo";
-import { KANJI_TERMS, kanjiGradeLabel } from "~~/shared/word-labels";
+import { KANJI_TERMS } from "~~/shared/word-labels";
 import type { ReviewKanji } from "~~/types/index";
 
 /** The answer side of a kanji's flashcard: all but the side that faced up. A
