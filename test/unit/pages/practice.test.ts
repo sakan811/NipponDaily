@@ -40,7 +40,7 @@ describe("Answers on the free cards", () => {
     posted = [];
     asked = 0;
     onAsk = () => ({ data: { date: jstDate(), answers: 4 } });
-    onPost = () => ({ data: { saved: true } });
+    onPost = () => ({ data: { saved: true, date: jstDate() } });
     (global as any).$fetch.mockReset();
     (global as any).$fetch.mockImplementation(
       async (url: string, opts: any) => {
@@ -89,7 +89,13 @@ describe("Answers on the free cards", () => {
     expect(find("practice-saving").text()).toContain("4 so far today");
     await press("quiz-right");
     expect(posted).toEqual([
-      { id: expect.any(String), deck: "kana", card: first!.kana, knew: true },
+      {
+        id: expect.any(String),
+        deck: "kana",
+        card: first!.kana,
+        knew: true,
+        waited: expect.any(Number),
+      },
     ]);
     expect(find("practice-saving").text()).toContain("5 so far today");
     expect(find("practice-grade").exists()).toBe(false);
@@ -107,7 +113,7 @@ describe("Answers on the free cards", () => {
     onPost = () => {
       if (posted.length === 1)
         throw Object.assign(new Error(), { statusCode: 400 });
-      return { data: { saved: true } };
+      return { data: { saved: true, date: jstDate() } };
     };
     const { find, press } = await open();
     await press("quiz-right");
@@ -131,6 +137,29 @@ describe("Answers on the free cards", () => {
       await flushPromises();
       expect(find("practice-saving").text()).toContain("0 so far today");
       expect(asked).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("says how long an answer waited, and counts it for its own day", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-24T14:59:00Z"));
+    try {
+      onPost = () => {
+        throw {};
+      };
+      const { find, press } = await open();
+      await press("quiz-right");
+      vi.setSystemTime(new Date("2026-12-24T15:01:00Z"));
+      onAsk = () => ({ data: { date: jstDate(), answers: 0 } });
+      document.dispatchEvent(new Event("visibilitychange"));
+      await flushPromises();
+      onPost = () => ({ data: { saved: true, date: "2026-12-24" } });
+      await press("practice-retry");
+      expect(posted[1]).toMatchObject({ id: posted[0]!.id, waited: 120_000 });
+      expect(posted[1]).not.toHaveProperty("at");
+      expect(find("practice-saving").text()).toContain("0 so far today");
     } finally {
       vi.useRealTimers();
     }
@@ -195,10 +224,10 @@ describe("Answers on the free cards", () => {
       "1 answer is not saved yet",
     );
     expect(find("review-sign-in").exists()).toBe(true);
-    onPost = () => ({ data: { saved: true } });
+    onPost = () => ({ data: { saved: true, date: jstDate() } });
     await press("practice-retry");
     expect(posted).toHaveLength(2);
-    expect(posted[1]).toEqual(posted[0]);
+    expect(posted[1]).toEqual({ ...posted[0], waited: expect.any(Number) });
     expect(find("practice-not-saved").exists()).toBe(false);
   });
 });

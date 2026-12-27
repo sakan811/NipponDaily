@@ -307,16 +307,19 @@ export const readPractice = async (
     isPracticeState,
   );
 
-/** Saves an answer on a free card; false when `id` was saved before. */
+/** Saves an answer on a free card, given now or at the time `given`; false when
+ *  `id` was saved before. */
 export const savePractice = (
   config: ReviewConfig,
   answer: { id: string; deck: CardDeck; card: string; knew: boolean },
+  given?: Date,
 ) =>
   ask<boolean>(config, "rpc/record_practice", {
     p_id: answer.id,
     p_deck: answer.deck,
     p_card: answer.card,
     p_knew: answer.knew,
+    ...(given && { p_answered_at: given.toISOString() }),
   });
 
 /** Where a card stands, or undefined for one never answered. */

@@ -510,13 +510,32 @@ describe("/api/review", () => {
       ["kana", "ア"],
     ]) {
       const { data } = await practise({ id: ID, deck, card, knew: false });
-      expect(data).toEqual({ saved: true });
+      expect(data).toEqual({ saved: true, date: TODAY });
       expect(calls.at(-1)).toMatchObject({
         url: "rpc/record_practice",
         body: { p_id: ID, p_deck: deck, p_card: card, p_knew: false },
       });
     }
     expect(calls).toHaveLength(4);
+  });
+
+  it("saves an answer that waited past midnight for the day it was given", async () => {
+    answers["rpc/record_practice"] = true;
+    const answer = { id: ID, deck: "kana", card: "あ", knew: true };
+    const hours = (n: number) => n * 60 * 60 * 1000;
+    // It is nine in the evening in Japan.
+    const { data } = await practise({ ...answer, waited: hours(22) });
+    expect(data.date).toBe("2012-10-08");
+    expect(calls.at(-1)!.body.p_answered_at).toBe("2012-10-08T14:00:00.000Z");
+    // The same day's needs no time, which an older database would not take.
+    expect((await practise({ ...answer, waited: hours(20) })).data.date).toBe(
+      TODAY,
+    );
+    expect(calls.at(-1)!.body).not.toHaveProperty("p_answered_at");
+    for (const waited of [-1, 0.5, "1", 1e300])
+      expect((await failure(practise({ ...answer, waited })))?.statusCode).toBe(
+        400,
+      );
   });
 
   it("dates the count of the free cards' answers", async () => {

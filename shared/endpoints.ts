@@ -235,9 +235,9 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     method: "POST",
     path: ROUTES.practice,
     returns:
-      "Saves your answer to one free flashcard, sent as JSON: `{ id, deck, card, knew }`, where `id` is a new UUID (a repeated one changes nothing), `deck` is " +
+      "Saves your answer to one free flashcard, sent as JSON: `{ id, deck, card, knew, waited? }`, where `id` is a new UUID (a repeated one changes nothing), `deck` is " +
       choicesText(CARD_DECKS) +
-      " and `card` is a word's day, a kanji of the open words or a kana. It never changes the review schedule. A card no deck holds is a `400`.",
+      " and `card` is a word's day, a kanji of the open words or a kana. `waited` is for how many milliseconds the answer waited to be sent, so it counts for the day it was given. Answers `{ saved, date }`, `date` being that day in Japan. It never changes the review schedule. A card no deck holds is a `400`.",
   },
   {
     method: "GET",

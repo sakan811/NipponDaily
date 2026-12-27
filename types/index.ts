@@ -695,6 +695,13 @@ export interface PracticeToday {
   answers: number;
 }
 
+/** What saving an answer on a free flashcard returns. */
+export interface PracticeSaved {
+  saved: true;
+  /** The day in Japan the answer counts for. */
+  date: string;
+}
+
 export interface ProgressPayload {
   /** The words begun, by how long they now stay away. */
   words: { begun: number; learning: number; growing: number; known: number };
