@@ -74,6 +74,7 @@ export function useReviews(
     trouble.value = null;
     saveTrouble.value = null;
     pending = undefined;
+    sending = undefined;
     try {
       const { data } = await $fetch<ApiResponse<ReviewPayload>>(ROUTES.review, {
         query: { deck: deck(), ...pick() },
@@ -125,9 +126,17 @@ export function useReviews(
     else queue.value = retrySoon(queue.value);
   };
 
-  /** The answer being sent: a retry repeats its id, so it is counted once. */
+  /** The answer being sent: a retry repeats its id, so it is counted once. A
+   *  changed answer is another one: the first may have been saved unheard. */
   let sending:
-    { id: string; deck: CardDeck; card: string; known?: true } | undefined;
+    | {
+        id: string;
+        deck: CardDeck;
+        card: string;
+        grade: ReviewGrade;
+        known?: true;
+      }
+    | undefined;
   /** The outcome saved for the card on top, waiting for `advance()`. */
   let pending: { card: string; again: boolean } | undefined;
   /** An in-flight save promise, so `advance()` can wait for it. */
@@ -166,11 +175,12 @@ export function useReviews(
       return now && cardOf(now) === card ? save(grade, hold) : false;
     }
     const mine = loads;
-    if (sending?.card !== card)
+    if (sending?.card !== card || sending.grade !== grade)
       sending = {
         id: crypto.randomUUID(),
         deck: deckOf(top),
         card,
+        grade,
         ...(known.includes(card) ? { known: true } : {}),
       };
     saving.value = grade;
@@ -179,7 +189,7 @@ export function useReviews(
       try {
         const { data } = await $fetch<ApiResponse<ReviewSaved>>(ROUTES.review, {
           method: "POST",
-          body: { ...sending, grade },
+          body: sending,
           redirect: "error",
         });
         sending = undefined;

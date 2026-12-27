@@ -199,7 +199,9 @@ export async function stubReviews(
       return route.fulfill({ json: { data: await sampleProgress(page) } });
     if (request.url().endsWith(ROUTES.practice)) {
       if (request.method() !== "POST")
-        return route.fulfill({ json: { data: { answers: practised.length } } });
+        return route.fulfill({
+          json: { data: { date: jstDate(), answers: practised.length } },
+        });
       if (stub.fail) {
         stub.fail = false;
         return route.abort();

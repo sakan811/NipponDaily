@@ -229,7 +229,7 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     method: "GET",
     path: ROUTES.practice,
     returns:
-      "Whether the free flashcards may save: `{ answers }`, how many you gave today. The Learn page asks it before it sends any answer. The same `404` and `403` as the reviews, and never cached.",
+      "Whether the free flashcards may save: `{ date, answers }`, how many you gave today and the day that is in Japan. The Learn page asks it before it sends any answer. The same `404` and `403` as the reviews, and never cached.",
   },
   {
     method: "POST",

@@ -690,6 +690,8 @@ export interface DeckProgress {
 
 /** What GET /api/review/practice returns, to the owner alone. */
 export interface PracticeToday {
+  /** Today in Japan, which the answers are of. */
+  date: string;
   answers: number;
 }
 

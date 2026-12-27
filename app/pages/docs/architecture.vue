@@ -148,10 +148,10 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <code>useDropdown</code> (the open state of the header's season and
         music panels), <code>useIndexFilter</code> (the find-as-you-type box of
         the kanji and parts indexes) <code>useShowAll</code> (their “Show all”
-        folds), <code>useNewDay</code> (today's word and the date in the header
-        turn with the day in Japan) and <code>useAppStart</code> (the season
-        check, the music and the icon, started once by <code>app.vue</code> or
-        <code>error.vue</code>).
+        folds), <code>useNewDay</code> (today's word, the date in the header,
+        the reviews and the practice count turn with the day in Japan) and
+        <code>useAppStart</code> (the season check, the music and the icon,
+        started once by <code>app.vue</code> or <code>error.vue</code>).
       </li>
       <li>
         <strong>Links:</strong> the code of a page is fetched when a pointer or

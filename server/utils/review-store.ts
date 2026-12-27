@@ -2,11 +2,7 @@ import { badGateway } from "./api-response";
 import { deckCards } from "./card-decks";
 import type { ReviewConfig } from "./review-access";
 import { REVIEW_DB_BEHIND, REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
-import {
-  PROGRESS_AHEAD_DAYS,
-  PROGRESS_HARD_WORDS,
-  STREAK_HISTORY_DAYS,
-} from "~~/shared/limits";
+import { PROGRESS_AHEAD_DAYS, STREAK_HISTORY_DAYS } from "~~/shared/limits";
 import {
   CARD_DECKS,
   type CardDeck,
@@ -157,7 +153,7 @@ const askDeck = async <T>(
   );
 };
 
-/** More than any deck holds, so the database lists every due card. */
+/** More than any deck holds, so the database lists every due or missed card. */
 const EVERY_CARD = 100_000;
 
 /** Where a deck's reviews stand today. A saved card the deck no longer holds
@@ -217,7 +213,7 @@ export const readProgress = (
       p_today: today,
       p_days: STREAK_HISTORY_DAYS,
       p_ahead: PROGRESS_AHEAD_DAYS,
-      p_hard: PROGRESS_HARD_WORDS,
+      p_hard: EVERY_CARD,
     },
     isProgressState,
   );

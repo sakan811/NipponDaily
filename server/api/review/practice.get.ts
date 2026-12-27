@@ -8,7 +8,8 @@ import type { PracticeToday } from "~~/types/index";
  *  an answer means signed in, with how many were given today. */
 export default defineEventHandler(async (event) => {
   const config = await requireOwner(event);
-  const { days } = await readPractice(config, todayJst(), 1);
-  const payload: PracticeToday = { answers: days[0]?.answers ?? 0 };
+  const date = todayJst();
+  const { days } = await readPractice(config, date, 1);
+  const payload: PracticeToday = { date, answers: days[0]?.answers ?? 0 };
   return ok(payload);
 });
