@@ -312,7 +312,8 @@
       turned, pick {{ gradesText }}, or “Next” to leave it out. They count
       towards your streak, goal and points, and never change when a card is due.
       A miss moves the card up in your next <a href="#revision">revision</a>. An
-      answer that could not be sent waits in the tab, with “Try again”.
+      answer that could not be sent waits in the tab, with “Try again”, and
+      counts for the day you gave it.
     </p>
 
     <h2 id="kana">Learn the kana</h2>

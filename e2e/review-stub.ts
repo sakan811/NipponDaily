@@ -207,7 +207,9 @@ export async function stubReviews(
         return route.abort();
       }
       practised.push(request.postDataJSON());
-      return route.fulfill({ json: { data: { saved: true } } });
+      return route.fulfill({
+        json: { data: { saved: true, date: jstDate() } },
+      });
     }
     if (stub.refused)
       return route.fulfill({

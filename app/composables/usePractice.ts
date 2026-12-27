@@ -6,7 +6,7 @@ import { troubleOf, type ReviewTrouble } from "../utils/review-trouble";
 import { jstDate } from "~~/shared/jst";
 import type { CardDeck } from "~~/shared/review";
 import { ROUTES } from "~~/shared/routes";
-import type { ApiResponse, PracticeToday } from "~~/types/index";
+import type { ApiResponse, PracticeSaved, PracticeToday } from "~~/types/index";
 
 interface PracticeAnswer {
   /** Repeated by a retry, so an answer is counted once. */
@@ -14,6 +14,8 @@ interface PracticeAnswer {
   deck: CardDeck;
   card: string;
   knew: boolean;
+  /** When it was given, by this device's clock. */
+  at: number;
 }
 
 /**
@@ -64,19 +66,20 @@ export function usePracticeSaving() {
     trouble.value = null;
     try {
       while (waiting.value[0]) {
-        const taken = await $fetch(ROUTES.practice, {
+        const { at, ...answer } = waiting.value[0];
+        const date = await $fetch<ApiResponse<PracticeSaved>>(ROUTES.practice, {
           method: "POST",
-          body: waiting.value[0],
+          body: { ...answer, waited: Math.max(0, Date.now() - at) },
           redirect: "error",
         }).then(
-          () => true,
+          ({ data }) => data.date,
           (error) => {
             if (error?.statusCode !== 400) throw error;
-            return false;
           },
         );
         waiting.value = waiting.value.slice(1);
-        if (taken) today.value += 1;
+        // One that waited past midnight counts for the day before.
+        if (date === day.value) today.value += 1;
       }
     } catch (error) {
       trouble.value = troubleOf(error);
@@ -85,8 +88,11 @@ export function usePracticeSaving() {
     }
   };
 
-  const add = (answer: Omit<PracticeAnswer, "id">) => {
-    waiting.value = [...waiting.value, { id: crypto.randomUUID(), ...answer }];
+  const add = (answer: Omit<PracticeAnswer, "id" | "at">) => {
+    waiting.value = [
+      ...waiting.value,
+      { id: crypto.randomUUID(), at: Date.now(), ...answer },
+    ];
     return send();
   };
 

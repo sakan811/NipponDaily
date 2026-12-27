@@ -29,6 +29,9 @@ export const MAX_PART_LENGTH = 12;
  *  the same length (`test/server/single-source.test.ts` compares them). */
 export const MAX_CARD_LENGTH = 10;
 
+/** The longest an answer on a free card may have waited to be sent, in days. */
+export const PRACTICE_WAIT_DAYS = 365;
+
 /** The size of a word's share image, in pixels. */
 export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
