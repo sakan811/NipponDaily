@@ -213,8 +213,8 @@
     <p>
       You can go on from any device you sign in on. The day turns at midnight in
       Japan. A kanji's answer, here and on the flashcards, shows up to
-      {{ REVIEW_KANJI_WORDS }} words written with it; the kanji's page lists the
-      rest.
+      {{ CARD_READINGS }} readings of each kind and {{ REVIEW_KANJI_WORDS }}
+      words written with it; the kanji's page lists the rest.
     </p>
 
     <h3 id="revision">Revision</h3>
@@ -397,6 +397,7 @@ import { JLPT_LEVELS } from "~~/shared/jlpt";
 import { andList } from "~~/shared/count";
 import {
   ANSWER_POINTS,
+  CARD_READINGS,
   DAILY_GOAL,
   LEARN_SET_SIZE,
   PROGRESS_AHEAD_DAYS,

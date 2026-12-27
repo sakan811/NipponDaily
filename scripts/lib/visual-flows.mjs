@@ -757,6 +757,15 @@ export const flows = {
       await visible(page.getByTestId("review-next"), "Next");
       if (!i) {
         await audited(page, phone, "kanji, answered");
+        if (phone) {
+          const size = page.viewportSize();
+          await page.setViewportSize({ width: 390, height: 664 });
+          const tall = await page
+            .getByTestId("learn-card")
+            .evaluate((el) => el.getBoundingClientRect().height);
+          check(tall < 550, `an answered kanji is ${tall}px tall on a phone`);
+          await page.setViewportSize(size);
+        }
         await shot("kanji-answered");
       }
       await page.getByTestId("review-next").click();
@@ -1643,8 +1652,13 @@ export const flows = {
           "the kanji's answer",
         );
         await page.waitForTimeout(500); // the scroll to the answer
-        const { height } = await box("learn-answer");
-        check(height < 664, `the answer is ${height}px tall on a phone`);
+        const { top, height } = await box("learn-answer");
+        check(height < 320, `the answer is ${height}px tall on a phone`);
+        const bar = await box("learn-steps");
+        check(
+          top + height <= bar.top,
+          "the answer does not fit above the buttons on a phone",
+        );
         if (!i) await shot("answer");
         await page.getByTestId("learn-next").click();
         await page.waitForTimeout(300);

@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 import { useRoute } from "#app";
 import LearnPage from "~/app/pages/learn.vue";
+import { kanjiPath } from "~/app/utils/seo";
+import { CARD_READINGS, REVIEW_KANJI_WORDS } from "~~/shared/limits";
 import { KANJI_PRIMARY_GRADES } from "~~/shared/word-labels";
 
 const detail = (char: string, meaning: string) => ({
@@ -94,6 +96,27 @@ describe("Kanji cards (/learn?view=kanji)", () => {
     expect(answer.find("dt").text()).toBe("Details");
     expect(answer.find("button").classes()).toContain("tap-row");
     vi.mocked(console.error).mockRestore();
+  });
+
+  it("answers with a few readings and words, and a link to the rest", async () => {
+    const kun = Array.from({ length: CARD_READINGS + 3 }, (_, i) => `よみ${i}`);
+    const words = Array.from({ length: REVIEW_KANJI_WORDS + 2 }, (_, i) => ({
+      date: `2009-10-0${i + 1}`,
+      term: "日",
+      kana: "ひ",
+      meaning: "day",
+    }));
+    onDetail = async (char) => ({ data: { ...DETAILS[char], kun, words } });
+    const { wrapper, find } = await open();
+    await find("learn-reveal").trigger("click");
+    const answer = find("learn-answer");
+    expect(answer.text()).toContain(kun.slice(0, CARD_READINGS).join("・"));
+    expect(answer.text()).not.toContain(kun[CARD_READINGS]);
+    expect(find("kanji-answer-more").text()).toBe("+3 more");
+    expect(wrapper.findAll('[data-testid="kanji-answer-word"]')).toHaveLength(
+      REVIEW_KANJI_WORDS,
+    );
+    expect(find("kanji-open-page").attributes("href")).toBe(kanjiPath("日"));
   });
 
   it("deals each primary grade as its own deck, named in full", async () => {
