@@ -1,11 +1,11 @@
 ---
-name: ship
+name: land
 description: Takes a verified change to a pull request, through CI, and with "merge" to main and production.
 argument-hint: "[merge]"
 disable-model-invocation: true
 ---
 
-Ship the current branch. Calling this is the go-ahead to commit, push and open
+Land the current branch. Calling this is the go-ahead to commit, push and open
 a pull request; only the word `merge` in "$ARGUMENTS" is the go-ahead to merge.
 
 1. **Gate.** `node .claude/skills/pipeline/run.mjs start`, with no flags, must

@@ -53,5 +53,5 @@ file. A checker that was wrong twice gets its file corrected the same way.
 ## 5. Report
 
 Against the checks in the brief: what holds and how it was verified, what the
-agents changed, and what waits for a person. Commit only if asked; `/ship`
+agents changed, and what waits for a person. Commit only if asked; `/land`
 takes it to production.
