@@ -83,6 +83,14 @@ pnpm dev          # http://localhost:3000</code></pre>
       point at the cards); nothing in the app does it.
     </p>
 
+    <h2 id="hosting">Hosting</h2>
+    <p>
+      NipponDaily is a personal app, hosted on Vercel.
+      <code>vercel.json</code> has it build <code>main</code> and no other
+      branch. There is no account to sign up for: the reviews and the progress
+      open only to the email address in the settings above.
+    </p>
+
     <h2>Commands</h2>
     <CommandTable :commands="commands" />
     <p>

@@ -54,7 +54,7 @@ pnpm dev               # http://localhost:3000
 pnpm check-qa          # lint, format, type-check, build and test
 ```
 
-The words come with the code, so the app needs no key or database to start. The reviews, which save your answers and count your progress, need a database and a sign-in: see “Setting up the reviews” in the [Development chapter](app/pages/docs/development.vue).
+The words come with the code, so the app needs no key or database to start. The reviews, which save your answers and count your progress, need a database and a sign-in. NipponDaily is a personal app hosted on Vercel, with no account to sign up for. To set up reviews of your own, see “Setting up the reviews” in the [Development chapter](app/pages/docs/development.vue).
 
 <!-- docs:begin stack -->Built with [Nuxt 4](https://nuxt.com/) (Vue 3, TypeScript), [Tailwind CSS 4](https://tailwindcss.com/) and [Vitest](https://vitest.dev/).<!-- docs:end stack -->
 
