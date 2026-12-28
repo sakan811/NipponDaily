@@ -233,11 +233,13 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         mouse arriving, never on focus or touch, never for a charm that holds
         controls), <code>CharmCord</code> (the cord and knot a charm hangs
         from), the book's own parts (<code>DocsContents</code>,
-        <code>CatalogueRange</code>, <code>RichText</code> for the light markup
-        in tables, <code>ColorSwatchBadge</code> and
-        <code>ErrorStateHeading</code>), the shared <code>ErrorBody</code> of
-        the two error pages, and small local <code>U*.vue</code> primitives that
-        mimic the <code>@nuxt/ui</code> API (the project does not depend on it).
+        <code>CatalogueRange</code>, <code>CommandTable</code>,
+        <code>RichText</code> for the light markup in tables,
+        <code>ColorSwatchBadge</code> and <code>ErrorStateHeading</code>), the
+        shared <code>ErrorBody</code> of the two error pages,
+        <code>NotFoundActions</code> (the ways on from a page that does not
+        exist), and small local <code>U*.vue</code> primitives that mimic the
+        <code>@nuxt/ui</code> API (the project does not depend on it).
       </li>
       <li>
         <strong>SEO:</strong> the pages call <code>usePageSeo</code> (title,
@@ -522,7 +524,9 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <code>scripts/lib/</code> for the data scripts. A number or name the
         rules turn on goes in the <code>shared/</code> module that owns it (see
         below). <code>test/server/single-source.test.ts</code> fails when one of
-        those facts is typed again elsewhere.
+        those facts is typed again elsewhere, and
+        <code>test/server/copied-code.test.ts</code> when a block of code is
+        written twice.
       </li>
       <li><strong>Package manager</strong> is <code>pnpm</code> only.</li>
     </ul>

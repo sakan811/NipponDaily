@@ -33,24 +33,7 @@
     </div>
 
     <h2>Commands</h2>
-    <div class="table-wrap charm charm--tile charm--scroll">
-      <table>
-        <thead>
-          <tr>
-            <th class="command-col">Command</th>
-            <th>Does</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="c in commands" :key="c.cmd">
-            <td>
-              <code>{{ c.cmd }}</code>
-            </td>
-            <td><RichText :text="c.does" /></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <CommandTable :commands="commands" />
     <p>
       To rebuild everything, run them in this order:
       <code>data:reference</code>, <code>data:reference:jlpt</code>,
@@ -312,6 +295,7 @@
 </template>
 
 <script setup lang="ts">
+import CommandTable from "../../components/CommandTable.vue";
 import DocsBook from "../../components/DocsBook.vue";
 import DocDiagram from "../../components/DocDiagram.vue";
 import RichText from "../../components/RichText.vue";
@@ -507,12 +491,8 @@ const failures = [
 </script>
 
 <style scoped>
-/* Wide enough for `data/word-plan/YYYY-MM.json` and `pnpm data:reference:jlpt`
-   on one line. */
+/* Wide enough for `data/word-plan/YYYY-MM.json` on one line. */
 .piece-col {
   width: 15rem;
-}
-.command-col {
-  width: 14rem;
 }
 </style>

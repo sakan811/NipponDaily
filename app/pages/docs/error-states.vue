@@ -94,19 +94,7 @@
           error's message and stack are never shown.
         </p>
         <ErrorBody class="mt-8!" :status="404" :copy="NOT_FOUND_COPY" sample>
-          <UButton
-            :to="HOME_PATH"
-            label="Today's word"
-            color="primary"
-            icon="i-heroicons-home"
-          />
-          <UButton
-            :to="SECTION_PATHS.explore"
-            label="Explore the words"
-            color="gray"
-            variant="outline"
-            icon="i-heroicons-magnifying-glass"
-          />
+          <NotFoundActions />
         </ErrorBody>
       </section>
 
@@ -236,11 +224,11 @@
 
 <script setup lang="ts">
 import DocsBook from "../../components/DocsBook.vue";
-import { HOME_PATH, SECTION_PATHS } from "~~/shared/nav";
 import { NOT_FOUND_COPY } from "~~/shared/error-copy";
 import ClearFiltersButton from "../../components/ClearFiltersButton.vue";
 import ErrorBody from "../../components/ErrorBody.vue";
 import ErrorStateHeading from "../../components/ErrorStateHeading.vue";
+import NotFoundActions from "../../components/NotFoundActions.vue";
 import PageSkeleton from "../../components/PageSkeleton.vue";
 import TrendingFallback from "../../components/TrendingFallback.vue";
 import WordEntryView from "../../components/WordEntryView.vue";

@@ -80,6 +80,23 @@ const openCardOptions = async (page, phone) => {
   await visible(page.getByTestId("learn-styles"), "the card options");
 };
 
+/** Opens a word near the end of Explore's list and comes back: how many words
+ *  the list held, which Back must show again, and where it landed. */
+const openWordAndBack = async (page) => {
+  const words = page.getByTestId("explore-word");
+  const shown = await words.count();
+  await words.nth(shown - 3).scrollIntoViewIfNeeded();
+  await words.nth(shown - 3).click();
+  await page.waitForURL(/\/words\//, { timeout: 8000 });
+  await page.goBack();
+  await page.waitForFunction(
+    (n) => document.querySelectorAll("[data-testid=explore-word]").length === n,
+    shown,
+    { timeout: 8000 },
+  );
+  return { shown, y: await page.evaluate(() => window.scrollY) };
+};
+
 export const flows = {
   "navigate every section": async ({ page, open, phone, shot }) => {
     await open("/");
@@ -255,25 +272,13 @@ export const flows = {
     await open("/explore");
     await visible(page.getByTestId("explore-word"), "the word list");
     await page.getByTestId("explore-more").click();
-    const words = page.getByTestId("explore-word");
     await page.waitForFunction(
       (first) =>
         document.querySelectorAll("[data-testid=explore-word]").length > first,
       EXPLORE_PAGE_SIZE,
       { timeout: 6000 },
     );
-    const shown = await words.count();
-    await words.nth(shown - 3).scrollIntoViewIfNeeded();
-    await words.nth(shown - 3).click();
-    await page.waitForURL(/\/words\//, { timeout: 8000 });
-    await page.goBack();
-    await page.waitForFunction(
-      (n) =>
-        document.querySelectorAll("[data-testid=explore-word]").length === n,
-      shown,
-      { timeout: 8000 },
-    );
-    const y = await page.evaluate(() => window.scrollY);
+    const { shown, y } = await openWordAndBack(page);
     check(y > 500, `Back landed at the top (scrollY ${y}) with ${shown} cards`);
     await shot("after-back");
   },
@@ -331,24 +336,12 @@ export const flows = {
     );
     await open(`/explore?level=N3&sort=${sortId}`);
     await visible(page.getByTestId("explore-word"), "the N3 list");
-    const words = page.getByTestId("explore-word");
-    const shown = await words.count();
-    await words.nth(shown - 3).scrollIntoViewIfNeeded();
-    await words.nth(shown - 3).click();
-    await page.waitForURL(/\/words\//, { timeout: 8000 });
-    await page.goBack();
-    await page.waitForFunction(
-      (n) =>
-        document.querySelectorAll("[data-testid=explore-word]").length === n,
-      shown,
-      { timeout: 8000 },
-    );
+    const { y } = await openWordAndBack(page);
     const url = page.url();
     check(
       url.includes("level=N3") && url.includes(`sort=${sortId}`),
       `Back lost a filter: ${url}`,
     );
-    const y = await page.evaluate(() => window.scrollY);
     check(y > 300, `Back landed at the top (scrollY ${y})`);
     const pressed = await page
       .getByTestId("explore-sort")
