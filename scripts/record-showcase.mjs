@@ -45,6 +45,12 @@ const SEASON = "sakura";
  * recording an empty state.
  */
 const SHOWN_WORD = "2009-10-27";
+/**
+ * The day every clip is recorded as, in the app and in the browser: a past day
+ * whose word has a headline, a pitch accent and example sentences (節). Many
+ * words lack one of them, so the clips would otherwise depend on the date.
+ */
+const SHOWN_DAY = new Date("2026-12-26T12:00:00+09:00");
 const KANJI = `/kanji/${encodeURIComponent("水")}`;
 
 /** Each clip: a file name and the steps that play on a page of the built app. */
@@ -55,7 +61,7 @@ const clips = {
     await tap(page.getByTestId("today-word"));
     await page.getByTestId("word-term").waitFor();
     await pause(1500);
-    // The day's word may lack a section; this one has them all.
+    // The day's word has no parts to show; this one has every section.
     await open(`/words/${SHOWN_WORD}`);
     await pause(600);
     await scrollTo("#pitch-heading");
@@ -263,6 +269,7 @@ const record = async (browser, name, run) => {
       [STORAGE_KEYS.seasonChoice, SEASON],
     );
     const page = await context.newPage();
+    await page.clock.setFixedTime(SHOWN_DAY);
     const pause = (ms) => page.waitForTimeout(ms);
 
     // The browser's own frames, sharper than a video of them. A page that is
@@ -340,7 +347,7 @@ if (unknown.length)
     `No clip named ${unknown.join(", ")}. The clips are ${Object.keys(clips).join(", ")}.`,
   );
 
-const server = await startBuiltServer(PORT, BASE);
+const server = await startBuiltServer(PORT, BASE, { at: SHOWN_DAY });
 try {
   mkdirSync(GIFS, { recursive: true });
   const browser = await chromium.launch({

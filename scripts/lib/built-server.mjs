@@ -44,13 +44,25 @@ export const isUp = async (base) => {
   }
 };
 
+/** A module that moves a process's clock by `ms`, for `node --import`. */
+const clockMovedBy = (ms) =>
+  `data:text/javascript,${encodeURIComponent(
+    `const Real = Date;
+     globalThis.Date = class extends Real {
+       constructor(...args) { super(...(args.length ? args : [Real.now() + ${ms}])); }
+       static now() { return Real.now() + ${ms}; }
+     };`,
+  )}`;
+
 /** Starts `.output` on `port` and waits until it answers at `base`; the caller
- *  kills the process it returns. */
-export const startBuiltServer = async (port, base) => {
+ *  kills the process it returns. With `at` (a Date), the app runs as if it had
+ *  been started then. */
+export const startBuiltServer = async (port, base, { at } = {}) => {
   // A server already there may be an older build, and would be taken for this one.
   if (await isUp(base))
     throw new Error(`Something already answers on ${base}; stop it first.`);
-  const server = spawn("node", [".output/server/index.mjs"], {
+  const clock = at ? ["--import", clockMovedBy(at - Date.now())] : [];
+  const server = spawn("node", [...clock, ".output/server/index.mjs"], {
     cwd: ROOT,
     env: { ...process.env, HOST: "127.0.0.1", PORT: String(port) },
     stdio: "ignore",
