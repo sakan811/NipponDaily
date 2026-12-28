@@ -48,7 +48,8 @@ export const auditPage = (ctx) => {
       `page scrolls sideways (${doc.scrollWidth}px > ${W}px)`,
     );
   const poking = all.filter((el) => {
-    if (!visible(el) || el.closest("[data-visual-ignore]")) return false;
+    if (!visible(el) || el.closest("[data-visual-ignore], .sr-only"))
+      return false;
     const r = el.getBoundingClientRect();
     if (r.right <= W + 1 && r.left >= -1) return false;
     // A scroller's own overflow is the reader's to scroll, not a defect.

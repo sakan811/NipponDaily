@@ -8,6 +8,7 @@ import {
   isSound,
   kanaCardChoices,
   kanjiChoices,
+  lookAlikeChoices,
   lookAlikes,
   wordChoices,
 } from "~/app/utils/quiz";
@@ -167,6 +168,34 @@ describe("a card's choices", () => {
     ]);
     expect(choices.filter((c) => c.right)).toHaveLength(1);
     expect(kanjiChoices(kanji("々", []), pool)).toEqual([]);
+  });
+
+  it("for a kanji among look-alikes, never offer one that is also right", () => {
+    const shown = {
+      ...kanji("未", ["un-", "not yet"]),
+      words: [],
+      isPart: false,
+      lookAlikes: [
+        { char: "味", meanings: ["flavor"] },
+        { char: "否", meanings: ["not yet"] },
+        { char: "々", meanings: [] },
+        { char: "末", meanings: ["end", "close"] },
+      ],
+      shape: { text: "木", without: [{ char: "否", meanings: ["negate"] }] },
+    };
+    const texts = (mode: "alike" | "shape") =>
+      lookAlikeChoices(shown, mode)
+        .map((c) => `${c.text}${c.right ? "!" : ` ${c.of}`}`)
+        .sort();
+    expect(texts("alike")).toEqual(
+      ["味 flavor", "末 end, close", "未!"].sort(),
+    );
+    expect(texts("shape")).toEqual(["否 negate", "未!"].sort());
+    // With nothing to tell it from, or no meaning to ask by, nothing is asked.
+    const alone = { ...shown, lookAlikes: undefined, shape: undefined };
+    expect(lookAlikeChoices(alone, "alike")).toEqual([]);
+    expect(lookAlikeChoices(alone, "shape")).toEqual([]);
+    expect(lookAlikeChoices({ ...shown, meanings: [] }, "alike")).toEqual([]);
   });
 });
 

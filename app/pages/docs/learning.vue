@@ -395,8 +395,26 @@
       “Kanji” on the Learn page (<code>{{ kanjiCardsPath }}</code
       >) deals the kanji as flashcards by school grade. Each primary grade is a
       deck of its own (<code>{{ kanjiCardsPath }}&amp;grade=1</code>). Either
-      the character or its KANJIDIC2 meanings can face up. They are turned, not
-      answered from choices, and otherwise work as the word cards do.
+      the character or its KANJIDIC2 meanings can face up. Those cards are
+      turned, not answered from choices, and otherwise work as the word cards
+      do. Two more ways to ask help you tell similar kanji apart:
+    </p>
+    <ul>
+      <li>
+        <strong>“{{ kanjiMode.alike }}”</strong> shows the meanings and asks
+        which kanji it is. The wrong choices are the kanji that share the most
+        shapes with it. A shape that few kanji have counts for more.
+      </li>
+      <li>
+        <strong>“{{ kanjiMode.shape }}”</strong> shows a shape and asks which
+        kanji contains it. It deals only the kanji with a shape that looks the
+        same inside them as alone. These answers are not saved, since you can
+        see a shape in a kanji you do not know.
+      </li>
+    </ul>
+    <p>
+      The shapes are those KRADFILE lists. After a wrong pick the card says what
+      that kanji means.
     </p>
     <p>
       A kanji page gives KANJIDIC2's on'yomi and kun'yomi, then every word so
@@ -493,7 +511,7 @@ import {
   kanjiGradeLabel,
 } from "~~/shared/word-labels";
 import { MORA_NOTE } from "../../utils/pitch";
-import { CARD_STYLES, LEARN_MODES } from "../../utils/learn";
+import { CARD_STYLES, KANJI_MODES, LEARN_MODES } from "../../utils/learn";
 import { STAGE_LABELS } from "../../utils/progress";
 
 const newPerDay = andList(
@@ -519,6 +537,9 @@ const stylesText = andList(CARD_STYLES.map((s) => `“${s.label}”`));
 const styleLabel = Object.fromEntries(
   CARD_STYLES.map((s) => [s.id, s.label]),
 ) as Record<(typeof CARD_STYLES)[number]["id"], string>;
+const kanjiMode = Object.fromEntries(
+  KANJI_MODES.map((m) => [m.id, m.label]),
+) as Record<(typeof KANJI_MODES)[number]["id"], string>;
 const modesText = andList(LEARN_MODES.map((m) => `“${m.label}”`));
 const gradeFirst = kanjiGradeLabel(1);
 const gradeSecondary = kanjiGradeLabel(8);

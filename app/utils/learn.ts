@@ -40,10 +40,20 @@ export const KANA_MODES = [
 
 export type KanaMode = (typeof KANA_MODES)[number]["id"];
 
-/** The kanji cards' modes. */
+/** The kanji cards' modes. The first two only turn; the others offer choices. */
 export const KANJI_MODES = [
-  { id: "kanji", label: "Kanji → meaning" },
-  { id: "meaning", label: "Meaning → kanji" },
+  {
+    id: "kanji",
+    label: "Kanji → meaning",
+    prompt: "What does this kanji mean?",
+  },
+  { id: "meaning", label: "Meaning → kanji", prompt: "Which kanji is it?" },
+  { id: "alike", label: "Look-alikes", prompt: "Which kanji is it?" },
+  {
+    id: "shape",
+    label: "Shape → kanji",
+    prompt: "Which kanji contains this shape?",
+  },
 ] as const;
 
 export type KanjiMode = (typeof KANJI_MODES)[number]["id"];

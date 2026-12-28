@@ -139,6 +139,74 @@ describe("Kanji cards (/learn?view=kanji)", () => {
     ).toBe("Grade 2");
   });
 
+  it("asks for a kanji among those that look like it, by meaning", async () => {
+    onDetail = async (char) => ({
+      data: {
+        ...DETAILS[char],
+        lookAlikes: [{ char: "白", meanings: ["white"] }],
+      },
+    });
+    const { find } = await open();
+    await find("learn-mode-alike").trigger("click");
+    expect(find("learn-prompt").text()).toBe("sun");
+    expect(find("learn-help").text()).toContain("pick a choice");
+    await find("quiz-wrong").trigger("click");
+    expect(find("quiz-picked").text()).toContain("“白” is white.");
+    expect(find("kanji-answer-char").text()).toBe("日");
+  });
+
+  it("asks which kanji contains a shape, only of those that have one", async () => {
+    (global as any).$fetch.mockImplementation(async (url: string) =>
+      url === "/api/kanji"
+        ? {
+            data: {
+              kanji: [
+                { char: "日", count: 2, grade: 1 },
+                { char: "語", count: 1, grade: 2, shape: "言" },
+              ],
+            },
+          }
+        : {
+            data: {
+              ...detail("語", "word"),
+              shape: {
+                text: "言",
+                without: [{ char: "悟", meanings: ["enlightenment"] }],
+              },
+            },
+          },
+    );
+    const { find } = await open();
+    await find("learn-mode-shape").trigger("click");
+    await flushPromises();
+    expect(find("learn-position").text()).toBe("Card 1 of 1");
+    expect(find("learn-prompt").text()).toBe("言");
+    await find("quiz-right").trigger("click");
+    expect(find("quiz-verdict").text()).toBe("Right.");
+    expect(find("learn-answer").text()).toContain("語");
+    expect(find("learn-answer").text()).toContain("word");
+
+    const none = await open({ grade: "1" });
+    await none.find("learn-mode-shape").trigger("click");
+    expect(none.find("kanji-empty").text()).toContain("a shape to ask for");
+  });
+
+  it("says so when the choices cannot be loaded, and asks again", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const index = [{ char: "語", count: 1, grade: 2, shape: "言" }];
+    (global as any).$fetch.mockImplementation(async (url: string) => {
+      if (url === "/api/kanji") return { data: { kanji: index } };
+      throw { statusCode: 500 };
+    });
+    const { find } = await open();
+    await find("learn-mode-shape").trigger("click");
+    await flushPromises();
+    const asked = (global as any).$fetch.mock.calls.length;
+    await find("kanji-choices-error").find("button").trigger("click");
+    expect((global as any).$fetch.mock.calls.length).toBe(asked + 1);
+    vi.mocked(console.error).mockRestore();
+  });
+
   it("does not name number keys, as it offers no choices", async () => {
     const { find } = await open();
     expect(find("learn-help").text()).not.toContain("Number keys");

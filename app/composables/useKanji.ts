@@ -7,17 +7,22 @@ import type {
 import { useApiData } from "./useApiData";
 import { ROUTES } from "~~/shared/routes";
 
-/** One kanji as the page's payload keeps it: `[char, count, grade]`, a grade
- *  of 0 meaning none. Rows, not objects, so the server-rendered data
+/** One kanji as the page's payload keeps it: `[char, count, grade, shape]`, a
+ *  grade of 0 and an empty shape meaning none. Rows, not objects, so the server-rendered data
  *  (`__NUXT_DATA__`) does not repeat three keys for every one of them. */
-type KanjiRow = [string, number, number];
+type KanjiRow = [string, number, number, string];
 
 /** GET /api/kanji — every kanji an open word is written with. */
 export function useKanjiIndex() {
   const { data, ...rest } = useApiData<KanjiIndexPayload, KanjiRow[]>({
     key: "kanji-index",
     transform: ({ kanji }) =>
-      kanji.map((k): KanjiRow => [k.char, k.count, k.grade ?? 0]),
+      kanji.map((k): KanjiRow => [
+        k.char,
+        k.count,
+        k.grade ?? 0,
+        k.shape ?? "",
+      ]),
     path: ROUTES.kanji,
     label: "kanji index",
     failed: "Failed to load the kanji. Please try again.",
@@ -25,8 +30,13 @@ export function useKanjiIndex() {
   const index = computed<KanjiIndexPayload | null>(() =>
     data.value
       ? {
-          kanji: data.value.map(([char, count, grade]): KanjiSummary =>
-            grade ? { char, count, grade } : { char, count },
+          kanji: data.value.map(
+            ([char, count, grade, shape]): KanjiSummary => ({
+              char,
+              count,
+              ...(grade ? { grade } : {}),
+              ...(shape ? { shape } : {}),
+            }),
           ),
         }
       : null,

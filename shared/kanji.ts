@@ -16,6 +16,7 @@
 import type {
   KanjiComponent,
   KanjiDetail,
+  KanjiLookAlike,
   KanjiSummary,
   ReviewKanji,
   KanjiWordRef,
@@ -25,7 +26,7 @@ import kanjiReference from "~~/data/reference/kanji.json";
 import strokeReference from "~~/data/reference/strokes.json";
 import componentReference from "~~/data/reference/components.json";
 import { distinctKanji as kanjiOf, katakanaToHiragana } from "./japanese";
-import { KANJI_ALSO_LIMIT } from "./limits";
+import { KANJI_ALSO_LIMIT, KANJI_LOOK_ALIKE_LIMIT } from "./limits";
 import { partDetail } from "./parts";
 import { kanjiGradeGroup } from "./word-labels";
 import { memoByDay, memoByDayAndKey } from "./day-memo";
@@ -44,6 +45,59 @@ const RECORDS = kanjiReference.kanji as Record<string, KanjiRecord>;
 const STROKES = strokeReference.strokes as Record<string, string[]>;
 const COMPONENTS = componentReference.components as Record<string, string[]>;
 
+/** How many kanji of the snapshot KRADFILE lists each shape in. */
+const SHAPE_COUNTS = new Map<string, number>();
+for (const parts of Object.values(COMPONENTS))
+  for (const s of new Set(parts))
+    SHAPE_COUNTS.set(s, (SHAPE_COUNTS.get(s) ?? 0) + 1);
+
+const KANJI_WITH_SHAPES = Object.keys(COMPONENTS).length;
+
+/** The shapes the shape cards may ask for. They are picked because they look
+ *  the same alone and inside a kanji: KRADFILE writes many others with a
+ *  character that stands in for them (化 for the left side of 休), and lists a
+ *  small one (口, 日) only in some of the kanji it can be seen in. */
+export const ASKED_SHAPES: readonly string[] = [
+  ..."言心雨門車食皿耳虫火方舟石貝糸金馬魚鳥鬼隹頁酉禾",
+];
+
+/** The rarest of those shapes a kanji contains, other than itself. */
+const shapeAsked = (char: string): string | undefined =>
+  ASKED_SHAPES.filter((s) => s !== char && COMPONENTS[char]?.includes(s)).sort(
+    (a, b) => SHAPE_COUNTS.get(a)! - SHAPE_COUNTS.get(b)!,
+  )[0];
+
+/** Whether KRADFILE lists a shape in a kanji, or in a shape of that kanji: it
+ *  gives 嵐 the shape 風, and 虫 only to 風. */
+const holdsShape = (char: string, shape: string): boolean =>
+  char === shape ||
+  !!COMPONENTS[char]?.some(
+    (s) => s === shape || COMPONENTS[s]?.includes(shape),
+  );
+
+/** How alike two kanji are, from 0 to 1: the part of their shapes they share,
+ *  a shape few kanji have weighing more than a common one. */
+function likeness(a: string, b: string): number {
+  const mine = new Set(COMPONENTS[a]);
+  const theirs = new Set(COMPONENTS[b]);
+  let shared = 0;
+  let all = 0;
+  for (const s of new Set([...mine, ...theirs])) {
+    const weight = Math.log(KANJI_WITH_SHAPES / SHAPE_COUNTS.get(s)!);
+    all += weight;
+    if (mine.has(s) && theirs.has(s)) shared += weight;
+  }
+  return all ? shared / all : 0;
+}
+
+/** The other kanji of open words, those that share the most of a kanji's shapes
+ *  first, then the most used. */
+const byLikeness = (char: string, index: KanjiSummary[]) =>
+  index
+    .filter((k) => k.char !== char)
+    .map((k) => ({ char: k.char, like: likeness(char, k.char) }))
+    .sort((a, b) => b.like - a.like);
+
 /** Every kanji an open word is written with: most-used first, then by grade
  *  (earlier grades first, the ungraded last), then by character. Memoized by
  *  day. */
@@ -60,6 +114,7 @@ function computeKanjiIndex(today: string): KanjiSummary[] {
       char,
       count,
       ...(RECORDS[char]?.grade ? { grade: RECORDS[char].grade } : {}),
+      ...(shapeAsked(char) ? { shape: shapeAsked(char) } : {}),
     }))
     .sort(
       (a, b) =>
@@ -150,6 +205,7 @@ function computeKanjiDetail(
 ): KanjiDetail | undefined {
   const record = RECORDS[char];
   if (!record) return undefined;
+  const shape = shapeAsked(char);
   const words = openWords(today)
     .filter((e) => kanjiOf(e.term).includes(char))
     .map((e): KanjiWordRef => {
@@ -161,6 +217,13 @@ function computeKanjiDetail(
       };
     });
   if (!words.length) return undefined;
+  const others = byLikeness(char, kanjiIndex(today));
+  const few = (list: typeof others): KanjiLookAlike[] =>
+    list.slice(0, KANJI_LOOK_ALIKE_LIMIT).map((k) => ({
+      char: k.char,
+      meanings: [...(RECORDS[k.char]?.meanings ?? [])],
+    }));
+  const alikes = others.filter((k) => k.like > 0);
   return {
     char,
     strokeCount: record.strokeCount,
@@ -176,6 +239,15 @@ function computeKanjiDetail(
     ...(STROKES[char] ? { strokes: [...STROKES[char]] } : {}),
     ...(COMPONENTS[char]
       ? { components: componentsOf(char, kanjiIndex(today)) }
+      : {}),
+    ...(alikes.length ? { lookAlikes: few(alikes) } : {}),
+    ...(shape
+      ? {
+          shape: {
+            text: shape,
+            without: few(others.filter((k) => !holdsShape(k.char, shape))),
+          },
+        }
       : {}),
   };
 }

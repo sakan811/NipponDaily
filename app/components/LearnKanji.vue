@@ -40,7 +40,10 @@
       data-testid="kanji-empty"
       class="charm mt-10 space-y-3 p-5 font-body-serif text-stone-600 dark:text-stone-400"
     >
-      <p>No kanji from this grade has appeared in an open word yet.</p>
+      <p v-if="mode === 'shape' && graded.length">
+        No kanji from this grade has a shape to ask for.
+      </p>
+      <p v-else>No kanji from this grade has appeared in an open word yet.</p>
       <NuxtLink
         :to="KANJI_CARDS_PATH"
         class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
@@ -57,19 +60,19 @@
       :shuffled="!!shuffled"
       :prompt-label="promptLabel"
       :prompt-text="promptText"
-      :prompt-lang="mode === 'kanji' ? 'ja' : undefined"
+      :prompt-lang="face ? 'ja' : undefined"
       @step="step"
       @shuffle="shuffle"
       @in-order="inOrder"
     >
       <template #prompt>
         <p
-          v-if="mode === 'kanji'"
+          v-if="face"
           data-testid="learn-prompt"
           lang="ja"
           class="term-title text-6xl sm:text-7xl leading-tight"
         >
-          {{ summary.char }}
+          {{ face }}
         </p>
         <p
           v-else-if="detail && !detailLoading"
@@ -78,21 +81,32 @@
         >
           {{ detail.meanings.join(", ") || "No meaning listed" }}
         </p>
-        <p
+        <KanjiRetry
           v-else-if="detailError"
           data-testid="kanji-detail-error"
-          class="text-sm text-stone-600 dark:text-stone-400"
-        >
-          Could not load this kanji's meanings.
-          <button
-            type="button"
-            class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
-            @click="refreshDetail()"
-          >
-            Try again
-          </button>
-        </p>
+          what="meanings"
+          @retry="refreshDetail()"
+        />
         <USkeleton v-else class="h-10 w-48 max-w-full" />
+      </template>
+
+      <template v-if="quiz" #ask>
+        <FlashQuiz
+          v-if="choices.length"
+          :key="`${summary.char}:${mode}`"
+          v-model:revealed="revealed"
+          :choices="choices"
+          lang="ja"
+          large
+          @answered="record"
+        />
+        <KanjiRetry
+          v-else-if="detailError && face"
+          data-testid="kanji-choices-error"
+          what="choices"
+          @retry="refreshDetail()"
+        />
+        <USkeleton v-else-if="detailLoading" class="h-32 w-full max-w-lg" />
       </template>
 
       <template #answer>
@@ -104,19 +118,11 @@
         <div v-else>
           <dt class="sr-only">Details</dt>
           <dd>
-            <p
+            <KanjiRetry
               v-if="detailError"
-              class="text-sm text-stone-600 dark:text-stone-400"
-            >
-              Could not load this kanji's details.
-              <button
-                type="button"
-                class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
-                @click="refreshDetail()"
-              >
-                Try again
-              </button>
-            </p>
+              what="details"
+              @retry="refreshDetail()"
+            />
             <template v-else>
               <span class="sr-only">Loading…</span>
               <USkeleton class="h-14 w-64 max-w-full" />
@@ -125,12 +131,19 @@
         </div>
       </template>
 
-      <template v-if="asksKnew && detail && !detailLoading" #grade>
+      <template
+        v-if="asksKnew && mode !== 'shape' && detail && !detailLoading"
+        #grade
+      >
         <PracticeGrade @graded="grade" />
       </template>
     </FlashDeck>
 
-    <FlashHelp :keys="!!summary" />
+    <FlashHelp
+      :keys="!!summary"
+      :choices="!!quiz"
+      :unsaved="mode === 'shape'"
+    />
 
     <KanjiCredit />
   </div>
@@ -142,8 +155,10 @@ import { useRoute } from "#app";
 import CardOptions from "./CardOptions.vue";
 import FlashDeck from "./FlashDeck.vue";
 import FlashHelp from "./FlashHelp.vue";
+import FlashQuiz from "./FlashQuiz.vue";
 import KanjiAnswer from "./KanjiAnswer.vue";
 import KanjiCredit from "./KanjiCredit.vue";
+import KanjiRetry from "./KanjiRetry.vue";
 import LinkRow from "./LinkRow.vue";
 import ModePicker from "./ModePicker.vue";
 import PageSkeleton from "./PageSkeleton.vue";
@@ -154,11 +169,14 @@ import { useFlashDeck } from "../composables/useFlashDeck";
 import { useKanji, useKanjiIndex } from "../composables/useKanji";
 import { gradeChoices } from "../utils/deck-picks";
 import { KANJI_DECKS, KANJI_MODES, type KanjiMode } from "../utils/learn";
+import { lookAlikeChoices } from "../utils/quiz";
 import { KANJI_CARDS_PATH } from "~~/shared/nav";
 import { kanjiGradeGroup } from "~~/shared/word-labels";
 
-/** The Learn page's kanji cards: character or meaning face up. The answers are
- *  saved for the progress page where the reviews are set up. */
+/** The Learn page's kanji cards: the character or its meaning face up, or a
+ *  choice between kanji that look alike. The answers are saved for the progress
+ *  page where the reviews are set up, except those to a shape: seeing one in a
+ *  kanji is not knowing the kanji. */
 const route = useRoute();
 const {
   index,
@@ -182,11 +200,16 @@ const gradeLabel = computed(() => {
 const gradeLink = (grade = "all") =>
   KANJI_DECKS.find((g) => g.id === grade)!.to;
 
-const filtered = computed(() => {
+/** The kanji of the grade in the address. */
+const graded = computed(() => {
   const list = index.value?.kanji ?? [];
   const group = KANJI_DECKS.find((g) => g.id === gradeId.value)?.group;
   return group ? list.filter((k) => kanjiGradeGroup(k.grade) === group) : list;
 });
+
+/** The kanji a mode deals: for a shape, those with one to ask for. */
+const cardsIn = (m: KanjiMode) =>
+  m === "shape" ? graded.value.filter((k) => k.shape) : graded.value;
 
 const {
   mode,
@@ -203,13 +226,15 @@ const {
   state: "kanji-decks",
   key: () => gradeId.value,
   first: "kanji",
-  size: () => filtered.value.length,
+  size: (): number => cardsIn(mode.value).length,
+  sameCards: (a, b) => (a === "shape") === (b === "shape"),
 });
+const filtered = computed(() => cardsIn(mode.value));
 
 const summary = computed(() => filtered.value[cardIndex.value]);
-const { asksKnew, deck, grade } = usePractice(
+const { record, asksKnew, deck, grade } = usePractice(
   "kanji",
-  () => summary.value?.char,
+  () => (mode.value === "shape" ? undefined : summary.value?.char),
   () => mode.value,
   () => step(1),
 );
@@ -220,11 +245,29 @@ const {
   refresh: refreshDetail,
 } = useKanji(() => summary.value?.char ?? "");
 
-const promptLabel = computed(() =>
-  mode.value === "kanji" ? "What does this kanji mean?" : "Which kanji is it?",
+/** The character face up, or nothing when the meanings are. */
+const face = computed(() =>
+  mode.value === "kanji"
+    ? summary.value?.char
+    : mode.value === "shape"
+      ? summary.value?.shape
+      : undefined,
+);
+/** The way of asking, when it is one that offers choices. */
+const quiz = computed(() =>
+  mode.value === "alike" || mode.value === "shape" ? mode.value : null,
+);
+const choices = computed(() =>
+  quiz.value && detail.value && !detailLoading.value
+    ? lookAlikeChoices(detail.value, quiz.value)
+    : [],
+);
+
+const promptLabel = computed(
+  () => KANJI_MODES.find((m) => m.id === mode.value)!.prompt,
 );
 const promptText = computed(() => {
-  if (mode.value === "kanji") return summary.value?.char ?? "";
+  if (face.value) return face.value;
   // Until the new kanji's detail is in, `detail` is still the last one's.
   if (detailLoading.value || detailError.value) return "";
   return detail.value?.meanings.join(", ") ?? "";

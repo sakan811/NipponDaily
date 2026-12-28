@@ -10,7 +10,7 @@ import {
 import { distinctKanji } from "~~/shared/japanese";
 import { JLPT_LEVELS, jlptAsks } from "~~/shared/jlpt";
 import { kanjiGradeGroup } from "~~/shared/word-labels";
-import type { ReviewKanji, ReviewWord } from "~~/types/index";
+import type { KanjiDetail, ReviewKanji, ReviewWord } from "~~/types/index";
 
 /**
  * The questions of the flashcards' “Choose” and “Type” styles, built from what
@@ -173,7 +173,7 @@ export function wordChoices(
 /** The meanings of a kanji offered as one answer: its first few, as KANJIDIC2
  *  orders them, so a choice stays short. */
 const SHOWN_MEANINGS = 3;
-const meaningsOf = (kanji: ReviewKanji) =>
+const meaningsOf = (kanji: Pick<ReviewKanji, "meanings">) =>
   kanji.meanings.slice(0, SHOWN_MEANINGS).join(", ");
 
 /** The choices for a kanji's meaning, or none when it has no meaning or `pool`
@@ -201,6 +201,29 @@ export function kanjiChoices(
   const right = meaningsOf(kanji);
   const picked = pickWrong(wrong, right);
   return picked.length ? deal(right, picked, key) : [];
+}
+
+/** The kanji to choose between when a kanji is asked for by its meaning
+ *  (`alike`) or by a shape in it (`shape`): those it looks most like, or none
+ *  when there is no wrong one to offer. By meaning, one that shares a meaning
+ *  is never offered as wrong; by shape, none contains the shape. */
+export function lookAlikeChoices(
+  kanji: KanjiDetail,
+  mode: "alike" | "shape",
+): Choice[] {
+  const mine = new Set(senses(kanji.meanings.join(",")));
+  if (mode === "alike" && !mine.size) return [];
+  const others =
+    mode === "shape"
+      ? (kanji.shape?.without ?? [])
+      : (kanji.lookAlikes ?? []).filter(
+          (o) => !senses(o.meanings.join(",")).some((s) => mine.has(s)),
+        );
+  const wrong = others
+    .filter((o) => o.meanings.length)
+    .map((o) => ({ text: o.char, of: meaningsOf(o) }));
+  const picked = pickWrong(wrong, kanji.char);
+  return picked.length ? deal(kanji.char, picked, `${kanji.char}:${mode}`) : [];
 }
 
 /** The choices for a kana card, from the other cards of its script. */

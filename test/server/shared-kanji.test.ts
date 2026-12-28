@@ -1,7 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { kanjiDetail, kanjiIndex, readingKindOf } from "~~/shared/kanji";
+import {
+  ASKED_SHAPES,
+  kanjiDetail,
+  kanjiIndex,
+  readingKindOf,
+} from "~~/shared/kanji";
 import KANJI_REFERENCE from "~~/data/reference/kanji.json";
-import { KANJI_ALSO_LIMIT } from "~~/shared/limits";
+import COMPONENT_REFERENCE from "~~/data/reference/components.json";
+import { KANJI_ALSO_LIMIT, KANJI_LOOK_ALIKE_LIMIT } from "~~/shared/limits";
 import { partDetail } from "~~/shared/parts";
 import { WORD_ENTRIES } from "~~/shared/words";
 
@@ -90,6 +96,46 @@ describe("kanjiDetail", () => {
     for (const char of index)
       for (const c of kanjiDetail(char, early)?.components ?? [])
         for (const other of c.also) expect(index.has(other), other).toBe(true);
+  });
+
+  it("gives the kanji that look most like it first, and none not yet open", () => {
+    const like = kanjiDetail("未", TODAY)!.lookAlikes!.map((k) => k.char);
+    expect(like).toContain("味");
+    expect(like).toContain("末");
+    expect(like).not.toContain("未");
+    expect(like.length).toBeLessThanOrEqual(KANJI_LOOK_ALIKE_LIMIT);
+
+    const early = "2005-07-31";
+    const index = new Set(kanjiIndex(early).map((k) => k.char));
+    for (const char of index) {
+      const d = kanjiDetail(char, early)!;
+      for (const o of [...(d.lookAlikes ?? []), ...(d.shape?.without ?? [])])
+        expect(index.has(o.char), o.char).toBe(true);
+    }
+  });
+
+  it("asks for a shape the kanji has, beside kanji that do not have it", () => {
+    const listed = COMPONENT_REFERENCE.components as Record<string, string[]>;
+    const uses = Object.values(listed).flat();
+    for (const s of ASKED_SHAPES) expect(uses, s).toContain(s);
+
+    const asked = kanjiIndex(TODAY).filter((k) => k.shape);
+    expect(asked.length).toBeGreaterThan(100);
+    for (const { char, shape } of asked) {
+      const d = kanjiDetail(char, TODAY)!;
+      expect(d.shape!.text).toBe(shape);
+      expect(listed[char], char).toContain(shape);
+      expect(shape).not.toBe(char);
+      expect(d.shape!.without.length, char).toBeGreaterThan(0);
+      for (const o of d.shape!.without) {
+        expect(o.char).not.toBe(shape);
+        // Nor inside one of its own shapes: 嵐 holds 風, which holds 虫.
+        for (const s of [o.char, ...(listed[o.char] ?? [])])
+          expect(listed[s] ?? [], `${o.char} for ${shape}`).not.toContain(
+            shape,
+          );
+      }
+    }
   });
 
   it("gives KanjiVG's strokes, as many as KANJIDIC2 counts", () => {

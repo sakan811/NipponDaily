@@ -18,9 +18,11 @@
         :aria-keyshortcuts="String(i + 1)"
         :class="[
           CHOICE,
-          lang === 'ja'
-            ? 'font-serif text-xl'
-            : 'font-body-serif text-sm sm:text-base',
+          large
+            ? 'font-serif text-4xl'
+            : lang === 'ja'
+              ? 'font-serif text-xl'
+              : 'font-body-serif text-sm sm:text-base',
           look(choice),
         ]"
         @click="pick(choice)"
@@ -107,6 +109,8 @@ const props = defineProps<{
   choices?: Choice[];
   /** The language of the choices, when it is not the page's. */
   lang?: string;
+  /** The choices are told apart by their small strokes, so they are drawn big. */
+  large?: boolean;
   /** What to type, and whether what was typed is it. */
   hint?: string;
   isRight?: (typed: string) => boolean;

@@ -1,5 +1,5 @@
 <template>
-  <div v-if="mode === 'meaning'" class="basis-full">
+  <div v-if="mode !== 'kanji'" class="basis-full">
     <dt class="sr-only">Kanji</dt>
     <dd
       data-testid="kanji-answer-char"
@@ -9,7 +9,7 @@
       {{ kanji.char }}
     </dd>
   </div>
-  <div v-if="mode === 'kanji'" class="basis-full">
+  <div v-if="mode === 'kanji' || mode === 'shape'" class="basis-full">
     <dt class="sr-only">Meanings</dt>
     <dd
       data-testid="kanji-answer-meaning"
