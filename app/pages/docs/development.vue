@@ -2,7 +2,7 @@
   <DocsBook slug="development">
     <template #lede>
       Everything for working on the code: setup, environment, commands, tests,
-      releases, and the rules that keep these docs true. Use
+      releases, wording, and the rules that keep these docs true. Use
       <strong>pnpm</strong> only.
     </template>
 
@@ -556,10 +556,12 @@ pnpm dev          # http://localhost:3000</code></pre>
       </table>
     </div>
     <p>
-      <code>pnpm wording</code> checks the limits and both lists. Text from
-      before the check is listed in <code>test/server/wording-known.json</code>.
-      Nothing is added to that list. Once you reword a text,
-      <code>pnpm wording --prune</code> takes it off.
+      <code>pnpm wording</code> checks the limits and both lists. It looks for
+      unexplained terms only in the app and the chapters for learners, and
+      accepts an explanation anywhere on the page. Text from before the check is
+      listed in <code>test/server/wording-known.json</code>. Nothing is added to
+      that list. Once you reword a text, <code>pnpm wording --prune</code> takes
+      it off.
     </p>
     <p>
       A check cannot tell whether a sentence makes sense. Run
@@ -670,7 +672,8 @@ pnpm dev          # http://localhost:3000</code></pre>
               <tr>
                 <td>Development (this chapter)</td>
                 <td>
-                  setup, commands, tests, releases, how these docs are kept
+                  setup, commands, tests, releases, wording, how these docs are
+                  kept
                 </td>
               </tr>
             </tbody>
@@ -829,7 +832,7 @@ const commands = [
   { cmd: "pnpm check-qa", does: "Lint, format, type-check, build and test." },
   {
     cmd: "pnpm wording",
-    does: "List new text that is hard to read. Name files or folders to see everything in them. `--all` lists old text too, `--read` prints only the text, and `--prune` updates the list of old text.",
+    does: "List new text that is hard to read. Name files or folders to see every hard text in them, old and new. `--all` lists old text too, `--read` prints only the text, and `--prune` updates the list of old text.",
   },
   {
     cmd: "pnpm docs:sync / docs:check",
@@ -841,7 +844,7 @@ const commands = [
   },
   {
     cmd: "pnpm assets:showcase",
-    does: "Record the README's GIFs, the tour `.github/showcase.gif` and one clip per feature in `.github/gifs/` (name clips to record only those), from the built app in Playwright's Chromium (run `pnpm build` first; needs `ffmpeg`). Re-record it when a change alters how the pages look.",
+    does: "Record the README's GIFs, the tour `.github/showcase.gif` and one clip per feature in `.github/gifs/` (name clips to record only those), from the built app in Playwright's Chromium (run `pnpm build` first; needs `ffmpeg`). Every clip is recorded as if it were the same past day, so a clip does not depend on the date you record it. Re-record it when a change alters how the pages look.",
   },
 ];
 </script>

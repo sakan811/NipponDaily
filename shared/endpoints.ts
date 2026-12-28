@@ -262,7 +262,7 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
       OG_WIDTH +
       " by " +
       OG_HEIGHT +
-      "  PNG. It shows the word, its reading, meaning, level, layer and headline, in the palette of its day's season. A future, malformed or unknown date is a `404`, so the image cannot reveal a word early. The page's Open Graph tags point here.",
+      " PNG. It shows the word, its reading, meaning, level, layer and headline, in the palette of its day's season. A future, malformed or unknown date is a `404`, so the image cannot reveal a word early. The page's Open Graph tags point here.",
   },
   {
     method: "GET",

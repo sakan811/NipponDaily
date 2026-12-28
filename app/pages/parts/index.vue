@@ -61,8 +61,10 @@
 
         <template #note>
           <p class="mt-12 text-xs text-stone-600 dark:text-stone-400 max-w-2xl">
-            Some words are not here. A word is split only where Wiktionary gives
-            parts that add up to its spelling and reading.
+            Some words are not here. A word is split only when it has a quoted
+            Wiktionary origin. The parts named there are used if they add up to
+            its spelling and reading. If they do not, the word may be split into
+            its kanji instead.
           </p>
         </template>
       </GroupedIndex>

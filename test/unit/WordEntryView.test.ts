@@ -176,7 +176,7 @@ describe("WordEntryView", () => {
 
     expect(wrapper.find('[data-testid="word-morphemes"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="word-no-breakdown"]').text()).toContain(
-      "Any other split would be a guess",
+      "A split of our own would be a guess",
     );
   });
 
@@ -286,8 +286,8 @@ describe("WordEntryView", () => {
       "Not settled",
     );
     const lines = hedged.findAll('[data-testid="word-sources"] li');
-    expect(lines[0]!.text()).not.toContain("Hedged");
-    expect(lines[1]!.text()).toContain("Hedged");
+    expect(lines[0]!.text()).not.toContain("Not settled");
+    expect(lines[1]!.text()).toContain("Not settled");
 
     expect(render().find('[data-testid="word-uncertainty"]').exists()).toBe(
       false,

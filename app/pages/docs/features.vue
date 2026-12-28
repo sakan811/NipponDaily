@@ -151,7 +151,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Taken Apart",
     description:
-      "Where Wiktionary splits a word into parts, each part is shown with its reading and the meaning Wiktionary gives it. That happens only if the parts add up to the word's spelling and reading. When Wiktionary gives no split of a word written with kanji, each part is one of its kanji, with any kana written after it. Its reading and meaning then come from KANJIDIC2, and the page says so. Otherwise no breakdown is shown, since any other split would be a guess.",
+      "Where Wiktionary splits a word into parts, each part is shown with its reading and the meaning Wiktionary gives it. That happens only if the parts add up to the word's spelling and reading. When the quoted origin gives no split, the parts may be the word's kanji instead, each with any kana written after it. Their readings and meanings then come from KANJIDIC2, and the page says so. Otherwise no breakdown is shown, since any other split would be a guess.",
     group: READING,
   },
   {
@@ -170,7 +170,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Which Layer, Which Process",
     description:
-      "An At a glance list under the word sets out what the sources say about it. It has JMdict's part-of-speech tags, and a “Common” mark when JMdict counts the word as common. JMdict's tags for how, in which field or in which dialect a word is used (colloquial, polite, baseball, Kansai-ben…) appear where every sense that matches the meaning has them. The layer is native 和語, Sino-Japanese 漢語, loanword 外来語 or hybrid 混種語. It is shown when the spelling, KANJIDIC2's readings, JMdict's loan source or the quoted text tells us. The processes are those the Wiktionary text mentions or JMdict records, such as compounding, clipping or a sound change. Each is defined on the page.",
+      "A short list under the word sets out what the sources say about it. It has JMdict's part-of-speech tags, and a “Common” mark when JMdict counts the word as common. Other JMdict tags say how, in which field or in which dialect a word is used (colloquial, polite, baseball, Kansai-ben…). They appear only when JMdict gives them for every one of its meanings that match the one shown. The layer is native 和語, Sino-Japanese 漢語, loanword 外来語 or hybrid 混種語. It is shown when the spelling, KANJIDIC2's readings, JMdict's loan source or the quoted text tells us. The processes are those the Wiktionary text mentions or JMdict records, such as compounding, clipping or a sound change. Each is defined on the page.",
     group: READING,
     see: {
       to: "/docs/reading#processes",
@@ -185,7 +185,7 @@ const features = computed<Feature[]>(() => [
   },
   {
     title: "Evidence for Every Claim",
-    description: `Each entry quotes the Wiktionary lines it shows, taken from one dated dump, with a link to the page and its ${LICENCES.ccBySa4.name} licence. Only the one-line headline is hand-written.`,
+    description: `Each entry quotes the Wiktionary lines it shows, taken from one dated copy, with a link to the page and its ${LICENCES.ccBySa4.name} licence. Only the one-line headline is hand-written.`,
     group: READING,
   },
   {
@@ -205,7 +205,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Reviews That Adapt",
     description:
-      "Spaced repetition: a word, kanji or kana you know comes back after a growing number of days, and one you missed comes back the same day. The days fit how well you remember, and when many cards are waiting, those about to fade come first. A new card is shown before it is asked, or put off for longer when you know it already. New words start from the easiest level, the most used first, and slow down while you miss a lot. New kanji come from the words you have started. A word you know is asked in the ways the JLPT asks: how it is read, how it is written or which word fits a sentence. The wrong choices are words that look like it. A revision gathers what you know least.",
+      "Spaced repetition: a word, kanji or kana you know comes back after a growing number of days, and one you missed comes back the same day. The days fit how well you remember, and when many cards are waiting, those about to fade come first. A new card is shown before it is asked, or put off for longer when you know it already. New words start from the easiest level, the most used first, and slow down while you miss a lot. New kanji come from the words you have started. A word you know is asked in the ways the JLPT asks: how it is read, how it is written or which word fits a sentence. The wrong choices are often words that look like it. A revision gathers what you know least.",
     group: LEARNING,
     see: { to: "/docs/learning#reviews", label: "Learning" },
   },

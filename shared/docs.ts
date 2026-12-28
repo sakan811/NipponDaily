@@ -114,7 +114,7 @@ export const DOC_CHAPTERS: readonly DocChapter[] = [
     part: "Working on it",
     title: "Development",
     summary:
-      "Setup, environment, commands, tests, releases, and how these docs are kept true.",
+      "Setup, environment, commands, tests, releases, wording, and how these docs are kept true.",
   },
   {
     slug: "roadmap",

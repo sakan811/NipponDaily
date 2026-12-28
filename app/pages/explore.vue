@@ -208,9 +208,10 @@
 
         <p class="pt-6 text-xs text-stone-600 dark:text-stone-400 max-w-2xl">
           Only words that have opened are searched. A layer is shown only when
-          KANJIDIC2 or the quoted text tells us which it is; the other words are
-          under “Not stated”. Each part of speech here is a group of JMdict's
-          tags. Pick one to see what it covers. A word can be in more than one.
+          the spelling, KANJIDIC2, JMdict or the quoted text tells us which it
+          is. The other words are under “Not stated”. Each part of speech here
+          is a group of JMdict's tags. Pick one to see what it covers. A word
+          can be in more than one group.
         </p>
       </section>
 

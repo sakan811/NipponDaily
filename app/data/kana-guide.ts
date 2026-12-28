@@ -528,7 +528,7 @@ export const DIGRAPH_GROUPS: KanaVariantGroup[] = [
   {
     title: "Long vowel mark ー (mostly katakana)",
     description:
-      "Katakana stretches a vowel with a dash instead of repeating a kana. It keeps the long vowels of English loanwords easy to read.",
+      "Katakana stretches a vowel with a dash instead of repeating a kana. The dash keeps the long vowels of English loanwords easy to read.",
     example: {
       word: {
         date: "2009-08-15",
