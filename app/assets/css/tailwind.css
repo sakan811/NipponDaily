@@ -11,16 +11,16 @@
     local("Arial"), local("Helvetica Neue"), local("Liberation Sans"),
     local("DejaVu Sans");
   size-adjust: 98.4%;
-  ascent-override: 96%;
-  descent-override: 26%;
+  ascent-override: 101.6%;
+  descent-override: 26.4%;
   line-gap-override: 0%;
 }
 @font-face {
   font-family: "Zen Old Mincho Fallback";
   src: local("Georgia");
   size-adjust: 98.2%;
-  ascent-override: 96%;
-  descent-override: 26%;
+  ascent-override: 118.1%;
+  descent-override: 29.3%;
   line-gap-override: 0%;
 }
 @font-face {
@@ -29,8 +29,8 @@
   src:
     local("Times New Roman"), local("Liberation Serif"), local("DejaVu Serif");
   size-adjust: 106.4%;
-  ascent-override: 88.6%;
-  descent-override: 24%;
+  ascent-override: 109%;
+  descent-override: 27.1%;
   line-gap-override: 0%;
 }
 @font-face {
@@ -40,16 +40,16 @@
     local("Times New Roman Bold"), local("Liberation Serif Bold"),
     local("DejaVu Serif Bold");
   size-adjust: 108.8%;
-  ascent-override: 86.6%;
-  descent-override: 23.5%;
+  ascent-override: 106.6%;
+  descent-override: 26.5%;
   line-gap-override: 0%;
 }
 @font-face {
   font-family: "Noto Serif JP Fallback";
   src: local("Georgia");
   size-adjust: 109.1%;
-  ascent-override: 94%;
-  descent-override: 27%;
+  ascent-override: 105.5%;
+  descent-override: 26.2%;
   line-gap-override: 0%;
 }
 @font-face {
@@ -57,8 +57,8 @@
   src:
     local("Times New Roman"), local("Liberation Serif"), local("DejaVu Serif");
   size-adjust: 120.9%;
-  ascent-override: 84.8%;
-  descent-override: 24.4%;
+  ascent-override: 95.2%;
+  descent-override: 23.7%;
   line-gap-override: 0%;
 }
 
