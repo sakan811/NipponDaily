@@ -213,9 +213,11 @@ pnpm dev          # http://localhost:3000</code></pre>
       jobs inside the Playwright Docker image (its tag is the Playwright version
       in the lockfile), on pushes to <code>main</code> and on pull requests
       targeting it. A new push to a pull request cancels the run it supersedes.
-      A pull request from Dependabot for a minor or patch version is set to
-      merge by itself, by rebase, once the checks <code>main</code> requires
-      pass (<code>.github/workflows/dependabot-auto.yml</code>); a major version
+      <code>.github/workflows/codeql.yml</code> scans the code and the workflows
+      with CodeQL on the same events and once a week. A pull request from
+      Dependabot for a minor or patch version is set to merge by itself, by
+      rebase, once the checks <code>main</code> requires pass
+      (<code>.github/workflows/dependabot-auto.yml</code>); a major version
       waits for a person.
     </p>
     <h3 id="test-speed">Test speed</h3>
