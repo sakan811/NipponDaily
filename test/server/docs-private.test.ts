@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ROOT } from "../helpers/repo";
+import { matches, ROOT } from "../helpers/repo";
 
 /**
  * Public text must not name the private tooling around the project: review
@@ -123,17 +123,9 @@ describe("public text stays free of private tooling", () => {
   });
 
   it.each(PATTERNS)("has no $name", ({ re, exempt }) => {
-    const hits: string[] = [];
-    for (const file of found) {
-      const rel = relative(ROOT, file);
-      if (exempt?.includes(rel)) continue;
-      const text = readFileSync(file, "utf8");
-      const g = new RegExp(re.source, re.flags.replace("g", "") + "g");
-      for (const m of text.matchAll(g)) {
-        const line = text.slice(0, m.index).split("\n").length;
-        hits.push(`${rel}:${line} ${m[0].trim()}`);
-      }
-    }
-    expect(hits).toEqual([]);
+    const scanned = found
+      .map((file) => relative(ROOT, file))
+      .filter((file) => !exempt?.includes(file));
+    expect(matches(scanned, re)).toEqual([]);
   });
 });

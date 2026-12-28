@@ -25,7 +25,7 @@ test.describe("every page", () => {
     test(`${path} renders one heading and no errors`, async ({ page }) => {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-      // The page cannot be scrolled sideways (principle 6). The body clips
+      // The page cannot be scrolled sideways ("Fits every device"). The body clips
       // overflow, so what counts is whether a scroll moves it, not its width.
       const scrolled = await page.evaluate(() => {
         window.scrollTo(200, 0);
