@@ -1923,6 +1923,44 @@ export const flows = {
     await box.fill("zzzz");
     await visible(page.getByTestId("index-empty"), "the empty state");
   },
+
+  "docs: the opening text keeps its lines' height when the fonts arrive":
+    async ({ page }) => {
+      let arrive;
+      const held = new Promise((resolve) => (arrive = resolve));
+      await page.route(/\.woff2/, async (route) => {
+        await held;
+        await route.continue();
+      });
+      await page.goto("/docs/api", { waitUntil: "domcontentloaded" });
+      const lede = page.locator(".book-lede");
+      await visible(lede, "the opening text");
+      // A line that mixes prose and code is as tall as the taller face.
+      const lineOf = () =>
+        lede.evaluate((el) => {
+          const line = document.createElement("p");
+          line.className = el.className;
+          for (const { name } of el.attributes)
+            if (name.startsWith("data-v-")) line.setAttribute(name, "");
+          line.innerHTML = "a <code>b</code>";
+          el.after(line);
+          const { height } = line.getBoundingClientRect();
+          line.remove();
+          return height;
+        });
+      const before = await lineOf();
+      arrive();
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForFunction(() =>
+        document.fonts.check('18px "Noto Serif JP"', "a"),
+      );
+      const after = await lineOf();
+      check(
+        Math.abs(after - before) < 1,
+        `a line went from ${before}px to ${after}px`,
+      );
+      await page.unroute(/\.woff2/);
+    },
 };
 
 /** Flows that fail on purpose in the browser console and are not held to it. */
