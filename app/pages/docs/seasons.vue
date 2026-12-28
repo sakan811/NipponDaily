@@ -20,10 +20,10 @@
       <code>window</code> wins over the month table):
       <strong>Sakura</strong> covers peak <em>hanami</em> ({{ sakuraDays }})
       inside spring's March to May, and <strong>Christmas</strong> covers
-      {{ christmasDays }} inside winter's December to February (in Japan the
+      {{ christmasDays }} inside winter's December to February. In Japan the
       Christmas decorations come down on Christmas Day itself and the New Year
-      ones go up). Each is a full palette preset of its own, with its own
-      brocade weave and ambient effects.
+      ones go up. Each is a full palette preset of its own, with its own brocade
+      weave and ambient effects.
     </p>
     <div class="table-wrap charm charm--tile charm--scroll">
       <table>
@@ -70,18 +70,18 @@
         sets <code>data-season</code> on <code>&lt;html&gt;</code>: the reader's
         <code>{{ STORAGE_KEYS.seasonChoice }}</code> if there is one, else the
         season for this month in Japan, read from the month table and the day
-        windows embedded in the script. A first visit therefore never flashes
-        the default palette, and blocked storage cannot stop it.
+        windows embedded in the script. So a first visit never flashes the
+        default palette, and blocked storage cannot stop it.
       </li>
       <li>
         <strong>The daily check.</strong> Once the page is up,
         <code>useSiteTheme()</code> (started by <code>useAppStart()</code>)
         applies the season again, then checks at the next midnight in Japan and
-        at every midnight after, and whenever the tab becomes visible again. A
-        page left open past the turn of a season (Christmas included) therefore
-        changes season without a reload, and a hidden tab, whose timers sleep,
-        catches up the moment it returns. The check does nothing while the
-        reader has picked a season.
+        at every midnight after, and whenever the tab becomes visible again. So
+        a page left open past the turn of a season (Christmas included) changes
+        season without a reload, and a hidden tab, whose timers sleep, catches
+        up the moment it returns. The check does nothing while the reader has
+        picked a season.
       </li>
     </ul>
 
@@ -115,17 +115,17 @@
       crossfade. When the season changes mid-song the old track keeps playing
       until the new one has loaded, then the two crossfade over
       {{ BGM_CROSSFADE_MS / 1000 }} seconds. The music pauses while the tab is
-      hidden. To make the switch easy to find, the music button gives off a
-      slow, quiet ring a few times while the music is off and the panel has not
-      been opened this visit, and the switch reads "Play … music"; the ring
-      never starts sound and is off for reduced motion. While the music plays,
+      hidden. To make the switch easy to find, the music button shows a slow,
+      faint ring a few times while the music is off and the panel has not been
+      opened this visit. The ring never starts sound and is off for reduced
+      motion. The switch itself reads “Play … music”. While the music plays,
       <code>useBgm</code> sets <code>{{ BGM_ROOT_ATTRIBUTE }}="on"</code> on
       <code>&lt;html&gt;</code> and the scene answers it in CSS. A few times a
       second ({{ BGM_LEVEL_HZ }}) it also reads how loud the track is, smooths
       it (quick to rise, slow to fall) and writes it, 0 to 1, to
       <code>{{ BGM_LEVEL_PROPERTY }}</code>, so the scene breathes with the
-      music: every drifting particle takes a glow in the season's colour that
-      widens and swells on the louder passages, the corner accent glows brighter
+      music. Every drifting particle takes a glow in the season's colour that
+      widens and swells on the louder passages. The corner accent glows brighter
       and the music button pulses with them. It follows the track, not the
       volume slider. Without Web Audio the particles keep a slow steady swell
       (<code>{{ BGM_LIVE_ATTRIBUTE }}</code> is then absent). It is a gentle

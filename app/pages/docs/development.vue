@@ -136,10 +136,10 @@ pnpm dev          # http://localhost:3000</code></pre>
         <strong><code>test/integration</code></strong> (node): builds Nuxt into
         a throwaway directory, starts the built server and requests every route
         over HTTP. It checks that the home page and a day's page hold their word
-        in the HTML, that every part, kanji and chapter page answers, that a day
-        that has not arrived is a <code>404</code> and the old links redirect,
-        that the share image is a PNG, and that the cache header is on an answer
-        and not on an error. It has no setup file, because
+        in the HTML, and that every part, kanji and chapter page answers. A day
+        that has not arrived must be a <code>404</code>, the old links must
+        redirect and the share image must be a PNG. The cache header must be on
+        an answer and not on an error. It has no setup file, because
         <code>test/setup.ts</code> replaces the global <code>fetch</code> with a
         mock. To run it alone:
         <code>pnpm exec vitest run --project integration</code>.
@@ -191,19 +191,22 @@ pnpm dev          # http://localhost:3000</code></pre>
     <p>
       The integration test builds the app, so <code>pnpm test:run</code> passing
       does prove it builds and serves; run <code>pnpm build</code> on its own
-      only to see the build's output. CI
-      (<code>.github/workflows/webpage-test.yml</code>; every job sets up
+      only to see the build's output.
+    </p>
+    <p>
+      CI (<code>.github/workflows/webpage-test.yml</code>) runs on pushes to
+      <code>main</code> and on pull requests targeting it. Every job sets up
       through <code>.github/actions/setup</code>, which names the pnpm version
       once and takes Node's from <code>engines</code> in
-      <code>package.json</code>) checks lint, formatting and types in one job,
-      runs <code>pnpm exec vitest run</code> over each of its folders in
-      parallel jobs, the browser tests as one job per Playwright project (<code
+      <code>package.json</code>. One job checks lint, formatting and types, and
+      parallel jobs run <code>pnpm exec vitest run</code> over each of its
+      folders. The browser tests are one job per Playwright project (<code
         >pnpm build && pnpm exec playwright test --project</code
       >
-      with that project's name) and <code>pnpm test:e2e:dev</code>, the browser
-      jobs inside the Playwright Docker image (its tag is the Playwright version
-      in the lockfile), on pushes to <code>main</code> and on pull requests
-      targeting it. A new push to a pull request cancels the run it supersedes.
+      with that project's name), and another job runs
+      <code>pnpm test:e2e:dev</code>. The browser jobs run inside the Playwright
+      Docker image, whose tag is the Playwright version in the lockfile. A new
+      push to a pull request cancels the run it supersedes.
       <code>.github/workflows/codeql.yml</code> scans the code and the workflows
       with CodeQL on the same events and once a week. A pull request from
       Dependabot for a minor or patch version is set to merge by itself, by
@@ -214,11 +217,10 @@ pnpm dev          # http://localhost:3000</code></pre>
     <h3 id="test-speed">Test speed</h3>
     <p>
       The slowest checks keep to a fixed sample, the same calls each time, when
-      run on a developer machine: the cached search is compared with its plain
-      reference on that sample of a large grid (see
-      <code>test/server/shared-explore-cache.test.ts</code>, which reads
-      <code>CI</code> and <code>TEST_FULL</code>), and on every call when either
-      is set.
+      run on a developer machine. The cached search, for one, is compared with
+      its plain reference on that sample of a large grid. When
+      <code>CI</code> or <code>TEST_FULL</code> is set, it is compared on every
+      call (<code>test/server/shared-explore-cache.test.ts</code>).
     </p>
     <p>
       Run <code>pnpm metrics</code> before and after a change to a test or to
@@ -265,13 +267,12 @@ pnpm dev          # http://localhost:3000</code></pre>
       </li>
       <li>
         <code>contrast</code>: text on colour in every season and mode against
-        WCAG AA (fills, shaded text and the muted grey of captions and labels,
-        on the canvas, a card, a tint and a badge), that no class sets text in a
-        500 step or in a neutral step below AA, that the focus ring, the search
-        box's border, a chip's border, the music switch's off track and a
-        pressed chip's border reach 3:1 and that the classes shipping are the
-        ones measured, and that text reaches AA under each seasonal backdrop
-        wash.
+        WCAG AA. It measures fills, shaded text and the muted grey of captions
+        and labels, on the canvas, a card, a tint and a badge, and text under
+        each seasonal backdrop wash. No class may set text in a 500 step or in a
+        neutral step below AA. The focus ring, the search box's border, a chip's
+        border (pressed or not) and the music switch's off track must reach 3:1.
+        The classes shipping must be the ones measured.
       </li>
       <li>
         <code>single-source</code>: a fact owned by one module (Japan's offset,
@@ -293,13 +294,13 @@ pnpm dev          # http://localhost:3000</code></pre>
         <code>principles</code>: a list in the test says what holds each
         principle of <NuxtLink to="/docs/core-theme">Core theme</NuxtLink>, so a
         new one cannot go unguarded. The test itself holds the ones no other
-        test sees. Nothing leaves the app (no other origin, script, frame,
-        download, beacon or server write) and no reader data (no cookie, no
-        storage but the named <code>localStorage</code> keys, no address read
-        but by the rate limiter, and no other request header but by the response
-        cache, the bot guard's User-Agent check, the security headers (whether
-        the request came over HTTPS) and the reviews (the sign-in and the kind
-        of body sent)).
+        test sees. One is that nothing leaves the app: no other origin, script,
+        frame, download, beacon or server write. Another is that no reader data
+        is kept: no cookie, and no storage but the named
+        <code>localStorage</code> keys. Only the rate limiter reads an address.
+        Four others read a request header: the response cache, the bot guard
+        (the User-Agent), the security headers (whether the request came over
+        HTTPS) and the reviews (the sign-in and the kind of body sent).
       </li>
       <li>
         <code>wording</code>: no new text in the app, these docs or the README
@@ -317,12 +318,12 @@ pnpm dev          # http://localhost:3000</code></pre>
       </li>
       <li>
         <code>docs-claims</code>: the figures the docs quote against their
-        source: the Node range against Nuxt's, the loudness in
-        <code>shared/audio.ts</code> against ffmpeg's measure of the tracks
-        (skipped without ffmpeg), the download sizes in Adding and fixing words
-        against the pins, that every list of a sentence's furigana sources names
-        them all, a link to the Roadmap while it is empty, and a word typed
-        twice in a row.
+        source. It compares the Node range with Nuxt's, the loudness in
+        <code>shared/audio.ts</code> with ffmpeg's measure of the tracks
+        (skipped without ffmpeg), and the download sizes in Adding and fixing
+        words with the pins. Every list of a sentence's furigana sources must
+        name them all. It also catches a link to the Roadmap while it is empty,
+        and a word typed twice in a row.
       </li>
     </ul>
 
@@ -337,14 +338,13 @@ pnpm dev          # http://localhost:3000</code></pre>
     <p>
       <code>scripts/visual-test.mjs</code> serves the built app and drives
       Playwright's Chromium across phone, narrow-phone and desktop viewports in
-      light and dark modes (add <code>--full</code> for tablet and every season
+      light and dark modes. Add <code>--full</code> for tablet and every season
       preset, <code>--quick</code> for a fast loop while editing, or
-      <code>--compare DIR</code> to diff screenshots against an earlier run;
-      <code>--only TEXT</code> narrows the pages or playtests,
-      <code>--no-flows</code> leaves the playtests out). The browser is
-      installed once, with <code>pnpm exec playwright install chromium</code>.
-      Output is written to <code>--out</code> outside the repository, never
-      committed.
+      <code>--compare DIR</code> to diff screenshots against an earlier run.
+      <code>--only TEXT</code> narrows the pages or playtests, and
+      <code>--no-flows</code> leaves the playtests out. The browser is installed
+      once, with <code>pnpm exec playwright install chromium</code>. Output is
+      written to <code>--out</code> outside the repository, never committed.
     </p>
     <ul>
       <li>
@@ -398,7 +398,7 @@ pnpm dev          # http://localhost:3000</code></pre>
             <td>Laptop, narrow to wide</td>
             <td>
               Combine Explore filters, share and reload the URL, open a word and
-              return via Back, inspect a kanji and its parts
+              return with Back, inspect a kanji and its parts
             </td>
           </tr>
           <tr>
@@ -437,10 +437,10 @@ pnpm dev          # http://localhost:3000</code></pre>
       </li>
       <li>
         <strong>Triage and regression lock:</strong> record each finding with a
-        measurement (rank, pixel offset, keystrokes) and severity —
+        measurement (rank, pixel offset, keystrokes) and a severity:
         <strong>P1</strong> blocks or misleads, <strong>P2</strong> friction,
-        <strong>P3</strong> polish — reproduce it twice, fix it, re-measure on
-        the rebuilt app and add a regression playtest to
+        <strong>P3</strong> polish. Reproduce it twice, fix it and re-measure on
+        the rebuilt app. Then add a regression playtest to
         <code>scripts/lib/visual-flows.mjs</code> so it cannot return.
       </li>
     </ul>
@@ -699,14 +699,16 @@ pnpm dev          # http://localhost:3000</code></pre>
         <code>data/words/</code> (<code>GET /api/catalogue</code>). The pages
         read them. Never type a source URL, a licence name, a route list, a word
         count, a version, a limit or a size into a chapter or the README. When a
-        chapter needs a fact, in this order: <strong>read it</strong> from the
-        module that owns it (move the constant into <code>shared/</code> first
-        if it is private, and use <code>countWord()</code> for a count in
-        words); <strong>generate it</strong> where the page is Markdown, with a
-        <code>pnpm docs:sync</code> region; and only when that module cannot be
-        imported (a pin in a script, a measurement of a file) type it once and
-        add a case to <code>test/server/docs-claims.test.ts</code> that checks
-        it against its source.
+        chapter needs a fact, take the first of these that works.
+        <strong>Read it</strong> from the module that owns it. If the constant
+        is private, move it into <code>shared/</code> first, and use
+        <code>countWord()</code> for a count in words.
+        <strong>Generate it</strong> where the page is Markdown, with a
+        <code>pnpm docs:sync</code> region. Only when that module cannot be
+        imported (a pin in a script, a measurement of a file),
+        <strong>type it once</strong> and add a case to
+        <code>test/server/docs-claims.test.ts</code> that checks it against its
+        source.
       </li>
       <li>
         <strong><code>pnpm docs:sync</code></strong> fills the generated regions
@@ -718,11 +720,11 @@ pnpm dev          # http://localhost:3000</code></pre>
       <li>
         <strong>Change a behaviour, change its chapter</strong> in the same
         commit. <code>test/server/docs-sync.test.ts</code> catches a hand-typed
-        range or count, a source URL or licence, a route that doesn't exist, a
-        <code>pnpm</code> command that isn't a script, a path in
-        <code>&lt;code&gt;</code> that isn't in the repo, a chapter list that
-        disagrees with the page files, a script, environment variable or
-        composable the book does not mention.
+        range or count and a hand-typed source URL or licence. It catches a
+        route that doesn't exist, a <code>pnpm</code> command that isn't a
+        script and a path in <code>&lt;code&gt;</code> that isn't in the repo.
+        It also catches a chapter list that disagrees with the page files, and a
+        script, environment variable or composable the book does not mention.
       </li>
       <li>
         Wrap every command, path and identifier in <code>&lt;code&gt;</code>
@@ -848,7 +850,7 @@ const commands = [
   },
   {
     cmd: "pnpm visual",
-    does: "See and play the built app in Playwright's Chromium: screenshots of every page at phone, narrow and desktop widths in light and dark, scripted playtests of the main flows, and measured checks (overflow, stacked or overlapping controls, contrast, touch size, focus, layout shift, console errors, requests that leave the app). Writes `report.md`, contact sheets and shots to `--out` and exits 1 on an error. `--quick` for the key pages, `--full` for a tablet and every season, `--compare DIR` to diff against an earlier run, `--only TEXT` to narrow. Rebuilds a stale build first. Run it before calling a visual change done, then read the contact sheets it lists.",
+    does: "See and play the built app in Playwright's Chromium: screenshots of every page at phone, narrow and desktop widths in light and dark, and scripted playtests of the main flows. It also measures overflow, stacked or overlapping controls, contrast, touch size, focus, layout shift, console errors and requests that leave the app. Writes `report.md`, contact sheets and shots to `--out` and exits 1 on an error. `--quick` for the key pages, `--full` for a tablet and every season, `--compare DIR` to diff against an earlier run, `--only TEXT` to narrow. Rebuilds a stale build first. Run it before calling a visual change done, then read the contact sheets it lists.",
   },
   {
     cmd: "pnpm assets:showcase",

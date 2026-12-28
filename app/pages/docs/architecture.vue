@@ -105,18 +105,19 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         opened), <code>/explore</code>, <code>/patterns</code>,
         <code>/parts</code>, <code>/parts/&lt;text&gt;</code>,
         <code>/kanji</code>, <code>/kanji/&lt;character&gt;</code>,
-        <code>/kana</code>, <code>/learn</code> (flashcards of the open words,
-        read from <code>/api/explore</code>, and of the kana, and your reviews
-        where they are set up), <code>/progress</code> (what those reviews add
-        up to), <code>/docs/*</code> (this book) and a catch-all that answers a
-        real <code>404</code> and is <code>noindex</code>. A page that cannot be
-        rendered at all gives way to <code>app/error.vue</code>, which shows the
-        same <code>ErrorBody</code> with the error's status and none of its
-        details. Old links to <code>/game</code> and
-        <code>/vocab/**</code> redirect to <code>/</code>, the old lessons under
-        <code>/learn/*/**</code> to <code>/learn</code>,
-        <code>/kana/cards</code> to the Learn page's kana, and
-        <code>/words</code> itself, which lists no dates, to
+        <code>/kana</code>, <code>/learn</code>, <code>/progress</code> and
+        <code>/docs/*</code> (this book). <code>/learn</code> holds flashcards
+        of the open words, read from <code>/api/explore</code>, and of the kana.
+        Where your reviews are set up, it holds those too, and
+        <code>/progress</code> shows what they add up to. A catch-all answers
+        any other address with a real <code>404</code> and is
+        <code>noindex</code>. A page that cannot be rendered at all gives way to
+        <code>app/error.vue</code>, which shows the same
+        <code>ErrorBody</code> with the error's status and none of its details.
+        Old links to <code>/game</code> and <code>/vocab/**</code> redirect to
+        <code>/</code>, the old lessons under <code>/learn/*/**</code> to
+        <code>/learn</code>, <code>/kana/cards</code> to the Learn page's kana,
+        and <code>/words</code> itself, which lists no dates, to
         <code>/explore</code> (<code>routeRules</code> in
         <code>nuxt.config.ts</code>).
       </li>
@@ -132,26 +133,26 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <code>useExplore</code>, <code>usePatterns</code> and
         <code>useCatalogue</code> are each a call to it. A call may pass
         <code>transform</code> to keep only what the page reads, so the page's
-        <code>__NUXT_DATA__</code> stays small: the kanji and parts indexes keep
-        one short row per item, and the page's list of links, not that data, is
-        what the reader sees. Any other <code>/api</code> path answers the same
-        short JSON <code>404</code> as the endpoints do.
-        <code>useReviews</code>, <code>useProgress</code>,
-        <code>usePracticeSaving</code> and <code>usePractice</code> stand apart:
-        they fetch in the browser only, so the HTML of <code>/learn</code> and
-        <code>/progress</code> holds none of your answers.
-        <code>useRelatedWords</code> is the one call that passes
+        <code>__NUXT_DATA__</code> stays small. The kanji and parts indexes keep
+        one short row per item: the reader sees the page's list of links, not
+        that data. Any other <code>/api</code> path answers the same short JSON
+        <code>404</code> as the endpoints do. <code>useReviews</code>,
+        <code>useProgress</code>, <code>usePracticeSaving</code> and
+        <code>usePractice</code> stand apart: they fetch in the browser only, so
+        the HTML of <code>/learn</code> and <code>/progress</code> holds none of
+        your answers. <code>useRelatedWords</code> is the one call that passes
         <code>quiet</code>, because its failure must never make the page a
-        <code>404</code>. Besides these are <code>usePageSeo</code> (with
-        <code>useSiteUrl</code>, the canonical origin),
-        <code>useSiteTheme</code>, <code>useBgm</code> and
-        <code>useDropdown</code> (the open state of the header's season and
-        music panels), <code>useIndexFilter</code> (the find-as-you-type box of
-        the kanji and parts indexes), <code>useShowAll</code> (their “Show all”
-        folds), <code>useNewDay</code> (today's word, the date in the header,
-        the reviews and the practice count turn with the day in Japan) and
-        <code>useAppStart</code> (the season check, the music and the icon,
-        started once by <code>app.vue</code> or <code>error.vue</code>).
+        <code>404</code>. The others do one job each.
+        <code>usePageSeo</code> works with <code>useSiteUrl</code>, the
+        canonical origin. <code>useSiteTheme</code> and <code>useBgm</code> are
+        the season and the music, and <code>useDropdown</code> is the open state
+        of their panels in the header. <code>useIndexFilter</code> is the
+        find-as-you-type box of the kanji and parts indexes, and
+        <code>useShowAll</code> their “Show all” folds.
+        <code>useNewDay</code> turns today's word, the date in the header, the
+        reviews and the practice count with the day in Japan.
+        <code>useAppStart</code> starts the season check, the music and the
+        icon, once, from <code>app.vue</code> or <code>error.vue</code>.
       </li>
       <li>
         <strong>Links:</strong> the code of a page is fetched when a pointer or
@@ -159,87 +160,152 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         fetches its few as it opens).
       </li>
       <li>
-        <strong>Components:</strong> <code>WordEntryView</code> (one entry, with
-        its pitch accent), <code>PitchDiagram</code> (a reading with its accent
-        drawn over it), <code>KanjiStrokes</code> (a kanji's strokes, one frame
-        each), <code>KanaStrokes</code> (a kana's strokes, loaded when a reader
-        opens them), <code>RelatedWords</code>, <code>WordReferences</code> (the
-        words JMdict points a sense at), <code>SoundAlikes</code> (the words
-        read alike, with their accents), <code>WordFilters</code> (the filter
-        form of Explore), <code>SearchField</code> (the search box of the front
-        page and Explore), <code>ClearFiltersButton</code> (Explore's reset),
-        <code>ShowAllButton</code> (the “Show all” fold of a long list on
-        Patterns), <code>PhoneFold</code> (detail a phone folds behind one
-        button), <code>ReadingChangeRow</code> (one changed reading on Patterns:
-        its part, its base and reading, and example words),
-        <code>JumpNav</code> (the sticky bar of links to a page's sections, on a
-        word and on Patterns), <code>HintList</code> (the one-line explanations
-        under a control or a section), <code>JaText</code> (text that mixes
-        English and Japanese, each Japanese run tagged <code>lang="ja"</code>),
-        <code>PracticeToggle</code> (the practice switch on a kanji page, which
-        keeps nothing), <code>PageHero</code> (the kicker, title, rule and lede
-        at the top of a page), <code>TermHeader</code> (the kicker, the Japanese
-        term and its lines at the top of a kanji or part page),
-        <code>GroupedIndex</code> (the parts and kanji indexes, split into the
-        recurring and the once-seen, with a find-as-you-type filter over what
-        the page already holds and each long list folded behind “Show all”),
-        <code>PageSkeleton</code> (the placeholder while a page's data loads),
-        <code>DetailFrame</code> (the back link, error card and placeholder
-        around a word, part or kanji page), <code>FlashDeck</code>,
-        <code>ModePicker</code> and <code>FlashHelp</code> (the flashcards of
-        <code>/learn</code>, whose state is <code>useFlashDeck</code>),
-        <code>StylePicker</code> (how the cards ask, kept in
-        <code>useCardStyle</code>), <code>CardOptions</code> (folds both on a
-        phone), <code>FlashQuiz</code> and <code>WordQuiz</code> (the choices or
-        the box a card is answered in, built by <code>app/utils/quiz.ts</code>),
-        <code>FlashAnswer</code> and <code>LevelPicker</code> (a card's answer
-        side and the level links, which the Learn page's two views of words,
-        <code>LearnToday</code> and <code>LearnBrowse</code>, share with
-        <code>FlashMore</code>, the links and sentence under an answer),
-        <code>PracticeGrade</code> (your “knew it” or “missed” under a free card
-        that was only turned), <code>LearnKanji</code> (its view of the kanji),
-        <code>LearnKana</code> (its view of the kana),
-        <code>KanjiAnswer</code> with <code>KanjiCredit</code> and
-        <code>KanaAnswer</code> (their answer sides, in the free cards and the
-        reviews), <code>PitchCredit</code> (the accents' source, under every
-        page that shows one), <code>LinkRow</code> (a row of chips whose choice
-        is in the address), <code>ReviewTrouble</code> (why your reviews or
-        progress could not be shown) with <code>SignInAgain</code> (the link
-        that asks for a sign-in that ran out), <code>ProgressBar</code> (the
-        dual-layer seen and well-known bar on <code>/progress</code>) with
-        <code>ProgressKey</code> (what its tones mean), <code>StatTile</code> (a
-        number over its name), <code>ProgressTable</code> (a bar and its numbers
-        for each level or school grade), <code>ProgressDeck</code> (the kanji's
-        or the kana's own reviews), <code>ProgressPractice</code> (what the
-        answers on one free deck add up to) and <code>ProgressChart</code> (the
-        reviews of each day), <code>ProgressStreak</code>,
-        <code>ProgressPath</code> and <code>ProgressStamps</code> (the streak,
-        the levels and the milestones), <code>ReviewMissed</code> (what a set
-        missed), <code>StreakStrip</code> (the streak and the goal in one line,
-        over the reviews), <code>MeterBar</code> (how far a count is towards a
-        number), <code>HanamaruMark</code> (the flower drawn at the end of a
-        good set), <code>ExampleList</code> (a word's example sentences with
-        their credit, on its page and on a card) with
-        <code>SentenceText</code> (a sentence, the word marked or left out),
-        <code>SentenceLinks</code> and <code>SentenceNote</code> (its credit),
-        <code>LearnSentence</code> (a card's first sentence, read only when
-        asked for), <code>AppHeader</code>, <code>AppFooter</code>,
-        <code>AppShell</code> (the header, backdrop and footer every page sits
-        in), <code>DocsBook</code> (a docs page), <code>DocDiagram</code>,
-        <code>SeasonButton</code>, <code>BgmControl</code>,
-        <code>SeasonalEffects</code>, <code>TrendingFallback</code> (the generic
-        fetch-error card), <code>OmamoriCharm</code> (the hanging charms of
-        <code>/kana</code>, which swing through <code>useCharmSwing</code>: on a
-        mouse arriving, never on focus or touch, never for a charm that holds
-        controls), <code>CharmCord</code> (the cord and knot a charm hangs
-        from), the book's own parts (<code>DocsContents</code>,
-        <code>CatalogueRange</code>, <code>CommandTable</code>,
-        <code>RichText</code> for the light markup in tables,
-        <code>ColorSwatchBadge</code> and <code>ErrorStateHeading</code>), the
-        shared <code>ErrorBody</code> of the two error pages,
-        <code>NotFoundActions</code> (the ways on from a page that does not
-        exist), and small local <code>U*.vue</code> primitives that mimic the
-        <code>@nuxt/ui</code> API (the project does not depend on it).
+        <strong>Components</strong>, by where they are used:
+        <ul>
+          <li>
+            <strong>A word's page:</strong> <code>WordEntryView</code> (one
+            entry, with its pitch accent), <code>PitchDiagram</code> (a reading
+            with its accent drawn over it), <code>RelatedWords</code>,
+            <code>WordReferences</code> (the words JMdict points a sense at) and
+            <code>SoundAlikes</code> (the words read alike, with their accents).
+          </li>
+          <li>
+            <strong>Its sentences:</strong> <code>ExampleList</code> (a word's
+            example sentences with their credit, on its page and on a card),
+            <code>SentenceText</code> (a sentence, the word marked or left out),
+            <code>SentenceLinks</code> and <code>SentenceNote</code> (its
+            credit).
+          </li>
+          <li>
+            <strong>Kanji, kana and parts:</strong>
+            <code>KanjiStrokes</code> (a kanji's strokes, one frame each),
+            <code>KanaStrokes</code> (a kana's strokes, loaded when a reader
+            opens them) and <code>PracticeToggle</code> (the practice switch on
+            a kanji page, which keeps nothing).
+          </li>
+          <li>
+            <strong>The parts and kanji indexes:</strong>
+            <code>GroupedIndex</code> splits each into the recurring and the
+            once-seen. Its find-as-you-type filter searches what the page
+            already holds, and each long list is folded behind “Show all”.
+          </li>
+          <li>
+            <strong>Explore and Patterns:</strong> <code>WordFilters</code> (the
+            filter form of Explore), <code>SearchField</code> (the search box of
+            the front page and Explore),
+            <code>ClearFiltersButton</code> (Explore's reset) and
+            <code>ShowAllButton</code> (the “Show all” fold of a long list on
+            Patterns). <code>ReadingChangeRow</code> is one changed reading on
+            Patterns: its part, its base and reading, and example words.
+          </li>
+          <li>
+            <strong>The flashcards of <code>/learn</code>:</strong>
+            <code>FlashDeck</code>, <code>ModePicker</code> and
+            <code>FlashHelp</code>, whose state is <code>useFlashDeck</code>.
+            <code>StylePicker</code> is how the cards ask, kept in
+            <code>useCardStyle</code>, and <code>CardOptions</code> folds both
+            pickers on a phone. <code>FlashQuiz</code> and
+            <code>WordQuiz</code> are the choices or the box a card is answered
+            in, built by <code>app/utils/quiz.ts</code>.
+          </li>
+          <li>
+            <strong>The Learn page's views:</strong>
+            <code>LearnToday</code> and <code>LearnBrowse</code> (its two views
+            of words), <code>LearnKanji</code> (its view of the kanji) and
+            <code>LearnKana</code> (its view of the kana). The two views of
+            words share <code>FlashAnswer</code> (a card's answer side),
+            <code>LevelPicker</code> (the level links) and
+            <code>FlashMore</code> (the links and sentence under an answer).
+          </li>
+          <li>
+            <strong>A card's answer:</strong> <code>KanjiAnswer</code> with
+            <code>KanjiCredit</code>, and <code>KanaAnswer</code>, are the
+            answer sides of the kanji and the kana, in the free cards and the
+            reviews. <code>PracticeGrade</code> is your “knew it” or “missed”
+            under a free card that was only turned. <code>LearnSentence</code>
+            is a card's first sentence, read only when asked for.
+          </li>
+          <li>
+            <strong>Reviews:</strong> <code>ReviewTrouble</code> (why your
+            reviews or progress could not be shown) and
+            <code>SignInAgain</code> (the link that asks for a sign-in that ran
+            out). A set has <code>ReviewMissed</code> (what a set missed),
+            <code>StreakStrip</code> (the streak and the goal in one line, over
+            the reviews) and <code>HanamaruMark</code> (the flower drawn at the
+            end of a good set).
+          </li>
+          <li>
+            <strong>The numbers on <code>/progress</code>:</strong>
+            <code>ProgressBar</code> (the dual-layer seen and well-known bar),
+            <code>ProgressKey</code> (what its tones mean) and
+            <code>StatTile</code> (a number over its name).
+            <code>ProgressTable</code> is a bar and its numbers for each level
+            or school grade, and <code>ProgressChart</code> the reviews of each
+            day.
+          </li>
+          <li>
+            <strong>The rest of <code>/progress</code>:</strong>
+            <code>ProgressDeck</code> (the kanji's or the kana's own reviews),
+            <code>ProgressPractice</code> (what the answers on one free deck add
+            up to), <code>ProgressStreak</code>, <code>ProgressPath</code> and
+            <code>ProgressStamps</code> (the streak, the levels and the
+            milestones). <code>MeterBar</code> shows how far a count is towards
+            a number.
+          </li>
+          <li>
+            <strong>The frame of every page:</strong> <code>AppShell</code> (the
+            header, backdrop and footer every page sits in),
+            <code>AppHeader</code>, <code>AppFooter</code>,
+            <code>SeasonButton</code>, <code>BgmControl</code> and
+            <code>SeasonalEffects</code>.
+          </li>
+          <li>
+            <strong>The top of a page:</strong> <code>PageHero</code> (the
+            kicker, title, rule and lede) and <code>TermHeader</code> (the
+            kicker, the Japanese term and its lines, on a kanji or part page).
+            <code>JumpNav</code> is the sticky bar of links to a page's
+            sections, on a word and on Patterns.
+          </li>
+          <li>
+            <strong>Loading and failing:</strong> <code>PageSkeleton</code> (the
+            placeholder while a page's data loads),
+            <code>DetailFrame</code> (the back link, error card and placeholder
+            around a word, part or kanji page) and
+            <code>TrendingFallback</code> (the generic fetch-error card). The
+            two error pages share <code>ErrorBody</code>, and
+            <code>NotFoundActions</code> gives the ways on from a page that does
+            not exist.
+          </li>
+          <li>
+            <strong>Small shared pieces:</strong> <code>PhoneFold</code> (detail
+            a phone folds behind one button), <code>HintList</code> (the
+            one-line explanations under a control or a section) and
+            <code>LinkRow</code> (a row of chips whose choice is in the
+            address). <code>PitchCredit</code> is the accents' source, under
+            every page that shows one. <code>JaText</code> is text that mixes
+            English and Japanese, each Japanese run tagged
+            <code>lang="ja"</code>.
+          </li>
+          <li>
+            <strong>Charms:</strong> <code>OmamoriCharm</code> is a hanging
+            charm of <code>/kana</code>, which swings through
+            <code>useCharmSwing</code>. It swings when a mouse arrives, never on
+            focus or touch, and never when it holds controls.
+            <code>CharmCord</code> is the cord and knot a charm hangs from.
+          </li>
+          <li>
+            <strong>This book:</strong> <code>DocsBook</code> (a docs page),
+            <code>DocsContents</code>, <code>DocDiagram</code>,
+            <code>CatalogueRange</code>, <code>CommandTable</code>,
+            <code>RichText</code> (the light markup in tables),
+            <code>ColorSwatchBadge</code> and <code>ErrorStateHeading</code>.
+          </li>
+          <li>
+            <strong>Primitives:</strong> small local
+            <code>U*.vue</code> components mimic the <code>@nuxt/ui</code> API.
+            The project does not depend on it.
+          </li>
+        </ul>
       </li>
       <li>
         <strong>SEO:</strong> the pages call <code>usePageSeo</code> (title,
@@ -296,12 +362,12 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       words have tables of their own; the kanji and the kana share a pair, told
       apart by their deck. An answer on a free flashcard is a row of its own
       (the word's day, the kanji or the kana, and whether it was known) and
-      never moves the schedule; the Learn page asks whether you are signed in
-      before it sends one, and otherwise the answer never leaves the browser.
+      never moves the schedule. The Learn page asks whether you are signed in
+      before it sends one. If you are not, the answer never leaves the browser.
       <code>shared/review.ts</code> works out the schedule (a form of SM-2), how
       the days away fit the last answers, which due cards come first and the
-      pace of new cards, <code>server/utils/weak-cards.ts</code> picks a
-      revision, <code>app/utils/session.ts</code> orders a set, and each answer
+      pace of new cards. <code>server/utils/weak-cards.ts</code> picks a
+      revision, and <code>app/utils/session.ts</code> orders a set. Each answer
       carries an id of its own, so one sent twice counts once. It also keeps
       where its card stood before, so the last one can be undone. The progress
       page is counted from the same rows and stores nothing more, and so are the
@@ -322,9 +388,9 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       sets no <code>stale-while-revalidate</code>, which would show yesterday's
       word after the day had turned, and it never marks an error. The exception
       is the share image, which never changes once its day has opened and so
-      keeps longer, and the server keeps the rendered image of the last
-      {{ OG_IMAGE_CACHE_MAX_ENTRIES }} days it was asked for in memory, since
-      drawing one is the costliest route; its rule is in
+      keeps longer. Drawing one is the costliest route, so the server keeps in
+      memory the rendered image of the last
+      {{ OG_IMAGE_CACHE_MAX_ENTRIES }} days it was asked for. Its rule is in
       <code>shared/endpoints.ts</code> and the
       <NuxtLink to="/docs/api">API</NuxtLink>
       chapter. The season is applied in the browser, never in the HTML, which is
@@ -350,8 +416,8 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       {{ RESPONSE_CACHE_MAX_ENTRIES }} copies and
       {{ RESPONSE_CACHE_MAX_BYTES / 1024 / 1024 }} MB, the least recently used
       first. Each copy is compressed once, when it enters the cache (brotli and
-      gzip, skipped under {{ RESPONSE_CACHE_MIN_COMPRESS_BYTES }} bytes), and
-      the request that rendered it is answered from that copy too, so the first
+      gzip, skipped under {{ RESPONSE_CACHE_MIN_COMPRESS_BYTES }} bytes). The
+      request that rendered it is answered from that copy too. So the first
       reader (often the proxy in front, which then stores it) gets the
       compressed body, marked <code>X-Cache: miss</code>. A hit serves the
       stored encoding with <code>Vary: Accept-Encoding</code>, an
@@ -381,14 +447,14 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       wait, to stay off the API and to skip query strings (the share image stays
       allowed). The same scraper list is enforced by
       <code>server/middleware/bot-guard.ts</code>, which answers
-      <code>403</code> to one that ignores the file. A page request with a
-      trailing slash, or a query parameter its path does not read, is sent with
-      a <code>301</code> to the clean address by
-      <code>server/middleware/query-guard.ts</code> (the names each path reads
-      are <code>PAGE_QUERY_KEYS</code>), so <code>?x=1</code>,
-      <code>?x=2</code>, … is one cached page and one cheap redirect each, not a
-      render each. New values of a parameter a page does read are new pages: the
-      rate limiter counts them with the API's requests (<NuxtLink
+      <code>403</code> to one that ignores the file.
+      <code>server/middleware/query-guard.ts</code> answers a page request with
+      a trailing slash, or with a query parameter its path does not read, with a
+      <code>301</code> to the clean address. The names each path reads are
+      <code>PAGE_QUERY_KEYS</code>. So <code>?x=1</code>, <code>?x=2</code> and
+      the like cost one cached page and a cheap redirect each, not a render
+      each. New values of a parameter a page does read are new pages: the rate
+      limiter counts them with the API's requests (<NuxtLink
         to="/docs/api#rate-limit"
         >API</NuxtLink
       >). A <code>404</code> is kept by a CDN until midnight too, so a made-up
@@ -418,10 +484,10 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       origin. The share image stays fetchable by crawlers. Scripts are closed
       too, by a <code>&lt;meta&gt;</code> policy on each page
       (<code>server/plugins/script-policy.ts</code>): only files from this
-      origin and the page's own inline scripts, hashed from the HTML as it is
-      rendered, so no hash is copied by hand and none can drift. Any method
-      other than <code>GET</code> or <code>HEAD</code> on a page or file is a
-      <code>405</code> with
+      origin and the page's own inline scripts may run. Those are hashed from
+      the HTML as it is rendered, so no hash is copied by hand and none can
+      drift. Any method other than <code>GET</code> or <code>HEAD</code> on a
+      page or file is a <code>405</code> with
       <code>Allow: GET, HEAD</code>
       (<code>server/middleware/method-guard.ts</code>); <code>/api</code> keeps
       its own <code>404</code>. A <code>HEAD</code> is routed as the
@@ -459,14 +525,14 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
     </p>
     <p>
       This saves invocations, not computation: with every entry in memory a
-      patterns, parts or explore answer takes a few milliseconds. The answers
-      that depend only on the day (the patterns, parts and kanji indexes, the
-      catalogue's coverage and the sitemap's paths) are the one in-process
-      exception: <code>shared/day-memo.ts</code> keeps one slot per answer,
-      keyed by the Japan date, so the first request of a day computes it and the
-      rest reuse it, and a new day replaces it. The related, kanji-detail and
-      part answers also depend on the entry, kanji or part asked for, so they
-      keep one answer per key for that day instead, up to
+      patterns, parts or explore answer takes a few milliseconds. The one
+      in-process exception is the answers that depend only on the day: the
+      patterns, parts and kanji indexes, the catalogue's coverage and the
+      sitemap's paths. <code>shared/day-memo.ts</code> keeps one slot per
+      answer, keyed by the Japan date. The first request of a day computes the
+      answer, the rest reuse it, and a new day replaces it. The related,
+      kanji-detail and part answers also depend on the entry, kanji or part
+      asked for. They keep one answer per key for that day instead, up to
       {{ KEYED_MEMO_MAX_KEYS }} keys (the oldest is dropped first), and a new
       day clears them all. Each instance keeps its own copy, and an answer is
       identical to an unmemoized computation.
@@ -494,9 +560,9 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
     <ul>
       <li>
         <strong>No service layer.</strong> The server holds no state of its own
-        beyond the day memos and the response cache in the Caching section, and,
-        your reviews aside, calls nothing outside the process: the daily words
-        are in-repo data, so handlers read them through <code>shared/</code>.
+        beyond the day memos and the response cache in the Caching section. Your
+        reviews aside, it calls nothing outside the process: the daily words are
+        in-repo data, so handlers read them through <code>shared/</code>.
       </li>
       <li>
         <strong>Configuration</strong> is optional environment variables, listed
@@ -517,14 +583,15 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       <li>
         <strong>One implementation.</strong> Before writing a second copy of a
         handler, composable, page shell or script step, use or extend the helper
-        that already does it: <code>ok</code>, <code>notFound</code>,
-        <code>badRequest</code> and <code>parseQuery</code> for API answers
-        (<code>server/utils/</code>), <code>useApiData</code> for fetching,
-        <code>AppShell</code> for a page's header, backdrop and footer, and
-        <code>scripts/lib/</code> for the data scripts. A number or name the
-        rules turn on goes in the <code>shared/</code> module that owns it (see
-        below). <code>test/server/single-source.test.ts</code> fails when one of
-        those facts is typed again elsewhere, and
+        that already does it. API answers have <code>ok</code>,
+        <code>notFound</code>, <code>badRequest</code> and
+        <code>parseQuery</code> (<code>server/utils/</code>), and fetching has
+        <code>useApiData</code>. A page's header, backdrop and footer are
+        <code>AppShell</code>, and the data scripts share
+        <code>scripts/lib/</code>. A number or name the rules turn on goes in
+        the <code>shared/</code> module that owns it (see below).
+        <code>test/server/single-source.test.ts</code> fails when one of those
+        facts is typed again elsewhere, and
         <code>test/server/copied-code.test.ts</code> when a block of code is
         written twice.
       </li>
@@ -682,7 +749,7 @@ const sharedModules = [
   },
   {
     file: "stored-words.ts",
-    role: "How an entry is stored in `data/words/` and read back: `storedExample` leaves out an example's `ja` where its furigana spells it and its `form` where it is the entry's term, `storedPos` writes each part-of-speech tag as its JMdict code, and `restoredEntry` and `restoredMonth` put all three back when the entries load (given the code table from `data/reference/pos.json`). Data-free, so the generator, the loader and the tests share it.",
+    role: "How an entry is stored in `data/words/` and read back. Storing leaves out an example's `ja` where its furigana spells it, and its `form` where it is the entry's term (`storedExample`). Each part-of-speech tag is written as its JMdict code (`storedPos`). Loading puts all three back (`restoredEntry` and `restoredMonth`), given the code table from `data/reference/pos.json`. Data-free, so the generator, the loader and the tests share it.",
   },
   {
     file: "day-memo.ts",
@@ -694,7 +761,7 @@ const sharedModules = [
   },
   {
     file: "kanji.ts",
-    role: "`kanjiIndex(today)` and `kanjiDetail(char, today)`: KANJIDIC2's record of each kanji an open word is written with (`data/reference/kanji.json`), its KanjiVG strokes where the counts agree (`data/reference/strokes.json`), the shapes KRADFILE lists it as containing (`data/reference/components.json`) and the open words that use it.",
+    role: "`kanjiIndex(today)` and `kanjiDetail(char, today)`: KANJIDIC2's record of each kanji an open word is written with (`data/reference/kanji.json`) and the open words that use it. They add its KanjiVG strokes where the counts agree (`data/reference/strokes.json`) and the shapes KRADFILE lists it as containing (`data/reference/components.json`).",
   },
   {
     file: "explore.ts",
@@ -804,7 +871,7 @@ const sharedModules = [
   },
   {
     file: "limits.ts",
-    role: "The numbers the rules turn on: `MAX_PART_LENGTH`, `MAX_QUERY_LENGTH`, the Explore page size and maximum, the related-words limit, weight and minimum score, `MAX_EXAMPLES`, `STROKE_SQUARE`, the Patterns combination sizes and example limit, the response cache's bounds, and the share-image render budget (`OG_RENDERS_PER_MINUTE`).",
+    role: "The numbers the rules turn on. For words and pages: `MAX_PART_LENGTH`, `MAX_QUERY_LENGTH`, the Explore page size and maximum, the related-words limit, weight and minimum score, `MAX_EXAMPLES`, `STROKE_SQUARE`, and the Patterns combination sizes and example limit. For the server: the response cache's bounds and the share-image render budget (`OG_RENDERS_PER_MINUTE`).",
   },
   {
     file: "jst.ts",
@@ -859,7 +926,7 @@ const sources = [
     fact: "Word range and count",
     file: "data/words/",
     readers:
-      "`GET /api/catalogue` (via `shared/catalogue.ts`), which every chapter that quotes the range reads",
+      "`GET /api/catalogue` (from `shared/catalogue.ts`), which every chapter that quotes the range reads",
   },
   {
     fact: "Season palettes, months, motifs",

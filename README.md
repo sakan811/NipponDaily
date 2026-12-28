@@ -8,7 +8,7 @@
 
 **A personal JLPT study app: a word a day, flashcards, spaced-repetition reviews and your progress, with the sources behind every word.** The words come from the JLPT <!-- docs:begin levels -->N5–N1<!-- docs:end levels --> lists. Practise them with flashcards, let the reviews bring each one back before you forget it, and see how many you know well at each level.
 
-Every word is shown with what its sources say: the reading, meaning, pitch accent, example sentences and kanji. Where a dictionary records how the word was built, the entry shows that too: its morphemes, its layer of the vocabulary (<!-- docs:begin strata -->和語 Native Japanese, 漢語 Sino-Japanese, 外来語 Loanword, 混種語 Hybrid<!-- docs:end strata -->), the processes that shaped it, and the Wiktionary lines behind every claim. No tracking.
+Every word is shown with what its sources say: the reading, meaning, pitch accent, example sentences and kanji. Where a dictionary records how the word was built, the entry shows that too: its morphemes, the processes that shaped it, and the Wiktionary lines behind every claim. It also names the word's layer of the vocabulary: <!-- docs:begin strata -->和語 Native Japanese, 漢語 Sino-Japanese, 外来語 Loanword, 混種語 Hybrid<!-- docs:end strata -->. No tracking.
 
 <p align="center">
   <img src="./.github/showcase.gif" alt="A tour of NipponDaily: the word of the day, an entry's pitch accent and parts, two flashcards answered, a kanji's stroke order, a search in Explore, then dark mode" />
@@ -72,7 +72,7 @@ Etymology text is quoted from [English Wiktionary](https://en.wiktionary.org) un
 
 Example sentences, their translations and their furigana are from [Tatoeba](https://tatoeba.org), a collection written by its community, under [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/). Each shows its Tatoeba number, which links to the sentence and its authors. They are picked from a dated export by fixed rules and quoted unchanged; nobody reviews them one by one.
 
-The word lists come from the community list originally compiled at [tanos.co.uk](https://www.tanos.co.uk/jlpt/) (CC BY; credit required), via [elzup/jlpt-word-list](https://github.com/elzup/jlpt-word-list) (MIT licence).
+The word lists come from the community list originally compiled at [tanos.co.uk](https://www.tanos.co.uk/jlpt/) (CC BY; credit required), through [elzup/jlpt-word-list](https://github.com/elzup/jlpt-word-list) (MIT licence).
 
 Kana conversion in the data scripts and checks, and in Explore's search (a romaji search reads as kana), uses [wanakana](https://github.com/WaniKani/WanaKana) (MIT licence).
 
@@ -84,7 +84,7 @@ Pitch accents are from the accent list of [Kanjium](https://github.com/mifunetos
 
 Stroke order is from [KanjiVG](https://kanjivg.tagaini.net), copyright Ulrich Apel, under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). A kanji is drawn only where KanjiVG and KANJIDIC2 count the same number of strokes; a kana is drawn as KanjiVG numbers its strokes.
 
-The site is set in [Zen Old Mincho](https://github.com/google/fonts/tree/main/ofl/zenoldmincho), [Outfit](https://github.com/google/fonts/tree/main/ofl/outfit) and [Noto Serif JP](https://github.com/google/fonts/tree/main/ofl/notoserifjp), served from the app (Outfit by way of the `@fontsource` package, the other two as subsets cut at build time from the upstream fonts), and the share images are drawn in the first two; all are under the [SIL Open Font License 1.1](https://openfontlicense.org/). The licences ship beside the font files in `app/assets/fonts/` and `server/assets/og/`.
+The site is set in [Zen Old Mincho](https://github.com/google/fonts/tree/main/ofl/zenoldmincho), [Outfit](https://github.com/google/fonts/tree/main/ofl/outfit) and [Noto Serif JP](https://github.com/google/fonts/tree/main/ofl/notoserifjp), served from the app. Outfit comes from the `@fontsource` package, and the other two are subsets cut at build time from the upstream fonts. The share images are drawn in the first two. All are under the [SIL Open Font License 1.1](https://openfontlicense.org/). The licences ship beside the font files in `app/assets/fonts/` and `server/assets/og/`.
 <!-- docs:end attribution -->
 
 Details: [`/docs/data-integrity`](app/pages/docs/data-integrity.vue).

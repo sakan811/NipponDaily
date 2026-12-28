@@ -54,8 +54,8 @@
                 class="tap-row"
                 >{{ SOURCES.wiktionary.name }}</a
               >
-              Etymology sections, read from one pinned, dated dump (via
-              {{ SOURCES.wiktionary.via.name }})
+              Etymology sections, read from one pinned, dated dump from
+              {{ SOURCES.wiktionary.via.name }}
             </td>
             <td><code>data/reference/etymology/</code></td>
           </tr>
@@ -70,10 +70,11 @@
                 >{{ SOURCES.tatoeba.name }}</a
               >
               sentences with an English translation that its own index lists
-              under the word, read from one pinned, dated export; the readings
-              over their kanji are Tatoeba's own furigana of each sentence, each
-              checked against KANJIDIC2 or JMdict and kept only where a
-              contributor wrote it or kuromoji, UniDic or Tatoeba's index agrees
+              under the word, read from one pinned, dated export. The readings
+              over their kanji are Tatoeba's own furigana of each sentence. Each
+              reading is checked against KANJIDIC2 or JMdict, and kept only
+              where a contributor wrote it or kuromoji, UniDic or Tatoeba's
+              index agrees
             </td>
             <td><code>data/reference/sentences/</code></td>
           </tr>
@@ -213,8 +214,8 @@
         reading covers the word's.
       </li>
       <li>
-        <code>evidenceLines</code> yields one verbatim quote per line, minus
-        Wikipedia furniture.
+        <code>evidenceLines</code> yields one quote per line, word for word, and
+        leaves out the lines that only point to Wikipedia.
       </li>
       <li>
         <code>parseMorphemes</code> reads
@@ -234,12 +235,14 @@
       </li>
       <li>
         <code>parseKanji</code> is the last resort for a word written with kanji
-        (and the okurigana after them) that the text doesn't split: one part per
-        kanji, with the okurigana that follow it (<span lang="ja">手続き</span>
+        (and the okurigana after them) that the text doesn't split. It makes one
+        part per kanji, with the okurigana that follow it (<span lang="ja"
+          >手続き</span
+        >
         is <span lang="ja">手</span> + <span lang="ja">続き</span>,
         <span lang="ja">言い出す</span> is <span lang="ja">言い</span> +
-        <span lang="ja">出す</span>), KANJIDIC2's reading and a meaning the text
-        or the JMdict meaning already uses, marked
+        <span lang="ja">出す</span>). Each part takes KANJIDIC2's reading and a
+        meaning the text or the JMdict meaning already uses, and is marked
         <code>glossSource: "kanjidic2"</code>. It is refused for ateji,
         jukujikun, an ambiguous split, kana KANJIDIC2 does not list as okurigana
         (<span lang="ja">何でも</span>), and a single kanji with its okurigana,
@@ -249,9 +252,12 @@
         <code>processesOf</code> finds keyword tags in the quoted text and adds
         what JMdict, a source independent of Wiktionary, records for the matched
         sense: a coinage made in Japan, an ateji or jukujikun spelling, a loan
-        source (<code>jmdictFactsOf</code>). <code>stratumOf</code> analyses
-        KANJIDIC2's on and kun readings, and takes a JMdict loan source as the
-        loanword layer unless the cited text names Chinese.
+        source (<code>jmdictFactsOf</code>). It also adds rendaku where the
+        first kana of a part changes. A part that only ends in
+        <span lang="ja">っ</span>, as in <span lang="ja">国会</span>, does not
+        count. <code>stratumOf</code> analyses KANJIDIC2's on and kun readings,
+        and takes a JMdict loan source as the loanword layer unless the cited
+        text names Chinese.
       </li>
     </ul>
 
@@ -277,17 +283,17 @@
 
     <h2 id="ai">Where AI may help, and where it may not</h2>
     <p>
-      A model's output can be wrong in ways that read as confident, so AI is
-      only given tasks whose output is allowed to be inaccurate: nothing it
-      produces is shown to a reader as a fact unless a source backs it.
+      A model's output can be wrong and still sound confident, so AI is only
+      given tasks whose output is allowed to be inaccurate. Nothing it produces
+      is shown to a reader as a fact unless a source backs it.
     </p>
     <ul>
       <li>
-        <strong>OK:</strong> choosing which words go in a month (a poor pick
-        costs nothing; the generator refuses a word with no usable source),
-        drafting a headline (a hook, not a claim; a test limits its Japanese to
-        what the evidence or pool contains), and writing code or tests, which CI
-        then checks.
+        <strong>OK:</strong> choosing which words go in a month, drafting a
+        headline, and writing code or tests, which CI then checks. A poor pick
+        of words costs nothing, since the generator refuses a word with no
+        usable source. A headline is a hook, not a claim, and a test limits its
+        Japanese to what the evidence or pool contains.
       </li>
       <li>
         <strong>Not OK:</strong> supplying a reading, meaning, level, layer,
@@ -349,13 +355,13 @@
           </li>
           <li>
             every <code>sources[].quote</code> is found
-            <strong>verbatim</strong> (modulo whitespace and direction marks) in
-            a Wiktionary Etymology section declared for the entry's
+            <strong>word for word</strong> (whitespace and direction marks
+            aside) in a Wiktionary Etymology section declared for the entry's
             <em>own reading</em>, from the dump the entry names (a page like
             <span lang="ja">大人</span> has one section per reading);
           </li>
           <li>
-            every <code>otherReadings</code> quote is found verbatim in a
+            every <code>otherReadings</code> quote is found word for word in a
             section of the same page that declares <em>other</em> readings than
             the entry's, and an entry with no <code>sources</code> has none;
           </li>
@@ -385,15 +391,15 @@
       <li>
         <strong>JMdict, independently</strong>
         (<code>jmdict-crosscheck.test.ts</code>): an entry's priority codes are
-        ones JMdict gives its spelling or reading; its register, field and
-        dialect are exactly the tags every matched sense carries (and the
-        register tags still occur in the pinned JMdict, so a renamed tag cannot
-        silently stop matching); a word written with kanji that JMdict marks as
-        a coinage made in Japan or an ateji, gikun or jukujikun spelling or
-        reading carries that process; a European loan source means the borrowing
-        process and the loanword layer (unless the cited text itself puts
-        Chinese forward and hedges, as for <span lang="ja">缶</span>). It only
-        confirms: the JMdict file pinned here gives no loan source for many
+        ones JMdict gives its spelling or reading. Its register, field and
+        dialect are exactly the tags every matched sense carries. The register
+        tags must still occur in the pinned JMdict, so a renamed tag cannot
+        silently stop matching. A word written with kanji carries the process
+        JMdict marks it with: a coinage made in Japan, or an ateji, gikun or
+        jukujikun spelling or reading. A European loan source means the
+        borrowing process and the loanword layer, unless the cited text itself
+        puts Chinese forward and hedges, as for <span lang="ja">缶</span>. It
+        only confirms: the JMdict file pinned here gives no loan source for many
         loanwords (<span lang="ja">カメラ</span>,
         <span lang="ja">ノート</span>), so silence from JMdict proves nothing.
       </li>
@@ -406,26 +412,26 @@
       </li>
       <li>
         <strong>Example sentences</strong> (<code>examples.test.ts</code>): each
-        sentence is the committed snapshot's, holds the form it says the word
-        takes, is a form of that word (its own spelling, an inflection that
-        keeps the first character, or kana), has a translation and a readable
-        length, and the snapshot names the export it came from. The sentences
-        are not reviewed one by one: the export is the community's, and a short
-        filter keeps out the plainly unsuitable; of a word's qualifying
-        sentences, those with every kanji read come first. Each sentence's
-        furigana joins back to its text, puts a reading only over kanji, in
-        hiragana, and never across the edge of the word's form; almost every
-        kanji of the sentences shown has one; the snapshot says how readings
-        were checked.
+        sentence is the committed snapshot's, has a translation and a readable
+        length, and holds the form it says the word takes. That form is the
+        word's own spelling, an inflection that keeps the first character, or
+        kana. The snapshot names the export the sentences came from. The
+        sentences are not reviewed one by one: the export is the community's,
+        and a short filter keeps out the plainly unsuitable; of a word's
+        qualifying sentences, those with every kanji read come first. Each
+        sentence's furigana joins back to its text. It puts a reading only over
+        kanji, in hiragana, and never across the edge of the word's form. Almost
+        every kanji of the sentences shown has a reading, and the snapshot says
+        how readings were checked.
       </li>
       <li>
         <strong>Pitch accent</strong> (<code>pitch.test.ts</code>): the snapshot
-        names its source, licence and the file it was read from, holds only
-        words in the catalogue with their own reading, gives each accent as a
-        whole number no larger than the word's count of morae, and every entry
-        shows the snapshot's accents and no others. The second source is named
-        too, and every word that lost an accent is listed with what each source
-        said, adding up to what was kept.
+        names its source, licence and the file it was read from, and holds only
+        words in the catalogue with their own reading. Each accent is a whole
+        number no larger than the word's count of morae. Every entry shows the
+        snapshot's accents and no others. The second source is named too, and
+        every word that lost an accent is listed with what each source said,
+        adding up to what was kept.
       </li>
       <li>
         <strong>Kanji</strong> (<code>kanji.test.ts</code>):
@@ -531,7 +537,7 @@ const provenance = [
   {
     field: "priority",
     source:
-      "JMdict's `ke_pri` and `re_pri` codes for the spelling and reading, verbatim.",
+      "JMdict's `ke_pri` and `re_pri` codes for the spelling and reading, word for word.",
   },
   {
     field: "register, field, dialect",
@@ -561,12 +567,12 @@ const provenance = [
   {
     field: "sources[]",
     source:
-      "The lines of Wiktionary's Etymology section for this reading, verbatim. Empty where the dump has none, or has the section of another reading.",
+      "The lines of Wiktionary's Etymology section for this reading, word for word. Empty where the dump has none, or has the section of another reading.",
   },
   {
     field: "otherReadings[]?",
     source:
-      "The sections of the same Wiktionary page that declare other readings of the spelling, verbatim and labelled with those readings. Nothing else in the entry is derived from them.",
+      "The sections of the same Wiktionary page that declare other readings of the spelling, word for word and labelled with those readings. Nothing else in the entry is derived from them.",
   },
   {
     field: "morphemes[]",

@@ -44,15 +44,15 @@
       saying which is more usual. Neither adds a claim.
     </p>
     <p>
-      The page reads top to bottom: the term and its reading, then the meaning
-      under them; an <strong>At a glance</strong> list of the facts the entry
-      holds (level, part of speech, layer, processes, pitch and the rest), where
-      most values link to Explore on the words that share them and a value that
-      names no filter is plain text; a sticky section nav, with a count for each
-      section that has data; then the pitch accent, Taken apart, In a sentence,
-      What Wiktionary says and, last, What the labels mean, where JMdict's
-      part-of-speech tags are kept verbatim. No count is typed here: the page
-      reads them from the entry.
+      The page opens with the term and its reading, then the meaning under them.
+      Next is an <strong>At a glance</strong> list of the facts the entry holds:
+      level, part of speech, layer, processes, pitch and the rest. Most values
+      link to Explore on the words that share them, and a value that names no
+      filter is plain text. A sticky section nav follows, with a count for each
+      section that has data. Then come the pitch accent, Taken apart, In a
+      sentence and What Wiktionary says. What the labels mean is last, and keeps
+      JMdict's part-of-speech tags word for word. No count is typed here: the
+      page reads them from the entry.
     </p>
     <p>
       A hedge in a quoted line (“probably”, “unknown”…) is detected when the
@@ -116,43 +116,45 @@
       <span lang="ja">ひ</span>”. <code>alsoIn</code> lists open words whose
       <em>spelling</em> contains a kanji part but whose breakdown doesn't name
       it, flagged on the page as claiming nothing. Coverage is bounded by the
-      sources and the parsers: a word the dump has no Etymology section for has
-      no parts, nor do single-character words, a single kanji with its okurigana
-      (<span lang="ja">抱く</span>), many loanwords and any word whose text
-      gives no clean split. The sitemap lists parts seen in more than one open
-      word.
+      sources and the parsers. A word the dump has no Etymology section for has
+      no parts, and neither has a word whose text gives no clean split.
+      Single-character words, a single kanji with its okurigana (<span lang="ja"
+        >抱く</span
+      >) and many loanwords have none either. The sitemap lists parts seen in
+      more than one open word.
     </p>
 
     <h3 id="kanji">Kanji</h3>
     <p>
       <code>/kanji</code> and <code>/kanji/&lt;character&gt;</code>: every kanji
-      an open word is written with, from KANJIDIC2's own record of it (its
-      on'yomi and kun'yomi, meanings, school grade, stroke count and newspaper
-      frequency rank) and the order its strokes are drawn in, beside the open
-      words that contain it, grouped by their JLPT level (easiest first, oldest
-      first within a level), each tagged <code>on</code> or
-      <code>kun</code> where one of its own parts is the kanji and that part's
-      reading (before rendaku) equals a KANJIDIC2 reading of one kind, and
-      untagged otherwise. It is built from the spellings and parts of the
-      entries alone, so it adds no claim about a word: the record describes the
-      character, and a word does not use every reading or meaning listed. A
-      kanji used only by an upcoming word is a <code>404</code>, like a part.
-      The records are <code>data/reference/kanji.json</code>, made offline by
-      <code>pnpm data:kanji</code> from the level snapshots, and
-      <code>data/reference/strokes.json</code>, made by
-      <code>pnpm data:strokes</code> from a pinned KanjiVG release, which keeps
-      a kanji's strokes only where KanjiVG draws as many as KANJIDIC2 counts (a
-      kanji with fewer or more shows none). <code>shared/kanji.ts</code> reads
+      an open word is written with. A kanji's page shows KANJIDIC2's own record
+      of it (its on'yomi and kun'yomi, meanings, school grade, stroke count and
+      newspaper frequency rank) and the order its strokes are drawn in. Beside
+      them are the open words that contain it, grouped by their JLPT level:
+      easiest first, and oldest first within a level. A word is tagged
+      <code>on</code> or <code>kun</code> where one of its own parts is the
+      kanji and that part's reading (before rendaku) equals a KANJIDIC2 reading
+      of one kind. Otherwise it has no tag. It is built from the spellings and
+      parts of the entries alone, so it adds no claim about a word: the record
+      describes the character, and a word does not use every reading or meaning
+      listed. A kanji used only by an upcoming word is a <code>404</code>, like
+      a part. The records are <code>data/reference/kanji.json</code>, made
+      offline by <code>pnpm data:kanji</code> from the level snapshots. The
+      strokes are <code>data/reference/strokes.json</code>, made by
+      <code>pnpm data:strokes</code> from a pinned KanjiVG release. A kanji's
+      strokes are kept only where KanjiVG draws as many as KANJIDIC2 counts, so
+      a kanji with fewer or more shows none. <code>shared/kanji.ts</code> reads
       those and the shapes (server only, like the other modules that see every
       entry), and the page draws the strokes one at a time, numbered at their
       start (<code>KanjiStrokes</code>). Under them it names the shapes the
       character contains, from
       <code>data/reference/components.json</code> (<code
         >pnpm data:components</code
-      >, EDRDG's KRADFILE): a lookup aid that says what the character contains
-      and not where it comes from, each shape that is itself a kanji of an open
-      word linked, with a few other kanji that contain it. Each entry links its
-      kanji, and the sitemap lists kanji seen in more than one open word.
+      >, EDRDG's KRADFILE). They are a lookup aid: they say what the character
+      contains and not where it comes from. A shape that is itself a kanji of an
+      open word is linked, with a few other kanji that contain it. Each entry
+      links its kanji, and the sitemap lists kanji seen in more than one open
+      word.
     </p>
 
     <h3 id="explore">Explore</h3>
@@ -241,70 +243,78 @@
       </table>
     </div>
     <p>
-      Best-match order ranks a word that spells, reads or means exactly the text
-      above one that begins with it, and that above one that contains it; within
-      each, the more common word (JMdict's priority codes), then the easier
-      level, comes first. After “Show more”, focus moves to the count line, so
-      the keyboard does not lose its place.
+      Best-match order puts first a word that spells, reads or means exactly the
+      text, then one that begins with it, then one that contains it. Within
+      each, the more common word (JMdict's priority codes) comes first, then the
+      easier level. After “Show more”, focus moves to the count line, so the
+      keyboard does not lose its place.
     </p>
     <p>
       The layer <code>unstated</code> picks the words with no stated layer.
       <code>pos</code> filters on a coarse group of JMdict's tags ({{
         posText
       }}; <code>POS_GROUPS</code> in <code>shared/word-labels.ts</code>),
-      because the verbatim tags are long. The entry keeps the tags as they are,
-      and a word can fall in more than one group. <code>frequency</code> filters
-      on how common JMdict says a word is, from the priority codes its entry
-      keeps (<code>FREQUENCY_GROUPS</code>):
-      <em>{{ frequencyLabel("common") }}</em> when its spelling or reading is in
-      the first tier of a list JMdict draws on (<code>{{
+      because JMdict's own wording of the tags is long. The entry keeps the tags
+      as they are, and a word can fall in more than one group.
+      <code>frequency</code> filters on how common JMdict says a word is, from
+      the priority codes its entry keeps (<code>FREQUENCY_GROUPS</code>). A word
+      is <em>{{ frequencyLabel("common") }}</em> when its spelling or reading is
+      in the first tier of a list JMdict draws on (<code>{{
         COMMON_PRIORITY_TEXT
       }}</code
-      >, the codes JMdict itself counts as common),
-      <em>{{ frequencyLabel("less") }}</em> when it has only other codes,
-      <em>{{ frequencyLabel("unlisted") }}</em> when it has none, which says the
-      word is outside those lists and not that it is rare.
-      <code>pitch</code> filters on the patterns of the accents the entry shows
-      (flat, head-high, middle-high or tail-high, named by
-      <code>pitchTypesOf</code> in <code>app/utils/pitch.ts</code>, the same
-      naming the entry page and Patterns use), and <code>unstated</code> on the
-      words that show none; a word given several accents has the pattern of
-      each. Each facet's counts are taken over the words the
-      <em>other</em> filters leave, so an option never promises a count it can't
-      deliver. Filters live in the URL; an unknown value in a hand-edited URL is
-      dropped and the page says which filter was left out, while the API answers
-      <code>400</code>.
+      >, the codes JMdict itself counts as common). It is
+      <em>{{ frequencyLabel("less") }}</em> when it has only other codes and
+      <em>{{ frequencyLabel("unlisted") }}</em> when it has none. Having none
+      says the word is outside those lists, not that it is rare.
+      <code>pitch</code> filters on the patterns of the accents the entry shows:
+      flat, head-high, middle-high or tail-high. <code>pitchTypesOf</code> in
+      <code>app/utils/pitch.ts</code> names them, for the entry page and
+      Patterns too. <code>unstated</code> picks the words that show no accent,
+      and a word given several accents has the pattern of each. Each facet's
+      counts are taken over the words the <em>other</em> filters leave, so an
+      option never promises a count it can't deliver. Filters live in the URL;
+      an unknown value in a hand-edited URL is dropped and the page says which
+      filter was left out, while the API answers <code>400</code>.
     </p>
 
     <h3 id="patterns">Patterns</h3>
     <p>
-      <code>/patterns</code>: counts by layer, level and process; level × layer;
-      process × layer; process pairs and, beyond them, sets of
-      {{ countWord(PATTERN_MIN_COMBINATION) }} to
+      <code>/patterns</code> counts the words by layer, level and process, by
+      level × layer and process × layer, and by process pair. Beyond the pairs
+      it counts sets of {{ countWord(PATTERN_MIN_COMBINATION) }} to
       {{ countWord(PATTERN_MAX_COMBINATION) }} tags (processes plus the layer,
-      such as rendaku, compound and native) with up to
-      {{ countWord(PATTERN_EXAMPLE_LIMIT) }} example words each, linking into
-      Explore with <code>match=all</code>; and a rendaku section. It lists every
-      part whose recorded <code>base</code> differs from its
-      <code>reading</code>, classed from the two spellings as a voiced first
-      kana (<span lang="ja">ひ</span> → <span lang="ja">び</span>;
-      <span lang="ja">ち</span> → <span lang="ja">じ</span> and
-      <span lang="ja">つ</span> → <span lang="ja">ず</span> count, being the
-      merged voiced sounds), a reading ending in <span lang="ja">っ</span>, or
-      other. The page says the counts describe these entries (a JLPT
+      such as rendaku, compound and native). Each set has up to
+      {{ countWord(PATTERN_EXAMPLE_LIMIT) }} example words and links into
+      Explore with <code>match=all</code>.
+    </p>
+    <p>
+      Another section lists every part whose recorded <code>base</code> differs
+      from its <code>reading</code>, classed from the two spellings. The change
+      is a voiced first kana (<span lang="ja">ひ</span> →
+      <span lang="ja">び</span>), a reading ending in <span lang="ja">っ</span>,
+      or other. <span lang="ja">ち</span> → <span lang="ja">じ</span> and
+      <span lang="ja">つ</span> → <span lang="ja">ず</span> count as voiced,
+      being the merged voiced sounds. A part that only ends in
+      <span lang="ja">っ</span> is listed here, but does not make its word
+      rendaku.
+    </p>
+    <p>
+      The page says the counts describe these entries (a JLPT
       {{ JLPT_RANGE }}
       sample, parser-derived tags), not the language. The catalogue is lopsided
-      by how it was filled (the words chosen for their origin, then each list in
-      turn), so a stretch of days can hold mostly one level or one script, and
-      the counts show more of it than the language would. Two sections read
-      fields other than the tags: the pitch accents the entries show, sorted
-      into flat, head-high, middle-high and tail-high for each layer (an accent
-      counts once, so a word with two counts in both, and a word with none shown
-      is left out), and the mean number of morae and kanji of each level's
-      words. A last section compares readings alone: how many readings two or
-      more open words share, how many of those show an accent for every word,
-      how many the pitch alone tells apart (every word shows one and no two
-      share one), and the
+      by how it was filled: the words chosen for their origin, then each list in
+      turn. So a stretch of days can hold mostly one level or one script, and
+      the counts show more of it than the language would.
+    </p>
+    <p>
+      Two sections read fields other than the tags. One sorts the pitch accents
+      the entries show into flat, head-high, middle-high and tail-high for each
+      layer. An accent counts once, so a word with two counts in both, and a
+      word with none shown is left out. The other gives the mean number of morae
+      and kanji of each level's words. A last section compares readings alone.
+      It counts the readings two or more open words share, those of them that
+      show an accent for every word, and those the pitch alone tells apart
+      (every word shows one and no two share one). It then lists the
       {{ SOUND_ALIKE_GROUP_LIMIT }} readings with the most words, each word with
       the accents its entry shows.
     </p>
@@ -313,10 +323,10 @@
       The page opens with an <strong>At a glance</strong> box that names the
       largest layer, the most common process and the most frequent process pair,
       each linked into Explore. A sticky contents nav follows the page's
-      sections, and a long list is folded behind a “Show all” toggle: the first
-      {{ PATTERN_PREVIEW_GROUPS }} processes, pairs, larger sets, sound changes
-      or groups of words that sound the same show, and the first
-      {{ PATTERN_PREVIEW_ROWS }} readings under a sound change.
+      sections, and a long list is folded behind a “Show all” toggle. Before it
+      is opened, the first {{ PATTERN_PREVIEW_GROUPS }} processes, pairs, larger
+      sets, sound changes or groups of words that sound the same show. Under a
+      sound change, the first {{ PATTERN_PREVIEW_ROWS }} readings show.
     </p>
 
     <h3 id="related-words">Related words</h3>
@@ -352,11 +362,11 @@
       anyone. It is derived from fields the entry already has, reads open days
       only and adds no claim. It is a {{ OG_WIDTH }} by {{ OG_HEIGHT }} PNG of
       the word, its reading, meaning, level, layer and headline, drawn as an
-      omamori like the app's own cards: a woven rim in the palette of the season
-      its day falls in, a silk face with a stitched line, and the knotted cord.
-      The credit of the sources it draws on runs along its foot. The page's Open
-      Graph and Twitter tags point at it, so a shared link unfolds into the
-      card. It is drawn on the server by satori and resvg
+      omamori like the app's own cards. It has a woven rim in the palette of the
+      season its day falls in, a silk face with a stitched line, and the knotted
+      cord. The credit of the sources it draws on runs along its foot. The
+      page's Open Graph and Twitter tags point at it, so a shared link unfolds
+      into the card. It is drawn on the server by satori and resvg
       (<code>shared/og-card.ts</code>, <code>server/utils/og-image.ts</code>)
       and is served outside <code>/api/</code> so that
       <code>robots.txt</code> does not stop a link preview from fetching it. A
@@ -401,7 +411,7 @@
       <span lang="ja">後 ご</span>), easiest list first again; such a word
       carries a headline when the dump has an Etymology section for its reading.
       A word shows an origin only if the pinned dump has an Etymology section
-      for its own reading, because every claim is quoted from one; without it
+      for its own reading, because every claim is quoted from one. Without it
       the entry has no <code>sources</code>, no <code>morphemes</code>, no
       headline and no dump date, and the page says the data is missing in those
       sections. Its layer and processes come from KANJIDIC2 and JMdict alone.
@@ -467,7 +477,7 @@ const fields = [
   {
     name: "pos",
     meaning:
-      "JMdict's own part-of-speech tags, verbatim, for the sense the meaning came from.",
+      "JMdict's own part-of-speech tags, word for word, for the sense the meaning came from.",
   },
   {
     name: "priority?",
