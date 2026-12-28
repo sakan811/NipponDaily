@@ -205,6 +205,11 @@
         with no miss, or once the day's goal is met.
       </li>
       <li>
+        <strong>“Undo last answer”</strong>, under the next card, takes back the
+        answer you just gave: the card returns to where it stood and is asked
+        again. Only the newest answer of the set can be undone.
+      </li>
+      <li>
         <strong>If an answer is not saved</strong>, the card stays and can be
         answered again, and the bar of buttons says so, with “Sign in again”
         when the reviews could not be reached.
@@ -246,8 +251,8 @@
       <li>
         <strong>Points and rank.</strong> A right answer earns
         {{ ANSWER_POINTS.knew }} points and a miss {{ ANSWER_POINTS.missed }}.
-        Points only ever go up. They raise your rank: the second takes
-        {{ RANK_POINTS }} points, and each one after takes
+        Points only go down when you undo an answer. They raise your rank: the
+        second takes {{ RANK_POINTS }} points, and each one after takes
         {{ RANK_POINTS }} more than the one before. A rank shows how much you
         have practised, not your JLPT level.
       </li>

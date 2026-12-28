@@ -379,3 +379,8 @@ export const saveReview = (
       p_lapses: card.lapses,
     },
   );
+
+/** Takes an answer back; false when its card was answered again since, or it was
+ *  saved before the database kept what to go back to. */
+export const undoReview = (config: ReviewConfig, id: string) =>
+  ask<boolean>(config, "rpc/undo_review", { p_id: id });
