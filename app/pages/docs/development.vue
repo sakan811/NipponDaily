@@ -66,8 +66,8 @@ pnpm dev          # http://localhost:3000</code></pre>
         at <code>/cdn-cgi/access/certs</code> under the issuer's address.
       </li>
       <li>
-        <strong>Settings.</strong> Set the five <code>NUXT_REVIEW_</code>
-        variables above. The key is the one that starts with
+        <strong>Settings.</strong> Set every <code>NUXT_REVIEW_</code>
+        variable above. The key is the one that starts with
         <code>sb_secret_</code>; with the publishable one, the page says the
         database refused the key.
       </li>
@@ -638,7 +638,7 @@ const env = [
   },
   {
     name: "NUXT_REVIEW_SUPABASE_URL",
-    use: "Your reviews and progress, off unless this and the four below are all set: the address of the study database (a Supabase project).",
+    use: "Your reviews and progress, off unless every `NUXT_REVIEW_` variable is set: the address of the study database (a Supabase project).",
   },
   {
     name: "NUXT_REVIEW_SUPABASE_SECRET_KEY",
