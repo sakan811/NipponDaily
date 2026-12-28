@@ -133,6 +133,13 @@ export const REVIEW_PACE = [
 ] as const;
 export const REVIEW_PACE_LEAST_ANSWERS = 20;
 
+/** The days a card stays away fit the reader's own memory: they are set so that
+ *  about this percentage is remembered when its day comes, judged by the last
+ *  answers of the deck, and stretched or cut by no more than the bounds. */
+export const REVIEW_RECALL_GOAL = 90;
+export const REVIEW_RECALL_ANSWERS = 200;
+export const REVIEW_RECALL_PACE = { least: 0.75, most: 1.25 } as const;
+
 /** The most due cards one set of reviews deals, and the most a revision holds;
  *  the rest follow in the next set, the new ones after them. */
 export const REVIEW_SESSION_LIMIT = 20;

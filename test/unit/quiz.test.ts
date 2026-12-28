@@ -7,6 +7,7 @@ import {
   isSound,
   kanaCardChoices,
   kanjiChoices,
+  lookAlikes,
   wordChoices,
 } from "~/app/utils/quiz";
 import { openWords } from "~~/shared/words";
@@ -65,6 +66,30 @@ describe("a card's choices", () => {
     ).toEqual(expect.arrayContaining(["water", "fire"]));
     expect(wordChoices(word({}), "term", [...same, other])).toHaveLength(2);
     expect(wordChoices(word({}), "term", same)).toEqual([]);
+  });
+
+  it("offer words written alike when the answer is a word", () => {
+    const train = word({ term: "電車", kana: "でんしゃ", meaning: "train" });
+    const like = [
+      word({ date: "1", term: "電話", kana: "でんわ", meaning: "telephone" }),
+      word({
+        date: "2",
+        term: "自転車",
+        kana: "じてんしゃ",
+        meaning: "bicycle",
+        level: "N1",
+      }),
+    ];
+    const same = word({ date: "3", term: "汽車", kana: "x", meaning: "train" });
+    const all = [...pool, ...like, same];
+    const wrong = wordChoices(train, "meaning", all)
+      .filter((c) => !c.right)
+      .map((c) => c.text);
+    expect(wrong).toHaveLength(3);
+    expect(wrong).toEqual(expect.arrayContaining(["電話", "自転車"]));
+    expect(wrong).not.toContain("汽車");
+    expect(lookAlikes(train, [like[1]!, like[0]!, same])).toEqual(like);
+    expect(lookAlikes(word({ term: "これ" }), all)).toEqual([]);
   });
 
   it("say what a wrong one is the answer to", () => {

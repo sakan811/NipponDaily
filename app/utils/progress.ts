@@ -1,11 +1,18 @@
 /** How the progress page puts its numbers into words and widths. */
 import { percentText } from "~~/shared/catalogue";
 import { andList } from "~~/shared/count";
-import { DAILY_GOAL, PROGRESS_RECENT_DAYS } from "~~/shared/limits";
+import {
+  DAILY_GOAL,
+  PROGRESS_RECENT_DAYS,
+  REVIEW_RECALL_GOAL,
+} from "~~/shared/limits";
 import {
   cardNoun,
+  recallPace,
+  recallSays,
   reviewStage,
   type CardDeck,
+  type Recall,
   type ReviewStage,
 } from "~~/shared/review";
 import type { Streak } from "~~/shared/streak";
@@ -30,6 +37,18 @@ export const STAGE_LABELS: Record<ReviewStage, string> = {
 /** "3 times · well known": how often a card was forgotten, and how it stands. */
 export const forgottenText = (times: number, days: number): string =>
   `${times === 1 ? "1 time" : `${times} times`} · ${STAGE_LABELS[reviewStage(days)].toLowerCase()}`;
+
+/** What the memory of a deck is like after days away, and what that does to the
+ *  days to come; nothing while there are too few answers to say. */
+export function recallText(deck: CardDeck, recall?: Recall | null): string {
+  if (!recall || !recallSays(recall)) return "";
+  const pace = recallPace(recall);
+  const effect =
+    pace === 1
+      ? "so they come back as planned"
+      : `so they come back about ${Math.abs(Math.round(100 * (pace - 1)))}% ${pace > 1 ? "later" : "sooner"}`;
+  return `Of the last ${recall.answers} ${cardNoun(deck, 2)} asked on their day, you remembered ${percent(recall.knew, recall.answers)}. The reviews aim for about ${REVIEW_RECALL_GOAL}%, ${effect}.`;
+}
 
 /** A day as "Dec 23"; its date is a day in Japan, so no time zone moves it. */
 const dayFormat = new Intl.DateTimeFormat("en-US", {

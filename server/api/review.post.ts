@@ -4,8 +4,8 @@ import { badRequest, ok } from "../utils/api-response";
 import { deckHolds } from "../utils/card-decks";
 import { readJson } from "../utils/owner-body";
 import { requireOwner } from "../utils/review-access";
-import { readCard, saveReview } from "../utils/review-store";
-import { REVIEW_GRADE_IDS, schedule } from "~~/shared/review";
+import { readCard, readRecall, saveReview } from "../utils/review-store";
+import { REVIEW_GRADE_IDS, recallPace, schedule } from "~~/shared/review";
 import { todayJst } from "~~/shared/words";
 import type { ReviewSaved } from "~~/types/index";
 
@@ -27,11 +27,17 @@ export default defineEventHandler(async (event) => {
   const today = todayJst();
   if (!deckHolds(deck, id, today)) throw badRequest("There is no such card.");
 
+  const [before, recall] = await Promise.all([
+    readCard(config, deck, id),
+    // A miss starts the days over, whatever the memory is like.
+    answer.grade === "again" ? null : readRecall(config, deck),
+  ]);
   let card = schedule(
-    await readCard(config, deck, id),
+    before,
     answer.grade,
     today,
     answer.known,
+    recall ? recallPace(recall) : 1,
   );
   // A retry of an answer already saved: report where that one left the card.
   if (!(await saveReview(config, answer, card, today)))

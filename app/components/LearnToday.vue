@@ -355,7 +355,7 @@
         ><template v-if="deck === 'kanji'"
           >, those in words you have started first</template
         ><template v-else-if="deck === 'word'"
-          >, the easiest level first</template
+          >, the easiest level and the most used words first</template
         >; a {{ cardNoun(deck, 1) }} you have started comes back whatever its
         {{ picker }}. A new one is shown first and asked a few cards later.
         <span class="touch:hidden"

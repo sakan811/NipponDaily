@@ -7,6 +7,8 @@ import {
   soundOf,
   kanaOf,
 } from "~~/shared/search-text";
+import { distinctKanji } from "~~/shared/japanese";
+import { JLPT_LEVELS } from "~~/shared/jlpt";
 import { kanjiGradeGroup } from "~~/shared/word-labels";
 import type { ReviewKanji, ReviewWord } from "~~/types/index";
 
@@ -85,9 +87,31 @@ const answerOf = (word: ReviewWord, mode: LearnMode): string =>
 
 const isVerb = (word: ReviewWord) => word.meaning.startsWith("to ");
 
+const levelsApart = (a: ReviewWord, b: ReviewWord) =>
+  Math.abs(JLPT_LEVELS.indexOf(a.level) - JLPT_LEVELS.indexOf(b.level));
+
+/** The words of `pool` written with a kanji of `word`, nearest in level first:
+ *  what it is most easily mixed up with, as many as a card offers. */
+export function lookAlikes<T extends ReviewWord>(
+  word: ReviewWord,
+  pool: readonly T[],
+): T[] {
+  const mine = distinctKanji(word.term);
+  if (!mine.length) return [];
+  return byHash(
+    pool.filter(
+      (o) => mine.some((char) => o.term.includes(char)) && !alike(word, o),
+    ),
+    (o) => `${word.date}:${o.date}`,
+  )
+    .sort((a, b) => levelsApart(a, word) - levelsApart(b, word))
+    .slice(0, WRONG_CHOICES);
+}
+
 /** The choices for a word, or none when `pool` has no wrong answer to offer.
  *  Words of its level, and verbs for a verb, come first, so the shape of an
- *  answer does not give it away. */
+ *  answer does not give it away. When the choices are words, those that share a
+ *  kanji with it come before all, so it is read whole and not known by one. */
 export function wordChoices(
   word: ReviewWord,
   mode: LearnMode,
@@ -96,8 +120,11 @@ export function wordChoices(
 ): Choice[] {
   const key = `${word.date}:${mode}:${seed}`;
   const right = answerOf(word, mode);
+  const near = new Set(mode === "term" ? [] : lookAlikes(word, pool));
   const closeness = (o: ReviewWord) =>
-    Number(o.level === word.level) + Number(isVerb(o) === isVerb(word));
+    3 * Number(near.has(o)) +
+    Number(o.level === word.level) +
+    Number(isVerb(o) === isVerb(word));
   const wrong = byHash(
     pool.filter((o) => !alike(word, o)),
     (o) => `${key}:${o.date}`,

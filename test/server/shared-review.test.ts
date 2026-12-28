@@ -4,9 +4,14 @@ import {
   PROGRESS_RECENT_DAYS,
   REVIEW_MAX_INTERVAL_DAYS,
   REVIEW_NEW_PER_DAY,
+  REVIEW_PACE_LEAST_ANSWERS,
+  REVIEW_RECALL_PACE,
 } from "~~/shared/limits";
 import {
+  fadingFirst,
   newPerDay,
+  recallOf,
+  recallPace,
   schedule,
   type ReviewCard,
   type ReviewGrade,
@@ -115,5 +120,88 @@ describe("the pace of new cards", () => {
     expect(newPerDay("word", [], TODAY)).toBe(full);
     expect(pace(3, 0)).toBe(full);
     expect(pace(100, 0, PROGRESS_RECENT_DAYS)).toBe(full);
+  });
+});
+
+describe("days that fit the reader's memory", () => {
+  const { least, most } = REVIEW_RECALL_PACE;
+
+  it("stretches the days of a good memory and cuts those of a poor one", () => {
+    expect(recallPace({ answers: 100, knew: 90 })).toBe(1);
+    expect(recallPace({ answers: 100, knew: 92 })).toBeGreaterThan(1);
+    expect(recallPace({ answers: 100, knew: 88 })).toBeLessThan(1);
+    expect(recallPace({ answers: 200, knew: 200 })).toBe(most);
+    expect(recallPace({ answers: 200, knew: 0 })).toBe(least);
+  });
+
+  it("is moved less by a few answers than by many", () => {
+    const some = recallPace({ answers: 34, knew: 32 });
+    expect(some).toBeGreaterThan(1);
+    expect(some).toBeLessThan(recallPace({ answers: 170, knew: 160 }));
+    expect(some).toBeLessThan(most);
+  });
+
+  it("says nothing by a few answers", () => {
+    const few = REVIEW_PACE_LEAST_ANSWERS - 1;
+    expect(recallPace({ answers: few, knew: 0 })).toBe(1);
+    expect(recallPace({ answers: 0, knew: 0 })).toBe(1);
+  });
+
+  it("counts only answers given on their day, or a little after", () => {
+    const asked = (on: string, knew = false) => ({
+      knew,
+      on,
+      dueOn: TODAY,
+      intervalDays: 20,
+    });
+    expect(
+      recallOf([
+        asked(TODAY, true),
+        asked(addDays(TODAY, 5)),
+        // From a revision, and after a long break.
+        asked(addDays(TODAY, -1)),
+        asked(addDays(TODAY, 6)),
+      ]),
+    ).toEqual({ answers: 2, knew: 1 });
+  });
+
+  it("moves the days away, but not the first one nor a miss", () => {
+    const paced = (card: ReviewCard | undefined, pace: number) =>
+      schedule(card, "good", card?.dueOn ?? TODAY, false, pace).intervalDays;
+    const settled = after("good", "good");
+    expect(paced(undefined, most)).toBe(1);
+    expect(paced(settled, most)).toBeGreaterThan(paced(settled, 1));
+    expect(paced(settled, least)).toBeLessThan(paced(settled, 1));
+    // However poor the memory, a card known goes further each time.
+    let card = after("again", "again", "again", "again", "again", "again");
+    for (let i = 0; i < 8; i++) {
+      const next = schedule(card, "good", card.dueOn, false, least);
+      expect(next.intervalDays).toBeGreaterThan(card.intervalDays);
+      card = next;
+    }
+    expect(schedule(settled, "again", TODAY, false, most).intervalDays).toBe(0);
+  });
+});
+
+describe("the order of a day with too many cards", () => {
+  it("puts what fades most by tomorrow first, and what is long gone last", () => {
+    const card = (id: string, intervalDays: number, late: number) => ({
+      id,
+      intervalDays,
+      dueOn: addDays(TODAY, -late),
+    });
+    const cards = [
+      card("long gone", 1, 60),
+      card("settled", 60, 3),
+      card("young", 6, 1),
+      card("missed today", 0, 0),
+    ];
+    expect(fadingFirst(cards, TODAY).map((c) => c.id)).toEqual([
+      "missed today",
+      "young",
+      "settled",
+      "long gone",
+    ]);
+    expect(cards[0]!.id).toBe("long gone");
   });
 });

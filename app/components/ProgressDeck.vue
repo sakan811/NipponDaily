@@ -34,6 +34,13 @@
             <strong class="font-semibold">{{ reviews.begun }}</strong> of
             {{ reviews.open }} started ({{ reviews.known }} well known)
           </p>
+          <p
+            v-if="recallText(deck, reviews.recall)"
+            data-testid="progress-recall"
+            class="text-sm text-stone-700 dark:text-stone-300"
+          >
+            {{ recallText(deck, reviews.recall) }}
+          </p>
         </div>
         <h3 class="text-sm font-semibold">
           Answers in the last {{ PROGRESS_DAYS }} days
@@ -76,7 +83,7 @@ import { computed } from "vue";
 import ProgressBar from "./ProgressBar.vue";
 import ProgressChart from "./ProgressChart.vue";
 import { DECK_INFO } from "../utils/learn";
-import { forgottenText, nextStep } from "../utils/progress";
+import { forgottenText, nextStep, recallText } from "../utils/progress";
 import { TROUBLE_TEXT } from "../utils/review-trouble";
 import { kanjiPath, todayPath } from "../utils/seo";
 import { PROGRESS_DAYS } from "~~/shared/limits";

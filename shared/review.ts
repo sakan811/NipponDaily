@@ -14,6 +14,9 @@ import {
   REVIEW_NEW_PER_DAY,
   REVIEW_PACE,
   REVIEW_PACE_LEAST_ANSWERS,
+  REVIEW_RECALL_ANSWERS,
+  REVIEW_RECALL_GOAL,
+  REVIEW_RECALL_PACE,
 } from "./limits";
 
 /** The answers a reader can give: the two choices under a card that was only
@@ -72,27 +75,33 @@ const LATE_SHARE = 0.5;
 /** The first two intervals, before the ease takes over. */
 const FIRST_DAYS = 1;
 const SECOND_DAYS = 6;
+/** The answers in a row after which the pace of the reader's memory has set how
+ *  long a card stayed away, so an answer to it says whether that pace fits. */
+export const PACED_REPS = 2;
 /** A known word stays away at least this much longer than last time. */
 const MIN_GROWTH = 1.2;
 
 const hundredths = (n: number) => Math.round(n * 100) / 100;
 
-function nextInterval(card: ReviewCard, today: string): number {
+function nextInterval(card: ReviewCard, today: string, pace: number): number {
   if (card.reps === 0) return FIRST_DAYS;
   const last =
     card.intervalDays + Math.floor(LATE_SHARE * daysBetween(card.dueOn, today));
-  if (card.reps === 1) return Math.max(last + 1, SECOND_DAYS);
+  if (card.reps === 1)
+    return Math.max(last + 1, Math.round(SECOND_DAYS * pace));
   const least = Math.max(last + 1, Math.round(last * MIN_GROWTH)) + 1;
-  return Math.max(least, Math.round(last * card.ease));
+  return Math.max(least, Math.round(last * card.ease * pace));
 }
 
 /** The card after an answer on `today`; no card yet means a new word. A new one
- *  `known` before it was ever shown skips the first, short days. */
+ *  `known` before it was ever shown skips the first, short days. `pace` fits
+ *  the days to the reader's memory (`recallPace`). */
 export function schedule(
   card: ReviewCard | undefined,
   grade: ReviewGrade,
   today: string,
   known = false,
+  pace = 1,
 ): ReviewCard {
   if (!card && known && grade === "good")
     return {
@@ -122,7 +131,7 @@ export function schedule(
   if (from.dueOn > today) return from;
   const intervalDays = Math.min(
     REVIEW_MAX_INTERVAL_DAYS,
-    nextInterval(from, today),
+    nextInterval(from, today, pace),
   );
   return {
     dueOn: addDays(today, intervalDays),
@@ -131,6 +140,74 @@ export function schedule(
     reps: from.reps + 1,
     lapses: from.lapses,
   };
+}
+
+/** An answer to a card that had been away, and where the card stood before it. */
+export interface RecallAnswer {
+  knew: boolean;
+  /** The day (Japan) it was given. */
+  on: string;
+  dueOn: string;
+  intervalDays: number;
+}
+
+/** How many cards were asked after their days away, and how many were known. */
+export interface Recall {
+  answers: number;
+  knew: number;
+}
+
+/** How late an answer may be, as a share of the days away, and still say
+ *  whether those days fit: after a long break a miss says nothing about them. */
+const ON_TIME_SHARE = 0.25;
+
+/** What the answers given on their day add up to. One before its day (from a
+ *  revision) is no test of the days away either. */
+export function recallOf(answers: readonly RecallAnswer[]): Recall {
+  const onTime = answers.filter(({ on, dueOn, intervalDays }) => {
+    const late = daysBetween(dueOn, on);
+    return late >= 0 && late <= Math.max(1, intervalDays * ON_TIME_SHARE);
+  });
+  return {
+    answers: onTime.length,
+    knew: onTime.filter((a) => a.knew).length,
+  };
+}
+
+/** Whether there are enough answers to say anything about the memory. */
+export const recallSays = ({ answers }: Recall): boolean =>
+  answers >= REVIEW_PACE_LEAST_ANSWERS;
+
+/** By how much the days away are stretched (over 1) or cut (under 1) so that
+ *  about the goal is remembered. Memory is taken to fade by an even share a
+ *  day, and answers at the goal are added so that a few lucky or unlucky ones
+ *  move it little. */
+export function recallPace(recall: Recall): number {
+  if (!recallSays(recall)) return 1;
+  const goal = REVIEW_RECALL_GOAL / 100;
+  const added = REVIEW_RECALL_ANSWERS / 2;
+  const share = (recall.knew + goal * added) / (recall.answers + added);
+  const { least, most } = REVIEW_RECALL_PACE;
+  return hundredths(
+    Math.min(most, Math.max(least, Math.log(goal) / Math.log(share))),
+  );
+}
+
+/** The due cards with the ones that would fade most by tomorrow first, for a
+ *  day with more than one set holds. Short days away fade fastest; a card so
+ *  late that it is most likely forgotten can wait. */
+export function fadingFirst<
+  T extends Pick<ReviewCard, "dueOn" | "intervalDays">,
+>(cards: readonly T[], today: string): T[] {
+  const loss = ({ dueOn, intervalDays }: T) => {
+    const days = Math.max(1, intervalDays);
+    const away = days + daysBetween(dueOn, today);
+    return (REVIEW_RECALL_GOAL / 100) ** (away / days) / days;
+  };
+  return cards
+    .map((card) => [loss(card), card] as const)
+    .sort((a, b) => b[0] - a[0])
+    .map(([, card]) => card);
 }
 
 /** How many new cards a deck brings in today: fewer while many of the last

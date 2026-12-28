@@ -30,6 +30,7 @@ const sampleDeck = (
     count: (i * 3 + 4) % 9,
   })),
   newLeft,
+  recall: { answers: begun, knew: Math.round(begun * 0.95) },
   hard: [...hard].map((text, i) => ({ text, times: 4 - i, days: i * 12 })),
 });
 
@@ -103,6 +104,7 @@ async function sampleProgress(page: Page) {
       count: (i * 5 + 8) % 13,
     })),
     newLeft: 10,
+    recall: { answers: 60, knew: 51 },
     practice: {
       word: {
         cards: 40,

@@ -199,7 +199,7 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     returns:
       "Your spaced-repetition reviews, never cached: a `404` when they are not set up, a `403` when you are not signed in. One deck at a time: `deck` is " +
       choicesText(CARD_DECKS) +
-      ", the words when left out. `{ due, fresh, dueCount, heldNew, newPerDay, weak, grown, nextInDays, others, elsewhere, streak }`: the cards due today, oldest first, a kanji with some `words` written with it (at most " +
+      ", the words when left out. `{ due, fresh, dueCount, heldNew, newPerDay, weak, grown, nextInDays, others, elsewhere, streak }`: the cards due today, oldest first (or, when more are due than one answer holds, those that would fade most by tomorrow), a kanji with some `words` written with it (at most " +
       REVIEW_SESSION_LIMIT +
       "), and the day's new ones, up to " +
       CARD_DECKS.map(
@@ -211,11 +211,11 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     method: "GET",
     path: ROUTES.progress,
     returns:
-      "What your saved answers add up to: `{ words, levels, kanji, kana, answers, studiedDays, days, due, nextDue, newLeft, hard, streak, decks, practice }`, the words begun by how well they are known and by level, the distinct kanji (by school grade too) and kana of the reviewed words, with the kana not seen yet, the answers of the last " +
+      "What your saved answers add up to: `{ words, levels, kanji, kana, answers, studiedDays, days, due, nextDue, newLeft, recall, hard, streak, decks, practice }`, the words begun by how well they are known and by level, the distinct kanji (by school grade too) and kana of the reviewed words, with the kana not seen yet, the answers of the last " +
       PROGRESS_DAYS +
       " days, the words due in the next " +
       PROGRESS_AHEAD_DAYS +
-      " and the first day due after today, the new words left today, and the words forgotten most often with the days each stays away now. `decks` holds the same sums for the kanji's and the kana's own reviews, or `null` while the database lacks their tables. `streak` is the same as the reviews'. `practice` holds the answers on the free flashcards for each deck (`word`, `kanji`, `kana`) and by day, or `null` while the database lacks the table for them. The same `404` and `403` as the reviews, and never cached.",
+      " and the first day due after today, the new words left today, how many of the last words asked on their day were remembered (`recall`, or `null` when that is not known), and the words forgotten most often with the days each stays away now. `decks` holds the same sums for the kanji's and the kana's own reviews, or `null` while the database lacks their tables. `streak` is the same as the reviews'. `practice` holds the answers on the free flashcards for each deck (`word`, `kanji`, `kana`) and by day, or `null` while the database lacks the table for them. The same `404` and `403` as the reviews, and never cached.",
   },
   {
     method: "POST",

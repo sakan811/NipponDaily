@@ -1,5 +1,5 @@
 import type { PitchType } from "../app/utils/pitch";
-import type { CardDeck } from "../shared/review";
+import type { CardDeck, Recall } from "../shared/review";
 import type { Streak } from "../shared/streak";
 
 export interface ApiResponse<T = unknown> {
@@ -616,7 +616,8 @@ export type ReviewItem = ReviewWord | ReviewKanji | ReviewKana;
 
 /** What GET /api/review returns: today's reviews of one deck. */
 export interface ReviewPayload {
-  /** Cards asked before that are due, longest due first. */
+  /** Cards asked before that are due, longest due first; when a set cannot hold
+   *  them all, those that would fade most by tomorrow. */
   due: ReviewItem[];
   /** New cards, as many as the day still allows. */
   fresh: ReviewItem[];
@@ -684,6 +685,7 @@ export interface DeckProgress {
   due: { date: string; count: number }[];
   nextDue?: string;
   newLeft: number;
+  recall: ProgressPayload["recall"];
   /** The cards forgotten most often, and the days each stays away now. */
   hard: { text: string; times: number; days: number }[];
 }
@@ -729,6 +731,9 @@ export interface ProgressPayload {
   nextDue?: string;
   /** The new words the reviews still offer today. */
   newLeft: number;
+  /** How many of the last words asked after their days away were remembered,
+   *  which paces those days; null when the database cannot tell. */
+  recall: Recall | null;
   /** The words forgotten most often, with how often, and the days each stays
    *  away now. */
   hard: { word: ReviewWord; times: number; days: number }[];

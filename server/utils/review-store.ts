@@ -2,10 +2,19 @@ import { badGateway } from "./api-response";
 import { deckCards } from "./card-decks";
 import type { ReviewConfig } from "./review-access";
 import { REVIEW_DB_BEHIND, REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
-import { PROGRESS_AHEAD_DAYS, STREAK_HISTORY_DAYS } from "~~/shared/limits";
+import { jstDate } from "~~/shared/jst";
+import {
+  PROGRESS_AHEAD_DAYS,
+  REVIEW_RECALL_ANSWERS,
+  STREAK_HISTORY_DAYS,
+} from "~~/shared/limits";
 import {
   CARD_DECKS,
+  PACED_REPS,
+  fadingFirst,
+  recallOf,
   type CardDeck,
+  type Recall,
   type ReviewCard,
   type ReviewGrade,
 } from "~~/shared/review";
@@ -228,6 +237,91 @@ export const readState = async (
     seen: state.seen.filter((card) => held.has(card)),
   };
 };
+
+interface DueRow {
+  card: string;
+  due_on: string;
+  interval_days: number;
+}
+const isDueRows = (v: unknown): v is DueRow[] =>
+  isDueList(v) &&
+  v.every(
+    (row) =>
+      typeof (row as Partial<DueRow>).card === "string" &&
+      isFiniteNumber((row as Partial<DueRow>).interval_days),
+  );
+
+/** `due` with the cards that would fade most by tomorrow first. A card the
+ *  database left out of a long list keeps its place after them, and so do all
+ *  of them when it does not answer: the order is a help, not a need. */
+export const byFading = async (
+  config: ReviewConfig,
+  deck: CardDeck,
+  due: readonly string[],
+  today: string,
+): Promise<string[]> => {
+  const path =
+    deck === "word"
+      ? "review_cards?select=card:word_date"
+      : `deck_cards?deck=eq.${deck}&select=card`;
+  const rows = await ask<unknown>(
+    config,
+    `${path},due_on,interval_days&due_on=lte.${today}&order=due_on`,
+  )
+    .then((answer) => expectShape("the due cards", answer, isDueRows))
+    .catch(() => []);
+  const waiting = new Set(due);
+  const cards = rows
+    .filter((row) => waiting.has(row.card))
+    .map((row) => ({
+      card: row.card,
+      dueOn: row.due_on,
+      intervalDays: row.interval_days,
+    }));
+  return [
+    ...new Set([...fadingFirst(cards, today).map((c) => c.card), ...due]),
+  ];
+};
+
+interface RecallRow {
+  grade: string;
+  reviewed_at: string;
+  due_on: string;
+  interval_days: number;
+}
+const isRecallRows = (v: unknown): v is RecallRow[] =>
+  isDueList(v) &&
+  v.every((row) => {
+    const { grade, reviewed_at, interval_days } = row as Partial<RecallRow>;
+    return (
+      typeof grade === "string" &&
+      typeof reviewed_at === "string" &&
+      isFiniteNumber(interval_days)
+    );
+  });
+
+/** How well a deck's cards are remembered after their days away, by the last
+ *  answers that keep where their card stood before. Null when the database
+ *  cannot x. */
+export const readRecall = (
+  config: ReviewConfig,
+  deck: CardDeck,
+): Promise<Recall | null> =>
+  ask<unknown>(
+    config,
+    `${deck === "word" ? "review_log?" : `deck_log?deck=eq.${deck}&`}select=grade,reviewed_at,due_on:before->>due_on,interval_days:before->interval_days&before->reps=gte.${PACED_REPS}&order=reviewed_at.desc&limit=${REVIEW_RECALL_ANSWERS}`,
+  )
+    .then((rows) =>
+      recallOf(
+        expectShape("the last answers", rows, isRecallRows).map((row) => ({
+          knew: row.grade !== "again",
+          on: jstDate(new Date(row.reviewed_at)),
+          dueOn: row.due_on,
+          intervalDays: row.interval_days,
+        })),
+      ),
+    )
+    .catch(() => null);
 
 /** Null instead of a failure while the database has yet to run the migration
  *  that brings what was asked for, so what it does have is still shown. */
