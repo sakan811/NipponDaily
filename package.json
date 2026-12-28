@@ -17,7 +17,7 @@
     "test:unit": "vitest run --project unit",
     "test:server": "vitest run --project server",
     "test:content": "vitest run --project content",
-    "test:guards": "vitest run principles single-source copied-code theme-tokens contrast seasons-css-sync icons server-only-modules no-future-leak docs- agent-",
+    "test:guards": "vitest run principles single-source copied-code theme-tokens contrast seasons-css-sync icons server-only-modules no-future-leak wording docs- agent-",
     "test:fast": "TEST_REUSE_BUILD=1 vitest run",
     "metrics": "node --experimental-strip-types --no-warnings scripts/test-metrics.mjs",
     "test:coverage": "vitest run --coverage",
@@ -42,6 +42,7 @@
     "assets:web-fonts": "node scripts/build-web-fonts.mjs",
     "visual": "node --experimental-strip-types --no-warnings scripts/visual-test.mjs",
     "assets:showcase": "node --experimental-strip-types --no-warnings scripts/record-showcase.mjs",
+    "wording": "node --experimental-strip-types --no-warnings scripts/wording.mjs",
     "docs:sync": "node --experimental-strip-types --no-warnings scripts/sync-docs.mjs",
     "docs:check": "node --experimental-strip-types --no-warnings scripts/sync-docs.mjs --check"
   },

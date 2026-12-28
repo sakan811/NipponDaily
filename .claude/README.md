@@ -83,7 +83,8 @@ A role's model is at the head of its role file (an operator's in its agent file)
 | `ux`, `viewport`, `visual`, `perf` | app            | UI, layouts, screenshots, bundle                                                                    |
 | `security`                         | shared, server | probes the built app, `pnpm audit --prod`                                                           |
 | `docs-security`                    | docs           | public text free of private details and tooling mentions                                            |
-| `docs-quality`                     | docs           | clarity, gaps, cross-links                                                                          |
+| `docs-quality`                     | docs           | one owner per topic, gaps, cross-links                                                              |
+| `wording`                          | app, docs      | whether a reader understands the text: read cold, then against the code                             |
 | `gifs`                             | docs           | README demo GIFs vs app and recorder                                                                |
 | `vercel`                           | repo           | free-plan usage on Vercel: compute, caching, bandwidth, build, deployment size                      |
 | `bugs`                             | shared, server | bug hunt                                                                                            |

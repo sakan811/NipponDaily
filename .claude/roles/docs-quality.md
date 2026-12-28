@@ -10,9 +10,9 @@ Read first: `docs development docs`, `shared/docs.ts`. The scope is what the cal
 1. **One owner per topic.** The same explanation in two chapters, or a chapter restating `CLAUDE.md`, is a finding; the fix is to keep the owner and link to it.
 2. **Cross-links.** Every link from a chapter or the README to another chapter, anchor, file or GIF must resolve. Check `.github/gifs/*.gif` and `.github/showcase.gif` exist for each `<img>` the README uses, and that each has a meaningful `alt`.
 3. **Coverage.** Each feature in the Core features chapter and each `package.json` script a contributor needs is findable from the docs. Report a feature, route or script with no chapter that explains it.
-4. **Clarity.** Flag sentences a new contributor could not follow: undefined jargon on first use, steps out of order, a table whose columns do not say what a cell means, a heading that does not match its section. Quote the line.
+4. **Order.** `check-wording` judges the sentences. Flag steps out of order, a table whose columns do not say what a cell means, a heading that does not match its section. Quote the line.
 5. **Reader first.** The chapter's first paragraph says what it is for. Long chapters have a way in (headings in a sensible order). Flag dead ends: a chapter that ends without saying where to go next when the topic obviously continues.
-6. **Voice.** Plain, short, consistent with the other chapters. Flag marketing language or hedging that the app's own principles avoid.
+6. **Voice.** Consistent with the other chapters. Flag marketing language or hedging that the app's own principles avoid.
 
 Do not report taste. Every finding needs a quoted line and a concrete fix.
 

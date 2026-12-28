@@ -294,6 +294,10 @@ pnpm dev          # http://localhost:3000</code></pre>
         of body sent)).
       </li>
       <li>
+        <code>wording</code>: no new text in the app, these docs or the README
+        is hard to read, by the rules under <a href="#wording">Wording</a>.
+      </li>
+      <li>
         <code>server-only-modules</code>: the import rule's list in
         <code>shared/server-only.ts</code> against the imports, so a new module
         that reads the entries cannot go unlisted.
@@ -468,6 +472,102 @@ pnpm dev          # http://localhost:3000</code></pre>
       <li>Run <code>pnpm check-qa</code> on the commit being tagged.</li>
     </ul>
 
+    <h2 id="wording">Wording</h2>
+    <p>
+      A reader should understand a text the first time, without knowing how the
+      app is built. That holds for a button, an error, a chapter and the README.
+    </p>
+    <ul>
+      <li>
+        <strong>Say what it means for the reader</strong>, not how the app does
+        it. “Today includes any left over from earlier days” is clear. “Today's
+        count holds those …” is not.
+      </li>
+      <li>
+        <strong>One idea a sentence.</strong> Split a long one before you cut
+        it: a lost condition makes it wrong.
+      </li>
+      <li><strong>One name for one thing</strong>, the same on every page.</li>
+      <li>
+        <strong>Point clearly.</strong> After “this”, “those” or “one”, the
+        reader must know which thing is meant.
+      </li>
+      <li><strong>Numbers say what they count</strong>, and for which days.</li>
+      <li>
+        <strong>An error says what to do next.</strong>
+      </li>
+    </ul>
+    <p>
+      A sentence has a limit, set by who reads it. The limits and the lists
+      below are kept in <code>shared/wording.ts</code>.
+    </p>
+    <div class="table-wrap charm charm--tile charm--scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Text</th>
+            <th>Most words in a sentence</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in sentenceLimits" :key="row.text">
+            <td>{{ row.text }}</td>
+            <td>{{ row.words }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Some words have a plainer one:</p>
+    <div class="table-wrap charm charm--tile charm--scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Instead of</th>
+            <th>Say</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="word in PLAIN_WORDS" :key="word.shown">
+            <td>{{ word.shown }}</td>
+            <td>{{ word.say }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Some terms are worth knowing, but not every learner knows them yet. A page
+      explains one where it first uses it, in brackets or after a colon, or uses
+      the plain words alone:
+    </p>
+    <div class="table-wrap charm charm--tile charm--scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Term</th>
+            <th>In plain words</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="term in HARD_TERMS" :key="term.term">
+            <td>{{ term.term }}</td>
+            <td>{{ term.plain }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      <code>pnpm wording</code> checks the limits and both lists. Text from
+      before the check is listed in <code>test/server/wording-known.json</code>.
+      Nothing is added to that list. Once you reword a text,
+      <code>pnpm wording --prune</code> takes it off.
+    </p>
+    <p>
+      A check cannot tell whether a sentence makes sense. Run
+      <code>pnpm wording --read &lt;path&gt;</code> to see a page's text without
+      the page. Say what each line means, then compare that with what the app
+      does.
+    </p>
+
     <h2 id="docs">Keeping the docs true</h2>
     <p>
       These docs are the pages under <code>app/pages/docs/</code>. There is no
@@ -628,8 +728,15 @@ import DocsBook from "../../components/DocsBook.vue";
 import RichText from "../../components/RichText.vue";
 import pkg from "~~/package.json";
 import { stackOf } from "~~/shared/stack";
+import { HARD_TERMS, PLAIN_WORDS, SENTENCE_WORDS } from "~~/shared/wording";
 
 const stack = stackOf(pkg);
+
+const sentenceLimits = [
+  { text: "A page of the app", words: SENTENCE_WORDS.app },
+  { text: "A chapter for learners", words: SENTENCE_WORDS.guide },
+  { text: "Any other chapter, and the README", words: SENTENCE_WORDS.manual },
+];
 
 const env = [
   {
@@ -720,6 +827,10 @@ const commands = [
     does: "Run the app with `nuxt dev` and fail on a Vue warning (`e2e-dev/`).",
   },
   { cmd: "pnpm check-qa", does: "Lint, format, type-check, build and test." },
+  {
+    cmd: "pnpm wording",
+    does: "List new text that is hard to read. Name files or folders to see everything in them. `--all` lists old text too, `--read` prints only the text, and `--prune` updates the list of old text.",
+  },
   {
     cmd: "pnpm docs:sync / docs:check",
     does: "Fill, or verify, the README's generated regions.",

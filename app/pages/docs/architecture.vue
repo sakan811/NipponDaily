@@ -795,6 +795,10 @@ const sharedModules = [
     role: "`countWord()` and `andList()`: a count (“four”) and a list of names as prose says them, so a chapter can say how many, and which, without typing them. `wordNoun()` gives the noun after a count (“word” or “words”).",
   },
   {
+    file: "wording.ts",
+    role: "How the text is written: `SENTENCE_WORDS`, `PLAIN_WORDS` and `HARD_TERMS`, which the wording check applies.",
+  },
+  {
     file: "audio.ts",
     role: "The music's loudness and crossfade (`BGM_LOUDNESS_LUFS`, `BGM_CROSSFADE_MS`) and how the scene follows it (`BGM_LEVEL_PROPERTY`, `BGM_LEVEL_HZ`).",
   },
