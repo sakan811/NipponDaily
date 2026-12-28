@@ -400,8 +400,24 @@ describe("processesOf", () => {
     const text =
       "Compound of 花 (hana, “flower”) + 火 (hi, “fire”). The hi changes to bi as an instance of rendaku (連濁).";
     expect(
-      processesOf(text, [{ text: "花" }, { text: "火", base: "ひ" }]),
+      processesOf(text, [
+        { text: "花", reading: "はな" },
+        { text: "火", reading: "び", base: "ひ" },
+      ]),
     ).toEqual(["compound", "rendaku"]);
+  });
+
+  it("tags rendaku for a changed first kana, not for an ending in っ", () => {
+    const kokkai = [
+      { text: "国", reading: "こっ", base: "こく" },
+      { text: "会", reading: "かい" },
+    ];
+    expect(processesOf("", kokkai)).toEqual(["compound"]);
+    const madoguchi = [
+      { text: "窓", reading: "まど" },
+      { text: "口", reading: "ぐち", base: "くち" },
+    ];
+    expect(processesOf("", madoguchi)).toEqual(["compound", "rendaku"]);
   });
 
   it("recognises borrowing, clipping, ateji and an unknown origin", () => {
