@@ -262,6 +262,26 @@ describe("commands and paths named in the docs", () => {
     expect(missing, "scripts with no row in a docs table").toEqual([]);
   });
 
+  it("every drift test the Development chapter lists is run by pnpm test:guards, but the font ones", () => {
+    const page = read("app/pages/docs/development.vue");
+    const list = page.slice(
+      page.indexOf('id="test-drift"'),
+      page.indexOf('id="visual-and-reader-testing"'),
+    );
+    const listed = [...list.matchAll(/<li>\s*<code>([\w-]+)<\/code>:/g)].map(
+      (m) => m[1]!,
+    );
+    expect(listed.length).toBeGreaterThan(5);
+    const { scripts: commands } = JSON.parse(read("package.json")) as {
+      scripts: Record<string, string>;
+    };
+    // Vitest runs the files whose path holds one of these words.
+    const words = commands["test:guards"]!.split(" ").slice(2);
+    expect(
+      listed.filter((name) => !words.some((word) => name.includes(word))),
+    ).toEqual(["og-font", "web-fonts"]);
+  });
+
   it("every .env.example variable is in the Environment table", () => {
     const names = [...read(".env.example").matchAll(/^([A-Z][A-Z0-9_]*)=/gm)];
     expect(names.length).toBeGreaterThan(0);

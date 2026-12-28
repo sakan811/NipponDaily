@@ -18,6 +18,21 @@ export const walk = (dir: string, exts: string[]): string[] =>
         : [],
   );
 
+/** What `pattern` finds in the files, as "file:line match". */
+export const matches = (files: string[], pattern: RegExp): string[] => {
+  const every = new RegExp(
+    pattern.source,
+    `${pattern.flags.replace("g", "")}g`,
+  );
+  return files.flatMap((file) => {
+    const text = read(file);
+    return [...text.matchAll(every)].map(
+      (m) =>
+        `${file}:${text.slice(0, m.index).split("\n").length} ${m[0].trim()}`,
+    );
+  });
+};
+
 /** What `pnpm <name>` may be when it is not a script of `package.json`. */
 export const PNPM_BUILTINS: ReadonlySet<string> = new Set(
   "add audit dlx exec i install remove run update vitest".split(" "),

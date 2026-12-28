@@ -84,24 +84,7 @@ pnpm dev          # http://localhost:3000</code></pre>
     </p>
 
     <h2>Commands</h2>
-    <div class="table-wrap charm charm--tile charm--scroll">
-      <table>
-        <thead>
-          <tr>
-            <th>Command</th>
-            <th>Description</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="c in commands" :key="c.cmd">
-            <td>
-              <code>{{ c.cmd }}</code>
-            </td>
-            <td><RichText :text="c.does" /></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <CommandTable :commands="commands" />
     <p>
       The <code>data:*</code> commands, <code>pnpm assets:web-fonts</code> and
       <code>pnpm assets:og-font</code> are listed once, with what they read and
@@ -245,6 +228,10 @@ pnpm dev          # http://localhost:3000</code></pre>
       would leak.
     </p>
     <h3 id="test-drift">Tests that guard against drift</h3>
+    <p>
+      <code>pnpm test:guards</code> runs these, but for the two on fonts, which
+      are slower.
+    </p>
     <ul>
       <li>
         <code>no-future-leak</code>: nothing under <code>app/</code> imports the
@@ -285,12 +272,26 @@ pnpm dev          # http://localhost:3000</code></pre>
         written out again beside it.
       </li>
       <li>
-        <code>principles</code>: the principles no other test sees. Nothing
-        leaves the app (no other origin, script, frame, download, beacon or
-        server write) and no reader data (no cookie, no storage but the named
-        <code>localStorage</code> keys, no address read but by the rate limiter,
-        and no other request header but by the response cache and the bot
-        guard's User-Agent check).
+        <code>copied-code</code>: no block of code is written twice, in the app,
+        the server or the scripts. It finds the copy nobody thought to name in
+        <code>single-source</code>.
+      </li>
+      <li>
+        <code>theme-tokens</code>: no page or component types a colour or a
+        typeface; each names a token, so the season and the mode reach all of
+        them.
+      </li>
+      <li>
+        <code>principles</code>: a list in the test says what holds each
+        principle of <NuxtLink to="/docs/core-theme">Core theme</NuxtLink>, so a
+        new one cannot go unguarded. The test itself holds the ones no other
+        test sees. Nothing leaves the app (no other origin, script, frame,
+        download, beacon or server write) and no reader data (no cookie, no
+        storage but the named <code>localStorage</code> keys, no address read
+        but by the rate limiter, and no other request header but by the response
+        cache, the bot guard's User-Agent check, the security headers (whether
+        the request came over HTTPS) and the reviews (the sign-in and the kind
+        of body sent)).
       </li>
       <li>
         <code>server-only-modules</code>: the import rule's list in
@@ -622,6 +623,7 @@ pnpm dev          # http://localhost:3000</code></pre>
 </template>
 
 <script setup lang="ts">
+import CommandTable from "../../components/CommandTable.vue";
 import DocsBook from "../../components/DocsBook.vue";
 import RichText from "../../components/RichText.vue";
 import pkg from "~~/package.json";
@@ -692,6 +694,10 @@ const commands = [
   {
     cmd: "pnpm test:unit / test:server / test:content",
     does: "One Vitest project alone (`unit`, `server`, `content`), the quick loop while working.",
+  },
+  {
+    cmd: "pnpm test:guards",
+    does: "The tests listed under Tests that guard against drift (all but the two on fonts) and a few more like them. It takes seconds, so run it after each step of a change.",
   },
   {
     cmd: "pnpm test:fast",

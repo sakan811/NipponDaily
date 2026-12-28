@@ -1,11 +1,12 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { read, walk } from "../helpers/repo";
+import { ROOT, read, walk } from "../helpers/repo";
+import { roles } from "../../.claude/look.mjs";
 
 /**
- * Guards the two principles the rest of the suite cannot see (Core theme):
- * "No reader data" and "Nothing leaves the app". The others have tests of
- * their own: the import rule (`no-future-leak`), only open days (the
- * endpoint tests), every device (`e2e/`). Each case scans the code that ships
+ * Holds the app to the principles of the Core theme chapter. `HELD_BY` says
+ * what holds each one; the cases below it guard the two that no other test
+ * sees, "No tracking" and "Nothing leaves the app". Each scans the code that ships
  * and fails with the file, so a new feature that breaks a principle is caught
  * in the change that adds it, not found in a review.
  */
@@ -49,6 +50,99 @@ const code = (file: string) => {
 
 const offenders = (files: string[], pattern: RegExp) =>
   files.filter((f) => pattern.test(code(f)));
+
+/**
+ * What holds each principle: the tests that fail when it is broken and, where
+ * a machine cannot tell, the reviewer (a file of `.claude/roles/`) that judges
+ * it. A principle joins the chapter and this list in the same change.
+ */
+const HELD_BY: Record<string, { tests: string[]; reviewer?: string }> = {
+  "Fits whenever you study.": {
+    tests: ["server/shared-review", "server/shared-streak"],
+    reviewer: "theme",
+  },
+  "The page is never empty.": {
+    tests: ["server/api/daily-word", "unit/pages/index"],
+  },
+  "Only what has arrived.": {
+    tests: [
+      "unit/no-future-leak",
+      "server/server-only-modules",
+      "server/api/daily-word",
+      "server/api/hostile-input",
+    ],
+  },
+  "Words, not grammar.": { tests: [], reviewer: "theme" },
+  "The words are the theme.": {
+    tests: [
+      "server/theme-tokens",
+      "unit/contrast",
+      "unit/useSiteTheme",
+      "unit/season-boot",
+      "e2e/seasons",
+    ],
+    reviewer: "visual",
+  },
+  "Motion is a flourish, never content.": {
+    tests: ["unit/error-page", "unit/bgm-scene", "e2e/seasons"],
+    reviewer: "ux",
+  },
+  "Fits every device.": { tests: ["e2e/pages"], reviewer: "viewport" },
+  "The vocabulary is the JLPT lists, on purpose.": {
+    tests: ["content/words", "content/vocabulary"],
+  },
+  "An entry shows what its sources hold.": {
+    tests: ["unit/WordEntryView"],
+  },
+  "Generated, never hand-edited.": {
+    tests: ["content/word-generation", "server/agent-guard"],
+  },
+  "A wrong reading, meaning or origin is a bug.": {
+    tests: ["content/words", "content/reading-attested", "content/pitch"],
+  },
+  "AI never supplies word data.": {
+    tests: ["content/word-generation", "content/words"],
+    reviewer: "data",
+  },
+  "Cite what you show.": {
+    tests: ["unit/WordEntryView", "unit/kana-credits", "server/docs-sync"],
+    reviewer: "theme",
+  },
+  "Derive, don't claim.": {
+    tests: ["server/shared-patterns", "server/shared-parts"],
+    reviewer: "theme",
+  },
+  "Only your answers are kept.": {
+    tests: ["server/api/review", "server/principles"],
+  },
+  "No tracking.": { tests: ["server/principles"] },
+  "Nothing leaves the app.": { tests: ["server/principles"] },
+};
+
+describe("the principles of the Core theme chapter", () => {
+  const page = read("app/pages/docs/core-theme.vue");
+  const stated = [
+    ...page
+      .slice(page.indexOf('data-testid="principles"'))
+      .matchAll(/<li>\s*<strong>([^<]+)<\/strong>/g),
+  ].map((m) => m[1]!.replace(/\s+/g, " "));
+
+  it("are each held by something, and nothing holds one that is gone", () => {
+    expect(stated.length).toBeGreaterThan(10);
+    expect(Object.keys(HELD_BY)).toEqual(stated);
+  });
+
+  it.each(Object.entries(HELD_BY))("%s names real guards", (_, held) => {
+    expect(held.tests.length || held.reviewer).toBeTruthy();
+    for (const test of held.tests) {
+      const file = test.startsWith("e2e/")
+        ? `${test}.spec.ts`
+        : `test/${test}.test.ts`;
+      expect(existsSync(`${ROOT}${file}`), file).toBe(true);
+    }
+    if (held.reviewer) expect(roles()).toContain(held.reviewer);
+  });
+});
 
 describe("Nothing leaves the app", () => {
   it("loads and links nothing from another origin", () => {
