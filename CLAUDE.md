@@ -60,11 +60,12 @@ Memory: size every heavy job to the machine.
 
 ## Commands
 
-- `pnpm check-qa`: lint, format (both write), type-check, build, tests: run before reporting done
-- `pnpm test:run`: all tests; builds the app and requests every route
+- `pnpm check-qa`: lint, format (both write), type-check, build, tests: before reporting done
+- `pnpm test:guards`: the rules as tests, after each slice
+- `pnpm test:run`: all, with a build
 - `pnpm lint`, `pnpm format`, `pnpm type-check`: single gates (the first two write)
-- `pnpm visual`: browser sweep; `--quick` while working, default before done, `--full` for all seasons; output via `--out` to the scratchpad, never the repo
-- `pnpm docs:sync` / `docs:check`: regenerate / verify README regions; `pnpm data:*`: regenerate data
+- `pnpm visual`: browser sweep; `--quick` while working, default before done, `--full` for all seasons; `--out` to the scratchpad, never the repo
+- `pnpm docs:sync` / `docs:check`: regenerate / verify README regions; `pnpm data:*`: data
 
 ## Where to read what
 

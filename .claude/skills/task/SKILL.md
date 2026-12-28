@@ -34,8 +34,8 @@ kinds into slices that each work alone, and take each through the loop.
 ## 2. Build
 
 Write the change yourself, smallest slice first, with its test, its owner
-chapter and, for a visual problem, its playtest. Run the tests of the files
-you touched after each slice (`pnpm vitest run <file>`).
+chapter and, for a visual problem, its playtest. After each slice run
+`pnpm test:guards` and the tests of the files you touched (`pnpm vitest run <file>`).
 
 ## 3. Verify
 
