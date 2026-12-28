@@ -6,9 +6,9 @@
       <!-- Intro -->
       <PageHero kicker="The Kana Guide" title="Hiragana &amp; Katakana">
         Two scripts, one sound system. Every hiragana below sits beside the
-        katakana with the same sound, with a way to remember its shape. Study
-        the pair together and see how each is drawn, then meet them in a real
-        word each day.
+        katakana with the same sound. Each has a way to remember its shape.
+        Study the pair together and see how each is drawn, then meet them in a
+        real word each day.
       </PageHero>
       <UButton
         data-testid="kana-cards-top"

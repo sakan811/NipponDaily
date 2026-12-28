@@ -341,8 +341,8 @@
           source behind it says so instead of guessing. The app's colours follow
           the seasons — {{ seasonsText }} — and the season button in the header
           lets you pick your own. With the reviews set up, your answers are
-          saved to plan them and to count your progress; nothing else about you
-          is kept.
+          saved to plan your reviews and count your progress; nothing else about
+          you is kept.
         </p>
       </section>
 
@@ -520,22 +520,22 @@ const entryParts = [
   {
     title: "Taken Apart",
     description:
-      "The word split into its parts, each with its reading and the meaning Wiktionary gives it. A split is shown only when its parts add up to the word's spelling and reading.",
+      "The word split into its parts, each with its reading and the meaning Wiktionary gives it. It is shown only when the parts add up to the word's spelling and reading. Where Wiktionary gives no split, the word's kanji may be shown instead, with KANJIDIC2's readings and meanings.",
   },
   {
     title: "Which Layer",
     description:
-      "Where the word belongs: native 和語, Sino-Japanese 漢語, loanword 外来語 or a hybrid. It is shown where KANJIDIC2's readings, JMdict or the quoted text tells us.",
+      "Which layer of the vocabulary the word belongs to, which is where it comes from: native 和語, Sino-Japanese 漢語, loanword 外来語 or a hybrid. It is shown when the spelling, KANJIDIC2's readings, JMdict or the quoted text tells us which.",
   },
   {
     title: "The Process",
     description:
-      "How the word was formed: compounding, clipping, borrowing, rendaku (a sound that turns voiced), ateji (kanji chosen for their sound or sense) or another. Each process Wiktionary or JMdict mentions is named and defined.",
+      "How the word was formed, such as compounding, clipping or borrowing. It may be rendaku (the second part's first sound turns voiced, as k to g) or ateji (kanji chosen for their sound or sense). Each process Wiktionary or JMdict mentions is named and defined.",
   },
   {
     title: "The Story",
     description:
-      "The word's origin, quoted word for word from Wiktionary, where it has an Etymology section for this reading.",
+      "The word's origin, quoted word for word from Wiktionary. It is shown when Wiktionary has an Etymology section for the word's reading.",
   },
   {
     title: "What's Not Settled",

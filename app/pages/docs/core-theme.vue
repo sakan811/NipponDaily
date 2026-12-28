@@ -30,7 +30,7 @@
         />)
       </li>
       <li>the processes that shaped it, such as compounding or clipping</li>
-      <li>the Wiktionary lines behind them</li>
+      <li>the Wiktionary lines quoted for the word</li>
     </ul>
     <p>
       Seeing how a word is built, and what it shares with others, makes it
@@ -277,8 +277,8 @@
           mode, season pick and music volume stay in your own browser. The
           server sees a request (a page, a day, a search) only to answer it, and
           records nothing of it. To limit how fast requests come, it counts them
-          per address. That count is kept in memory and written nowhere
-          (<NuxtLink to="/docs/api">API</NuxtLink>).
+          for each network address. That count is kept in memory and written
+          nowhere (<NuxtLink to="/docs/api">API</NuxtLink>).
         </li>
         <li>
           <strong>Nothing leaves the app.</strong> Your own answers go to your

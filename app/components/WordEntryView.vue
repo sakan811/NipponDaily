@@ -250,10 +250,10 @@
         class="text-xs text-stone-600 dark:text-stone-400 max-w-3xl"
       >
         Wiktionary doesn't split this word, so each part here is one of its
-        kanji, with any kana written after it (the okurigana). The reading and
-        meaning are the ones the kanji dictionary KANJIDIC2 gives. This doesn't
-        show how the word was formed, and a word doesn't always use every
-        meaning of its kanji.
+        kanji, with any kana written after it (the okurigana). Each part's
+        reading and meaning are the ones the kanji dictionary KANJIDIC2 gives
+        for that kanji. Splitting a word into its kanji doesn't show how it was
+        formed, and a word doesn't always use every meaning of its kanji.
       </p>
       <p
         v-else-if="!entry.morphemes.length"
@@ -263,13 +263,13 @@
         No breakdown is shown for this word:
         <template v-if="hedgedSplit">
           Wiktionary isn't sure of the only split it gives (see the marked line
-          below). That split describes where the sound may come from, and it
-          doesn't spell the word. Showing it as the word's parts would be a
-          guess.
+          below). That split describes where the sound may come from, and its
+          parts don't add up to the word's spelling. Showing it as the word's
+          parts would be a guess.
         </template>
         <template v-else>
           Wiktionary gives no split whose parts add up to the word's spelling
-          and reading. Any other split would be a guess.
+          and reading. A split of our own would be a guess.
         </template>
       </p>
     </section>
@@ -324,8 +324,7 @@
           <span
             v-if="isHedged(s.quote)"
             class="kicker mr-2 text-warning-600 dark:text-warning-400"
-            >Hedged</span
-          >“<JaText :text="s.quote" />”
+            >{{ HEDGED.label }}</span>“<JaText :text="s.quote" />”
         </li>
       </ul>
       <p class="text-xs text-stone-600 dark:text-stone-400">
@@ -335,7 +334,7 @@
           target="_blank"
           rel="noopener noreferrer"
           class="underline hover:text-primary-600 dark:hover:text-primary-400"
-          >Wiktionary: <span lang="ja">{{ entry.term }}</span> (dump of
+          >Wiktionary: <span lang="ja">{{ entry.term }}</span> (copy of
           {{ entry.wiktionaryDump }})</a
         >, available under
         <a

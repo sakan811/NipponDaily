@@ -193,14 +193,14 @@
     <ul>
       <li>
         <strong>What a card asks.</strong> A word asks for its meaning, or its
-        reading when you type. Once it stays away {{ REVIEW_GROWING_DAYS }} days
-        or longer, it is asked in harder ways, a different one on another day.
-        You may be asked which word has this meaning, how it is read, how it is
-        written, or which word fits a sentence, shown with its translation. The
-        last three are the exam's own, each at the levels that have it. A kanji
-        asks for its meaning. When you type, it asks for any one of its
-        readings, with or without its okurigana (the kana written after the
-        kanji). A kana asks for its sound.
+        reading when you type. Once its reviews are
+        {{ REVIEW_GROWING_DAYS }} days or more apart, it is asked in harder
+        ways, a different one on another day. You may be asked which word has
+        this meaning, how it is read, how it is written, or which word fits a
+        sentence, shown with its translation. The last three are the exam's own,
+        each at the levels that have it. A kanji asks for its meaning. When you
+        type, it asks for any one of its readings, with or without its okurigana
+        (the kana written after the kanji). A kana asks for its sound.
       </li>
       <li>
         <strong>New cards</strong> are shown before they are asked. “Got it”
@@ -233,8 +233,9 @@
         aim, cards stay away up to {{ recallMost }}% longer. If you forget more,
         they come back up to {{ recallLeast }}% sooner. This starts once
         {{ REVIEW_PACE_LEAST_ANSWERS }} of those answers were given on the day
-        the card was due. Answers given long after that day, as after a break,
-        are left out. The progress page says where each deck stands.
+        the card was due, or soon after. Answers given long after that day, as
+        after a break, are left out. The progress page says where each deck
+        stands.
       </li>
       <li>
         <strong>Sets</strong> hold up to {{ REVIEW_SESSION_LIMIT }} due cards,
@@ -281,10 +282,10 @@
       “Revise your weakest words”, at the end of a set and on the progress page,
       opens up to {{ REVIEW_SESSION_LIMIT }} cards you have started but do not
       know well yet. Cards due today are left out. Those you forgot most often
-      come first, then those that stay away the fewest days. A right answer
-      leaves a card's days as they were; a miss brings it back into today's
-      reviews. The address is <code>{{ revisePath("word") }}</code>, and each
-      deck has its own.
+      come first, then those with the fewest days between reviews. A right
+      answer leaves a card's days as they were; a miss brings it back into
+      today's reviews. The address is <code>{{ revisePath("word") }}</code>, and
+      each deck has its own.
     </p>
 
     <h3 id="streak">Streak, goal, rank and stamps</h3>
@@ -334,7 +335,7 @@
         <strong>“{{ progressView.all }}”</strong> opens with what is left today,
         due and new, or when the next card is due. Under it are your
         <a href="#streak">streak</a>, your last {{ PROGRESS_RECENT_DAYS }} days
-        beside the {{ PROGRESS_RECENT_DAYS }} before them, and a card each for
+        beside the {{ PROGRESS_RECENT_DAYS }} before them, and a panel each for
         words, kanji and kana. Below those are the reviews due in the next
         {{ PROGRESS_AHEAD_DAYS }} days, the words you miss most and your stamps.
         Each word you miss shows how well you know it now. “Your path” shows the

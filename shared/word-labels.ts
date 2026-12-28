@@ -105,7 +105,7 @@ const HEDGE =
 export const HEDGED = {
   label: "Not settled",
   description:
-    "Wiktionary is not sure about part of this word's origin. The lines where it says so are marked “Hedged”.",
+    "Wiktionary is not sure about part of this word's origin. Each quoted line that says so is marked “Not settled”.",
 };
 
 export const isHedged = (quote: string): boolean => HEDGE.test(quote);
@@ -122,7 +122,7 @@ export const STRATUM_UNSTATED = {
   label: "Not stated",
   native: "",
   description:
-    "Neither the kanji dictionary's readings nor the quoted text says which layer these words belong to, so we don't guess. Irregular spellings are one example.",
+    "Our sources don't settle which layer these words belong to, so we don't guess. Some words with an irregular spelling are here.",
 };
 
 /** JMdict's part-of-speech tags are long and fine-grained (a dozen Godan

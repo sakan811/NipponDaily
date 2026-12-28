@@ -127,7 +127,7 @@ export const SOURCES = {
     licence: LICENCES.ccBySa4,
     via: KAIKKI,
     use: "Etymology text, quoted word for word from one dated copy",
-    credit: `Etymology text is quoted from ${link("English Wiktionary", WIKTIONARY_URL)} under ${link(LICENCES.ccBySa4.name, LICENCES.ccBySa4.url)}, as extracted by wiktextract and distributed by ${link(KAIKKI.name, KAIKKI.url)}, which is maintained by Tatu Ylonen. See Ylonen, ${link(WIKTEXTRACT_PAPER.title, WIKTEXTRACT_PAPER.url)}, Proceedings of the 13th Conference on Language Resources and Evaluation (LREC), 2022, pp. 1317–1325. Each entry names the dated dump it quotes, links the page and quotes it word for word; the one-line headline is NipponDaily's own.`,
+    credit: `Etymology text is quoted from ${link("English Wiktionary", WIKTIONARY_URL)} under ${link(LICENCES.ccBySa4.name, LICENCES.ccBySa4.url)}, as extracted by wiktextract and distributed by ${link(KAIKKI.name, KAIKKI.url)}, which is maintained by Tatu Ylonen. See Ylonen, ${link(WIKTEXTRACT_PAPER.title, WIKTEXTRACT_PAPER.url)}, Proceedings of the 13th Conference on Language Resources and Evaluation (LREC), 2022, pp. 1317–1325. Each entry names the dated copy it quotes, links the page and quotes it word for word; the one-line headline is NipponDaily's own.`,
   },
   tatoeba: {
     id: "tatoeba",
@@ -271,7 +271,7 @@ export const RESEARCH: readonly {
   },
   {
     found:
-      "Recalling a word five or seven times in one sitting scored higher than once or three times. But for the time spent, once gave the most.",
+      "Recalling a word five or seven times in one sitting scored higher than once or three times. But for the time it took, recalling a word once taught the most.",
     does: "A card you answer right is done for the day; only a miss comes round again.",
     cite: "Nakata, 2017, Studies in Second Language Acquisition",
     url: "https://www.cambridge.org/core/journals/studies-in-second-language-acquisition/article/does-repeated-practice-make-perfect-the-effects-of-withinsession-repeated-retrieval-on-second-language-vocabulary-learning/F14BA8A576CD2563D14CEA46E35D842E",

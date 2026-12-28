@@ -59,10 +59,10 @@
     </dl>
     <p>
       The <em>Taken apart</em> row splits a word into the parts its cited origin
-      names. Where Wiktionary gives no split, the row shows the word's kanji
+      names. Where that origin gives no split, the row may show the word's kanji
       instead. Each comes with its okurigana (the kana written after it) and
-      what the kanji dictionary says about it. That does not show how the word
-      was formed.
+      what the kanji dictionary says about it. A split into kanji does not show
+      how the word was formed.
     </p>
 
     <h2 id="pitch">Pitch accent</h2>

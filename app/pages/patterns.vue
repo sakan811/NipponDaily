@@ -379,14 +379,15 @@
             {{ formatCount(patterns.total) }} words, a part under “Taken apart”
             is read differently than it is alone. For example,
             <span lang="ja">日</span> is <span lang="ja">ひ</span> alone but
-            <span lang="ja">び</span> in <span lang="ja">日曜日</span>. This is
-            a small sample, not a rule of the language, and a script reads the
-            parts out of Wiktionary's text.
+            <span lang="ja">び</span> in <span lang="ja">日曜日</span>. This
+            count is a small sample, not a rule of the language. The parts are
+            worked out automatically, from Wiktionary's text or the word's
+            kanji.
             <NuxtLink
               :to="explorePath({ process: ['rendaku'] })"
               class="text-primary-600 dark:text-primary-400 hover:underline"
-              >Browse the words with rendaku (a sound that turns
-              voiced)</NuxtLink
+              >Browse the words with rendaku (the second part's first sound
+              turns voiced, as k to g)</NuxtLink
             >.
           </p>
 
@@ -699,8 +700,8 @@
           These numbers count the words so far, not the Japanese language as a
           whole. The words come from the JLPT {{ JLPT_RANGE }} lists. A layer or
           process is counted only where a source gives it, so the mix depends on
-          what the sources hold. Words whose layer no source gives are under
-          “Not stated”.
+          what the sources hold. Words whose layer the sources don't settle are
+          under “Not stated”.
         </p>
         <PitchCredit
           v-if="patterns.pitch.length || patterns.soundAlikes?.readings"

@@ -62,9 +62,9 @@ export const HARD_TERMS: readonly {
   {
     term: "ateji",
     pattern: "ateji",
-    plain: "kanji chosen to fit a word that already existed",
+    plain: "kanji chosen for their sound or sense after the word existed",
   },
   { term: "headword", pattern: "headwords?", plain: "the word" },
   { term: "gloss", pattern: "gloss(?:es)?", plain: "short meaning" },
-  { term: "register", pattern: "register", plain: "how formal the word is" },
+  { term: "register", pattern: "register", plain: "how the word is used" },
 ];

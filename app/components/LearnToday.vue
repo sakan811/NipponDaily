@@ -365,9 +365,10 @@
         {{ cardNoun(deck, 2) }} a day.
         <template v-if="perDay && perDay < REVIEW_NEW_PER_DAY[deck]">
           That is fewer than the usual {{ REVIEW_NEW_PER_DAY[deck] }}, because
-          you missed many of the last days' answers.
+          you got many cards wrong in the last {{ PROGRESS_RECENT_DAYS }} days.
         </template>
-        They come from the {{ picker }} you pick, or from any if you pick none.
+        They come from the {{ picker }} you pick, or from every {{ picker }} if
+        you pick none.
         <template v-if="deck === 'kanji'">
           Kanji in words you have started come first.
         </template>
@@ -452,7 +453,12 @@ import { goalText, percent, streakText } from "../utils/progress";
 import { learnTodayPath, revisePath, todayPath } from "../utils/seo";
 import { isJlptLevel, JLPT_LEVELS } from "~~/shared/jlpt";
 import { jstDate } from "~~/shared/jst";
-import { DAILY_GOAL, REVIEW_NEW_PER_DAY, RUN_PRAISED } from "~~/shared/limits";
+import {
+  DAILY_GOAL,
+  PROGRESS_RECENT_DAYS,
+  REVIEW_NEW_PER_DAY,
+  RUN_PRAISED,
+} from "~~/shared/limits";
 import { PROGRESS_PATH } from "~~/shared/nav";
 import {
   CARD_DECKS,
