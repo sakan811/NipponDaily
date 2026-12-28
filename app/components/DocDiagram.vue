@@ -175,7 +175,7 @@ const minWidth = computed(() => laid.value.width);
   fill: var(--dg-ink);
 }
 .dg-sub {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   fill: var(--dg-ink);
   opacity: 0.7;

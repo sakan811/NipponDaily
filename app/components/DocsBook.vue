@@ -286,7 +286,7 @@ h1 {
   border-radius: var(--shape-badge);
   corner-shape: var(--corner-badge);
   background: color-mix(in srgb, var(--primary-500) 9%, transparent);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 0.85em;
   overflow-wrap: anywhere;
 }
