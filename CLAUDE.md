@@ -10,7 +10,7 @@ Agents: `.claude/README.md`.
 ## Look, do not guess
 
 Read parts, not whole files. A path, export, command, flag, limit or version you
-state was seen in a file or in output, never recalled. Not found is an answer.
+state was seen in a file or output, not recalled. Not found is an answer.
 
 - `node .claude/look.mjs docs [<slug> [<section>...]]`: the docs as text by section; no arguments: the index
 - `node .claude/look.mjs map <path>...`: what each file is for and exports, by line
@@ -19,7 +19,7 @@ state was seen in a file or in output, never recalled. Not found is an answer.
 
 ### Repo
 
-`.claude/guard.mjs` refuses what it sees break 1, 2 or 7.
+`.claude/guard.mjs` refuses breaks of 1, 2, 7.
 
 1. **Branch first.** Never change `main`.
 2. **pnpm only** (`pnpm exec`, not npx).
@@ -34,15 +34,15 @@ state was seen in a file or in output, never recalled. Not found is an answer.
 
 ### Data, accuracy, citation, privacy
 
-7. **Never hand-edit generated data** (`data/words/`, `data/reference/`). Fix the source or parser.
+7. **Never hand-edit generated data** (`data/words/`, `data/reference/`): fix the source or parser. Nor a migration on `main`: add one.
 8. **AI never supplies** a reading, meaning, level, layer, morpheme split or etymology. It may pick words, draft headlines and write code. Hand such a fix to a human.
 9. **Cite what you show.** A page that shows a source's data shows its credit line from `shared/sources.ts`, never retyped; add it in the same change.
 10. **Nothing leaves the app.** No export, download, analytics, form or third-party script, font, embed (not `/review`).
 
 ### Visual and device compatibility
 
-Run `pnpm visual`, open the contact sheets it lists, and
-fix what looks wrong. Run the reader test (`docs development visual-and-reader-testing`)
+Run `pnpm visual`, open its contact sheets and fix what
+looks wrong. Run the reader test (`docs development visual-and-reader-testing`)
 before and after a change. Add a playtest to
 `scripts/lib/visual-flows.mjs` for each fixed problem.
 

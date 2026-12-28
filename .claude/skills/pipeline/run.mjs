@@ -27,6 +27,15 @@ import { role } from "../../look.mjs";
 /** How many times one fixer may run before its findings go to a person. */
 export const MAX_ROUNDS = 2;
 
+const FLAGS = [
+  "--base",
+  "--all",
+  "--release",
+  "--check-only",
+  "--with",
+  "--only",
+];
+
 const DOCS = /^(README\.md$|app\/pages\/docs\/|shared\/docs\.ts$)/;
 const CODE = /\.(vue|ts|mjs|js|css|sql)$/;
 const UI =
@@ -182,6 +191,12 @@ export function recorded(state, plan, gate, name, verdict, findings = "") {
   const [, kind, suffix] = /^(check|fix)-(.+)$/.exec(name) ?? [];
   const item = plan.find((p) => p.suffix === suffix);
   if (!item) throw new Error(`"${name}" is not in this run.`);
+  // A verdict speaks for the files the checker was given, not for later ones.
+  const { asked } = state;
+  if (kind === "check" && asked?.suffix === suffix && asked.hash !== item.hash)
+    throw new Error(
+      `The files of ${name} changed while it ran: take \`next\` and run it again.`,
+    );
   const before = state.agents[suffix] ?? {};
   const after =
     kind === "fix"
@@ -305,7 +320,8 @@ function main() {
     return { files, plan, gate: hash(files) };
   };
 
-  const say = (state) => {
+  /** Prints the step to take. A check is noted with the content it is for. */
+  const say = (state, { note = true } = {}) => {
     const { files, plan, gate } = look(state);
     if (!files.length) return console.log("NEXT: DONE (nothing changed)");
     const step = nextStep({
@@ -314,6 +330,8 @@ function main() {
       state,
       checkOnly: state.options.checkOnly,
     });
+    if (note && step.do === "check")
+      save({ ...state, asked: { suffix: step.suffix, hash: step.hash } });
     const names = (items) => items.map((i) => i.suffix).join(", ");
     const findings = (items) =>
       items.map((i) => `${i.suffix}:\n${state.agents[i.suffix].findings}`);
@@ -347,6 +365,10 @@ function main() {
   };
 
   if (command === "start") {
+    // A flag with a typing error would quietly run something else.
+    const unknown = args.find((a) => a.startsWith("-") && !FLAGS.includes(a));
+    if (unknown)
+      throw new Error(`No flag ${unknown}. They are ${FLAGS.join(", ")}.`);
     const last = existsSync(file) ? load() : { agents: {} };
     // An audit's findings are a list to choose from, not debts of this change.
     const old = last.options?.checkOnly ? last.before : last;
@@ -401,7 +423,7 @@ function main() {
         `${item.stage.padEnd(10)} ${item.suffix.padEnd(14)} ${standing(item, r).padEnd(6)} ${r?.rounds ?? 0} fix rounds`,
       );
     }
-    say(state);
+    say(state, { note: false });
   } else {
     throw new Error("Use start, next, record or status.");
   }

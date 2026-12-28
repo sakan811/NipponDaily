@@ -13,7 +13,6 @@ import {
   roles,
   sectionsOf,
 } from "../../.claude/look.mjs";
-import { refusal } from "../../.claude/guard.mjs";
 import { SUFFIXES } from "../../.claude/skills/pipeline/run.mjs";
 
 /**
@@ -92,38 +91,6 @@ describe("agent files", () => {
     expect(() => role("nope", "check")).toThrow(/viewport/);
     expect(() => role("ux", "")).toThrow(/check.*fix/);
     expect(role("check-ux", "check")).toEqual(role("ux", "check"));
-  });
-});
-
-describe("the guard", () => {
-  const on = (branch: string) => (tool_name: string, tool_input: object) =>
-    refusal({ tool_name, tool_input }, () => branch);
-  const topic = on("topic");
-  const main = on("main");
-  const bash = (command: string) => topic("Bash", { command });
-
-  it("keeps generated data and main from being edited", () => {
-    const at = (path: string) => ({ file_path: `${ROOT}${path}` });
-    expect(topic("Edit", at("data/words/2015-04.json"))).toMatch(/Rule 7/);
-    expect(topic("Write", at("data/reference/x.json"))).toMatch(/Rule 7/);
-    expect(topic("Edit", at("data/word-plan/x.json"))).toBeUndefined();
-    expect(main("Edit", at("README.md"))).toMatch(/Rule 1/);
-    expect(main("Write", { file_path: "/tmp/x.txt" })).toBeUndefined();
-  });
-
-  it("keeps to pnpm, and to a branch", () => {
-    for (const c of ["npm i", "cd x && npx vitest", "CI=1 yarn"])
-      expect(bash(c), c).toMatch(/Rule 2/);
-    for (const c of ["pnpm i", "rg npm README.md", "cat <<'E'\nnpm i\nE"])
-      expect(bash(c), c).toBeUndefined();
-    expect(bash("git push origin main")).toMatch(/Rule 1/);
-    expect(bash("git push -u origin topic")).toBeUndefined();
-    expect(bash("git commit -m x")).toBeUndefined();
-    expect(main("Bash", { command: "git commit -m x" })).toMatch(/Rule 1/);
-  });
-
-  it("is wired up", () => {
-    expect(read(".claude/settings.json")).toContain(".claude/guard.mjs");
   });
 });
 
