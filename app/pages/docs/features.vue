@@ -4,8 +4,8 @@
       What the app does to help you study for the JLPT, each part described
       once. The principles behind it are in
       <NuxtLink to="/docs/core-theme">Core theme</NuxtLink>. The front page
-      opens a word of the day and maps the sections of the app; the header marks
-      the section you are in, and the phone menu says what each holds.
+      opens a word of the day and lists the sections of the app. The header
+      marks the section you are in, and the phone menu says what each one holds.
     </template>
 
     <template v-for="group in groups" :key="group.title">
@@ -83,7 +83,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Explore by How Words Are Built",
     description:
-      "`/explore` searches every word that has opened, by the word, its reading (`taberu` finds 食べる) or its meaning, and narrows by JLPT level, layer, process, part of speech, how common the word is or the pattern of its pitch accent. A search lists the closest match first (the exact word or reading, then words that begin with it, then words that contain it). The filters, the order and the search live in the URL, so a search can be shared, and Back from a word returns to the same results at the same place. Upcoming words are never searched.",
+      "`/explore` searches every word that has opened, by the word, its reading (`taberu` finds 食べる) or its meaning. You can narrow the results by JLPT level, layer, process, part of speech, how common the word is or its pitch accent pattern. A search lists the closest match first (the exact word or reading, then words that begin with it, then words that contain it). The filters, the order and the search are kept in the address, so a search can be shared. Back from a word returns you to the same place in the same results. Upcoming words are never searched.",
     group: EXPLORING,
     see: [
       { to: "/docs/words#explore", label: "Daily words for the filters" },
@@ -116,7 +116,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "The Kanji",
     description:
-      "`/kanji` lists every kanji a word that has opened is written with: KANJIDIC2's record of it, its stroke order, the shapes it contains and every word so far that uses it. A word does not use every reading or meaning of its kanji, and the page says so.",
+      "`/kanji` lists every kanji used in the words that have opened. Each has KANJIDIC2's record of it, its stroke order, the shapes it contains and every word so far that uses it. A word does not use every reading or meaning of its kanji, and the page says so.",
     group: EXPLORING,
     see: { to: "/docs/words#kanji", label: "Daily words" },
   },
@@ -138,7 +138,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Words That Sound the Same",
     description:
-      "Under an entry, the other words so far with exactly its reading and another spelling (橋, 箸 and 端 are all はし), each with the pitch accent its own entry shows.",
+      "Under an entry are the other words so far with the same reading but another spelling (橋, 箸 and 端 are all はし). Each has the pitch accent its own entry shows.",
     group: EXPLORING,
     see: { to: "/docs/words#words-read-alike", label: "Daily words" },
   },
@@ -151,7 +151,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Taken Apart",
     description:
-      "Where Wiktionary splits a word into parts with glosses, each morpheme is shown with its reading and that gloss, but only if the parts spell the word and join to its reading. When the text gives no split of a word written with kanji (and the okurigana after them), each part is one of its kanji with KANJIDIC2's reading and meaning, and the page says so. Otherwise no breakdown is shown, since any other split would be a guess.",
+      "Where Wiktionary splits a word into parts, each part is shown with its reading and the meaning Wiktionary gives it. That happens only if the parts add up to the word's spelling and reading. When Wiktionary gives no split of a word written with kanji, each part is one of its kanji, with any kana written after it. Its reading and meaning then come from KANJIDIC2, and the page says so. Otherwise no breakdown is shown, since any other split would be a guess.",
     group: READING,
   },
   {
@@ -170,7 +170,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Which Layer, Which Process",
     description:
-      "Every entry shows JMdict's part-of-speech tags, a “Common” mark when JMdict counts the word as common, JMdict's own register, field and dialect tags where every sense the meaning matches carries them (colloquial, polite, baseball, Kansai-ben…), its layer when the spelling, KANJIDIC2's readings, JMdict's loan source or the quoted text establish it — native 和語, Sino-Japanese 漢語, loanword 外来語 or hybrid 混種語 — and the processes its Wiktionary text mentions, or JMdict records (compounding, rendaku, clipping, ateji, sound change…), each defined on the page. The word page sets these out in an At a glance list under the word.",
+      "An At a glance list under the word sets out what the sources say about it. It has JMdict's part-of-speech tags, and a “Common” mark when JMdict counts the word as common. JMdict's tags for how, in which field or in which dialect a word is used (colloquial, polite, baseball, Kansai-ben…) appear where every sense that matches the meaning has them. The layer is native 和語, Sino-Japanese 漢語, loanword 外来語 or hybrid 混種語. It is shown when the spelling, KANJIDIC2's readings, JMdict's loan source or the quoted text tells us. The processes are those the Wiktionary text mentions or JMdict records, such as compounding, clipping or a sound change. Each is defined on the page.",
     group: READING,
     see: {
       to: "/docs/reading#processes",
@@ -180,7 +180,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "The Story, in Wiktionary's Words",
     description:
-      "Where the word comes from is quoted line by line from Wiktionary's Etymology section for that reading, never paraphrased. Lines that hedge (“probably”, “unknown”) are flagged “Not settled” instead of being turned into a verdict. Where the same page also has sections for other readings of the spelling (抱く だく and いだく), they are quoted in a closed block of their own, labelled with their readings and never mixed into the word's origin.",
+      "Where the word comes from is quoted line by line from Wiktionary's Etymology section for that reading, never reworded. Where Wiktionary is not sure (“probably”, “unknown”), the origin is marked “Not settled”. The same Wiktionary page may also have sections for other readings of the spelling (抱く is だく and いだく). Those are quoted in a closed block of their own, labelled with their readings and never mixed into the word's origin.",
     group: READING,
   },
   {
@@ -205,7 +205,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Reviews That Adapt",
     description:
-      "Spaced repetition: a word, kanji or kana you know comes back after a growing number of days, and one you missed comes back the same day. The days fit how well you remember, and when many cards are waiting, those about to fade come first. A new card is shown before it is asked, or put off for longer when you know it already. New words start from the easiest level, the most used first, and slow down while you miss a lot. New kanji come from the words you have started. A word you know is asked in the ways the JLPT asks, how it is read, how it is written or which word fits a sentence, among words that look like it, and a revision gathers what you know least.",
+      "Spaced repetition: a word, kanji or kana you know comes back after a growing number of days, and one you missed comes back the same day. The days fit how well you remember, and when many cards are waiting, those about to fade come first. A new card is shown before it is asked, or put off for longer when you know it already. New words start from the easiest level, the most used first, and slow down while you miss a lot. New kanji come from the words you have started. A word you know is asked in the ways the JLPT asks: how it is read, how it is written or which word fits a sentence. The wrong choices are words that look like it. A revision gathers what you know least.",
     group: LEARNING,
     see: { to: "/docs/learning#reviews", label: "Learning" },
   },
@@ -219,7 +219,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Your Progress",
     description:
-      "`/progress` opens with what is left today, says how the last days compare with those before, counts the words, kanji and kana you have started and know well, by JLPT level and school grade, and adds up what you answer on the free flashcards.",
+      "`/progress` opens with what is left today and how the last days compare with those before. It counts the words, kanji and kana you have started and know well, by JLPT level and school grade. It also adds up what you answer on the free flashcards.",
     group: LEARNING,
     see: { to: "/docs/learning#progress", label: "Learning" },
   },
@@ -246,7 +246,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Kana Reference",
     description:
-      "A hiragana/katakana chart with romaji and shape mnemonics at `/kana`, laid out as 学業守 omamori charms. Each kana in the main chart links to the words that use it in Explore, opens its stroke order (KanjiVG) on request, and a chart at the top jumps to each one. The example words in the sections below show their pitch accent.",
+      "A hiragana/katakana chart with romaji and shape mnemonics at `/kana`, laid out as 学業守 omamori charms. Each kana in the main chart links to the words that use it in Explore, and can show its stroke order (KanjiVG). A chart at the top jumps to each one. The example words in the sections below show their pitch accent.",
     group: SEASONS,
   },
   {

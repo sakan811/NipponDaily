@@ -154,9 +154,9 @@
         <h2 id="components-heading" class="section-title">Shapes inside it</h2>
         <p class="text-sm text-stone-600 dark:text-stone-400 max-w-3xl">
           The shapes {{ SOURCES.edrdg.holderShort }}'s KRADFILE lists
-          <span lang="ja">{{ kanji.char }}</span> as containing. It is a lookup
-          aid for finding a kanji by its parts: it says what the character
-          contains, not where it comes from, and a shape need not be a kanji.
+          <span lang="ja">{{ kanji.char }}</span> as containing. The list is
+          made for looking up a kanji by its parts. It says what the character
+          contains, not where it comes from. A shape need not be a kanji.
         </p>
         <ul data-testid="kanji-components" class="space-y-2">
           <li
@@ -210,9 +210,9 @@
         </h2>
         <p class="text-sm text-stone-600 dark:text-stone-400">
           Grouped by JLPT level, easiest first, and oldest first within a level.
-          A word is tagged On'yomi or Kun'yomi where one of its own parts is
-          this kanji and that part's reading is one of the readings above; where
-          it is not, no tag is shown.
+          The tag On'yomi or Kun'yomi says which kind of reading the word uses.
+          It is shown only where one of the word's parts is this kanji, read in
+          one of the ways above.
         </p>
         <section
           v-for="group in byLevel"

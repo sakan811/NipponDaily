@@ -11,21 +11,30 @@
     <p>
       The app helps you learn the words of the JLPT and keep them. The front
       page opens one word of the day. Flashcards let you practise the words, the
-      kanji and the kana, reviews bring each one back before you would forget
-      it, and your progress shows how much you know at each level (<NuxtLink
+      kanji and the kana. Reviews bring each one back before you would forget
+      it. Your progress shows how much you know at each level (<NuxtLink
         to="/docs/learning"
         >Learning</NuxtLink
       >).
     </p>
     <p>
       Every word comes with what its sources say: its reading, meaning, pitch
-      accent, example sentences and kanji and, where a dictionary records how it
-      was built, its morphemes, its layer of the vocabulary (<JaText
-        :text="strataText"
-      />), the processes that shaped it (compounding, rendaku, clipping, ateji
-      and the like) and the Wiktionary lines behind them. Seeing how a word is
-      built, and what it shares with others, makes it easier to remember. Each
-      term is defined in
+      accent, example sentences and kanji. Where a source records how the word
+      was built, the page shows that too:
+    </p>
+    <ul>
+      <li>its morphemes (the meaningful parts it is made of)</li>
+      <li>
+        its layer of the vocabulary, which is where it comes from (<JaText
+          :text="strataText"
+        />)
+      </li>
+      <li>the processes that shaped it, such as compounding or clipping</li>
+      <li>the Wiktionary lines behind them</li>
+    </ul>
+    <p>
+      Seeing how a word is built, and what it shares with others, makes it
+      easier to remember. Each term is defined in
       <NuxtLink to="/docs/reading">Reading a word page</NuxtLink>.
     </p>
 
@@ -36,11 +45,11 @@
       every reading, meaning and origin is built by scripts from the sources and
       verified by tests, so none depends on what a person remembers.
       <strong>Source citation:</strong> every claim about a word names where it
-      came from (only the one-line headline is written by hand, and it is a
-      hook, not a claim), so you can follow the link and check it, and where a
-      source cannot back a claim the app says it has no data rather than guess.
-      A learner cannot be expected to spot a wrong reading, which is why the app
-      works this way.
+      came from, so you can follow the link and check it. Only the one-line
+      headline is written by hand, to catch your interest, not to claim
+      anything. Where no source backs a claim, the app says it has no data
+      rather than guess. A learner cannot be expected to spot a wrong reading,
+      which is why the app works this way.
     </p>
 
     <h3>The vocabulary is the JLPT lists, on purpose</h3>
@@ -50,18 +59,19 @@
       app keeps to them rather than widen the pool to find more words. Every
       list word is planned, one a day, in the order
       <NuxtLink to="/docs/words#word-pool">Daily words</NuxtLink> gives. What an
-      entry shows depends on what the sources hold: an origin only where the
-      pinned dump has an Etymology section for the word's reading, a pitch
-      accent only where the accent list and a second dictionary agree, and so
-      on. The sections the sources have nothing for are named together in one
-      line, <em>we don't have the data for these sections</em>, instead of
-      guessing or disappearing.
+      entry shows depends on what the sources hold. An origin is shown only
+      where the app's dated copy of Wiktionary has an Etymology section for the
+      word's reading. A pitch accent is shown only where the accent list and a
+      second dictionary agree. The sections the sources have nothing for are
+      named together in one line,
+      <em>we don't have the data for these sections</em>, instead of guessing or
+      disappearing.
     </p>
     <p>
       The app teaches words, not grammar, and stays that way. None of its
-      sources gives a citable, checkable list of grammar points with what each
-      one means, and a grammar note written from memory or by a model would be a
-      claim with no source behind it, which the app never makes. A grammar
+      sources lists grammar points and what each one means in a way that can be
+      cited and checked. A grammar note written from memory or by a model would
+      have no source behind it, and the app never makes such a claim. A grammar
       section would need such a source first.
     </p>
 
@@ -69,8 +79,8 @@
     <p>
       Every word has a reading, a meaning and a JLPT level. Everything else
       appears only where a source holds it, so each part of an entry reaches a
-      different share of the words. An entry therefore leads with what you need
-      to learn the word and treats its origin as extra depth, not a promise. The
+      different share of the words. So an entry leads with what you need to
+      learn the word and treats its origin as extra depth, not a promise. The
       counts are those of the words that have opened, read from the API.
     </p>
     <div
@@ -104,11 +114,12 @@
     </h2>
     <p>
       The words are the theme. When you want more than today's word, practise
-      with the flashcards, do the day's reviews, or look further by searching
-      the words, by the patterns across them, by their parts and by their kanji
-      (<NuxtLink to="/docs/features">Core features</NuxtLink>). The date in
-      Japan sets the word on the front page, the season the app is dressed in
-      and the day your reviews are due.
+      with the flashcards or do the day's reviews. You can also search the
+      words, or look through their patterns, parts and kanji (<NuxtLink
+        to="/docs/features"
+        >Core features</NuxtLink
+      >). The date in Japan sets the word on the front page, the season the app
+      is dressed in and the day your reviews are due.
     </p>
 
     <DocDiagram
@@ -127,11 +138,10 @@
 
     <h3>The front page: a word of the day</h3>
     <p>
-      The front page shows one word, and which word depends only on the date
-      (and on the level in the address, if you pick one), so the page is
-      complete on every visit. It is a way in, not the whole app: you can go
-      straight to the flashcards or to Explore, or use the search box under the
-      word, which asks Explore for its answer. A word's own page is at
+      The front page shows one word. Which word depends only on the date, and on
+      the level if you pick one, so the page is complete on every visit. It is a
+      way in, not the whole app. You can go straight to the flashcards or to
+      Explore, or search from the box under the word. A word's own page is at
       <code>/words/&lt;date&gt;</code>, its permanent link; nothing in the app
       lists, steps through or shows dates. Once the last word written has had
       its day, the words come round again from the first, and the front page
@@ -156,9 +166,9 @@
         <li>
           <strong>Fits whenever you study.</strong> A little every day is ideal
           but never required. Every page stands alone, reviews wait until you
-          come back, and the front page always shows a word (a level you pick is
-          the one exception: it shows a word only once that level has an open
-          word).
+          come back, and the front page always shows a word. There is one
+          exception: a level you pick shows a word only once that level has an
+          open word.
         </li>
         <li>
           <strong>The page is never empty.</strong> The front page always has a
@@ -186,9 +196,9 @@
         </li>
         <li>
           <strong>Motion is a flourish, never content.</strong> Falling petals,
-          the glow that follows the music and a swinging charm are decoration:
-          gentle, never flashing, never needed to read or act, and off for
-          readers who ask for less motion.
+          the glow that follows the music and a swinging charm are decoration.
+          They are gentle and never flash. You never need them to read or act,
+          and they are off for readers who ask for less motion.
         </li>
       </ul>
 
@@ -196,11 +206,11 @@
       <ul>
         <li>
           <strong>Fits every device.</strong> The app is built to fit every
-          device, from a narrow phone to a wide desktop screen. Pages are laid
-          out mobile-first and flow to the width they are given, wide figures
-          and tables scroll inside their own box instead of widening the page,
-          and nothing important hides behind hover, so touch, keyboard and
-          screen-reader readers get the same pages.
+          device, from a narrow phone to a wide desktop screen. Pages are
+          designed for a phone first and fill the width they are given. Wide
+          figures and tables scroll inside their own box instead of widening the
+          page. Nothing important needs a mouse to appear, so touch, keyboard
+          and screen-reader readers get the same pages.
         </li>
       </ul>
 
@@ -265,18 +275,19 @@
         <li>
           <strong>No tracking.</strong> No analytics and no profile. Your colour
           mode, season pick and music volume stay in your own browser. The
-          server sees a request only to answer it (a page, a day, a search) and
-          records nothing of it; the rate limiter's count per address is kept in
-          memory and written nowhere (<NuxtLink to="/docs/api">API</NuxtLink>).
+          server sees a request (a page, a day, a search) only to answer it, and
+          records nothing of it. To limit how fast requests come, it counts them
+          per address. That count is kept in memory and written nowhere
+          (<NuxtLink to="/docs/api">API</NuxtLink>).
         </li>
         <li>
           <strong>Nothing leaves the app.</strong> Your own answers go to your
           study database and nowhere else. The app exports nothing (no download,
-          no file for another tool), sends nothing about you to anyone, loads no
-          third-party script, font or embed, and keeps the word data it shows
-          committed beside the code. The search box only asks the app for its
-          answer. A link to a source is a citation you may follow, not something
-          the app sends.
+          no file for another tool) and sends nothing about you to anyone. It
+          loads no third-party script, font or embed. The word data it shows is
+          kept beside the code. The search box only asks the app for its answer.
+          A link to a source is a citation you may follow, not something the app
+          sends.
         </li>
       </ul>
     </div>

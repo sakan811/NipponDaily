@@ -204,7 +204,7 @@ describe("Index Page (Landing)", () => {
     const wrapper = mount(IndexPage);
 
     expect(wrapper.text()).toContain("Where the Claims Come From");
-    expect(wrapper.text()).toContain("dated dump of Wiktionary");
+    expect(wrapper.text()).toContain("dated copy of Wiktionary");
   });
 
   it("renders the documentation section linking every chapter and the book", () => {

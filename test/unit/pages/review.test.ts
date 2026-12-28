@@ -462,10 +462,12 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
   });
 
   it("says so when fewer new words join", async () => {
-    expect((await open()).find("review-pace").text()).not.toContain("misses");
+    expect((await open()).find("review-pace").text()).not.toContain(
+      "fewer than",
+    );
     payload = { ...payload, newPerDay: 5 };
     expect((await open()).find("review-pace").text()).toContain(
-      `up to 5 a day rather than ${REVIEW_NEW_PER_DAY.word}`,
+      `fewer than the usual ${REVIEW_NEW_PER_DAY.word}`,
     );
   });
 

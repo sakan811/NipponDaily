@@ -1,15 +1,5 @@
 {
-  "README.md": ["428fe931d7", "716903ac59", "dd471de599", "dd54c03f29"],
-  "app/components/AppFooter.vue": ["85934dedeb"],
-  "app/components/LearnToday.vue": ["bc363cb05e"],
-  "app/components/SoundAlikes.vue": ["81ca572816"],
-  "app/components/WordEntryView.vue": [
-    "52fb4906d0",
-    "89843b609c",
-    "9f56373067",
-    "c40375265e"
-  ],
-  "app/data/kana-guide.ts": ["8c34afa40e", "e220be682d", "f356cec057"],
+  "README.md": ["428fe931d7", "716903ac59", "dd471de599"],
   "app/pages/docs/api.vue": ["aa04172aa7"],
   "app/pages/docs/architecture.vue": [
     "0ec2d182dc",
@@ -44,23 +34,6 @@
     "b1fd9e9989",
     "fdeceb0b15"
   ],
-  "app/pages/docs/core-theme.vue": [
-    "02b57de58d",
-    "0c91d88d9b",
-    "0d193457cd",
-    "11b6adfbab",
-    "1a5f848f75",
-    "52c58750e9",
-    "71c07140dd",
-    "8728551ee5",
-    "9406a7e381",
-    "c10431ba76",
-    "c9959644ee",
-    "d657c7aefb",
-    "d8e49a90b9",
-    "e4bc66853a",
-    "e60c388684"
-  ],
   "app/pages/docs/data-integrity.vue": [
     "155836f5a1",
     "3882a9374e",
@@ -93,48 +66,6 @@
     "fdd8317caf"
   ],
   "app/pages/docs/error-states.vue": ["1ad3982487", "8f1928588b", "a6f08a4fe3"],
-  "app/pages/docs/features.vue": [
-    "0fe1ead81a",
-    "11f3b86071",
-    "27fded5406",
-    "56a8cdb37c",
-    "6113a6c200",
-    "693b23e2e3",
-    "6f3f91baa3",
-    "751ea5564b",
-    "7c5cd69128",
-    "87844f9948",
-    "8d850523dd",
-    "8e2a6051d2",
-    "c9983cdb42",
-    "d27d0e5b67",
-    "d9e0453305",
-    "ff9cbcc917"
-  ],
-  "app/pages/docs/learning.vue": [
-    "0bae2dcc0a",
-    "190b17ec01",
-    "30e428a676",
-    "3a71ea241b",
-    "3c66c52817",
-    "403f5a1f40",
-    "65c521da20",
-    "80f30e847d",
-    "832d2fa943",
-    "932c1a7c12",
-    "a5725bedd5",
-    "af0fab6ca8",
-    "b6af28c840",
-    "c7d7b38fd2",
-    "dc71d7daf7",
-    "ec9df7f4e4"
-  ],
-  "app/pages/docs/reading.vue": [
-    "06e3def852",
-    "9be5c4a61d",
-    "d3bd2bff39",
-    "f403db90e0"
-  ],
   "app/pages/docs/seasons.vue": [
     "2a92061d19",
     "57eaec35dd",
@@ -162,31 +93,5 @@
     "ec5376a37d",
     "eeeacf5d6b",
     "f124bf00f4"
-  ],
-  "app/pages/explore.vue": ["7aa0a32dd9"],
-  "app/pages/index.vue": [
-    "5b5407fd69",
-    "75d771d126",
-    "b861e80122",
-    "dfd91a501d",
-    "e24e7c8c07",
-    "fa950d5abc",
-    "fcc667a925"
-  ],
-  "app/pages/kana/index.vue": ["1024702c44", "813218fa31"],
-  "app/pages/kanji/[char].vue": ["314cc4a625", "7bc4738334"],
-  "app/pages/parts/index.vue": ["bd47dc0ec2"],
-  "app/pages/patterns.vue": [
-    "037ec54d3c",
-    "0f284d161f",
-    "7807971b38",
-    "87e252bf4f",
-    "97cd45f28a",
-    "be48d5dab1"
-  ],
-  "app/utils/pitch.ts": ["cdec33379a"],
-  "shared/docs.ts": ["2671307422", "2a696b555f", "ce278afe72"],
-  "shared/endpoints.ts": ["77f2512203"],
-  "shared/sources.ts": ["31bf4f15b5", "97c5699c28", "bf1c3be72a"],
-  "shared/word-labels.ts": ["cd5debeecc", "e2c60bde66"]
+  ]
 }

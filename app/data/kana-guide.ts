@@ -465,7 +465,7 @@ export const DAKUTEN_GROUPS: KanaVariantGroup[] = [
   {
     title: "Dakuten ( ゙ → か゛ = が )",
     description:
-      "Two small strokes in the upper-right corner voice an unvoiced consonant: k→g, s→z, t→d, h→b. か (ka) becomes が (ga), さ (sa) becomes ざ (za), は (ha) becomes ば (ba).",
+      "Two small strokes in the upper-right corner turn an unvoiced consonant into a voiced one: k→g, s→z, t→d, h→b. For example, か (ka) becomes が (ga), さ (sa) becomes ざ (za), は (ha) becomes ば (ba).",
     example: {
       word: {
         date: "2013-06-23",
@@ -480,7 +480,7 @@ export const DAKUTEN_GROUPS: KanaVariantGroup[] = [
   {
     title: "Handakuten ( ゚ → ほ゜ = ぽ )",
     description:
-      "A small circle, used only on the h-row, turns h into p instead of b: は (ha) → ぱ (pa), ひ (hi) → ぴ (pi), ふ (fu) → ぷ (pu).",
+      "A small circle turns h into p instead of b. It is used only on the h-row: は (ha) → ぱ (pa), ひ (hi) → ぴ (pi), ふ (fu) → ぷ (pu).",
     example: {
       word: {
         date: "2010-04-09",
@@ -528,7 +528,7 @@ export const DIGRAPH_GROUPS: KanaVariantGroup[] = [
   {
     title: "Long vowel mark ー (mostly katakana)",
     description:
-      "Katakana stretches a vowel with a dash instead of repeating a kana, which is how English loanwords keep their long vowels legible.",
+      "Katakana stretches a vowel with a dash instead of repeating a kana. It keeps the long vowels of English loanwords easy to read.",
     example: {
       word: {
         date: "2009-08-15",

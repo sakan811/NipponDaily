@@ -26,7 +26,7 @@ export const WORD_STRATA: Record<
     label: "Sino-Japanese",
     native: "漢語",
     description:
-      "Words built from Chinese-derived morphemes (meaningful pieces) — borrowed from Chinese or coined in Japan out of Chinese parts — read with on'yomi (the readings of kanji that came from Chinese).",
+      "Words built from Chinese-derived morphemes (meaningful pieces), borrowed from Chinese or coined in Japan out of Chinese parts. They are read with on'yomi (the readings of kanji that came from Chinese).",
   },
   gairaigo: {
     label: "Loanword",
@@ -105,7 +105,7 @@ const HEDGE =
 export const HEDGED = {
   label: "Not settled",
   description:
-    "Wiktionary itself hedges on part of this word's origin: those lines are marked “Hedged”.",
+    "Wiktionary is not sure about part of this word's origin. The lines where it says so are marked “Hedged”.",
 };
 
 export const isHedged = (quote: string): boolean => HEDGE.test(quote);
@@ -122,7 +122,7 @@ export const STRATUM_UNSTATED = {
   label: "Not stated",
   native: "",
   description:
-    "Our sources don't say which layer these words belong to (irregular spellings, for example), so we don't guess: neither the kanji dictionary's readings nor the quoted text settles it.",
+    "Neither the kanji dictionary's readings nor the quoted text says which layer these words belong to, so we don't guess. Irregular spellings are one example.",
 };
 
 /** JMdict's part-of-speech tags are long and fine-grained (a dozen Godan

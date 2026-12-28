@@ -250,10 +250,10 @@
         class="text-xs text-stone-600 dark:text-stone-400 max-w-3xl"
       >
         Wiktionary doesn't split this word, so each part here is one of its
-        kanji, with any kana written after it (the okurigana), and the reading
-        and meaning the kanji dictionary KANJIDIC2 gives that character. These
-        are the word's kanji, not a split of the word by its origin, and a word
-        doesn't always use every sense of its kanji.
+        kanji, with any kana written after it (the okurigana). The reading and
+        meaning are the ones the kanji dictionary KANJIDIC2 gives. This doesn't
+        show how the word was formed, and a word doesn't always use every
+        meaning of its kanji.
       </p>
       <p
         v-else-if="!entry.morphemes.length"
@@ -262,14 +262,14 @@
       >
         No breakdown is shown for this word:
         <template v-if="hedgedSplit">
-          the only split Wiktionary offers is marked as uncertain (see the
-          marked line below), and it doesn't spell the word — it describes where
-          the sound may come from — so showing it as the word's parts would be a
+          Wiktionary isn't sure of the only split it gives (see the marked line
+          below). That split describes where the sound may come from, and it
+          doesn't spell the word. Showing it as the word's parts would be a
           guess.
         </template>
         <template v-else>
-          Wiktionary's text for it doesn't give a split that spells the word and
-          joins to its reading, and any other split would be a guess.
+          Wiktionary gives no split whose parts add up to the word's spelling
+          and reading. Any other split would be a guess.
         </template>
       </p>
     </section>
@@ -297,8 +297,8 @@
       </h2>
       <p class="text-sm text-stone-600 dark:text-stone-400 max-w-3xl">
         Quoted line by line from Wiktionary's Etymology section for this
-        reading, taken from one dated dump so it can't change underneath us.
-        Nothing below is paraphrased.
+        reading, taken from one dated copy so the quotes stay the same. Nothing
+        below is reworded.
       </p>
       <div
         v-if="hedged"
@@ -522,7 +522,7 @@ const props = defineProps<{ entry: WordEntry }>();
 const SECTIONS = {
   pitch: {
     label: "Pitch accent",
-    none: "Our pitch sources don't give this word an accent that more than one of them backs, so we show none rather than guess.",
+    none: "No accent for this word is backed by more than one of our sources, so we show none rather than guess.",
   },
   parts: {
     label: "Taken apart",
@@ -534,7 +534,7 @@ const SECTIONS = {
   },
   sources: {
     label: "What Wiktionary says",
-    none: "We read one dated copy of Wiktionary, and it has no Etymology section for this reading, so it doesn't say where the word comes from and neither do we.",
+    none: "Our dated copy of Wiktionary has no Etymology section for this reading. It doesn't say where the word comes from, so neither do we.",
   },
 } as const;
 

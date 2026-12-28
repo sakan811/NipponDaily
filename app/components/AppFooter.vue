@@ -16,7 +16,7 @@
           class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
           >{{ SOURCES.wiktionary.short }}</a
         >
-        ({{ SOURCES.wiktionary.licence.name }}) via
+        ({{ SOURCES.wiktionary.licence.name }}) through
         <a
           :href="SOURCES.wiktionary.via.url"
           target="_blank"
@@ -32,7 +32,7 @@
           class="tap-row underline hover:text-primary-600 dark:hover:text-primary-400"
           >{{ LEVELS.origin.name }}</a
         >
-        ({{ LEVELS.origin.licence.name }}) via
+        ({{ LEVELS.origin.licence.name }}) through
         <a
           :href="LEVELS.url"
           target="_blank"
