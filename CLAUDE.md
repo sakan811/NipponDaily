@@ -1,7 +1,7 @@
 # CLAUDE.md
 
-NipponDaily is a personal JLPT study app. Public text is about learning:
-never who runs or may open it, hosting, or deployment.
+NipponDaily is a personal JLPT study app. Public text is about learning. It can
+say Vercel hosts it with no sign-up, never its address or owner.
 
 Knowledge is in the in-app docs (`app/pages/docs/<slug>.vue`); do not restate it
 here or in code comments.

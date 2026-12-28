@@ -21,16 +21,14 @@ const PATTERNS: {
     exempt: ["app/data/icons.ts"],
   },
   {
-    name: "hosting vendor",
-    re: /\bvercel\b/i,
-    // the host announces itself with a variable of its own
-    exempt: ["shared/host.ts"],
+    name: "address of the app",
+    re: /\b[\w-]+\.vercel\.app\b/i,
   },
   // NipponDaily is a personal JLPT study app: its text is about learning, not
-  // about where the app runs, who runs it or who may open it.
+  // about who runs it or how to deploy it. That Vercel hosts it may be said.
   {
     name: "deployment talk",
-    re: /\b(?:re)?deploy(?:s|ed|ing|ments?)?\b|\bhosting\b|\bself-?host(?:s|ed|ing)?\b|\bserverless\s+(?:host|platform)|\bcloudflare\b|\bfree\s+(?:plan|tier|allowance)\b/i,
+    re: /\b(?:re)?deploy(?:s|ed|ing|ments?)?\b|\bself-?host(?:s|ed|ing)?\b|\bserverless\s+(?:host|platform)|\bcloudflare\b|\bfree\s+(?:plan|tier|allowance)\b/i,
     exempt: ["shared/host.ts"],
   },
   {
