@@ -147,8 +147,8 @@
         petals; <code>summer</code> weaves <em>seigaiha</em> waves with rising
         bubbles and fireflies; <code>autumn</code> weaves a
         <em>hishi</em> diamond lattice with falling maple leaves;
-        <code>christmas</code> and <code>winter</code> weave falling snow (with
-        night stars for Christmas).
+        <code>christmas</code> and <code>winter</code> weave scattered snow with
+        falling snowflakes (and night stars for Christmas).
       </li>
     </ul>
     <p>

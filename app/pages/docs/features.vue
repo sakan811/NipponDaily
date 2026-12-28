@@ -170,7 +170,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Which Layer, Which Process",
     description:
-      "Every entry shows JMdict's part-of-speech tags, a “Common” mark when JMdict counts the word as common, JMdict's own register, field and dialect tags where every sense the meaning matches carries them (colloquial, polite, baseball, Kansai-ben…), its layer when the spelling, KANJIDIC2's readings, JMdict's loan source or the quoted text establish it — native 和語, Sino-Japanese 漢語, loanword 外来語 or hybrid 混種語 — and the processes its Wiktionary text mentions, or JMdict records (compounding, rendaku, clipping, ateji, sound change…), each defined on the page.  The word page sets these out in an At a glance list under the word.",
+      "Every entry shows JMdict's part-of-speech tags, a “Common” mark when JMdict counts the word as common, JMdict's own register, field and dialect tags where every sense the meaning matches carries them (colloquial, polite, baseball, Kansai-ben…), its layer when the spelling, KANJIDIC2's readings, JMdict's loan source or the quoted text establish it — native 和語, Sino-Japanese 漢語, loanword 外来語 or hybrid 混種語 — and the processes its Wiktionary text mentions, or JMdict records (compounding, rendaku, clipping, ateji, sound change…), each defined on the page. The word page sets these out in an At a glance list under the word.",
     group: READING,
     see: {
       to: "/docs/reading#processes",
@@ -225,7 +225,7 @@ const features = computed<Feature[]>(() => [
   },
   {
     title: `${CountWord(SEASON_IDS.length)} Seasons`,
-    description: `The look follows the date in Japan: ${seasonsText}. Each one changes the palette, the shapes of cards, buttons and badges, and the falling petals, bubbles and fireflies, leaves or snow.`,
+    description: `The look follows the date in Japan: ${seasonsText}. Each one changes the palette, the weave on the cards and the falling petals, bubbles and fireflies, leaves or snow.`,
     group: SEASONS,
     see: { to: "/docs/seasons", label: "Seasons" },
   },
@@ -246,7 +246,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Kana Reference",
     description:
-      "A hiragana/katakana chart with romaji and shape mnemonics at `/kana`, laid out as 学業守 omamori charms. Each kana in the main chart links to the words that use it in Explore, opens its stroke order (KanjiVG) on request, and a chart at the top jumps to each one. The example words in the sections below show their pitch accent. ",
+      "A hiragana/katakana chart with romaji and shape mnemonics at `/kana`, laid out as 学業守 omamori charms. Each kana in the main chart links to the words that use it in Explore, opens its stroke order (KanjiVG) on request, and a chart at the top jumps to each one. The example words in the sections below show their pitch accent.",
     group: SEASONS,
   },
   {

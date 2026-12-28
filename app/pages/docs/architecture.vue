@@ -147,7 +147,7 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         <code>useSiteTheme</code>, <code>useBgm</code> and
         <code>useDropdown</code> (the open state of the header's season and
         music panels), <code>useIndexFilter</code> (the find-as-you-type box of
-        the kanji and parts indexes) <code>useShowAll</code> (their “Show all”
+        the kanji and parts indexes), <code>useShowAll</code> (their “Show all”
         folds), <code>useNewDay</code> (today's word, the date in the header,
         the reviews and the practice count turn with the day in Japan) and
         <code>useAppStart</code> (the season check, the music and the icon,
@@ -449,7 +449,7 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       still a <code>404</code>. The related lists on a prerendered page are as
       of the build. The same responses carry <code>CDN-Cache-Control</code>, the
       header a CDN reads first, and <code>robots.txt</code> turns bulk scrapers
-      away, AI and SEO crawlers alike and the sitemap lists only the newest
+      away, AI and SEO crawlers alike, and the sitemap lists only the newest
       days, so a crawler does not walk every date route.
     </p>
     <p>
@@ -797,7 +797,7 @@ const sharedModules = [
   },
   {
     file: "jst.ts",
-    role: "the date in Japan: `JST_OFFSET_MS`, `DAY_MS`, `toJst()`, and `isValidIsoDate()`.",
+    role: "The date in Japan: `JST_OFFSET_MS`, `DAY_MS`, `toJst()`, and `isValidIsoDate()`.",
   },
   {
     file: "favicons.ts",
@@ -856,7 +856,7 @@ const sources = [
     readers: "The CSS (a test keeps it in step), Seasons, Colour and shape",
   },
   {
-    fact: "the date in Japan: the offset and the length of a day",
+    fact: "The date in Japan: the offset and the length of a day",
     file: "shared/jst.ts",
     readers:
       "`todayJst()`, `seasonForDate()`, the cache lifetime in `server/utils/day-cache.ts`",
@@ -865,7 +865,7 @@ const sources = [
     fact: "The rate limit and the CDN cache rules",
     file: "shared/endpoints.ts",
     readers:
-      "The rate limiter, `nuxt.config.ts`, the share-image route, the API and Seasons chapters",
+      "The rate limiter, `nuxt.config.ts`, the share-image route, the API and Architecture chapters",
   },
   {
     fact: "The numbers the rules turn on (related words, examples, part length)",
