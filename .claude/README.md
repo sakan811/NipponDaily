@@ -42,7 +42,7 @@ Workflows are skills in `skills/`, each a loop that ends in a verdict:
 | `/audit`    | the repo, or aspects  | the findings are ranked for a person to choose from             |
 | `/bughunt`  | an area               | each bug found has a failing test and a fix                     |
 | `/visual`   | the current change    | the screens were looked at and pass                             |
-| `/ship`     | a change that is done | it is in a pull request, or with `merge`, live                  |
+| `/land`     | a change that is done | it is in a pull request, or with `merge`, live                  |
 
 `skills/pipeline/run.mjs` decides which agents run, in what order and how many
 fix rounds each gets; a pass holds until a file in that checker's scope changes.
@@ -72,25 +72,25 @@ Agents per level: roster below (Level column).
 
 A role's model is at the head of its role file (an operator's in its agent file), and what calls for a checker only in `STAGES` (`skills/pipeline/run.mjs`).
 
-| Role                               | Level          | Scope                                                                                               |
-| ---------------------------------- | -------------- | --------------------------------------------------------------------------------------------------- |
-| `docs`                             | docs           | docs, README and code agree                                                                         |
-| `theme`                            | app            | core theme, palette, seasons                                                                        |
-| `code`                             | shared, server | types, lint, boundary, bugs                                                                         |
-| `dry`                              | shared, server | duplicated logic                                                                                    |
-| `feature`                          | app            | feature delivered, tests                                                                            |
-| `data`                             | data           | no AI-supplied or hand-edited data                                                                  |
-| `ux`, `viewport`, `visual`, `perf` | app            | UI, layouts, screenshots, bundle                                                                    |
-| `security`                         | shared, server | probes the built app, `pnpm audit --prod`                                                           |
-| `docs-security`                    | docs           | public text free of private details and tooling mentions                                            |
-| `docs-quality`                     | docs           | one owner per topic, gaps, cross-links                                                              |
-| `wording`                          | app, docs      | whether a reader understands the text: read cold, then against the code                             |
-| `gifs`                             | docs           | README demo GIFs vs app and recorder                                                                |
-| `vercel`                           | repo           | free-plan usage on Vercel: compute, caching, bandwidth, build, deployment size                      |
-| `bugs`                             | shared, server | bug hunt                                                                                            |
-| `repo`                             | repo           | repo level: agent setup cost, routing and security, CI, dependencies, secrets                       |
-| `ops-merge`                        | repo           | operator: rebase-merges a green PR (see `CLAUDE.md`), clears superseded branches and Dependabot PRs |
-| `ops-deps`                         | repo           | operator: batches Dependabot bumps, repairs the pins they break                                     |
+| Role                               | Level                     | Scope                                                                                               |
+| ---------------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------- |
+| `docs`                             | docs                      | docs, README and code agree                                                                         |
+| `theme`                            | app                       | core theme, palette, seasons                                                                        |
+| `code`                             | shared, server            | types, lint, boundary, bugs                                                                         |
+| `dry`                              | shared, server            | duplicated logic                                                                                    |
+| `feature`                          | app                       | feature delivered, tests                                                                            |
+| `data`                             | data                      | no AI-supplied or hand-edited data                                                                  |
+| `ux`, `viewport`, `visual`, `perf` | app                       | UI, layouts, screenshots, bundle                                                                    |
+| `security`                         | shared, server            | probes the built app, `pnpm audit --prod`                                                           |
+| `docs-security`                    | docs                      | public text free of private details and tooling mentions                                            |
+| `docs-quality`                     | docs                      | one owner per topic, gaps, cross-links                                                              |
+| `wording`                          | app, shared, server, docs | whether a reader understands the text: read cold, then against the code                             |
+| `gifs`                             | docs                      | README demo GIFs vs app and recorder                                                                |
+| `vercel`                           | repo                      | free-plan usage on Vercel: compute, caching, bandwidth, build, deployment size                      |
+| `bugs`                             | shared, server            | bug hunt                                                                                            |
+| `repo`                             | repo                      | repo level: agent setup cost, routing and security, CI, dependencies, secrets                       |
+| `ops-merge`                        | repo                      | operator: rebase-merges a green PR (see `CLAUDE.md`), clears superseded branches and Dependabot PRs |
+| `ops-deps`                         | repo                      | operator: batches Dependabot bumps, repairs the pins they break                                     |
 
 ## Housekeeping
 
