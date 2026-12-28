@@ -69,27 +69,27 @@
       {{ SOURCES.tatoeba.name }} export, several minutes' work on about 176 MB
       that is never committed. Download them from the paths listed in
       <code>scripts/lib/tatoeba-export.mjs</code> (each is a <code>bz2</code>;
-      the indices come in a <code>tar</code>), extract them into a
-      <code>tatoeba</code> directory in the repo root (it is git-ignored), and
-      the script verifies their size and checksum before it reads anything.
-      Tatoeba overwrites its exports every week, so keep the files if you need
-      to rebuild: the committed snapshot, not the export, is what CI checks.
+      the indices come in a <code>tar</code>). Extract them into a
+      <code>tatoeba</code> directory in the repo root, which is git-ignored. The
+      script verifies their size and checksum before it reads anything. Tatoeba
+      overwrites its exports every week, so keep the files if you need to
+      rebuild: the committed snapshot, not the export, is what CI checks.
     </p>
     <p>
       <code>data:pitch</code> and <code>data:strokes</code> download their
-      pinned files the first time (Kanjium's accent list at a fixed commit,
-      UniDic's release, whose compiled dictionary checks the accents, and
-      KanjiVG's release; size and checksum are in
-      <code>scripts/build-pitch-reference.mjs</code>,
+      pinned files the first time, cache them under
+      <code>node_modules/.cache/</code>, and are offline after that. The files
+      are Kanjium's accent list at a fixed commit, UniDic's release, whose
+      compiled dictionary checks the accents, and KanjiVG's release. Their sizes
+      and checksums are in <code>scripts/build-pitch-reference.mjs</code>,
       <code>scripts/lib/unidic-accent.mjs</code> and
-      <code>scripts/build-strokes-reference.mjs</code>), cache them under
-      <code>node_modules/.cache/</code>, and are offline after that. The UniDic
-      archive is about half a gigabyte; only its dictionary file is kept.
-      Neither guesses: a word the accent list does not give for that exact
-      spelling and reading shows no pitch, an accent UniDic does not give for it
-      too is not shown (UniDic is silent on some words, and the snapshot's
-      <code>heldBack</code> names each one with what the two said), and a kanji
-      whose stroke count KanjiVG and KANJIDIC2 disagree on shows no strokes.
+      <code>scripts/build-strokes-reference.mjs</code>. The UniDic archive is
+      about half a gigabyte; only its dictionary file is kept. Neither guesses.
+      A word the accent list does not give for that exact spelling and reading
+      shows no pitch. An accent UniDic does not give for it too is not shown.
+      UniDic is silent on some words, and the snapshot's
+      <code>heldBack</code> names each one with what the two said. A kanji whose
+      stroke count KanjiVG and KANJIDIC2 disagree on shows no strokes.
       <code>data:components</code> downloads and caches its pinned archive
       (EDRDG's KRADFILE, pinned in
       <code>scripts/build-components-reference.mjs</code>) the same way; a kanji
@@ -120,12 +120,13 @@
         when a spelling has several pool words (<span lang="ja">明日</span>,
         <span lang="ja">梅雨</span>). Add a <code>"headline"</code> only to a
         word that has an Etymology section: one sentence that earns the click
-        and keeps to what the quoted evidence says, which may be the entry's own
-        section or a section of another reading that the entry shows beside it.
-        A word with a headline promises an origin, so the generator refuses it
-        if the dump has no section for its reading; a word without one is built
-        with whatever the sources hold. A new month continues directly after the
-        last day, with no gap; any day already past opens at once.
+        and keeps to what the quoted evidence says. That evidence may be the
+        entry's own section, or a section of another reading that the entry
+        shows beside it. A word with a headline promises an origin, so the
+        generator refuses it if the dump has no section for its reading; a word
+        without one is built with whatever the sources hold. A new month
+        continues directly after the last day, with no gap; any day already past
+        opens at once.
       </li>
       <li>
         <strong>Pin the evidence</strong>: <code>pnpm data:etymology</code>, and
@@ -220,16 +221,16 @@
       <li>
         <strong>JMdict, KANJIDIC2 and word lists:</strong> bump
         <code>WORD_LIST_SOURCES</code> (the commit, and each file's size and
-        checksum) and/or <code>JMDICT_SOURCE</code> (put the new files in the
-        repo root and record their date, size and checksum), then run
-        <code>pnpm data:reference</code> and
-        <code>pnpm data:reference:jlpt</code> <em>together</em>, then
+        checksum), <code>JMDICT_SOURCE</code>, or both. For JMdict and
+        KANJIDIC2, put the new files in the repo root and record their date,
+        size and checksum. Run <code>pnpm data:reference</code> and
+        <code>pnpm data:reference:jlpt</code> <em>together</em>. Then run
         <code>pnpm data:pos</code>, <code>pnpm data:sentences</code>,
         <code>pnpm data:pitch</code>, <code>pnpm data:words</code>,
         <code>pnpm data:kanji</code>, <code>pnpm data:strokes</code> and
-        <code>pnpm data:components</code>, and review every diff. A newer JMdict
-        can reword a tag or a gloss, and then a test or a correction in
-        <code>shared/meanings.ts</code> says so.
+        <code>pnpm data:components</code>, in that order, and review every diff.
+        A newer JMdict can reword a tag or a gloss, and then a test or a
+        correction in <code>shared/meanings.ts</code> says so.
       </li>
       <li>
         <strong>Wiktionary:</strong>

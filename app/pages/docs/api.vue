@@ -57,10 +57,10 @@
       page with a query it reads (a search, a set) more than
       {{ RATE_LIMIT.limit }} times in {{ RATE_LIMIT.windowMs / 1000 }} seconds
       gets a <code>429</code> with <code>Retry-After</code>. The count is kept
-      in memory, never stored, so each server instance counts alone; an address
+      in memory, never stored, so each server instance counts alone. An address
       is dropped at the first sweep after its window ends (a sweep runs inside a
-      request), and at most {{ RATE_LIMIT.maxKeys }} addresses are held (the
-      oldest go first).
+      request). At most {{ RATE_LIMIT.maxKeys }} addresses are held, and the
+      oldest go first.
     </p>
     <p>
       The share image has a budget of its own: an image not already in memory is

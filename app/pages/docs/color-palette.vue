@@ -101,31 +101,31 @@
     <ul>
       <li>
         <strong>The charm surface:</strong> every card, panel, menu, table and
-        page of this book is a <code>.charm</code>: a woven brocade rim on all
-        four sides around a plain silk face, the top corners bevelled like a
-        pouch's shoulders, and a stitched line just inside the face. It is drawn
-        with borders and layered backgrounds rather than clipping, so focus
-        rings and shadows are never cut off.
+        page of this book is a <code>.charm</code>. It has a woven brocade rim
+        on all four sides around a plain silk face, with a stitched line just
+        inside the face. The top corners are bevelled like a pouch's shoulders.
+        It is drawn with borders and layered backgrounds rather than clipping,
+        so focus rings and shadows are never cut off.
       </li>
       <li>
         <strong>Three weights, so a page stays calm:</strong>
-        <code>.charm--featured</code> for the one thing a page is about (today's
-        word, the flashcard, the head of a word, part or kanji page, an error, a
-        chapter of this book), with the widest rim and hung from its cord and
-        <em>agemaki</em> knot (<code>CharmCord.vue</code>);
-        <code>.charm</code> for an ordinary card, chart or note; and
-        <code>.charm--tile</code>, with a thin rim, for what a page repeats
-        (search results, parts, kanji, the kana chart, examples, quotes, tables,
-        code blocks, diagrams). A tile that is a link lifts and takes the
+        <code>.charm--featured</code> is for the one thing a page is about:
+        today's word, the flashcard, the head of a word, part or kanji page, an
+        error, a chapter of this book. It has the widest rim and hangs from its
+        cord and <em>agemaki</em> knot (<code>CharmCord.vue</code>).
+        <code>.charm</code> is for an ordinary card, chart or note.
+        <code>.charm--tile</code>, with a thin rim, is for what a page repeats:
+        search results, parts, kanji, the kana chart, examples, quotes, tables,
+        code blocks and diagrams. A tile that is a link lifts and takes the
         season's colour in its stitching on hover.
       </li>
       <li>
-        <strong>Variants:</strong> <code>.charm--scroll</code> for a charm that
-        scrolls, with a soft edge where more lies to the side;
-        <code>.charm--warn</code> for a line a source hedges;
-        <code>.charm-hem</code>, the rim alone, along the top of the footer; and
-        <code>.charm-bar</code> for the bars of a chart. Rules inside a charm
-        are dashed, like its stitching.
+        <strong>Variants:</strong> <code>.charm--scroll</code> is for a charm
+        that scrolls, with a soft edge where more lies to the side.
+        <code>.charm--warn</code> is for a line a source hedges.
+        <code>.charm-hem</code> is the rim alone, along the top of the footer,
+        and <code>.charm-bar</code> is for the bars of a chart. Rules inside a
+        charm are dashed, like its stitching.
       </li>
       <li>
         <strong>Buttons, badges, fields and chips:</strong> chamfered
@@ -142,11 +142,11 @@
       </li>
       <li>
         <strong>Seasonal weaves and effects:</strong> <code>spring</code> weaves
-        an <em>asanoha</em> diagonal pattern with drifting young leaves;
+        an <em>asanoha</em> diagonal pattern with drifting young leaves.
         <code>sakura</code> weaves <em>kinran</em> gold dots with falling cherry
-        petals; <code>summer</code> weaves <em>seigaiha</em> waves with rising
-        bubbles and fireflies; <code>autumn</code> weaves a
-        <em>hishi</em> diamond lattice with falling maple leaves;
+        petals. <code>summer</code> weaves <em>seigaiha</em> waves with rising
+        bubbles and fireflies. <code>autumn</code> weaves a
+        <em>hishi</em> diamond lattice with falling maple leaves.
         <code>christmas</code> and <code>winter</code> weave scattered snow with
         falling snowflakes (and night stars for Christmas).
       </li>

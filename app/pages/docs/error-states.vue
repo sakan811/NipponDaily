@@ -1,9 +1,9 @@
 <template>
   <DocsBook slug="error-states">
     <template #lede>
-      A live catalogue of the app's degraded, empty and failure states, so their
-      look can be checked without a real failure. Each block below is the actual
-      component with representative mock data.
+      What the app shows when something is missing, empty or broken, so each
+      state can be checked without a real failure. Each block below is the
+      actual component with representative mock data.
     </template>
 
     <nav
@@ -88,10 +88,10 @@
         />
         <p class="text-xs text-stone-600 dark:text-stone-400 m-0 max-w-2xl">
           Any other error that reaches the page (a failed render, a 5xx) is
-          caught by <code>error.vue</code>: the same shell, the real status
-          above the heading, calm copy, “Try again” and “Today's word” (a 404
-          offers no “Try again”, as retrying would draw the same address). The
-          error's message and stack are never shown.
+          caught by <code>error.vue</code>. It shows the same shell, the real
+          status above the heading, calm copy, “Try again” and “Today's word”. A
+          404 offers no “Try again”, as retrying would draw the same address.
+          The error's message and stack are never shown.
         </p>
         <ErrorBody class="mt-8!" :status="404" :copy="NOT_FOUND_COPY" sample>
           <NotFoundActions />
@@ -253,7 +253,7 @@ const placeholderEntry: WordEntry = {
   sources: [
     {
       quote:
-        "Placeholder — this line is hedged (probably) so the callout shows. A real entry quotes Wiktionary here, verbatim.",
+        "Placeholder — this line is hedged (probably) so the callout shows. A real entry quotes Wiktionary here, word for word.",
     },
   ],
   wiktionaryDump: "2026-09-02",

@@ -147,7 +147,7 @@ export const SOURCES = {
     licence: LICENCES.mit,
     origin: { ...TANOS, licence: LICENCES.ccBy },
     use: "The JLPT N5–N1 vocabulary the daily words are drawn from",
-    credit: `The word lists come from the community list originally compiled at ${link(TANOS.name, TANOS.url)} (${LICENCES.ccBy.name}; credit required), via ${link("elzup/jlpt-word-list", WORD_LIST_URL)} (${LICENCES.mit.name}).`,
+    credit: `The word lists come from the community list originally compiled at ${link(TANOS.name, TANOS.url)} (${LICENCES.ccBy.name}; credit required), through ${link("elzup/jlpt-word-list", WORD_LIST_URL)} (${LICENCES.mit.name}).`,
   },
   wanakana: {
     id: "wanakana",
@@ -208,7 +208,7 @@ export const SOURCES = {
     url: ZEN_OLD_MINCHO_URL,
     licence: LICENCES.ofl11,
     use: "The faces the site is set in and the share images are drawn in",
-    credit: `The site is set in ${link("Zen Old Mincho", ZEN_OLD_MINCHO_URL)}, ${link("Outfit", OUTFIT_URL)} and ${link("Noto Serif JP", NOTO_SERIF_JP_URL)}, served from the app (Outfit by way of the \`@fontsource\` package, the other two as subsets cut at build time from the upstream fonts), and the share images are drawn in the first two; all are under the ${link(LICENCES.ofl11.name, LICENCES.ofl11.url)}. The licences ship beside the font files in \`app/assets/fonts/\` and \`server/assets/og/\`.`,
+    credit: `The site is set in ${link("Zen Old Mincho", ZEN_OLD_MINCHO_URL)}, ${link("Outfit", OUTFIT_URL)} and ${link("Noto Serif JP", NOTO_SERIF_JP_URL)}, served from the app. Outfit comes from the \`@fontsource\` package, and the other two are subsets cut at build time from the upstream fonts. The share images are drawn in the first two. All are under the ${link(LICENCES.ofl11.name, LICENCES.ofl11.url)}. The licences ship beside the font files in \`app/assets/fonts/\` and \`server/assets/og/\`.`,
   },
 } as const satisfies Record<DataSource["id"], DataSource>;
 
