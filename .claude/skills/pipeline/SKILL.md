@@ -15,6 +15,9 @@ If a run of this change is under way (`run.mjs status`), go on with
 node .claude/skills/pipeline/run.mjs start $ARGUMENTS
 ```
 
+Before the first agent, run `pnpm test:guards` and fix what it reports (with
+`--check-only`, list it with the findings): no agent is spent on what a test can say.
+
 Then repeat. One agent at a time: they share one tree and one machine.
 
 - **`run check-<suffix>`**: start the `AGENT` it prints (type, model, role) with
