@@ -6,6 +6,7 @@ import { parseQuery } from "../utils/http-query";
 import { requireOwner } from "../utils/review-access";
 import { reviewWordOf } from "../utils/review-word";
 import {
+  byFading,
   newCardsLeft,
   readPractice,
   readProgress,
@@ -15,6 +16,8 @@ import {
 import { weakCards } from "../utils/weak-cards";
 import { KANA_SCRIPTS, kanaCards } from "~~/app/data/kana-guide";
 import { KANJI_DECKS } from "~~/app/utils/learn";
+import { lookAlikes } from "~~/app/utils/quiz";
+import { byFrequency } from "~~/shared/explore";
 import { distinctKanji } from "~~/shared/japanese";
 import { JLPT_LEVELS } from "~~/shared/jlpt";
 import { daysBetween } from "~~/shared/jst";
@@ -71,28 +74,43 @@ const DECKS: Record<
   {
     from: (pick: Pick, today: string, begun: Begun) => readonly string[];
     item: (card: string, today: string, begun: Begun) => ReviewItem | undefined;
-    others: (asked: ReadonlySet<string>, today: string) => ReviewItem[];
+    /** `grown` are the asked ones that have been known for a while. */
+    others: (
+      asked: ReadonlySet<string>,
+      today: string,
+      grown: readonly string[],
+    ) => ReviewItem[];
   }
 > = {
   word: {
     from: ({ level }, today) =>
       openWords(today)
         .filter((e) => !level || level.includes(e.level))
-        // The easiest level first; the days' order holds within each.
-        .sort(byLevel)
+        // The easiest level first, and within each the words used most.
+        .sort((a, b) => byLevel(a, b) || byFrequency(a, b))
         .map((e) => e.date),
     item: (date) => {
       const entry = entryForDate(date);
       return entry && reviewWordOf(entry);
     },
-    others: (asked, today) => {
+    others: (asked, today, grown) => {
       const words = openWords(today);
       const levels = new Set(
         words.filter((e) => asked.has(e.date)).map((e) => e.level),
       );
-      return spread(
-        words.filter((e) => levels.has(e.level) && !asked.has(e.date)),
-      ).map(reviewWordOf);
+      const free = words.filter((e) => !asked.has(e.date));
+      // A grown word is asked by its writing, so those written like it are
+      // sent for it, whatever their level.
+      const near = grown.flatMap((date) => {
+        const word = entryForDate(date);
+        return word ? lookAlikes(word, free) : [];
+      });
+      return [
+        ...new Set([
+          ...near,
+          ...spread(free.filter((e) => levels.has(e.level))),
+        ]),
+      ].map(reviewWordOf);
     },
   },
   kanji: {
@@ -175,7 +193,14 @@ export default defineEventHandler(async (event) => {
     ? weakCards(deck, cards[deck], state.due, progress, practice)
     : [];
   const revise = !!pick.revise;
-  const due = revise ? weak : state.due.slice(0, REVIEW_SESSION_LIMIT);
+  // New cards wait for the set that ends the due ones.
+  const held = state.dueCount > REVIEW_SESSION_LIMIT;
+  const due = revise
+    ? weak
+    : (held ? await byFading(config, deck, state.due, today) : state.due).slice(
+        0,
+        REVIEW_SESSION_LIMIT,
+      );
   const seen = new Set(state.seen);
   const begun: Begun = new Set(
     deck === "word"
@@ -187,14 +212,15 @@ export default defineEventHandler(async (event) => {
     : from(pick, today, begun)
         .filter((card) => !seen.has(card))
         .slice(0, mine.newLeft);
-  // New cards wait for the set that ends the due ones.
-  const held = state.dueCount > REVIEW_SESSION_LIMIT;
   const fresh = held ? [] : joining;
   const items = (list: readonly string[]) =>
     list.flatMap((card) => item(card, today, begun) ?? []);
   const leftOf = (of?: Awaited<ReturnType<typeof standing>> | null) =>
     of ? of.state.dueCount + of.newLeft : undefined;
   const asked = new Set([...due, ...fresh]);
+  const grown = (progress?.words ?? []).flatMap(([card, days]) =>
+    asked.has(card) && reviewStage(days) !== "learning" ? [card] : [],
+  );
 
   const payload: ReviewPayload = {
     due: items(due),
@@ -203,11 +229,9 @@ export default defineEventHandler(async (event) => {
     heldNew: joining.length - fresh.length,
     newPerDay: mine.perDay,
     weak: weak.length,
-    grown: (progress?.words ?? []).flatMap(([card, days]) =>
-      asked.has(card) && reviewStage(days) !== "learning" ? [card] : [],
-    ),
+    grown,
     nextInDays: state.nextDue ? daysBetween(today, state.nextDue) : undefined,
-    others: others(asked, today),
+    others: others(asked, today, grown),
     elsewhere: Object.fromEntries([
       ...rest.map(([of, other]) => [of, leftOf(other)]),
       // A revision is not of today's cards, so its own deck's are told too.

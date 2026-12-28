@@ -48,6 +48,7 @@ const payload = (over = {}) => ({
     count: i,
   })),
   newLeft: 0,
+  recall: null as unknown,
   hard: [
     {
       word: {
@@ -236,6 +237,28 @@ describe("Your progress (/progress)", () => {
     const kana = await open({ view: "kana" });
     expect(kana.find("progress-deck-next").text()).toContain("1 new kana");
     expect(kana.find("progress-deck").exists()).toBe(false);
+  });
+
+  it("says how the days away fit the memory, once there is enough to say", async () => {
+    const recall = { answers: 60, knew: 48 };
+    answer(() => ({
+      data: payload({
+        recall,
+        decks: {
+          kanji: deckProgress({
+            answers: 5,
+            recall: { answers: 60, knew: 60 },
+          }),
+          kana: deckProgress({ answers: 5, recall: { answers: 3, knew: 3 } }),
+        },
+      }),
+    }));
+    const words = (await open({ view: "words" })).find("progress-recall");
+    expect(words.text()).toMatch(/80%.*sooner/);
+    const kanji = (await open({ view: "kanji" })).find("progress-recall");
+    expect(kanji.text()).toMatch(/100%.*later/);
+    const kana = await open({ view: "kana" });
+    expect(kana.find("progress-recall").exists()).toBe(false);
   });
 
   it("says when the database has no place for the kanji's reviews yet", async () => {

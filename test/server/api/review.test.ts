@@ -7,6 +7,8 @@ import {
   SignJWT,
   type JWTPayload,
 } from "jose";
+import { lookAlikes } from "~/app/utils/quiz";
+import { reviewWordOf } from "~/server/utils/review-word";
 import { isOwnerToken, reviewConfigOf } from "~/server/utils/review-access";
 import {
   PROGRESS_AHEAD_DAYS,
@@ -20,6 +22,7 @@ import {
 } from "~~/shared/limits";
 import { REVIEW_DB_BEHIND, REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
 import { kanjiIndex } from "~~/shared/kanji";
+import { byFrequency } from "~~/shared/explore";
 import { openWords } from "~~/shared/words";
 
 const CONFIG = {
@@ -126,6 +129,8 @@ describe("/api/review", () => {
     answers = {
       review_cards: [],
       deck_cards: [],
+      review_log: [],
+      deck_log: [],
       "rpc/practice_progress": { days: [], cards: [] },
       "rpc/review_progress": noReviews,
       "rpc/deck_review_state": state(),
@@ -414,7 +419,7 @@ describe("/api/review", () => {
     ] as const) {
       const { data } = await post({ id: ID, deck, card, grade: "good" });
       expect(data).toEqual({ card, again: false });
-      expect(calls.at(-2)!.url).toContain(
+      expect(calls.map((c) => c.url).join()).toContain(
         `deck_cards?deck=eq.${deck}&card=eq.${encodeURIComponent(card)}&`,
       );
       expect(calls.at(-1)).toMatchObject({
@@ -694,9 +699,11 @@ describe("/api/review", () => {
     },
   );
 
-  it("brings in the easiest level first, by the days within it", async () => {
+  it("brings in the easiest level first, the words used most within it", async () => {
     answers["rpc/review_state"] = state();
-    const easiest = openWords(TODAY).filter((w) => w.level === "N5");
+    const easiest = openWords(TODAY)
+      .filter((w) => w.level === "N5")
+      .sort(byFrequency);
     const { data } = await get();
     expect(data.fresh.map((w: any) => w.date)).toEqual(
       easiest.slice(0, REVIEW_NEW_PER_DAY.word).map((w) => w.date),
@@ -830,6 +837,87 @@ describe("/api/review", () => {
       p_interval_days: 15,
       p_reps: 3,
     });
+  });
+
+  it("fits the days away to how the last answers went", async () => {
+    const date = openWords(TODAY)[0]!.date;
+    answers.review_cards = [
+      { due_on: TODAY, interval_days: 6, ease: "2.50", reps: 2, lapses: 0 },
+    ];
+    answers["rpc/record_review"] = true;
+    const last = (grade: string) =>
+      Array.from({ length: 60 }, () => ({
+        grade,
+        // Still the day before in UTC.
+        reviewed_at: "2012-10-08T16:00:00+00:00",
+        due_on: TODAY,
+        interval_days: 6,
+      }));
+    const days = async () => {
+      await post({ id: ID, deck: "word", card: date, grade: "good" });
+      return calls.at(-1)!.body.p_interval_days;
+    };
+    answers.review_log = last("again");
+    expect(await days()).toBeLessThan(15);
+    answers.review_log = last("good");
+    expect(await days()).toBeGreaterThan(15);
+    answers["rpc/review_state"] = state();
+    expect((await progress()).data.recall).toEqual({ answers: 60, knew: 60 });
+  });
+
+  it("saves an answer even when the last ones cannot be read", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    answers.review_cards = [
+      { due_on: TODAY, interval_days: 6, ease: "2.50", reps: 2, lapses: 0 },
+    ];
+    answers["rpc/record_review"] = true;
+    answers.review_log = new Response("{}", { status: 400 });
+    const card = openWords(TODAY)[0]!.date;
+    await post({ id: ID, deck: "word", card, grade: "good" });
+    expect(calls.at(-1)!.body.p_interval_days).toBe(15);
+    log.mockRestore();
+  });
+
+  it("deals what would fade most first when more is due than a set holds", async () => {
+    const due = openWords(TODAY)
+      .slice(0, REVIEW_SESSION_LIMIT + 2)
+      .map((w) => w.date);
+    const [settled] = due;
+    const young = due.at(-1)!;
+    answers["rpc/review_state"] = state({ due, dueCount: due.length });
+    answers.review_cards = [
+      { card: settled, due_on: "2012-10-01", interval_days: 90 },
+      { card: young, due_on: "2012-10-08", interval_days: 1 },
+      { card: "1999-01-01", due_on: "2012-10-08", interval_days: 1 },
+    ];
+    const dates = (await get()).data.due.map((w: any) => w.date);
+    expect(dates).toHaveLength(REVIEW_SESSION_LIMIT);
+    expect(dates.slice(0, 2)).toEqual([young, settled]);
+    // Without an answer the longest due stay first.
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    answers.review_cards = new Response("{}", { status: 500 });
+    expect((await get()).data.due[0].date).toBe(settled);
+    log.mockRestore();
+  });
+
+  it("sends the words written like a grown one for its choices", async () => {
+    const words = openWords(TODAY);
+    const grown = words.find(
+      (w) => lookAlikes(reviewWordOf(w), words).length === 3,
+    )!;
+    answers["rpc/review_state"] = state({ due: [grown.date], dueCount: 1 });
+    const others = async (days: number) => {
+      answers["rpc/review_progress"] = {
+        ...noReviews,
+        words: [[grown.date, days]],
+      };
+      return (await get()).data.others.map((w: any) => w.date);
+    };
+    const near = await others(REVIEW_KNOWN_DAYS);
+    expect(near.length).toBeGreaterThan(REVIEW_CHOICE_POOL);
+    expect(new Set(near).size).toBe(near.length);
+    expect(near).not.toContain(grown.date);
+    expect(await others(1)).toHaveLength(REVIEW_CHOICE_POOL);
   });
 
   it("reports where the first try left the word when an answer is sent twice", async () => {

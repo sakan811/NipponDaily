@@ -304,16 +304,23 @@ const bandOf = memoOnEntry<number>((e) => {
   return bands.length ? Math.min(...bands) : 49;
 });
 
-const COMMONNESS: Record<FrequencyGroup, number> = {
+const FREQUENCY_ORDER: Record<FrequencyGroup, number> = {
   common: 0,
   less: 1,
   unlisted: 2,
 };
 
+const frequencyOrderOf = memoOnEntry<number>(
+  (e) => FREQUENCY_ORDER[frequencyOf(e.priority)],
+);
+
+/** The commoner word first, as JMdict's codes tell it. */
+export const byFrequency = (a: WordEntry, b: WordEntry): number =>
+  frequencyOrderOf(a) - frequencyOrderOf(b) || bandOf(a) - bandOf(b);
+
 /** Within a fit: the commoner word, then the easier level, then the oldest. */
 const byCommonness = (a: WordEntry, b: WordEntry): number =>
-  COMMONNESS[frequencyOf(a.priority)] - COMMONNESS[frequencyOf(b.priority)] ||
-  bandOf(a) - bandOf(b) ||
+  byFrequency(a, b) ||
   JLPT_LEVELS.indexOf(a.level) - JLPT_LEVELS.indexOf(b.level) ||
   byDateAsc(a, b);
 

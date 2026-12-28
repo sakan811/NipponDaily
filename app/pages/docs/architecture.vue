@@ -294,8 +294,9 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       (the word's day, the kanji or the kana, and whether it was known) and
       never moves the schedule; the Learn page asks whether you are signed in
       before it sends one, and otherwise the answer never leaves the browser.
-      <code>shared/review.ts</code> works out the schedule (a form of SM-2) and
-      the pace of new cards, <code>server/utils/weak-cards.ts</code> picks a
+      <code>shared/review.ts</code> works out the schedule (a form of SM-2), how
+      the days away fit the last answers, which due cards come first and the
+      pace of new cards, <code>server/utils/weak-cards.ts</code> picks a
       revision, <code>app/utils/session.ts</code> orders a set, and each answer
       carries an id of its own, so one sent twice counts once. It also keeps
       where its card stood before, so the last one can be undone. The progress

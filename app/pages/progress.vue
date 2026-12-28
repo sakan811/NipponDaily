@@ -309,6 +309,13 @@
                 />
               </li>
             </ul>
+            <p
+              v-if="recallText('word', progress.recall)"
+              data-testid="progress-recall"
+              class="text-sm text-stone-700 dark:text-stone-300"
+            >
+              {{ recallText("word", progress.recall) }}
+            </p>
           </section>
 
           <section aria-labelledby="levels-heading" class="space-y-3">
@@ -621,6 +628,7 @@ import {
   forgottenText,
   nextStep,
   percent,
+  recallText,
   recentStats,
   share,
 } from "../utils/progress";

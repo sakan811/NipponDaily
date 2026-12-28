@@ -5,6 +5,7 @@ import {
   newCardsLeft,
   readPractice,
   readProgress,
+  readRecall,
   readState,
   unlessBehind,
   type PracticeState,
@@ -29,6 +30,7 @@ import {
   newPerDay,
   reviewStage,
   type CardDeck,
+  type Recall,
   type ReviewStage,
 } from "~~/shared/review";
 import { streakOf } from "~~/shared/streak";
@@ -109,6 +111,7 @@ function progressOf(
   deck: "kanji" | "kana",
   state: ProgressState,
   session: Session,
+  recall: Recall | null,
   today: string,
 ): DeckProgress {
   const held = new Set(deckCards(today)[deck]);
@@ -127,6 +130,7 @@ function progressOf(
       held.size,
       newPerDay(deck, state.days, today),
     ),
+    recall,
     hard: state.hard
       .flatMap(({ date: text, times }) =>
         held.has(text) ? [{ text, times, days: daysOf.get(text) ?? 0 }] : [],
@@ -171,15 +175,20 @@ export default defineEventHandler(async (event) => {
   const config = await requireOwner(event);
   const today = todayJst();
   const deckOf = async (deck: "kanji" | "kana") => {
-    const [state, session] = await Promise.all([
+    const [state, session, recall] = await Promise.all([
       readProgress(config, deck, today),
       readState(config, deck, today),
+      readRecall(config, deck),
     ]);
-    return { days: state.days, sums: progressOf(deck, state, session, today) };
+    return {
+      days: state.days,
+      sums: progressOf(deck, state, session, recall, today),
+    };
   };
-  const [state, session, others, practice] = await Promise.all([
+  const [state, session, recall, others, practice] = await Promise.all([
     readProgress(config, "word", today),
     readState(config, "word", today),
+    readRecall(config, "word"),
     // The words' numbers do not wait for the later migrations.
     unlessBehind(Promise.all([deckOf("kanji"), deckOf("kana")])),
     unlessBehind(readPractice(config, today, STREAK_HISTORY_DAYS)),
@@ -244,6 +253,7 @@ export default defineEventHandler(async (event) => {
       open.length,
       newPerDay("word", state.days, today),
     ),
+    recall,
     hard: state.hard
       .flatMap(({ date, times }) => {
         const entry = openEntryForDate(date, today);

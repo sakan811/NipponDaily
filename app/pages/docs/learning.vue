@@ -60,7 +60,8 @@
         “{{ styleLabel.choose }}” shows a few answers to pick from, by tap or
         number key. The wrong ones come from the same deck, near in level, and
         never one that could also be right. After a wrong pick the card says
-        which word, kanji or kana it belongs to.
+        which word, kanji or kana it belongs to. When you choose between written
+        words, those that share a kanji with the right one come first.
       </li>
       <li>
         “{{ styleLabel.type }}” asks for the reading in kana or romaji, a long
@@ -184,9 +185,21 @@
         often again as you go on knowing it.
       </li>
       <li>
+        <strong>Days that fit your memory.</strong> The reviews aim for about
+        {{ REVIEW_RECALL_GOAL }}% remembered when a card's day comes. They look
+        at up to {{ REVIEW_RECALL_ANSWERS }} of a deck's last answers to cards
+        you had known at least twice in a row: remember more, and cards stay
+        away up to {{ recallMost }}% longer; forget more, and they come back up
+        to {{ recallLeast }}% sooner. It starts once
+        {{ REVIEW_PACE_LEAST_ANSWERS }} of them were given on their day; answers
+        long after it, as after a break, are left out. The progress page says
+        where each deck stands.
+      </li>
+      <li>
         <strong>Sets</strong> hold up to {{ REVIEW_SESSION_LIMIT }} due cards,
-        with the day's new ones spread among them. When more are due, “Next set”
-        brings them, and the new ones wait for the last set.
+        with the day's new ones spread among them. When more are due, the cards
+        that would fade most by tomorrow come first, “Next set” brings the
+        others, and the new ones wait for the last set.
       </li>
       <li>
         <strong>New cards a day:</strong> up to {{ newPerDay }}, and fewer while
@@ -194,9 +207,9 @@
         answers were right, once there are {{ REVIEW_PACE_LEAST_ANSWERS }} of
         them; the page says when it slows down. You can pick the level, school
         grade or script they come from. Otherwise words start from the easiest
-        level, kanji from the words you have started, then the most used, and
-        kana from the top of the chart. A started card comes back whatever you
-        pick.
+        level, the most used first, kanji from the words you have started, then
+        the most used, and kana from the top of the chart. A started card comes
+        back whatever you pick.
       </li>
       <li>
         <strong>The end of a set</strong> says how many cards you answered, how
@@ -417,6 +430,9 @@ import {
   REVIEW_NEW_PER_DAY,
   REVIEW_PACE,
   REVIEW_PACE_LEAST_ANSWERS,
+  REVIEW_RECALL_ANSWERS,
+  REVIEW_RECALL_GOAL,
+  REVIEW_RECALL_PACE,
   REVIEW_RETRY_GAP,
   REVIEW_SESSION_LIMIT,
   STREAK_REST_DAYS,
@@ -440,6 +456,8 @@ import { STAGE_LABELS } from "../../utils/progress";
 const newPerDay = andList(
   CARD_DECKS.map((d) => `${REVIEW_NEW_PER_DAY[d]} new ${cardNoun(d, 2)}`),
 );
+const recallMost = Math.round(100 * (REVIEW_RECALL_PACE.most - 1));
+const recallLeast = Math.round(100 * (1 - REVIEW_RECALL_PACE.least));
 const paceUnder = Math.max(...REVIEW_PACE.map((p) => p.under));
 const gradesText = andList(REVIEW_GRADES.map((g) => `“${g.label}”`));
 
