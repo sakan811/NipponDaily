@@ -1421,6 +1421,38 @@ export const flows = {
       );
       await audited(page, phone, "kanji flashcard answer");
       await shot("kanji-answer");
+
+      // The two ways that offer choices: kanji that look alike, and a shape.
+      for (const mode of ["alike", "shape"]) {
+        await page.getByTestId(`learn-mode-${mode}`).click();
+        await visible(
+          page.getByTestId("quiz-choices"),
+          `the choices of the ${mode} cards`,
+        );
+        await audited(page, phone, `kanji cards, ${mode}`);
+        await shot(`kanji-${mode}`);
+        await page.getByTestId("quiz-wrong").first().click();
+        await visible(
+          page.getByTestId("kanji-answer-char"),
+          `the answer of the ${mode} cards`,
+        );
+        check(
+          / is /.test(
+            (await page.getByTestId("quiz-picked").textContent()) ?? "",
+          ),
+          "a wrong kanji is not told apart from the right one",
+        );
+        await page.waitForTimeout(500); // the scroll to the answer
+        await audited(page, phone, `kanji cards, ${mode} answered`);
+        await shot(`kanji-${mode}-answer`);
+      }
+      await page.getByTestId("learn-mode-kanji").click();
+      check(
+        /Card 1 of/.test(
+          (await page.getByTestId("learn-position").textContent()) ?? "",
+        ),
+        "the kanji deck did not start over after the shapes",
+      );
       await page.getByTestId("learn-next").click();
       check(
         /Card 2 of/.test(

@@ -132,18 +132,18 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     method: "GET",
     path: ROUTES.kanji,
     returns:
-      "The kanji index, `{ kanji: [{ char, count, grade? }] }`: every kanji an open word is written with, most-used first, with KANJIDIC2's school grade.",
+      "The kanji index, `{ kanji: [{ char, count, grade?, shape? }] }`: every kanji an open word is written with, most-used first, with KANJIDIC2's school grade and the shape in it that the shape cards ask for.",
   },
   {
     method: "GET",
     path: ROUTES.kanjiDetail,
     query: "?char=日",
     returns:
-      "KANJIDIC2's record of one kanji with the open words written with it: `{ char, strokeCount, grade?, freq?, on, kun, meanings, count, words, isPart, strokes?, components? }`, where each of `words` carries its JLPT `level` and, where one of its parts is the kanji read with a KANJIDIC2 reading of one kind, `readingKind` (`on` or `kun`), and `strokes` is KanjiVG's stroke paths in drawing order on a " +
+      "KANJIDIC2's record of one kanji with the open words written with it: `{ char, strokeCount, grade?, freq?, on, kun, meanings, count, words, isPart, strokes?, components?, lookAlikes?, shape? }`, where each of `words` carries its JLPT `level` and, where one of its parts is the kanji read with a KANJIDIC2 reading of one kind, `readingKind` (`on` or `kun`), and `strokes` is KanjiVG's stroke paths in drawing order on a " +
       STROKE_SQUARE +
       " by " +
       STROKE_SQUARE +
-      " square, left out when KanjiVG and KANJIDIC2 count the strokes differently, and `components` is the shapes KRADFILE lists it as containing, each with a few other open kanji that contain it, left out where it lists none. Only days that have arrived count, so a kanji used only by an upcoming word is a `404`. A missing value or more than one character is a `400`.",
+      " square, left out when KanjiVG and KANJIDIC2 count the strokes differently, and `components` is the shapes KRADFILE lists it as containing, each with a few other open kanji that contain it, left out where it lists none. `lookAlikes` is the open kanji that share the most of those shapes, closest first, and `shape` the one the shape cards ask for, with the closest open kanji that do not contain it: `{ text, without }`. Only days that have arrived count, so a kanji used only by an upcoming word is a `404`. A missing value or more than one character is a `400`.",
   },
   {
     method: "GET",

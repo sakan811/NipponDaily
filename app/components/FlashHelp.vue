@@ -23,7 +23,7 @@
       <SignInAgain v-if="trouble === 'closed' || trouble === 'unreachable'" />
     </p>
     <p>
-      <span v-if="saving" data-testid="practice-saving"
+      <span v-if="saves" data-testid="practice-saving"
         >Your answers are saved to
         <NuxtLink
           :to="PROGRESS_PATH"
@@ -64,8 +64,11 @@ const props = defineProps<{
   keys: boolean;
   /** The card offers choices to pick from. */
   choices?: boolean;
+  /** The answers to these cards are never saved. */
+  unsaved?: boolean;
 }>();
 const { saving, today, waiting, trouble, send } = usePracticeSaving();
+const saves = computed(() => saving.value && !props.unsaved);
 
 /** The button leaves while the answers are sent, so focus is put on it again,
  *  or on the deck once they are saved. */
@@ -82,7 +85,7 @@ const retry = async () => {
 const numberKeys = computed(() =>
   [
     ...(props.choices ? ["pick a choice"] : []),
-    ...(saving.value
+    ...(saves.value
       ? [
           `after turning a card, say ${REVIEW_GRADES.map((g) => `“${g.label}”`).join(" or ")}`,
         ]

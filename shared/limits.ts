@@ -77,6 +77,10 @@ export const SOUND_ALIKE_GROUP_LIMIT = 12;
 /** How many other kanji a kanji page names under each part it is built from. */
 export const KANJI_ALSO_LIMIT = 8;
 
+/** How many look-alikes a kanji is sent with, to draw wrong choices from: more
+ *  than a card offers, since one that shares its meaning is passed over. */
+export const KANJI_LOOK_ALIKE_LIMIT = 8;
+
 /** The most answers a keyed day memo keeps (`memoByDayAndKey`), one per key
  *  (an entry, a kanji or a part) for the one day it holds. Past it the oldest
  *  key is dropped, so a client asking for every key cannot grow the memory

@@ -221,8 +221,10 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
             <strong>A card's answer:</strong> <code>KanjiAnswer</code> with
             <code>KanjiCredit</code>, and <code>KanaAnswer</code>, are the
             answer sides of the kanji and the kana, in the free cards and the
-            reviews. <code>PracticeGrade</code> is your “knew it” or “missed”
-            under a free card that was only turned. <code>LearnSentence</code>
+            reviews. <code>KanjiRetry</code> stands where a part of a kanji's
+            card could not be loaded. <code>PracticeGrade</code> is your “knew
+            it” or “missed” under a free card that was only turned.
+            <code>LearnSentence</code>
             is a card's first sentence, read only when asked for.
           </li>
           <li>

@@ -249,6 +249,8 @@ export interface KanjiSummary {
   count: number;
   /** KANJIDIC2's school grade (1–6, 8, 9 or 10), when it has one. */
   grade?: number;
+  /** The shape in it the shape cards ask for; left out where it has none. */
+  shape?: string;
 }
 
 /** What GET /api/kanji returns: every kanji an open word is written with. */
@@ -282,6 +284,18 @@ export interface KanjiDetail {
   /** The shapes KRADFILE lists the character as containing, in its order and
    *  notation; left out where it has none. */
   components?: KanjiComponent[];
+  /** Other kanji of open words that share the most of its shapes, the closest
+   *  first; left out where none shares one. */
+  lookAlikes?: KanjiLookAlike[];
+  /** The shape in it the shape cards ask for, and the open kanji
+   *  closest to it without that shape; left out where it has none to ask. */
+  shape?: { text: string; without: KanjiLookAlike[] };
+}
+
+/** A kanji that shares shapes with another, with what tells the two apart. */
+export interface KanjiLookAlike {
+  char: string;
+  meanings: string[];
 }
 
 /** An open word written with a kanji, with its JLPT level. */
