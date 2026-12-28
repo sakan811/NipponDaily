@@ -60,14 +60,15 @@
     <p>
       The <em>Taken apart</em> row splits a word into the parts its cited origin
       names. Where Wiktionary gives no split, the row shows the word's kanji
-      instead, each with its okurigana and what the kanji dictionary says of it:
-      those are the kanji, not a split of the word by its origin.
+      instead. Each comes with its okurigana (the kana written after it) and
+      what the kanji dictionary says about it. That does not show how the word
+      was formed.
     </p>
 
     <h2 id="pitch">Pitch accent</h2>
     <p>
-      The pattern has a name by where the drop falls. How to read the diagram,
-      and what a mora is, is in
+      Each pattern is named by where the pitch drops. How to read the diagram,
+      and what a mora (beat) is, are explained in
       <NuxtLink to="/docs/learning#pitch">Learning</NuxtLink>.
     </p>
     <dl class="term-list">
@@ -80,10 +81,10 @@
     <h2 id="no-data">“We don't have the data for this section”</h2>
     <p>
       Every reading, meaning and origin comes from a cited source. Where the
-      sources have nothing for a word, its page says so rather than guess: one
-      line names every section that is missing, and “Why not” under it says why
-      each one is. It is not a bug, and the gap is filled only if a source fills
-      it. See
+      sources have nothing for a word, its page says so rather than guess. One
+      line names every section that is missing, and “Why not” under it gives the
+      reasons. It is not a bug, and the gap is filled only if a source fills it.
+      See
       <NuxtLink to="/docs/data-integrity">Data integrity</NuxtLink> for how the
       sources are checked.
     </p>

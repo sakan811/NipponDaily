@@ -331,18 +331,18 @@
         <p
           class="text-sm sm:text-base leading-relaxed text-stone-700 dark:text-stone-300 font-body-serif"
         >
-          Etymology is full of tidy stories that turn out to be wrong, so
-          nothing about a word's origin here is written by a person or a model:
-          it is quoted from a dated dump of Wiktionary, and the build fails if a
-          quote isn't really in it. Readings, meanings and parts of speech come
-          from JMdict, and kanji readings from KANJIDIC2. When the sources
-          disagree — or nobody knows — the entry says so instead of picking a
-          winner. The words are the JLPT {{ JLPT_RANGE }} vocabulary, and a
-          section with no source behind it says so instead of guessing. The
-          app's colours follow the seasons — {{ seasonsText }} — and the season
-          button in the header lets you pick your own. With the reviews set up,
-          your answers are saved to plan them and to count your progress;
-          nothing else about you is kept.
+          Many neat stories about where words come from turn out to be wrong. So
+          no origin here is written by a person or a model. Each one is quoted
+          from a dated copy of Wiktionary, and every quote is checked against
+          that copy. Readings, meanings and parts of speech come from JMdict,
+          and kanji readings from KANJIDIC2. When the sources disagree — or
+          nobody knows — the entry says so instead of picking a winner. The
+          words are the JLPT {{ JLPT_RANGE }} vocabulary, and a section with no
+          source behind it says so instead of guessing. The app's colours follow
+          the seasons — {{ seasonsText }} — and the season button in the header
+          lets you pick your own. With the reviews set up, your answers are
+          saved to plan them and to count your progress; nothing else about you
+          is kept.
         </p>
       </section>
 
@@ -520,31 +520,31 @@ const entryParts = [
   {
     title: "Taken Apart",
     description:
-      "Where recorded, the word split into its parts, each with its reading and the meaning Wiktionary gives it — shown only when the source's own split spells the word and joins to its reading. If it doesn't, no split is shown.",
+      "The word split into its parts, each with its reading and the meaning Wiktionary gives it. A split is shown only when its parts add up to the word's spelling and reading.",
   },
   {
     title: "Which Layer",
     description:
-      "Native 和語, Sino-Japanese 漢語, loanword 外来語 or a hybrid: the layer of the vocabulary a word belongs to, where its kanji's KANJIDIC2 readings or JMdict's loan source establish it.",
+      "Where the word belongs: native 和語, Sino-Japanese 漢語, loanword 外来語 or a hybrid. It is shown where KANJIDIC2's readings, JMdict or the quoted text tells us.",
   },
   {
     title: "The Process",
     description:
-      "Compounding, rendaku, clipping, ateji, borrowing, sound change: where an entry's Wiktionary text or JMdict mentions one, it is named and defined.",
+      "How the word was formed: compounding, clipping, borrowing, rendaku (a sound that turns voiced), ateji (kanji chosen for their sound or sense) or another. Each process Wiktionary or JMdict mentions is named and defined.",
   },
   {
     title: "The Story",
     description:
-      "Where Wiktionary has an Etymology section for this reading, the word's origin in its own words, quoted verbatim and never paraphrased.",
+      "The word's origin, quoted word for word from Wiktionary, where it has an Etymology section for this reading.",
   },
   {
     title: "What's Not Settled",
     description:
-      "Wherever Wiktionary hedges (“probably”, “unknown”, “alternatively”), the line is quoted as it stands and flagged “Not settled”, never turned into a confident guess.",
+      "Where Wiktionary is not sure (“probably”, “unknown”, “alternatively”), the line is quoted as it stands and the origin is marked “Not settled”.",
   },
   {
     title: "The Evidence",
-    description: `The exact Wiktionary lines behind each claim, taken from one dated dump, with a link to the page and its ${LICENCES.ccBySa4.name} license.`,
+    description: `The exact Wiktionary lines behind each claim, taken from one dated copy, with a link to the page and its ${LICENCES.ccBySa4.name} license.`,
   },
 ];
 </script>

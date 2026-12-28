@@ -61,9 +61,8 @@
 
         <template #note>
           <p class="mt-12 text-xs text-stone-600 dark:text-stone-400 max-w-2xl">
-            Only words whose Wiktionary text gives a split that spells the word
-            and joins to its reading are broken into parts, so some words are
-            missing here by design.
+            Some words are not here. A word is split only where Wiktionary gives
+            parts that add up to its spelling and reading.
           </p>
         </template>
       </GroupedIndex>

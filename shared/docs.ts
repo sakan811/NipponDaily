@@ -45,7 +45,7 @@ export const DOC_CHAPTERS: readonly DocChapter[] = [
     part: "The idea",
     title: "Learning",
     summary:
-      "How to study with the app: what the exam asks and what helps, a word at your level, flashcards, reviews, your streak and progress, and how to read the pitch accent.",
+      "How to study with the app: what the exam asks, what helps, flashcards, reviews, your streak and progress, and how to read the pitch accent.",
   },
   {
     slug: "reading",
@@ -93,7 +93,7 @@ export const DOC_CHAPTERS: readonly DocChapter[] = [
     part: "How it is built",
     title: "Error and fallback states",
     summary:
-      "A live catalogue of every degraded, empty or failure state the UI can render.",
+      "What the app shows when something is missing, empty or broken, with a live example of each.",
   },
   {
     slug: "data-integrity",
@@ -129,7 +129,7 @@ export const DOC_FRONT = {
   part: "Contents",
   title: "Documentation",
   summary:
-    "How NipponDaily works, as a short book: the idea, how it is built, how the words are made and checked, and how to work on it.",
+    "How NipponDaily works, as a short book. It covers the idea, how it is built, how the words are made and checked, and how to work on it.",
 } as const;
 
 export const docPath = (slug: string): string =>

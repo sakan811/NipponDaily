@@ -4,10 +4,9 @@
       class="relative z-10 container mx-auto page-gutter max-w-5xl py-8 sm:py-12 flex-1"
     >
       <PageHero kicker="Patterns" title="What the vocabulary is made of">
-        The same entries, counted across words instead of read one at a time:
-        which layer of the vocabulary they come from, how the JLPT levels
-        differ, and which processes keep turning up together. New to the terms?
-        See
+        All the words so far, counted together. See which layer of the
+        vocabulary they come from, how the JLPT levels differ, and which
+        processes often turn up together. New to the terms? See
         <NuxtLink
           to="/docs/reading#layers"
           class="underline hover:text-primary-600 dark:hover:text-primary-400"
@@ -377,16 +376,17 @@
             class="text-stone-600 dark:text-stone-400 font-body-serif max-w-2xl"
           >
             In {{ formatCount(patterns.rendaku.words) }} of the
-            {{ formatCount(patterns.total) }} words, the “Taken apart” row
-            records a part whose reading differs from its own —
+            {{ formatCount(patterns.total) }} words, a part under “Taken apart”
+            is read differently than it is alone. For example,
             <span lang="ja">日</span> is <span lang="ja">ひ</span> alone but
             <span lang="ja">び</span> in <span lang="ja">日曜日</span>. This is
-            what these entries show, not a rule of the language: it is a small
-            sample, and the parts come from parsing Wiktionary's text.
+            a small sample, not a rule of the language, and a script reads the
+            parts out of Wiktionary's text.
             <NuxtLink
               :to="explorePath({ process: ['rendaku'] })"
               class="text-primary-600 dark:text-primary-400 hover:underline"
-              >Browse the rendaku words</NuxtLink
+              >Browse the words with rendaku (a sound that turns
+              voiced)</NuxtLink
             >.
           </p>
 
@@ -632,13 +632,13 @@
           >
             {{ formatCount(patterns.soundAlikes.readings) }} readings are each
             shared by two or more words so far,
-            {{ formatCount(patterns.soundAlikes.words) }} words in all. In
-            {{ formatCount(patterns.soundAlikes.withAccents) }} of them every
-            word shows a pitch accent, and in
-            {{ formatCount(patterns.soundAlikes.toldApart) }} of those no two
-            words share one, so the pitch alone tells them apart. The readings
-            with the most words are below; only the readings are compared, not
-            how the words are related.
+            {{ formatCount(patterns.soundAlikes.words) }} words in all. For
+            {{ formatCount(patterns.soundAlikes.withAccents) }} of these
+            readings, every word shows a pitch accent. For
+            {{ formatCount(patterns.soundAlikes.toldApart) }} of those, no two
+            words share an accent, so the pitch alone tells them apart. The
+            readings with the most words are below; only the readings are
+            compared, not how the words are related.
           </p>
           <ul
             data-testid="pattern-sound-alikes"
@@ -696,12 +696,11 @@
         </section>
 
         <p class="mt-12 text-xs text-stone-600 dark:text-stone-400 max-w-2xl">
-          These count the tags on the entries so far — what KANJIDIC2 and the
-          quoted Wiktionary text establish for each word — not the Japanese
-          language as a whole. The words are drawn from the JLPT
-          {{ JLPT_RANGE }} lists, and a layer or process is counted only where a
-          source establishes it, so the mix reflects what the sources hold. A
-          layer is left unstated where neither source settles it.
+          These numbers count the words so far, not the Japanese language as a
+          whole. The words come from the JLPT {{ JLPT_RANGE }} lists. A layer or
+          process is counted only where a source gives it, so the mix depends on
+          what the sources hold. Words whose layer no source gives are under
+          “Not stated”.
         </p>
         <PitchCredit
           v-if="patterns.pitch.length || patterns.soundAlikes?.readings"

@@ -38,9 +38,9 @@
       </li>
     </ul>
     <p>
-      A little every day therefore goes further than a long day now and then.
-      The studies tested learners of several languages, not this app, and none
-      of them says when you will pass.
+      So a little every day goes further than a long day now and then. The
+      studies tested learners of several languages, not this app, and none of
+      them says when you will pass.
     </p>
 
     <h2 id="level">Study one level</h2>
@@ -70,8 +70,8 @@
         levelLinks
       }}), which is kept in the address (<code
         >{{ learnPath }}?level={{ firstLevel }}</code
-      >). A word page links to the cards at its own level, and Explore offers
-      its matches as a deck, with its filters in the same address and named
+      >). A word page links to the cards at its own level. Explore offers the
+      words it finds as a deck, with its filters kept in the address and named
       above the card. Choosing another level starts at its first set.
     </p>
     <h3 id="flashcards-sets">Sets and jumping</h3>
@@ -87,9 +87,9 @@
     <h3 id="flashcards-styles">Ways to answer</h3>
     <p>
       “Answer” sets how the words, the kana and the reviews ask:
-      {{ stylesText }}. On a phone, held either way, a “Card options” button
-      folds these choices away and names what is chosen; for the kanji it folds
-      the side facing up and the grade.
+      {{ stylesText }}. On a phone, held either way, these choices are behind a
+      “Card options” button, which names what is chosen. For the kanji, the
+      button holds the side facing up and the grade.
     </p>
     <ul>
       <li>
@@ -116,10 +116,10 @@
     <ul>
       <li>
         <strong>Sides.</strong> Choose which side faces up: {{ modesText }}. The
-        answer shows the rest of the card, its level, a link to the word's page
-        and “Show a sentence”, which loads the word's first example sentence
-        with its Tatoeba credit. “Word → reading” and “Reading → word” leave out
-        words spelled in kana alone, since one side would give the other away.
+        answer shows the rest of the card, its level and a link to the word's
+        page. “Show a sentence” loads the word's first example sentence with its
+        Tatoeba credit. “Word → reading” and “Reading → word” leave out words
+        spelled in kana alone, since one side would give the other away.
       </li>
       <li>
         <strong>Moving.</strong> “Next” and “Previous”, or the left and right
@@ -143,9 +143,9 @@
 
     <h2 id="reviews">Reviews</h2>
     <p>
-      The reviews help you keep what you learn, by spaced repetition: a word, a
-      kanji or a kana you know comes back after a growing number of days, and
-      one you missed comes back the same day. They save your answers, and your
+      The reviews help you keep what you learn, by spaced repetition. A word, a
+      kanji or a kana you know comes back after a growing number of days. One
+      you missed comes back the same day. They save your answers, and your
       streak and progress are counted from them.
     </p>
     <p>
@@ -193,13 +193,14 @@
     <ul>
       <li>
         <strong>What a card asks.</strong> A word asks for its meaning, or its
-        reading when you type; from {{ REVIEW_GROWING_DAYS }} days away it is
-        asked in harder ways, another on another day: which word has this
-        meaning, how it is read, how it is written, or which word fits a
-        sentence, shown with its translation. The last three are the exam's own,
-        each at the levels that have it. A kanji asks for its meaning, or,
-        typed, for any one of its readings, with or without its okurigana. A
-        kana asks for its sound.
+        reading when you type. Once it stays away {{ REVIEW_GROWING_DAYS }} days
+        or longer, it is asked in harder ways, a different one on another day.
+        You may be asked which word has this meaning, how it is read, how it is
+        written, or which word fits a sentence, shown with its translation. The
+        last three are the exam's own, each at the levels that have it. A kanji
+        asks for its meaning. When you type, it asks for any one of its
+        readings, with or without its okurigana (the kana written after the
+        kanji). A kana asks for its sound.
       </li>
       <li>
         <strong>New cards</strong> are shown before they are asked. “Got it”
@@ -228,12 +229,12 @@
         <strong>Days that fit your memory.</strong> The reviews aim for about
         {{ REVIEW_RECALL_GOAL }}% remembered when a card's day comes. They look
         at up to {{ REVIEW_RECALL_ANSWERS }} of a deck's last answers to cards
-        you had known at least twice in a row: remember more, and cards stay
-        away up to {{ recallMost }}% longer; forget more, and they come back up
-        to {{ recallLeast }}% sooner. It starts once
-        {{ REVIEW_PACE_LEAST_ANSWERS }} of them were given on their day; answers
-        long after it, as after a break, are left out. The progress page says
-        where each deck stands.
+        you had known at least twice in a row. If you remember more than the
+        aim, cards stay away up to {{ recallMost }}% longer. If you forget more,
+        they come back up to {{ recallLeast }}% sooner. This starts once
+        {{ REVIEW_PACE_LEAST_ANSWERS }} of those answers were given on the day
+        the card was due. Answers given long after that day, as after a break,
+        are left out. The progress page says where each deck stands.
       </li>
       <li>
         <strong>Sets</strong> hold up to {{ REVIEW_SESSION_LIMIT }} due cards,
@@ -242,14 +243,14 @@
         others, and the new ones wait for the last set.
       </li>
       <li>
-        <strong>New cards a day:</strong> up to {{ newPerDay }}, and fewer while
-        under {{ paceUnder }}% of the last {{ PROGRESS_RECENT_DAYS }} days'
-        answers were right, once there are {{ REVIEW_PACE_LEAST_ANSWERS }} of
-        them; the page says when it slows down. You can pick the level, school
-        grade or script they come from. Otherwise words start from the easiest
-        level, the most used first, kanji from the words you have started, then
-        the most used, and kana from the top of the chart. A started card comes
-        back whatever you pick.
+        <strong>New cards a day:</strong> up to {{ newPerDay }}. You get fewer
+        while under {{ paceUnder }}% of the last
+        {{ PROGRESS_RECENT_DAYS }} days' answers were right, and the page says
+        so. That needs at least {{ REVIEW_PACE_LEAST_ANSWERS }} answers in those
+        days. You can pick the level, school grade or script they come from.
+        Otherwise words start from the easiest level, the most used first, kanji
+        from the words you have started, then the most used, and kana from the
+        top of the chart. A started card comes back whatever you pick.
       </li>
       <li>
         <strong>The end of a set</strong> says how many cards you answered, how
@@ -263,9 +264,9 @@
         again. Only the newest answer of the set can be undone.
       </li>
       <li>
-        <strong>If an answer is not saved</strong>, the card stays and can be
-        answered again, and the bar of buttons says so, with “Sign in again”
-        when the reviews could not be reached.
+        <strong>If an answer is not saved</strong>, the page says so and the
+        card stays, so you can answer it again. When the reviews could not be
+        reached, there is also a “Sign in again” link.
       </li>
     </ul>
     <p>
@@ -278,12 +279,12 @@
     <h3 id="revision">Revision</h3>
     <p>
       “Revise your weakest words”, at the end of a set and on the progress page,
-      opens up to {{ REVIEW_SESSION_LIMIT }} cards you have started, that are
-      not due today and that you do not know well yet: those you forgot most
-      often first, then those with the shortest time away. A right answer leaves
-      a card's days as they were; a miss brings it back into today's reviews.
-      The address is <code>{{ revisePath("word") }}</code>, and each deck has
-      its own.
+      opens up to {{ REVIEW_SESSION_LIMIT }} cards you have started but do not
+      know well yet. Cards due today are left out. Those you forgot most often
+      come first, then those that stay away the fewest days. A right answer
+      leaves a card's days as they were; a miss brings it back into today's
+      reviews. The address is <code>{{ revisePath("word") }}</code>, and each
+      deck has its own.
     </p>
 
     <h3 id="streak">Streak, goal, rank and stamps</h3>
@@ -333,11 +334,11 @@
         <strong>“{{ progressView.all }}”</strong> opens with what is left today,
         due and new, or when the next card is due. Under it are your
         <a href="#streak">streak</a>, your last {{ PROGRESS_RECENT_DAYS }} days
-        beside the {{ PROGRESS_RECENT_DAYS }} before them, a card each for
-        words, kanji and kana, what is due in the next
-        {{ PROGRESS_AHEAD_DAYS }} days, the words you miss most, each with how
-        well you know it now, and your stamps. “Your path” shows the levels,
-        easiest first, and marks the one new words come from.
+        beside the {{ PROGRESS_RECENT_DAYS }} before them, and a card each for
+        words, kanji and kana. Below those are the reviews due in the next
+        {{ PROGRESS_AHEAD_DAYS }} days, the words you miss most and your stamps.
+        Each word you miss shows how well you know it now. “Your path” shows the
+        levels, easiest first, and marks the one new words come from.
       </li>
       <li>
         <strong>“{{ progressView.words }}”</strong> has your totals, how many
@@ -376,9 +377,9 @@
 
     <h2 id="kana">Learn the kana</h2>
     <p>
-      The kana guide (<code>/kana</code>) sets each hiragana beside its katakana
-      with a way to remember its shape, its stroke order one tap away (from
-      KanjiVG) and example words with their pitch accent. A chart at the top
+      The kana guide (<code>/kana</code>) sets each hiragana beside its
+      katakana, with a way to remember its shape. One tap opens its stroke order
+      (from KanjiVG). Example words show their pitch accent. A chart at the top
       jumps to each sound; on a phone each row folds behind a button, and a
       sound picked in the chart opens its row. “Kana” on the Learn page (<code
         >{{ kanaPath }}</code
@@ -391,10 +392,10 @@
     <h2 id="kanji">Learn the kanji</h2>
     <p>
       “Kanji” on the Learn page (<code>{{ kanjiCardsPath }}</code
-      >) deals the kanji as flashcards by school grade, each primary grade a
-      deck of its own (<code>{{ kanjiCardsPath }}&amp;grade=1</code>), with the
-      character or its KANJIDIC2 meanings face up. They are turned, not answered
-      from choices, and otherwise work as the word cards do.
+      >) deals the kanji as flashcards by school grade. Each primary grade is a
+      deck of its own (<code>{{ kanjiCardsPath }}&amp;grade=1</code>). Either
+      the character or its KANJIDIC2 meanings can face up. They are turned, not
+      answered from choices, and otherwise work as the word cards do.
     </p>
     <p>
       A kanji page gives KANJIDIC2's on'yomi and kun'yomi, then every word so
@@ -403,22 +404,22 @@
       with the next kanji.
     </p>
     <p>
-      A word is tagged {{ KANJI_TERMS.onyomi.label }} or
-      {{ KANJI_TERMS.kunyomi.label }} where one of its own parts is this kanji
-      and that part's reading is one of the kanji's readings above; otherwise no
-      tag is shown. The terms are explained under
+      The tag {{ KANJI_TERMS.onyomi.label }} or
+      {{ KANJI_TERMS.kunyomi.label }} says which kind of reading a word uses. It
+      is shown only where one of the word's parts is this kanji, read in one of
+      the ways the page lists. The terms are explained under
       <NuxtLink to="/docs/reading#kanji">Kanji readings</NuxtLink>.
     </p>
     <p>
-      The kanji index lists the kanji by how often they turn up in the words,
-      or, with “School grade” (<code>/kanji?by=grade</code>), by the grade
-      KANJIDIC2 gives them, in teaching order: from “{{ gradeFirst }}” through
-      “{{ gradeSecondary }}” and “{{ gradeNames }}”, to the kanji with “{{
-        KANJI_UNGRADED_LABEL
-      }}”. A box at the top finds a kanji as you type: the kanji, a word written
-      with it, or a school grade, but not a meaning. The parts index has the
-      same box, which also takes a reading in kana or romaji. What you typed is
-      in the address (<code>?q=</code>). Longer lists fold behind “Show all”.
+      The kanji index lists the kanji by how often they turn up in the words.
+      “School grade” (<code>/kanji?by=grade</code>) lists them by the grade
+      KANJIDIC2 gives them, in teaching order. It goes from “{{ gradeFirst }}”
+      through “{{ gradeSecondary }}” and “{{ gradeNames }}”, to the kanji with
+      “{{ KANJI_UNGRADED_LABEL }}”. A box at the top finds a kanji as you type:
+      the kanji, a word written with it, or a school grade, but not a meaning.
+      The parts index has the same box, which also takes a reading in kana or
+      romaji. What you typed is in the address (<code>?q=</code>). Longer lists
+      fold behind “Show all”.
     </p>
 
     <h2 id="pitch">Read the pitch accent</h2>

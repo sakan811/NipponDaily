@@ -176,7 +176,7 @@ describe("WordEntryView", () => {
 
     expect(wrapper.find('[data-testid="word-morphemes"]').exists()).toBe(false);
     expect(wrapper.find('[data-testid="word-no-breakdown"]').text()).toContain(
-      "any other split would be a guess",
+      "Any other split would be a guess",
     );
   });
 
@@ -233,9 +233,7 @@ describe("WordEntryView", () => {
     });
 
     const text = wrapper.find('[data-testid="word-no-breakdown"]').text();
-    expect(text).toContain(
-      "the only split Wiktionary offers is marked as uncertain",
-    );
+    expect(text).toContain("Wiktionary isn't sure of the only split it gives");
     expect(text).not.toContain("doesn't give a split");
   });
 
@@ -274,7 +272,7 @@ describe("WordEntryView", () => {
     const quotes = wrapper.findAll('[data-testid="word-sources"] li');
     expect(quotes).toHaveLength(e.sources.length);
     e.sources.forEach((s, i) => expect(quotes[i]!.text()).toContain(s.quote));
-    expect(wrapper.text()).toContain("Nothing below is paraphrased");
+    expect(wrapper.text()).toContain("Nothing below is reworded");
   });
 
   it("flags a hedged line and shows the 'not settled' callout only then", () => {

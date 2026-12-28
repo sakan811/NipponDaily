@@ -66,19 +66,19 @@ export const PITCH_UNSTATED = {
 export const PITCH_TYPES: Record<PitchType, { label: string; hint: string }> = {
   heiban: {
     label: "flat (heiban)",
-    hint: "Low on the first mora, then high, and it does not fall afterwards, not even on a following particle.",
+    hint: "Low on the first beat, then high. It does not fall, not even on a particle after the word.",
   },
   atamadaka: {
     label: "head-high (atamadaka)",
-    hint: "High on the first mora, then it falls.",
+    hint: "High on the first beat, then it falls.",
   },
   nakadaka: {
     label: "middle-high (nakadaka)",
-    hint: "Low on the first mora, high through the accented mora, then it falls.",
+    hint: "Low on the first beat, then high up to the accented beat, then it falls.",
   },
   odaka: {
     label: "tail-high (odaka)",
-    hint: "Low on the first mora, high to the end, and it falls on a following particle.",
+    hint: "Low on the first beat, then high to the end. It falls on a particle after the word.",
   },
 };
 
@@ -89,7 +89,7 @@ export const pitchLabelOf = (kana: string, accent: number): string =>
 
 /** What a mora is, in the terms `moraeOf` counts by. */
 export const MORA_NOTE =
-  "A mora is one beat of the word, the unit pitch is counted in. Most kana are one beat each; a small ゃ, ゅ, ょ or ぁ joins the kana before it (きゃ is one beat), while ん, っ and the long-vowel mark ー each count as a beat of their own.";
+  "A mora (one beat of the word) is the unit pitch is counted in. Most kana are one beat each; a small ゃ, ゅ, ょ or ぁ joins the kana before it (きゃ is one beat), while ん, っ and the long-vowel mark ー each count as a beat of their own.";
 
 /** Where the pitch falls, named by the mora itself: "falls after と (beat 2)". */
 export function fallText(morae: readonly string[], accent: number): string {

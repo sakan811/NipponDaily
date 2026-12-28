@@ -5,10 +5,10 @@
     >
       <!-- Intro -->
       <PageHero kicker="The Kana Guide" title="Hiragana &amp; Katakana">
-        Two scripts, one sound system. Every kana below is grouped with its
-        same-sounding partner in the other script, plus a shape mnemonic to make
-        it stick — study the pair together, see how each is drawn, then meet
-        them in a real word each day.
+        Two scripts, one sound system. Every hiragana below sits beside the
+        katakana with the same sound, with a way to remember its shape. Study
+        the pair together and see how each is drawn, then meet them in a real
+        word each day.
       </PageHero>
       <UButton
         data-testid="kana-cards-top"
@@ -280,9 +280,9 @@
         <p
           class="text-sm sm:text-base leading-relaxed text-stone-700 dark:text-stone-300 font-body-serif"
         >
-          Every word on NipponDaily is written out with its kana reading, so the
-          {{ baseSounds }} sounds above are the key to reading each entry's
-          “Taken apart” breakdown.
+          Every word on NipponDaily shows its reading in kana. To read them, and
+          the parts under “Taken apart”, start with the {{ baseSounds }} sounds
+          above.
         </p>
         <div class="flex flex-wrap gap-3 justify-center pt-2">
           <UButton

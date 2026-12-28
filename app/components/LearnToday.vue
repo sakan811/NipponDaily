@@ -361,18 +361,22 @@
         data-testid="review-pace"
         class="mt-2 text-sm text-stone-600 dark:text-stone-400"
       >
-        The {{ picker }} picks the new {{ cardNoun(deck, 2) }}, up to
-        {{ perDay ?? REVIEW_NEW_PER_DAY[deck] }} a day<template
-          v-if="perDay && perDay < REVIEW_NEW_PER_DAY[deck]"
-        >
-          rather than {{ REVIEW_NEW_PER_DAY[deck] }}, as many of the last days'
-          answers were misses</template
-        ><template v-if="deck === 'kanji'"
-          >, those in words you have started first</template
-        ><template v-else-if="deck === 'word'"
-          >, the easiest level and the most used words first</template
-        >; a {{ cardNoun(deck, 1) }} you have started comes back whatever its
-        {{ picker }}. A new one is shown first and asked a few cards later.
+        You get up to {{ perDay ?? REVIEW_NEW_PER_DAY[deck] }} new
+        {{ cardNoun(deck, 2) }} a day.
+        <template v-if="perDay && perDay < REVIEW_NEW_PER_DAY[deck]">
+          That is fewer than the usual {{ REVIEW_NEW_PER_DAY[deck] }}, because
+          you missed many of the last days' answers.
+        </template>
+        They come from the {{ picker }} you pick, or from any if you pick none.
+        <template v-if="deck === 'kanji'">
+          Kanji in words you have started come first.
+        </template>
+        <template v-else-if="deck === 'word'">
+          The easiest level and the most used words come first.
+        </template>
+        The {{ cardNoun(deck, 2) }} you have already started come back from
+        every {{ picker }}. A new one is shown to you first, then asked a few
+        cards later.
         <span class="touch:hidden"
           >Enter or Space: show the answer, or move on. Number keys: pick a
           choice, or choose {{ gradeNames }}.</span

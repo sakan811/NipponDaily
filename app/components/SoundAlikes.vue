@@ -4,10 +4,10 @@
       Also read <span lang="ja">{{ entry.kana }}</span>
     </h2>
     <p class="text-sm text-stone-600 dark:text-stone-400 max-w-3xl">
-      Other words so far with exactly this reading and another spelling, oldest
-      first, with the pitch accent each entry shows: where they differ, the
-      pitch tells the words apart in speech. Only the readings are compared;
-      nothing is claimed about how the words are related.
+      The words so far with this reading but another spelling, oldest first.
+      Each has the pitch accent its page shows, if any. Where the accents
+      differ, you can hear which word is meant. Only the readings are compared,
+      so the words may not be related.
     </p>
     <ul
       data-testid="sound-alikes"
