@@ -175,6 +175,17 @@ describe("the loop", () => {
     ).toMatchObject({ do: "human", left: [{ suffix: "data" }] });
   });
 
+  it("refuses a verdict on files that changed while the checker ran", () => {
+    const plan = (hash: string) => [{ suffix: "code", stage: "source", hash }];
+    const asked = { agents: {}, asked: { suffix: "code", hash: "a" } };
+    const record = (hash: string, name = "check-code", verdict = "pass") =>
+      recorded(asked, plan(hash), hash, name, verdict);
+    expect(() => record("b")).toThrow(/changed while it ran/);
+    expect(record("a").agents.code).toMatchObject({ verdict: "pass" });
+    // A fixer is there to change them.
+    expect(() => record("b", "fix-code", "done")).not.toThrow();
+  });
+
   it("takes only a verdict that fits what ran", () => {
     const r = run(files);
     expect(() => r.record("gate", "done")).toThrow(/pass or fail/);

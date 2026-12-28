@@ -10,12 +10,18 @@ chores. Project rules are in `/CLAUDE.md`.
 | `agent-protocol.md` | verdict and fix formats, read-only and git rules                           |
 | `look.mjs`          | prints one part of the docs, a file's outline, or a role with its protocol |
 | `guard.mjs`         | the hook that refuses what the root rules forbid (`.claude/settings.json`) |
+| `shell.mjs`         | reads a command line as the programs it starts, for the guard              |
 | `skills/`           | the workflows below                                                        |
 
 `check-<role>` and `fix-<role>` in these notes mean that agent in that role:
 start `check` or `fix`, name the role in the prompt, and pass the model at the
 head of its role file. Only the four agent descriptions load with a session; a
 role's text loads in the agent that takes it.
+
+The guard reads a command as the shell would (`sudo`, `bash -c`, `$(…)`, a
+redirection), but not what a script does once it runs: it stops slips, and the
+rules still hold where it is silent. A wrong refusal is fixed in
+`test/server/agent-guard.test.ts` first, never by wording the command around it.
 
 Naming rules: root rule 11.
 

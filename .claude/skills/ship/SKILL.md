@@ -19,7 +19,12 @@ a pull request; only the word `merge` in "$ARGUMENTS" is the go-ahead to merge.
    rerun a job in the hope that it passes, or weaken a test. After two
    failed attempts at one cause, stop and report.
 4. **Merge**, only when asked for: `ops-merge` with the pull request number.
-5. **Production.** After a merge, confirm on the live site that the change is
+5. **Database.** A merge does not run the new files in `supabase/migrations/`,
+   and the app says that the database is behind until someone does. Name them in
+   the report, oldest first. Run them only when asked to: read which ones the
+   project has, apply the missing ones unchanged, then confirm by a read-only
+   query that the rows are all there and that `anon` may run no function.
+6. **Production.** After a merge, confirm on the live site that the change is
    there and that today's word loads. If it is not, say so and propose the revert.
-6. What CI or production caught that the pipeline did not is a gap: close it as
+7. What CI or production caught that the pipeline did not is a gap: close it as
    in step 4 of the `task` skill.

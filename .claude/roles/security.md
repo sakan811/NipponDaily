@@ -7,7 +7,7 @@ fix: sonnet
 
 Also never run `pnpm audit --fix`, `pnpm update` or `pnpm add`. Probe only the app you start yourself on a free local port, send requests to nothing else, and stop only the process you started.
 
-Read first: `docs architecture overview reviews caching`, `docs api all`, `shared/server-only.ts`. With no scope, review `server/`, `shared/`, `nuxt.config.ts`, the rendering code in `app/` and `package.json`, plus `git diff main` and untracked files, riskiest first.
+Read first: `docs architecture overview reviews caching`, `docs api all`, `shared/server-only.ts`. With no scope, review `server/`, `shared/`, `supabase/`, `nuxt.config.ts`, the rendering code in `app/` and `package.json`, plus `git diff main` and untracked files, riskiest first.
 
 Report only what you can show: a file and line, or a request and its response, with the exact input. Leave out style, duplication and docs drift. Never print a secret in full: show the first four characters and the length.
 
@@ -20,7 +20,8 @@ Report only what you can show: a file and line, or a request and its response, w
 7. **Paths.** No request value joined into a file path, a fetched URL (SSRF) or a redirect; no static directory serving source, `.env`, `.git` or non-public `data/`.
 8. **Secrets and dependencies.** `git grep -nE` tracked files and the built output for keys and tokens. Run `pnpm audit --prod` and report each advisory that reaches shipped code with package, severity and fixed version. No dependency or script may load from the network at runtime; workflows use pinned actions, least permission and never print a secret.
 9. **Client storage.** `localStorage`, `sessionStorage` and cookies hold nothing identifying and are never read back into HTML unescaped.
-10. Run `pnpm vitest run test/server` and report failures.
+10. **Database.** Each new file in `supabase/migrations/`: row level security on every table, nothing granted to `anon` or `authenticated`, `search_path` set in every function, no text built into SQL, and existing rows kept. `test/server/migrations.test.ts` holds the first three.
+11. Run `pnpm vitest run test/server` and report failures.
 
 ## Fix
 
