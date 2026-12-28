@@ -89,7 +89,7 @@ export const STAGES = [
     agents: {
       docs: { on: [/^(?!\.claude\/)/] },
       "docs-quality": { on: [DOCS] },
-      wording: { on: [DOCS, /^(app|shared)\/.*\.(vue|ts)$/] },
+      wording: { on: [DOCS, /^(app|server|shared)\/.*\.(vue|ts)$/] },
       "docs-security": {
         on: [DOCS, /^(app|public|\.github)\//],
         release: true,

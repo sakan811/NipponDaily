@@ -3,7 +3,6 @@
  * read. The rules are in `shared/wording.ts`; this finds the text and applies
  * them.
  */
-import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
@@ -14,7 +13,7 @@ import {
   PLAIN_WORDS,
   SENTENCE_WORDS,
 } from "../../shared/wording.ts";
-import { ROOT } from "./cli.mjs";
+import { ROOT, tracked } from "./cli.mjs";
 import { sha256Hex } from "./pinned-file.mjs";
 
 /** Stands where the page prints a value or code. It counts as one word. */
@@ -281,28 +280,12 @@ export function hardText(path, source) {
 
 /** Every file with text for a reader. */
 export const copyFiles = () =>
-  execFileSync(
-    "git",
-    [
-      "ls-files",
-      "-z",
-      "-co",
-      "--exclude-standard",
-      "--",
-      "app",
-      "server",
-      "shared",
-      "README.md",
-    ],
-    { cwd: ROOT, encoding: "utf8" },
-  )
-    .split("\0")
-    .filter(
-      (f) =>
-        (f === "README.md" || /\.(?:vue|ts)$/.test(f)) &&
-        !NOT_SCANNED.has(f) &&
-        existsSync(join(ROOT, f)),
-    );
+  tracked("app", "server", "shared", "README.md").filter(
+    (f) =>
+      (f === "README.md" || /\.(?:vue|ts)$/.test(f)) &&
+      !NOT_SCANNED.has(f) &&
+      existsSync(join(ROOT, f)),
+  );
 
 export const readCopy = (path) => readFileSync(join(ROOT, path), "utf8");
 export const allHardText = (files = copyFiles()) =>

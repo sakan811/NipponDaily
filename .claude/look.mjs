@@ -12,22 +12,13 @@
  * page computes stays an expression: `{{ X }}` is a value to look up in the
  * module printed under the text, never one to guess.
  */
-import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ROOT } from "../scripts/lib/cli.mjs";
+import { ROOT, tracked } from "../scripts/lib/cli.mjs";
 
 const DOCS = "app/pages/docs";
 const read = (path) => readFileSync(join(ROOT, path), "utf8");
-const tracked = (...paths) =>
-  execFileSync(
-    "git",
-    ["ls-files", "-z", "-co", "--exclude-standard", "--", ...paths],
-    { cwd: ROOT, encoding: "utf8" },
-  )
-    .split("\0")
-    .filter(Boolean);
 const kb = (text) => `${(Buffer.byteLength(text) / 1024).toFixed(1)}K`;
 
 const ENTITIES = { lt: "<", gt: ">", amp: "&", quot: '"', nbsp: " " };
