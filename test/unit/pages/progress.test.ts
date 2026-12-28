@@ -146,7 +146,7 @@ describe("Your progress (/progress)", () => {
     );
     expect(find("progress-due").text()).toContain("Tomorrow");
     expect(wrapper.text()).toContain(
-      `Due in the next ${PROGRESS_AHEAD_DAYS} days`,
+      `Reviews in the next ${PROGRESS_AHEAD_DAYS} days`,
     );
     expect(find("progress-hard").find("a").attributes("href")).toBe(
       "/words/2010-01-01",

@@ -355,11 +355,11 @@
         <template v-if="view === 'all'">
           <section aria-labelledby="due-heading" class="space-y-3">
             <h2 id="due-heading" class="section-title below-header">
-              Due in the next {{ PROGRESS_AHEAD_DAYS }} days
+              Reviews in the next {{ PROGRESS_AHEAD_DAYS }} days
             </h2>
             <p class="text-sm text-stone-600 dark:text-stone-400">
-              Words, kanji and kana you have started; today's count holds those
-              overdue.
+              How many words, kanji and kana are due for review each day. Today
+              includes any left over from earlier days.
             </p>
             <ul data-testid="progress-due" class="space-y-1.5 text-sm">
               <li
