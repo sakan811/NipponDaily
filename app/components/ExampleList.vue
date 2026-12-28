@@ -11,18 +11,7 @@
         :class="ex.furigana ? 'leading-loose' : ''"
         lang="ja"
       >
-        <template
-          v-for="(piece, i) in sentencePieces(ex.ja, ex.form, ex.furigana)"
-          :key="i"
-          ><component
-            :is="piece.hit ? 'mark' : 'span'"
-            :class="piece.hit ? 'bg-primary-500/15 text-inherit px-0.5' : ''"
-            ><ruby v-if="piece.reading"
-              >{{ piece.text }}<rp>(</rp><rt>{{ piece.reading }}</rt
-              ><rp>)</rp></ruby
-            ><template v-else>{{ piece.text }}</template></component
-          ></template
-        >
+        <SentenceText :example="ex" />
       </p>
       <p
         data-testid="word-example-en"
@@ -31,46 +20,17 @@
         {{ ex.en }}
       </p>
       <p class="text-xs text-stone-600 dark:text-stone-400">
-        <a
-          :href="tatoebaSentenceUrl(ex.id)"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="underline hover:text-primary-600 dark:hover:text-primary-400"
-          >Tatoeba #{{ ex.id }}</a
-        >,
-        <a
-          :href="tatoebaSentenceUrl(ex.enId)"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="underline hover:text-primary-600 dark:hover:text-primary-400"
-          >translation #{{ ex.enId }}</a
-        >
+        <SentenceLinks :example="ex" />
       </p>
     </li>
   </ul>
-  <p class="text-xs text-stone-600 dark:text-stone-400 max-w-3xl">
-    Sentences are from
-    <a
-      :href="SOURCES.tatoeba.url"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="underline hover:text-primary-600 dark:hover:text-primary-400"
-      >{{ SOURCES.tatoeba.name }}</a
-    >
-    (<a
-      :href="SOURCES.tatoeba.licence.url"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="underline hover:text-primary-600 dark:hover:text-primary-400"
-      >{{ SOURCES.tatoeba.licence.name }}</a
-    >), picked by fixed rules from a dated export and shown unchanged. Nobody
-    has reviewed them one by one.
-  </p>
+  <SentenceNote />
 </template>
 
 <script setup lang="ts">
-import { sentencePieces } from "../utils/sentence";
-import { SOURCES, tatoebaSentenceUrl } from "~~/shared/sources";
+import SentenceLinks from "./SentenceLinks.vue";
+import SentenceNote from "./SentenceNote.vue";
+import SentenceText from "./SentenceText.vue";
 import type { WordExample } from "~~/types/index";
 
 /** The sentences that use a word, each with its Tatoeba credit, and the line

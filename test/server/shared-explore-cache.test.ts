@@ -254,6 +254,32 @@ function referenceExplore(
   } as ExplorePayload;
 }
 
+/** What `exploreWords` adds to its page: the other readings of a spelling. */
+const withReadings = (
+  open: readonly WordEntry[],
+  found: ExplorePayload,
+): ExplorePayload => ({
+  ...found,
+  words: found.words.map((w) => {
+    const alsoRead = twinsOf(open)
+      .get(w.term)!
+      .filter((kana) => kana !== w.kana);
+    return alsoRead.length ? { ...w, alsoRead } : w;
+  }),
+});
+const twinsOf = (() => {
+  const made = new Map<number, Map<string, string[]>>();
+  return (open: readonly WordEntry[]) => {
+    const known = made.get(open.length);
+    if (known) return known;
+    const twins = new Map<string, string[]>();
+    for (const { term, kana } of open)
+      twins.set(term, [...(twins.get(term) ?? []), kana]);
+    made.set(open.length, twins);
+    return twins;
+  };
+})();
+
 const TODAY = "2022-12-13";
 const FIRST = WORD_ENTRIES[0]!.date;
 const SECOND = WORD_ENTRIES[1]!.date;
@@ -324,7 +350,7 @@ describe("exploreWords matches the uncached reference byte for byte", () => {
             if (call++ % STRIDE !== 0) continue;
             same(
               exploreWords(filters, today, limit),
-              referenceExplore(entries, filters, limit),
+              withReadings(entries, referenceExplore(entries, filters, limit)),
             );
           }
         }
@@ -336,7 +362,10 @@ describe("exploreWords matches the uncached reference byte for byte", () => {
     const filters = { q: "taberu", level: ["N5"] };
     const first = exploreWords(filters, TODAY);
     same(exploreWords(filters, TODAY), first);
-    same(first, referenceExplore(open(TODAY), filters));
+    same(
+      first,
+      withReadings(open(TODAY), referenceExplore(open(TODAY), filters)),
+    );
   });
 });
 

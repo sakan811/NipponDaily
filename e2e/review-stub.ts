@@ -181,7 +181,14 @@ export async function stubReviews(
     count = 3,
     later = 0,
     fresh = 0,
-  }: { count?: number; later?: number; fresh?: number } = {},
+    grown = false,
+  }: {
+    count?: number;
+    later?: number;
+    fresh?: number;
+    /** The words have been known for a while, each with a sentence. */
+    grown?: boolean;
+  } = {},
 ) {
   const saved: { id: string; deck: string; card: string; grade: string }[] = [];
   const practised: { id: string; deck: string; card: string; knew: boolean }[] =
@@ -280,6 +287,30 @@ export async function stubReviews(
         json: {
           data: {
             ...beside(),
+            ...(grown && {
+              grown: left.map((w: { date: string }) => w.date),
+              sentences: Object.fromEntries(
+                left.map((w: { date: string; term: string }, i: number) => [
+                  w.date,
+                  {
+                    id: i + 1,
+                    enId: i + 2,
+                    ja: `きのう、駅のとなりの店で${w.term}を見ました。`,
+                    en: "I saw it yesterday at the shop next to the station.",
+                    form: w.term,
+                    furigana: [
+                      ["きのう、"],
+                      ["駅", "えき"],
+                      ["のとなりの"],
+                      ["店", "みせ"],
+                      ["で"],
+                      [w.term],
+                      ["を見ました。"],
+                    ],
+                  },
+                ]),
+              ),
+            }),
             due: left.slice(0, left.length - fresh),
             fresh: left.slice(left.length - fresh),
             others: data.words.slice(count),

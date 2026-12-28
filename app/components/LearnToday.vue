@@ -66,8 +66,23 @@
         :prompt-lang="faces === 'meaning' ? undefined : 'ja'"
       >
         <template #prompt>
+          <template v-if="gap">
+            <p
+              data-testid="learn-prompt"
+              lang="ja"
+              class="text-xl sm:text-3xl font-serif leading-loose text-stone-900 dark:text-white [&_rt]:text-[0.6em] [&_rt]:text-stone-700 dark:[&_rt]:text-stone-300"
+            >
+              <SentenceText :example="gap" :gap="!revealed" />
+            </p>
+            <p
+              data-testid="learn-gap-en"
+              class="text-sm sm:text-base font-body-serif text-stone-700 dark:text-stone-300"
+            >
+              {{ gap.en }}
+            </p>
+          </template>
           <p
-            v-if="word && faces === 'meaning'"
+            v-else-if="word && faces === 'meaning'"
             data-testid="learn-prompt"
             class="text-xl sm:text-3xl font-body-serif text-stone-900 dark:text-white break-words [overflow-wrap:anywhere] max-w-full"
           >
@@ -363,6 +378,12 @@
           choice, or choose {{ gradeNames }}.</span
         >
       </p>
+      <div v-if="gap" class="mt-4 space-y-1">
+        <p class="text-xs text-stone-600 dark:text-stone-400">
+          The sentence: <SentenceLinks :example="gap" />
+        </p>
+        <SentenceNote />
+      </div>
       <KanjiCredit v-if="deck === 'kanji'" />
     </template>
   </div>
@@ -386,6 +407,9 @@ import LinkRow from "./LinkRow.vue";
 import PageSkeleton from "./PageSkeleton.vue";
 import ReviewMissed from "./ReviewMissed.vue";
 import ReviewTrouble from "./ReviewTrouble.vue";
+import SentenceLinks from "./SentenceLinks.vue";
+import SentenceNote from "./SentenceNote.vue";
+import SentenceText from "./SentenceText.vue";
 import SignInAgain from "./SignInAgain.vue";
 import StreakStrip from "./StreakStrip.vue";
 import StylePicker from "./StylePicker.vue";
@@ -404,14 +428,16 @@ import {
   KANJI_DECKS,
   wordQuestion,
   wordStyle,
-  type LearnMode,
+  type WordSide,
 } from "../utils/learn";
 import {
+  grownSide,
   isKanjiReading,
   isSound,
   kanaCardChoices,
   kanjiChoices,
 } from "../utils/quiz";
+import { GAP } from "../utils/sentence";
 import { cardOf, isKana, isKanji, isWord } from "../utils/review-item";
 import {
   TROUBLE_TEXT,
@@ -496,6 +522,7 @@ const {
   perDay,
   weak,
   grown,
+  sentences,
   teaching,
   taught,
   missed,
@@ -524,22 +551,31 @@ const kana = computed(() => {
   return isKana(now) ? kanaCards().find((c) => c.kana === now.kana) : undefined;
 });
 const style = useCardStyle();
-/** A word known for a while is asked the harder way round: which word it is. */
-const faces = computed<LearnMode>(() =>
-  style.value === "choose" &&
-  word.value &&
-  grown.value.includes(word.value.date)
-    ? "meaning"
-    : "term",
+/** A word known for a while is asked in the harder ways the JLPT has. */
+const faces = computed<WordSide>(() => {
+  const now = word.value;
+  return style.value === "choose" && now && grown.value.includes(now.date)
+    ? grownSide(now, jstDate(), !!sentences.value[now.date])
+    : "term";
+});
+/** The sentence the word on top is left out of. */
+const gap = computed(() =>
+  word.value && faces.value === "gap"
+    ? sentences.value[word.value.date]
+    : undefined,
 );
-/** What faces up: the word (or its meaning), kanji or kana itself. */
-const front = computed(() =>
-  word.value
-    ? word.value[faces.value === "meaning" ? "meaning" : "term"]
-    : item.value
-      ? cardOf(item.value)
-      : "",
-);
+/** What faces up: the word (or another side of it), kanji or kana itself. */
+const front = computed(() => {
+  if (gap.value)
+    return `${gap.value.ja.replace(gap.value.form, GAP)} ${gap.value.en}`;
+  const now = word.value;
+  if (!now) return item.value ? cardOf(item.value) : "";
+  return faces.value === "meaning"
+    ? now.meaning
+    : faces.value === "reading"
+      ? now.kana
+      : now.term;
+});
 
 const decks = computed<LinkChoice[]>(() =>
   CARD_DECKS.map((id) => ({

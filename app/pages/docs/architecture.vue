@@ -219,9 +219,11 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
         over the reviews), <code>MeterBar</code> (how far a count is towards a
         number), <code>HanamaruMark</code> (the flower drawn at the end of a
         good set), <code>ExampleList</code> (a word's example sentences with
-        their credit, on its page and on a card), <code>LearnSentence</code> (a
-        card's first sentence, read only when asked for),
-        <code>AppHeader</code>, <code>AppFooter</code>,
+        their credit, on its page and on a card) with
+        <code>SentenceText</code> (a sentence, the word marked or left out),
+        <code>SentenceLinks</code> and <code>SentenceNote</code> (its credit),
+        <code>LearnSentence</code> (a card's first sentence, read only when
+        asked for), <code>AppHeader</code>, <code>AppFooter</code>,
         <code>AppShell</code> (the header, backdrop and footer every page sits
         in), <code>DocsBook</code> (a docs page), <code>DocDiagram</code>,
         <code>SeasonButton</code>, <code>BgmControl</code>,

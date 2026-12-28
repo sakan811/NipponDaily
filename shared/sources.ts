@@ -235,3 +235,52 @@ export function tatoebaSentenceUrl(id: number): string {
 export function wiktionaryPageUrl(term: string): string {
   return `${SOURCES.wiktionary.url}/wiki/${encodeURIComponent(term)}`;
 }
+
+/** Where the JLPT's organisers list what each part of the test asks. */
+export const JLPT_ITEMS_URL =
+  "https://www.jlpt.jp/e/guideline/testsections.html";
+
+/** The studies behind the way the app teaches: what each found, in short, and
+ *  what the app does for it. Only what its own abstract says is told. */
+export const RESEARCH: readonly {
+  found: string;
+  does: string;
+  cite: string;
+  url: string;
+}[] = [
+  {
+    found:
+      "Practice spread over days helps in learning a second language, and on a later test longer gaps between the practices do better than shorter ones.",
+    does: "A card you know comes back after more days each time.",
+    cite: "Kim and Webb, 2022, Language Learning, a review of 48 experiments",
+    url: "https://onlinelibrary.wiley.com/doi/10.1111/lang.12479",
+  },
+  {
+    found:
+      "A week later, words practised by recalling them were known better than words met in sentences that gave their meaning away.",
+    does: "Every review asks before it shows the answer, and a sentence that holds the word opens only afterwards.",
+    cite: "van den Broek and others, 2018, Language Learning",
+    url: "https://onlinelibrary.wiley.com/doi/10.1111/lang.12285",
+  },
+  {
+    found:
+      "Recalling a word from different sentences teaches its meaning better than always from the same one, though learners tend to believe the opposite.",
+    does: "A word you know is asked another way on another day, and in another sentence where it has more than one.",
+    cite: "“The role of variable retrieval in effective learning”, 2024, PNAS",
+    url: "https://www.pnas.org/doi/10.1073/pnas.2413511121",
+  },
+  {
+    found:
+      "Recalling a word five or seven times in one sitting scored higher than once or three times, but for the time it took, once gave the most.",
+    does: "A card you answer right is done for the day; only a miss comes round again.",
+    cite: "Nakata, 2017, Studies in Second Language Acquisition",
+    url: "https://www.cambridge.org/core/journals/studies-in-second-language-acquisition/article/does-repeated-practice-make-perfect-the-effects-of-withinsession-repeated-retrieval-on-second-language-vocabulary-learning/F14BA8A576CD2563D14CEA46E35D842E",
+  },
+  {
+    found:
+      "Words close in meaning are mixed up more when they are learned together, and spacing makes such mistakes fewer.",
+    does: "Wrong choices that look like the word wait until you have known it for a while.",
+    cite: "Nakata and Suzuki, 2019, Studies in Second Language Acquisition",
+    url: "https://www.cambridge.org/core/journals/studies-in-second-language-acquisition/article/effects-of-massing-and-spacing-on-the-learning-of-semantically-related-and-unrelated-words/F58BA8D70385603B9C42E408BFCB8A10",
+  },
+];

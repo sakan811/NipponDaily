@@ -5,6 +5,8 @@ import {
   lapEntryForDate,
   latestEntryOnOrBefore,
   levelEntryForDate,
+  openWords,
+  otherReadings,
   payloadFor,
 } from "~~/shared/words";
 
@@ -83,5 +85,27 @@ describe("levelEntryForDate", () => {
 
   it("has no word before the first day", () => {
     expect(levelEntryForDate("N5", "2000-01-01")).toBeUndefined();
+  });
+});
+
+describe("the other readings of a spelling", () => {
+  it("are those of open words alone", () => {
+    const today = WORD_ENTRIES.at(-1)!.date;
+    const open = openWords(today);
+    const twin = open.find((w) => otherReadings(w, today).alsoRead)!;
+    for (const kana of otherReadings(twin, today).alsoRead!) {
+      expect(kana).not.toBe(twin.kana);
+      expect(open.some((w) => w.term === twin.term && w.kana === kana)).toBe(
+        true,
+      );
+    }
+    expect(otherReadings(twin, twin.date).alsoRead ?? []).toEqual(
+      open
+        .filter(
+          (w) =>
+            w.term === twin.term && w.kana !== twin.kana && w.date <= twin.date,
+        )
+        .map((w) => w.kana),
+    );
   });
 });

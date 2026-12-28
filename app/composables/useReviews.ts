@@ -54,8 +54,10 @@ export function useReviews(
   const perDay = ref<number>();
   /** How many cards a revision would hold. */
   const weak = ref(0);
-  /** Cards known for a while, which are asked the harder way round. */
+  /** Cards known for a while, which are asked in harder ways. */
   const grown = ref<readonly string[]>([]);
+  /** The sentences some of them can be left out of. */
+  const sentences = ref<ReviewPayload["sentences"]>({});
   /** The new cards not shown yet: each is taught before it is asked. */
   const untaught = ref<readonly string[]>([]);
   /** The cards said to be known before they were shown. */
@@ -104,6 +106,7 @@ export function useReviews(
       perDay.value = data.newPerDay;
       weak.value = data.weak ?? 0;
       grown.value = data.grown ?? [];
+      sentences.value = data.sentences ?? {};
       untaught.value = data.fresh.map(cardOf);
       known = [];
       missed.value = [];
@@ -307,6 +310,7 @@ export function useReviews(
     perDay,
     weak,
     grown,
+    sentences,
     teaching,
     taught,
     missed,

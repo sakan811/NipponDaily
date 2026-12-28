@@ -1,5 +1,5 @@
 import type { KanaCard } from "../data/kana-guide";
-import type { KanaMode, LearnMode } from "./learn";
+import type { KanaMode, WordSide } from "./learn";
 import {
   foldForSearch,
   longVowels,
@@ -8,7 +8,7 @@ import {
   kanaOf,
 } from "~~/shared/search-text";
 import { distinctKanji } from "~~/shared/japanese";
-import { JLPT_LEVELS } from "~~/shared/jlpt";
+import { JLPT_LEVELS, jlptAsks } from "~~/shared/jlpt";
 import { kanjiGradeGroup } from "~~/shared/word-labels";
 import type { ReviewKanji, ReviewWord } from "~~/types/index";
 
@@ -70,28 +70,53 @@ const senses = (meaning: string): string[] =>
     .map((s) => s.trim().replace(/^(?:to|an?|the) /, ""))
     .filter(Boolean);
 
+/** A term without the ～ that marks a prefix or suffix. */
+const unmarked = (term: string): string => term.replace(/[~～〜]/g, "");
+
 /** Whether `other` could also be a right answer: written or read alike, or
  *  sharing a sense. */
 const alike = (word: ReviewWord, other: ReviewWord): boolean => {
   const mine = new Set(senses(word.meaning));
   return (
-    word.term === other.term ||
-    word.kana === other.kana ||
+    unmarked(word.term) === unmarked(other.term) ||
+    [word.kana, ...(word.alsoRead ?? [])].includes(other.kana) ||
     senses(other.meaning).some((s) => mine.has(s))
   );
 };
 
-/** What a card asks for: the meaning, or the word for the other two sides. */
-const answerOf = (word: ReviewWord, mode: LearnMode): string =>
-  mode === "term" ? word.meaning : word.term;
+/** What a card asks for: the meaning, the reading, or the word itself. */
+const answerOf = (word: ReviewWord, mode: WordSide): string =>
+  mode === "term" ? word.meaning : mode === "kana" ? word.kana : word.term;
+
+/** How a word known for a while is asked on `day`: by its meaning, or as the
+ *  JLPT asks a word of its level (how it is read, how it is written, which word
+ *  fits a sentence). Another day brings another way. */
+export function grownSide(
+  word: ReviewWord,
+  day: string,
+  hasSentence: boolean,
+): WordSide {
+  const sides: WordSide[] = ["meaning"];
+  if (word.term !== word.kana) {
+    if (jlptAsks("reading", word.level)) sides.push("kana");
+    if (jlptAsks("orthography", word.level)) sides.push("reading");
+  }
+  if (hasSentence && jlptAsks("context", word.level)) sides.push("gap");
+  return sides[hash(`${word.date}:${day}`) % sides.length]!;
+}
+
+/** The kana a word is written to end in, or nothing: 食べる and 見る end alike. */
+const ending = ({ term }: ReviewWord): string =>
+  /[ぁ-ん]$/.exec(term)?.[0] ?? "";
 
 const isVerb = (word: ReviewWord) => word.meaning.startsWith("to ");
 
 const levelsApart = (a: ReviewWord, b: ReviewWord) =>
   Math.abs(JLPT_LEVELS.indexOf(a.level) - JLPT_LEVELS.indexOf(b.level));
 
-/** The words of `pool` written with a kanji of `word`, nearest in level first:
- *  what it is most easily mixed up with, as many as a card offers. */
+/** The words of `pool` written with a kanji of `word`, those that end alike and
+ *  then the nearest in level first: what it is most easily mixed up with, as
+ *  many as a card offers. */
 export function lookAlikes<T extends ReviewWord>(
   word: ReviewWord,
   pool: readonly T[],
@@ -104,17 +129,23 @@ export function lookAlikes<T extends ReviewWord>(
     ),
     (o) => `${word.date}:${o.date}`,
   )
-    .sort((a, b) => levelsApart(a, word) - levelsApart(b, word))
+    .sort(
+      (a, b) =>
+        Number(ending(b) === ending(word)) -
+          Number(ending(a) === ending(word)) ||
+        levelsApart(a, word) - levelsApart(b, word),
+    )
     .slice(0, WRONG_CHOICES);
 }
 
 /** The choices for a word, or none when `pool` has no wrong answer to offer.
  *  Words of its level, and verbs for a verb, come first, so the shape of an
- *  answer does not give it away. When the choices are words, those that share a
- *  kanji with it come before all, so it is read whole and not known by one. */
+ *  answer does not give it away. When the choices are words or readings, those
+ *  that end alike come first (べる in a reading would tell 食べる), then those
+ *  that share a kanji with it, so it is read whole and not known by one. */
 export function wordChoices(
   word: ReviewWord,
-  mode: LearnMode,
+  mode: WordSide,
   pool: readonly ReviewWord[],
   seed = "",
 ): Choice[] {
@@ -122,6 +153,7 @@ export function wordChoices(
   const right = answerOf(word, mode);
   const near = new Set(mode === "term" ? [] : lookAlikes(word, pool));
   const closeness = (o: ReviewWord) =>
+    (mode === "term" ? 0 : 6 * Number(ending(o) === ending(word))) +
     3 * Number(near.has(o)) +
     Number(o.level === word.level) +
     Number(isVerb(o) === isVerb(word));
@@ -132,7 +164,7 @@ export function wordChoices(
     .sort((a, b) => closeness(b) - closeness(a))
     .map((o) => ({
       text: answerOf(o, mode),
-      of: mode === "term" ? o.term : o.meaning,
+      of: mode === "term" || mode === "kana" ? o.term : o.meaning,
     }));
   const picked = pickWrong(wrong, right);
   return picked.length ? deal(right, picked, key) : [];

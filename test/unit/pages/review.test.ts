@@ -3,6 +3,7 @@ import { reactive } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
 import { useRequestEvent, useRoute } from "#app";
 import LearnPage from "~/app/pages/learn.vue";
+import { grownSide } from "~/app/utils/quiz";
 import { REVIEW_DB_BEHIND, REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
 import { LEARN_BROWSE_PATH, PROGRESS_PATH, REVIEW_PATH } from "~~/shared/nav";
 import { DAILY_GOAL, REVIEW_NEW_PER_DAY, RUN_PRAISED } from "~~/shared/limits";
@@ -415,13 +416,49 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     expect(find("streak-strip").exists()).toBe(false);
   });
 
-  it("asks a word known for a while the harder way round", async () => {
-    payload = { ...payload, grown: ["2010-01-01"] };
-    const { find, press } = await open();
-    expect(find("learn-prompt").text()).toBe("word 1");
-    expect(find("quiz-right").text()).toBe("語1");
-    await press("learn-style-type");
-    expect(find("learn-prompt").text()).toBe("語1");
+  it("asks a word known for a while in every harder way, by the day", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const sentence = {
+      id: 11,
+      enId: 12,
+      ja: "これは語1です。",
+      en: "This is word 1.",
+      form: "語1",
+    };
+    payload = {
+      ...payload,
+      grown: ["2010-01-01"],
+      sentences: { "2010-01-01": sentence },
+    };
+    const seen = new Set<string>();
+    for (let day = 1; day <= 28 && seen.size < 4; day++) {
+      vi.setSystemTime(new Date(Date.UTC(2012, 1, day)));
+      const { find, press, wrapper } = await open();
+      const side = grownSide(word(1) as any, jstDate(), true);
+      seen.add(side);
+      const right = side === "kana" ? "ご1" : "語1";
+      expect(find("quiz-right").text(), side).toBe(right);
+      const prompt = find("learn-prompt").text();
+      if (side === "gap") {
+        expect(prompt).not.toContain("語1");
+        expect(find("sentence-gap").exists()).toBe(true);
+        expect(find("learn-gap-en").text()).toBe(sentence.en);
+        expect(wrapper.text()).toContain("Tatoeba #11");
+        await press("quiz-right");
+        expect(find("learn-prompt").text()).toBe(sentence.ja);
+        for (const id of ["learn-term", "learn-kana", "learn-meaning"])
+          expect(find(id).exists(), id).toBe(true);
+      } else
+        expect(prompt).toBe(
+          { term: "", meaning: "word 1", kana: "語1", reading: "ご1" }[side],
+        );
+      await press("learn-style-type");
+      expect(find("learn-prompt").text()).toBe("語1");
+      await press("learn-style-choose");
+      wrapper.unmount();
+    }
+    expect(seen.size).toBe(4);
+    vi.useRealTimers();
   });
 
   it("says so when fewer new words join", async () => {
