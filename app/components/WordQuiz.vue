@@ -18,7 +18,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import FlashQuiz from "./FlashQuiz.vue";
-import type { CardStyle, LearnMode } from "../utils/learn";
+import type { CardStyle, WordSide } from "../utils/learn";
 import { isReading, wordChoices } from "../utils/quiz";
 import type { ReviewWord } from "~~/types/index";
 
@@ -26,7 +26,7 @@ import type { ReviewWord } from "~~/types/index";
  *  for a card that is only turned. Mount it by word, side and style. */
 const props = defineProps<{
   word: ReviewWord;
-  mode: LearnMode;
+  mode: WordSide;
   asks: CardStyle;
   /** The words the wrong choices are drawn from. */
   pool: readonly ReviewWord[];

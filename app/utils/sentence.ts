@@ -9,6 +9,9 @@ export interface SentencePiece {
   hit: boolean;
 }
 
+/** What stands for the word a sentence leaves out. */
+export const GAP = "＿＿＿";
+
 /**
  * A sentence in pieces, so the word's own form can be marked and the readings
  * drawn over their kanji. `furigana` joins back to `ja` (checked when the data

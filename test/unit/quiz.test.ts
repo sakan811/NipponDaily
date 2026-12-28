@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { kanaCards } from "~/app/data/kana-guide";
 import { LEARN_MODES } from "~/app/utils/learn";
 import {
+  grownSide,
   isReading,
   isKanjiReading,
   isSound,
@@ -44,7 +45,7 @@ describe("a card's choices", () => {
         expect(texts).toHaveLength(4);
         expect(new Set(texts).size).toBe(4);
         expect(wordChoices(w, mode, pool)).toEqual(choices);
-        const said = pool.flatMap((o) => [o.meaning, o.term]);
+        const said = pool.flatMap((o) => [o.meaning, o.term, o.kana]);
         for (const text of texts) expect(said).toContain(text);
       }
   });
@@ -66,6 +67,13 @@ describe("a card's choices", () => {
     ).toEqual(expect.arrayContaining(["water", "fire"]));
     expect(wordChoices(word({}), "term", [...same, other])).toHaveLength(2);
     expect(wordChoices(word({}), "term", same)).toEqual([]);
+    // The suffix of the same spelling, and a word read as this one may be too.
+    const inside = word({ term: "中", kana: "なか", alsoRead: ["ちゅう"] });
+    const near = [
+      word({ date: "5", term: "～中", kana: "じゅう", meaning: "throughout" }),
+      word({ date: "6", term: "注", kana: "ちゅう", meaning: "note" }),
+    ];
+    expect(wordChoices(inside, "kana", near)).toEqual([]);
   });
 
   it("offer words written alike when the answer is a word", () => {
@@ -90,6 +98,14 @@ describe("a card's choices", () => {
     expect(wrong).not.toContain("汽車");
     expect(lookAlikes(train, [like[1]!, like[0]!, same])).toEqual(like);
     expect(lookAlikes(word({ term: "これ" }), all)).toEqual([]);
+  });
+
+  it("end alike, so the kana after the kanji do not tell the answer", () => {
+    const eat = word({ term: "食べる", kana: "たべる", meaning: "to eat" });
+    const all = openWords("2012-10-09").slice(0, 600);
+    for (const mode of ["kana", "meaning", "gap"] as const)
+      for (const { text } of wordChoices(eat, mode, all))
+        expect(text, mode).toMatch(/る$/);
   });
 
   it("say what a wrong one is the answer to", () => {
@@ -237,5 +253,29 @@ describe("a typed answer", () => {
     expect(isSound("o", "あ")).toBe(false);
     // The kana itself is the question, not its sound.
     expect(isSound("し", "し")).toBe(false);
+  });
+});
+
+describe("how a word known for a while is asked", () => {
+  const days = Array.from({ length: 60 }, (_, i) =>
+    new Date(Date.UTC(2012, 0, 1 + i)).toISOString().slice(0, 10),
+  );
+  const sides = (over: Partial<ReviewWord>, hasSentence = true) =>
+    [
+      ...new Set(days.map((day) => grownSide(word(over), day, hasSentence))),
+    ].sort();
+
+  it("changes with the day, and stays the same within it", () => {
+    expect(sides({})).toEqual(["gap", "kana", "meaning", "reading"]);
+    expect(grownSide(word({}), days[0]!, true)).toBe(
+      grownSide(word({}), days[0]!, true),
+    );
+  });
+
+  it("asks only what the word and its level have", () => {
+    expect(sides({}, false)).toEqual(["kana", "meaning", "reading"]);
+    // The hardest level does not ask how a word is written.
+    expect(sides({ level: "N1" })).toEqual(["gap", "kana", "meaning"]);
+    expect(sides({ term: "これ", kana: "これ" }, false)).toEqual(["meaning"]);
   });
 });

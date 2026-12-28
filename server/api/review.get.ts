@@ -4,7 +4,7 @@ import { deckCards } from "../utils/card-decks";
 import { exploreFilterShape } from "../utils/explore-filters";
 import { parseQuery } from "../utils/http-query";
 import { requireOwner } from "../utils/review-access";
-import { reviewWordOf } from "../utils/review-word";
+import { gapSentenceOf, reviewWordOf } from "../utils/review-word";
 import {
   byFading,
   newCardsLeft,
@@ -230,6 +230,13 @@ export default defineEventHandler(async (event) => {
     newPerDay: mine.perDay,
     weak: weak.length,
     grown,
+    sentences: Object.fromEntries(
+      (deck === "word" ? grown : []).flatMap((date) => {
+        const entry = entryForDate(date);
+        const sentence = entry && gapSentenceOf(entry, today);
+        return sentence ? [[date, sentence]] : [];
+      }),
+    ),
     nextInDays: state.nextDue ? daysBetween(today, state.nextDue) : undefined,
     others: others(asked, today, grown),
     elsewhere: Object.fromEntries([

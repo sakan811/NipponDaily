@@ -920,6 +920,39 @@ describe("/api/review", () => {
     expect(await others(1)).toHaveLength(REVIEW_CHOICE_POOL);
   });
 
+  it("sends a grown word's own sentence to leave it out of", async () => {
+    const fit = (w: { term: string; examples?: any[] }) =>
+      (w.examples ?? []).filter(
+        (ex) => ex.form === w.term && ex.ja.split(w.term).length === 2,
+      );
+    const words = openWords(TODAY);
+    const grown = words.find((w) => fit(w).length > 1)!;
+    const bare = words.find((w) => !fit(w).length)!;
+    const young = words.find((w) => fit(w).length && w !== grown)!;
+    const due = [grown, bare, young].map((w) => w.date);
+    answers["rpc/review_state"] = state({ due, dueCount: 3 });
+    answers["rpc/review_progress"] = {
+      ...noReviews,
+      words: [
+        [grown.date, REVIEW_KNOWN_DAYS],
+        [bare.date, REVIEW_KNOWN_DAYS],
+        [young.date, 1],
+      ],
+    };
+    const { sentences } = (await get()).data;
+    expect(Object.keys(sentences)).toEqual([grown.date]);
+    expect(fit(grown)).toContainEqual(sentences[grown.date]);
+    // Tomorrow brings another one.
+    vi.setSystemTime(new Date("2012-10-10T12:00:00Z"));
+    headers["cf-access-jwt-assertion"] = await token(
+      {},
+      { expires: "2012-10-10T13:00:00Z" },
+    );
+    expect((await get()).data.sentences[grown.date].id).not.toBe(
+      sentences[grown.date].id,
+    );
+  });
+
   it("reports where the first try left the word when an answer is sent twice", async () => {
     const date = openWords(TODAY)[0]!.date;
     answers.review_cards = [

@@ -161,7 +161,7 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
       defaultSortFor(true) +
       "` with no `q` reads as `" +
       DEFAULT_EXPLORE_SORT +
-      "`): `{ filters, total, count, words, facets }`. `count` is every match, but `words` holds only the first " +
+      "`): `{ filters, total, count, words, facets }`. Each of `words` has an `alsoRead` when other open words of its spelling are read otherwise. `count` is every match, but `words` holds only the first " +
       EXPLORE_PAGE_SIZE +
       " in that order unless `limit` asks for more, up to " +
       MAX_EXPLORE_LIMIT +
@@ -199,13 +199,13 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     returns:
       "Your spaced-repetition reviews, never cached: a `404` when they are not set up, a `403` when you are not signed in. One deck at a time: `deck` is " +
       choicesText(CARD_DECKS) +
-      ", the words when left out. `{ due, fresh, dueCount, heldNew, newPerDay, weak, grown, nextInDays, others, elsewhere, streak }`: the cards due today, oldest first (or, when more are due than one answer holds, those that would fade most by tomorrow), a kanji with some `words` written with it (at most " +
+      ", the words when left out. `{ due, fresh, dueCount, heldNew, newPerDay, weak, grown, sentences, nextInDays, others, elsewhere, streak }`: the cards due today, oldest first (or, when more are due than one answer holds, those that would fade most by tomorrow), a kanji with some `words` written with it (at most " +
       REVIEW_SESSION_LIMIT +
       "), and the day's new ones, up to " +
       CARD_DECKS.map(
         (deck) => `${REVIEW_NEW_PER_DAY[deck]} ${cardNoun(deck, 2)}`,
       ).join(", ") +
-      " a day, of `level` (words), `grade` (kanji) or `script` (kana) when it is given. `newPerDay` is that number at the pace of the last days' answers, and `heldNew` how many new ones wait until the due ones fit in one answer. With `revise=1` it deals the begun cards known least instead, `weak` of them. `grown` names the cards that already stay away for a while. `others` holds other cards of the deck, for the wrong choices of a multiple-choice card, and `elsewhere` how many the other decks have left today. `streak` is the days studied in a row over every deck and the free flashcards, `{ days, longest, today, points, week }`, or `null` while the database cannot count them.",
+      " a day, of `level` (words), `grade` (kanji) or `script` (kana) when it is given. `newPerDay` is that number at the pace of the last days' answers, and `heldNew` how many new ones wait until the due ones fit in one answer. With `revise=1` it deals the begun cards known least instead, `weak` of them. `grown` names the cards that already stay away for a while, and `sentences` holds, by day, an example sentence that such a word can be left out of. `others` holds other cards of the deck, for the wrong choices of a multiple-choice card, and `elsewhere` how many the other decks have left today. `streak` is the days studied in a row over every deck and the free flashcards, `{ days, longest, today, points, week }`, or `null` while the database cannot count them.",
   },
   {
     method: "GET",

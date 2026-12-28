@@ -17,11 +17,20 @@ import {
  */
 export const LEARN_MODES = [
   { id: "term", label: "Word → meaning", prompt: "What does it mean?" },
+  { id: "kana", label: "Word → reading", prompt: "How is it read?" },
   { id: "meaning", label: "Meaning → word", prompt: "Which word is it?" },
   { id: "reading", label: "Reading → word", prompt: "How is it written?" },
 ] as const;
 
 export type LearnMode = (typeof LEARN_MODES)[number]["id"];
+
+/** What a word's card shows: a side of it, or a sentence with a gap for it,
+ *  which the reviews alone ask. */
+export type WordSide = LearnMode | "gap";
+
+/** Whether a mode turns on the reading, so a word in kana alone is left out. */
+export const needsKanji = (mode: WordSide): boolean =>
+  mode === "reading" || mode === "kana";
 
 /** The kana cards' modes. */
 export const KANA_MODES = [
@@ -89,16 +98,20 @@ export type CardStyle = (typeof CARD_STYLES)[number]["id"];
  *  choices instead. */
 export const wordStyle = (
   style: CardStyle,
-  mode: LearnMode,
+  mode: WordSide,
   word: { term: string; kana: string },
 ): CardStyle =>
   style === "type" &&
-  (mode === "reading" || (mode === "term" && word.term === word.kana))
+  (mode === "reading" ||
+    mode === "gap" ||
+    (mode === "term" && word.term === word.kana))
     ? "choose"
     : style;
 
 /** The question a word's card asks on its front. */
-export const wordQuestion = (mode: LearnMode, asks: CardStyle): string =>
-  asks === "type"
-    ? "How is it read?"
-    : LEARN_MODES.find((m) => m.id === mode)!.prompt;
+export const wordQuestion = (mode: WordSide, asks: CardStyle): string =>
+  mode === "gap"
+    ? "Which word fits?"
+    : asks === "type"
+      ? "How is it read?"
+      : LEARN_MODES.find((m) => m.id === mode)!.prompt;

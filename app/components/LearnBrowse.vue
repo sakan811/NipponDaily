@@ -252,6 +252,7 @@ import { FIELD_CLASS } from "../utils/chip";
 import { filterSummary } from "../utils/filter-summary";
 import {
   LEARN_MODES,
+  needsKanji,
   wordQuestion,
   wordStyle,
   type LearnMode,
@@ -361,9 +362,9 @@ const jump = () => {
 
 const words = computed(() => result.value?.words ?? []);
 /** The cards in play: a word spelled in kana alone has no reading to ask for,
- *  so Reading → word leaves it out. */
+ *  so the modes that turn on it leave it out. */
 const cardsIn = (m: LearnMode) =>
-  m === "reading" ? words.value.filter((w) => w.term !== w.kana) : words.value;
+  needsKanji(m) ? words.value.filter((w) => w.term !== w.kana) : words.value;
 const {
   mode,
   shuffled,
@@ -381,8 +382,7 @@ const {
   key: () => `${JSON.stringify(filters.value)}:${setNo.value}`,
   first: "term",
   size: (): number => cardsIn(mode.value).length,
-  // Only Reading → word deals other cards.
-  sameCards: (a, b) => (a === "reading") === (b === "reading"),
+  sameCards: (a, b) => needsKanji(a) === needsKanji(b),
 });
 const card = computed(() => cardsIn(mode.value)[index.value]);
 const { record, asksKnew, deck, grade } = usePractice(

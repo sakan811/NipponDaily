@@ -9,6 +9,7 @@
  * To add a month, follow "Adding and fixing words"
  * (app/pages/docs/authoring.vue), then add its import below.
  */
+import { memoByDay } from "./day-memo";
 import { daysBetween, jstDate } from "./jst";
 import { restoredMonth, type StoredEntry } from "./stored-words";
 import posReference from "~~/data/reference/pos.json";
@@ -567,6 +568,24 @@ export function todayJst(now: Date = new Date()): string {
 export function openWords(today: string): WordEntry[] {
   return WORD_ENTRIES.slice(0, countOnOrBefore(WORD_ENTRIES, today));
 }
+
+const readingsByTerm = memoByDay((today: string) => {
+  const readings = new Map<string, string[]>();
+  for (const { term, kana } of openWords(today))
+    readings.set(term, [...(readings.get(term) ?? []), kana]);
+  return readings;
+}, todayJst);
+
+/** The other readings of an entry's spelling, among the open words. */
+export const otherReadings = (
+  { term, kana }: Pick<WordEntry, "term" | "kana">,
+  today: string = todayJst(),
+): { alsoRead?: string[] } => {
+  const others = (readingsByTerm(today).get(term) ?? []).filter(
+    (reading) => reading !== kana,
+  );
+  return others.length ? { alsoRead: others } : {};
+};
 
 const BY_DATE: ReadonlyMap<string, WordEntry> = new Map(
   WORD_ENTRIES.map((e) => [e.date, e]),

@@ -44,7 +44,7 @@ import {
   frequencyOf,
   posGroupsOf,
 } from "./word-labels";
-import { openWords, todayJst } from "./words";
+import { openWords, otherReadings, todayJst } from "./words";
 
 export { STRATUM_KEYS, foldForSearch, searchFor };
 export type { Search };
@@ -441,5 +441,9 @@ export function exploreWords(
   limit: number = Infinity,
   offset: number = 0,
 ): ExplorePayload {
-  return exploreEntries(openWords(today), filters, limit, offset);
+  const found = exploreEntries(openWords(today), filters, limit, offset);
+  return {
+    ...found,
+    words: found.words.map((w) => ({ ...w, ...otherReadings(w, today) })),
+  };
 }

@@ -257,6 +257,19 @@ describe("Learn Page (/learn)", () => {
     expect(find("learn-answer").exists()).toBe(false);
   });
 
+  it("asks how a word is read, by choices too", async () => {
+    const { find } = await open();
+    const [first] = exploreWords({}, TODAY, LEARN_SET_SIZE).words.filter(
+      (w) => w.term !== w.kana,
+    );
+    await find("learn-mode-kana").trigger("click");
+    expect(find("learn-prompt").text()).toBe(first!.term);
+    expect(find("quiz-right").text()).toBe(first!.kana);
+    await find("quiz-right").trigger("click");
+    expect(find("learn-kana").text()).toBe(first!.kana);
+    expect(find("learn-term").exists()).toBe(false);
+  });
+
   it("leaves kana-only words out of Reading → word", async () => {
     const { find } = await open();
     const all = exploreWords({}, TODAY, LEARN_SET_SIZE).words;

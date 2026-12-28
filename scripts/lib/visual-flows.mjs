@@ -1170,6 +1170,49 @@ export const flows = {
       check(loads.length === 1, `the numbers were read ${loads.length} times`);
     },
 
+  "reviews: a word known for a while is asked as the exam asks": async ({
+    page,
+    open,
+    phone,
+    shot,
+  }) => {
+    await stubReviews(page, { count: 8, grown: true });
+    await open("/learn?view=today");
+    const shown = new Set();
+    for (let i = 0; i < 8; i++) {
+      await visible(page.getByTestId("quiz-choices"), "the choices");
+      const gap = page.getByTestId("sentence-gap");
+      const side = (await gap.count())
+        ? "gap"
+        : await page
+            .getByTestId("learn-card")
+            .locator(".kicker")
+            .first()
+            .textContent();
+      const first = !shown.has(side);
+      shown.add(side);
+      const slug = side
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z]+/g, "-");
+      if (first) await shot(`grown-${slug}`);
+      if (phone)
+        check(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+          `the card (${slug}) is wider than the phone`,
+        );
+      await page.getByTestId("quiz-right").click();
+      await visible(page.getByTestId("review-next"), "Next");
+      check(!(await gap.count()), "the gap stays open after the answer");
+      if (first && side === "gap") await shot("grown-gap-answer");
+      await page.getByTestId("review-next").click();
+    }
+    await visible(page.getByTestId("review-done"), "the end of the set");
+    check(shown.size > 1, "every word was asked the same way");
+  },
+
   "reviews: keys work the control in focus, and the end says what to do next":
     async ({ page, open, phone, shot }) => {
       await stubReviews(page, { count: 2 });

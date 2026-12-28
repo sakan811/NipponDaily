@@ -11,7 +11,7 @@
     >
     <div
       class="grid gap-1.5 sm:gap-2 sm:flex-1"
-      :class="modes.length > 2 ? 'grid-cols-3' : 'grid-cols-2'"
+      :class="modes.length === 3 ? 'grid-cols-3' : 'grid-cols-2'"
     >
       <button
         v-for="m in modes"

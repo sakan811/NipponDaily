@@ -316,6 +316,9 @@ export interface WordSummary {
   level: JlptLevel;
   stratum?: WordStratum;
   processes: WordProcess[];
+  /** Other readings that open words of the same spelling have, if any: right
+   *  answers too, so never offered as wrong. */
+  alsoRead?: string[];
 }
 
 /** A coarse group of JMdict part-of-speech tags (see POS_GROUPS in
@@ -597,6 +600,9 @@ export interface ReviewWord {
   kana: string;
   meaning: string;
   level: JlptLevel;
+  /** Other readings that open words of the same spelling have, if any: right
+   *  answers too, so never offered as wrong. */
+  alsoRead?: string[];
 }
 
 /** What a review card shows of a kanji. */
@@ -630,8 +636,10 @@ export interface ReviewPayload {
   /** How many cards a revision would hold (`?revise=1`). */
   weak: number;
   /** The cards dealt that stay away for a while already, so a word is asked
-   *  the harder way round. */
+   *  in harder ways. */
   grown: string[];
+  /** For each such word that has one, a sentence to leave it out of. */
+  sentences: Record<string, WordExample>;
   /** Null while the database cannot count the days. */
   streak: Streak | null;
   /** Days until the next card is due, when one is waiting. */

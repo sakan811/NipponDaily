@@ -7,6 +7,42 @@
       <NuxtLink to="/docs/reading">Reading a word page</NuxtLink>.
     </template>
 
+    <h2 id="exam">What the exam asks, and what helps</h2>
+    <p>
+      The vocabulary part of the JLPT does not only ask what a word means. Its
+      <a :href="JLPT_ITEMS_URL" target="_blank" rel="noopener noreferrer"
+        >organisers list</a
+      >
+      these questions:
+    </p>
+    <ul>
+      <li v-for="item in JLPT_VOCABULARY_ITEMS" :key="item.id">
+        {{ item.asks }} ({{ andList(item.levels) }})
+      </li>
+    </ul>
+    <p>
+      The flashcards and the reviews practise how a word is read, how it is
+      written and which word fits a sentence. The exam also tests grammar,
+      reading and listening, which this app does not teach: study those with
+      other material.
+    </p>
+    <p>The reviews follow what studies of learning words have found:</p>
+    <ul>
+      <li v-for="study in RESEARCH" :key="study.url">
+        {{ study.found }} <strong>Here:</strong> {{ study.does }} (<a
+          :href="study.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          >{{ study.cite }}</a
+        >)
+      </li>
+    </ul>
+    <p>
+      A little every day therefore goes further than a long day now and then.
+      The studies tested learners of several languages, not this app, and none
+      of them says when you will pass.
+    </p>
+
     <h2 id="level">Study one level</h2>
     <p>
       The front page opens one word a day. The level links above it ({{
@@ -61,7 +97,8 @@
         number key. The wrong ones come from the same deck, near in level, and
         never one that could also be right. After a wrong pick the card says
         which word, kanji or kana it belongs to. When you choose between written
-        words, those that share a kanji with the right one come first.
+        words or readings, those that end like the right one come first, then
+        those that share a kanji with it.
       </li>
       <li>
         “{{ styleLabel.type }}” asks for the reading in kana or romaji, a long
@@ -81,8 +118,8 @@
         <strong>Sides.</strong> Choose which side faces up: {{ modesText }}. The
         answer shows the rest of the card, its level, a link to the word's page
         and “Show a sentence”, which loads the word's first example sentence
-        with its Tatoeba credit. “Reading → word” leaves out words spelled in
-        kana alone, since the reading would give the answer away.
+        with its Tatoeba credit. “Word → reading” and “Reading → word” leave out
+        words spelled in kana alone, since one side would give the other away.
       </li>
       <li>
         <strong>Moving.</strong> “Next” and “Previous”, or the left and right
@@ -156,10 +193,13 @@
     <ul>
       <li>
         <strong>What a card asks.</strong> A word asks for its meaning, or its
-        reading when you type; from {{ REVIEW_GROWING_DAYS }} days away it turns
-        round, showing the meaning and asking for the word. A kanji asks for its
-        meaning, or, typed, for any one of its readings, with or without its
-        okurigana. A kana asks for its sound.
+        reading when you type; from {{ REVIEW_GROWING_DAYS }} days away it is
+        asked in harder ways, another on another day: which word has this
+        meaning, how it is read, how it is written, or which word fits a
+        sentence, shown with its translation. The last three are the exam's own,
+        each at the levels that have it. A kanji asks for its meaning, or,
+        typed, for any one of its readings, with or without its okurigana. A
+        kana asks for its sound.
       </li>
       <li>
         <strong>New cards</strong> are shown before they are asked. “Got it”
@@ -412,7 +452,8 @@
 import DocsBook from "../../components/DocsBook.vue";
 import JaText from "../../components/JaText.vue";
 import { revisePath, todayPath } from "../../utils/seo";
-import { JLPT_LEVELS } from "~~/shared/jlpt";
+import { JLPT_ITEMS_URL, RESEARCH } from "~~/shared/sources";
+import { JLPT_LEVELS, JLPT_VOCABULARY_ITEMS } from "~~/shared/jlpt";
 import { andList } from "~~/shared/count";
 import {
   ANSWER_POINTS,
