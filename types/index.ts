@@ -688,6 +688,12 @@ export interface DeckProgress {
   hard: { text: string; times: number; days: number }[];
 }
 
+/** What taking an answer back returns. */
+export interface ReviewUndone {
+  /** False when the answer stays: its card was answered again since. */
+  undone: boolean;
+}
+
 /** What GET /api/review/practice returns, to the owner alone. */
 export interface PracticeToday {
   /** Today in Japan, which the answers are of. */

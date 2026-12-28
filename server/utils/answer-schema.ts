@@ -9,3 +9,6 @@ export const answerSchema = z.object({
   deck: z.enum(CARD_DECKS),
   card: z.string().min(1).max(MAX_CARD_LENGTH),
 });
+
+/** What names an answer already saved. */
+export const answerIdSchema = answerSchema.pick({ id: true });

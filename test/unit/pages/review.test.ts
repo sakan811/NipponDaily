@@ -22,6 +22,9 @@ const word = (n: number) => ({
 let payload: Record<string, unknown>;
 let posted: { id: string; deck: string; card: string; grade: string }[];
 let onPost: () => void;
+/** The ids sent to be undone, and what the server says of them. */
+let undone: string[];
+let onUndo: () => unknown;
 const mounted: { unmount: () => void }[] = [];
 
 const open = async (query: Record<string, string> = { view: "today" }) => {
@@ -56,10 +59,16 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     };
     posted = [];
     onPost = () => {};
+    undone = [];
+    onUndo = () => ({ data: { undone: true } });
     (global as any).$fetch.mockReset();
     (global as any).$fetch.mockImplementation(
       async (url: string, opts: any) => {
         if (url === "/api/daily-word") return { data: { entry: {} } };
+        if (url === "/api/review/undo") {
+          undone.push(opts.body.id);
+          return onUndo();
+        }
         if (url !== "/api/review")
           return { data: { count: 1, words: [word(9)] } };
         if (opts?.method !== "POST") return { data: payload };
@@ -132,6 +141,89 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     await press("review-good");
     expect(find("learn-prompt").text()).toBe("語2");
     expect(posted[1]!.id).toBe(posted[0]!.id);
+  });
+
+  describe("Undo last answer", () => {
+    it("asks a mis-tapped card again, with every count as before", async () => {
+      payload.streak = answered(3);
+      const { find, press } = await open();
+      expect(find("review-undo").exists()).toBe(false);
+      const strip = find("streak-strip").text();
+      await press("learn-reveal");
+      await press("review-again");
+      expect(find("learn-prompt").text()).toBe("語2");
+      await press("review-undo");
+      expect(undone).toEqual([posted[0]!.id]);
+      expect(find("learn-prompt").text()).toBe("語1");
+      expect(find("learn-answer").exists()).toBe(false);
+      expect(find("streak-strip").text()).toBe(strip);
+      expect(find("review-undo").exists()).toBe(false);
+      expect(document.activeElement).toBe(find("learn-reveal").element);
+      for (let i = 0; i < 2; i++) {
+        await press("learn-reveal");
+        await press("review-good");
+      }
+      expect(posted[1]!.id).not.toBe(posted[0]!.id);
+      expect(find("review-done").text()).toContain("You answered 2 cards.");
+      expect(find("review-missed").exists()).toBe(false);
+    });
+
+    it("takes back the answer that ended the set", async () => {
+      payload = { due: [word(1)], fresh: [], dueCount: 1, others: [] };
+      const { find, press } = await open();
+      await press("learn-reveal");
+      await press("review-good");
+      expect(find("review-done").exists()).toBe(true);
+      await press("review-undo");
+      expect(find("learn-prompt").text()).toBe("語1");
+    });
+
+    it("is offered for a chosen answer once the next card is on screen", async () => {
+      const { find, press } = await open();
+      await press("quiz-wrong");
+      expect(find("review-undo").exists()).toBe(false);
+      await press("review-next");
+      await press("review-undo");
+      expect(find("learn-prompt").text()).toBe("語1");
+      expect(find("review-next").exists()).toBe(false);
+      // Once the next answer is saved, the one before stays.
+      await press("quiz-right");
+      expect(find("review-undo").exists()).toBe(false);
+    });
+
+    it("says why an answer stays, and can be tried again when offline", async () => {
+      const { find, press } = await open();
+      await press("learn-reveal");
+      await press("review-again");
+      onUndo = () => {
+        throw {};
+      };
+      await press("review-undo");
+      expect(find("learn-prompt").text()).toBe("語2");
+      expect(find("review-not-undone").text()).toContain("not undone");
+      expect(find("review-sign-in").exists()).toBe(true);
+      onUndo = () => ({ data: { undone: false } });
+      await press("review-undo");
+      expect(find("review-not-undone").text()).toContain("no longer");
+      expect(find("review-undo").exists()).toBe(false);
+      expect(find("learn-prompt").text()).toBe("語2");
+    });
+
+    it("still saves an answer given while an undo that fails is on its way", async () => {
+      const { find, press } = await open();
+      await press("quiz-right");
+      await press("review-next");
+      let fail = () => {};
+      onUndo = () => new Promise((_, no) => (fail = () => no({})));
+      await press("review-undo");
+      await press("quiz-right");
+      expect(posted).toHaveLength(1);
+      fail();
+      await flushPromises();
+      await press("review-next");
+      expect(posted.map((p) => p.card)).toEqual([word(1).date, word(2).date]);
+      expect(find("review-done").exists()).toBe(true);
+    });
   });
 
   it("sends a changed answer as another one, as the first may have been saved", async () => {

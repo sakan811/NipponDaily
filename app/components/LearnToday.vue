@@ -301,8 +301,40 @@
         </p>
       </div>
 
-      <p v-if="loading || item" class="mt-4 text-sm">
+      <p
+        v-if="undoTrouble"
+        role="alert"
+        data-testid="review-not-undone"
+        class="mt-4 text-sm text-error-600 dark:text-error-400"
+      >
+        Your last answer was not undone.
+        {{
+          undoTrouble === "late"
+            ? "It can no longer be taken back."
+            : TROUBLE_TEXT[
+                undoTrouble === "closed" ? "unreachable" : undoTrouble
+              ]
+        }}
+        <SignInAgain
+          v-if="undoTrouble === 'closed' || undoTrouble === 'unreachable'"
+        />
+      </p>
+      <p
+        v-if="loading || item || canUndo"
+        class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm"
+      >
+        <button
+          v-if="canUndo"
+          type="button"
+          data-testid="review-undo"
+          :aria-disabled="undoing"
+          class="tap-row cursor-pointer underline underline-offset-2 text-stone-700 dark:text-stone-300 hover:text-primary-600 dark:hover:text-primary-400"
+          @click="takeBack"
+        >
+          Undo last answer
+        </button>
         <NuxtLink
+          v-if="loading || item"
           :to="PROGRESS_PATH"
           data-testid="learn-progress-link"
           class="tap-row underline underline-offset-2 text-stone-700 dark:text-stone-300 hover:text-primary-600 dark:hover:text-primary-400"
@@ -473,6 +505,10 @@ const {
   answer,
   record,
   advance,
+  canUndo,
+  undo,
+  undoing,
+  undoTrouble,
 } = useReviews(
   () => deck.value,
   (): Record<string, string | undefined> =>
@@ -554,7 +590,10 @@ let dayTurned = false;
 /** Right answers in a row, and the most of them, in this set. */
 const run = ref(0);
 const bestRun = ref(0);
+/** Both as they were before the last answer, for an undo. */
+let runsBefore = [0, 0] as const;
 const countRun = (was: boolean) => {
+  runsBefore = [run.value, bestRun.value];
   run.value = was ? run.value + 1 : 0;
   bestRun.value = Math.max(bestRun.value, run.value);
 };
@@ -694,6 +733,16 @@ const give = async (grade: ReviewGrade) => {
   if (!(await answer(grade))) return;
   countRun(grade !== "again");
   await moveOn();
+};
+
+/** Takes the last answer back and asks its card again. */
+const takeBack = async () => {
+  if (!canUndo.value || undoing.value) return;
+  if (await undo()) {
+    [run.value, bestRun.value] = runsBefore;
+    await focusAfterMove();
+    // An answer given meanwhile was not sent; "Next" sends it now.
+  } else autoSaving = null;
 };
 
 /** Whether a control has focus that Enter and Space already work. The quiz is

@@ -538,6 +538,25 @@ describe("/api/review", () => {
       );
   });
 
+  it("takes an answer back by its id, for the owner alone", async () => {
+    const undo = async (body: unknown) => {
+      vi.stubGlobal("readBody", async () => body);
+      return (await import("~/server/api/review/undo.post")).default({} as any);
+    };
+    for (const undone of [true, false]) {
+      answers["rpc/undo_review"] = undone;
+      expect((await undo({ id: ID })).data).toEqual({ undone });
+      expect(calls.at(-1)).toMatchObject({
+        url: "rpc/undo_review",
+        body: { p_id: ID },
+      });
+    }
+    expect((await failure(undo({ id: "x" })))?.statusCode).toBe(400);
+    headers["cf-access-jwt-assertion"] = undefined;
+    expect((await failure(undo({ id: ID })))?.statusCode).toBe(403);
+    expect(calls).toHaveLength(2);
+  });
+
   it("dates the count of the free cards' answers", async () => {
     answers["rpc/practice_progress"] = {
       days: [{ date: TODAY, answers: 3, knew: 1 }],

@@ -1,4 +1,4 @@
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, shallowRef, watch } from "vue";
 import { useRequestEvent, useState } from "#app";
 import { cardOf, deckOf } from "../utils/review-item";
 import { mixIn, retrySoon } from "../utils/session";
@@ -11,6 +11,7 @@ import type {
   ReviewItem,
   ReviewPayload,
   ReviewSaved,
+  ReviewUndone,
 } from "~~/types/index";
 
 /**
@@ -64,6 +65,12 @@ export function useReviews(
   const saving = ref<ReviewGrade | null>(null);
   const saveTrouble = ref<ReviewTrouble | null>(null);
 
+  /** The answer that can be taken back, once the next card is on screen, and
+   *  what puts the set back as it was before it. */
+  const last = shallowRef<{ id: string; restore: () => void } | null>(null);
+  const undoing = ref(false);
+  const undoTrouble = ref<ReviewTrouble | "late" | null>(null);
+
   /** The cards on screen are not of the day's own, so its count stays. */
   let apart = false;
   /** The newest load; an older one that answers late is dropped. */
@@ -75,6 +82,8 @@ export function useReviews(
     saveTrouble.value = null;
     pending = undefined;
     sending = undefined;
+    last.value = null;
+    undoTrouble.value = null;
     try {
       const { data } = await $fetch<ApiResponse<ReviewPayload>>(ROUTES.review, {
         query: { deck: deck(), ...pick() },
@@ -138,7 +147,13 @@ export function useReviews(
       }
     | undefined;
   /** The outcome saved for the card on top, waiting for `advance()`. */
-  let pending: { card: string; again: boolean } | undefined;
+  let pending:
+    | {
+        card: string;
+        again: boolean;
+        undo: { id: string; restore: () => void };
+      }
+    | undefined;
   /** An in-flight save promise, so `advance()` can wait for it. */
   let savingPromise: Promise<boolean> | undefined;
   /** The card that save is for. */
@@ -147,8 +162,9 @@ export function useReviews(
   const advance = () => {
     const top = queue.value[0];
     if (!top || !pending || pending.card !== cardOf(top)) return false;
-    const { again } = pending;
+    const { again, undo: taken } = pending;
     pending = undefined;
+    last.value = taken;
     const rest = queue.value.slice(1);
     queue.value = again ? retrySoon(queue.value) : rest;
     if (!again && !apart)
@@ -160,12 +176,25 @@ export function useReviews(
     return true;
   };
 
+  /** What puts the set back as it is now. */
+  const keep = () => {
+    const was = [queue, untaught, done, knew, left, missed, streak].map(
+      (part) => [part, part.value] as const,
+    );
+    const wasKnown = known;
+    return () => {
+      for (const [part, value] of was) part.value = value;
+      known = wasKnown;
+    };
+  };
+
   /** Saves an answer to the card on top. With `hold`, keeps the card on screen
    *  until `advance()` is called so the reader can see the answer first. */
   const save = async (grade: ReviewGrade, hold = false): Promise<boolean> => {
     const top = queue.value[0];
     if (!top) return false;
     const card = cardOf(top);
+    if (undoing.value) return false;
     if (pending?.card === card) return hold ? true : advance();
     if (savingPromise) {
       if (savingCard === card) return savingPromise;
@@ -185,6 +214,8 @@ export function useReviews(
       };
     saving.value = grade;
     saveTrouble.value = null;
+    undoTrouble.value = null;
+    const { id } = sending;
     const task = (async () => {
       try {
         const { data } = await $fetch<ApiResponse<ReviewSaved>>(ROUTES.review, {
@@ -194,7 +225,9 @@ export function useReviews(
         });
         sending = undefined;
         if (mine !== loads) return false;
-        pending = { card, again: data.again };
+        // Only the newest answer can be taken back.
+        last.value = null;
+        pending = { card, again: data.again, undo: { id, restore: keep() } };
         const right = grade !== "again";
         knew.value += Number(right);
         if (!right && !missed.value.some((m) => cardOf(m) === card))
@@ -222,7 +255,44 @@ export function useReviews(
   /** Saves the answer while keeping the current card visible until `advance`. */
   const record = (grade: ReviewGrade): Promise<boolean> => save(grade, true);
 
+  /** Takes the last answer back: the database forgets it, and its card is on
+   *  top again, not answered yet. False when the answer stays. */
+  const undo = async (): Promise<boolean> => {
+    const was = last.value;
+    if (!was || saving.value || undoing.value) return false;
+    const mine = loads;
+    undoing.value = true;
+    undoTrouble.value = null;
+    try {
+      const { data } = await $fetch<ApiResponse<ReviewUndone>>(ROUTES.undo, {
+        method: "POST",
+        body: { id: was.id },
+        redirect: "error",
+      });
+      if (mine !== loads) return false;
+      last.value = null;
+      if (!data.undone) {
+        undoTrouble.value = "late";
+        return false;
+      }
+      saveTrouble.value = null;
+      was.restore();
+      return true;
+    } catch (error) {
+      if (mine === loads) undoTrouble.value = troubleOf(error);
+      return false;
+    } finally {
+      undoing.value = false;
+    }
+  };
+
   return {
+    canUndo: computed(
+      () => !!last.value && !saving.value && !saveTrouble.value,
+    ),
+    undo,
+    undoing,
+    undoTrouble,
     loading,
     trouble,
     item: computed(() => queue.value[0]),

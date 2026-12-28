@@ -226,6 +226,12 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
       ". `known: true` says a new card was known before it was shown, so a right answer puts it off for longer. Answers `{ card, again }`, `again` being whether the card is asked once more today. The same `404` and `403` as reading it.",
   },
   {
+    method: "POST",
+    path: ROUTES.undo,
+    returns:
+      "Takes back your last answer to a card, sent as JSON: `{ id }`, the id it was saved under. The card returns to where it stood before. Answers `{ undone }`, `false` when the card was answered again since, or the answer was saved before undoing was possible. The same `404` and `403` as the reviews.",
+  },
+  {
     method: "GET",
     path: ROUTES.practice,
     returns:

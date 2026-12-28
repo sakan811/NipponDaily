@@ -826,6 +826,20 @@ export const flows = {
         `larger text pushes the answers ${over}px past the card`,
       );
     }
+    // A mis-tap can be taken back, and the card is asked again.
+    const first = await page.getByTestId("learn-prompt").innerText();
+    await page.getByTestId("review-again").click();
+    const undo = page.getByTestId("review-undo");
+    await visible(undo, "the way to undo");
+    await audited(page, phone, "answered");
+    await shot("undo");
+    await undo.click();
+    await undo.waitFor({ state: "detached" });
+    check(
+      (await page.getByTestId("learn-prompt").innerText()) === first,
+      "the undone card is not asked again",
+    );
+    await page.getByTestId("learn-reveal").click();
     await good.click();
     await page.getByTestId("learn-reveal").click();
     await good.click();

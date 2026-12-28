@@ -33,6 +33,23 @@ test("the owner's reviews: turn, answer, ask a forgotten word again, finish", as
   expect(saved.map((s) => s.grade)).toEqual(["again", "good", "good"]);
 });
 
+test("a mis-tapped answer is taken back, and its card asked again", async ({
+  page,
+}) => {
+  const { saved } = await stubReviews(page, { count: 2 });
+  await page.goto("/learn?view=today");
+  await hydrated(page);
+  const prompt = page.getByTestId("learn-prompt");
+  const first = await prompt.innerText();
+  await page.getByTestId("learn-reveal").click();
+  await page.getByTestId("review-again").click();
+  await expect(prompt).not.toHaveText(first);
+  await page.getByTestId("review-undo").click();
+  await expect(prompt).toHaveText(first);
+  await expect(page.getByTestId("learn-reveal")).toBeFocused();
+  expect(saved).toEqual([]);
+});
+
 test("a new word is shown first, then asked, and a miss is explained and listed", async ({
   page,
 }) => {

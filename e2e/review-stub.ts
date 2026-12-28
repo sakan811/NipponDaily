@@ -211,6 +211,12 @@ export async function stubReviews(
         json: { data: { saved: true, date: jstDate() } },
       });
     }
+    if (request.url().endsWith(ROUTES.undo)) {
+      const { id } = request.postDataJSON();
+      const at = saved.findIndex((s) => s.id === id);
+      if (at >= 0) saved.splice(at, 1);
+      return route.fulfill({ json: { data: { undone: true } } });
+    }
     if (stub.refused)
       return route.fulfill({
         status: 502,

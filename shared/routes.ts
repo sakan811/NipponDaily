@@ -22,6 +22,8 @@ export const ROUTES = {
   catalogue: "/api/catalogue",
   /** Spaced repetition; off unless configured. */
   review: "/api/review",
+  /** Takes the last answer back. */
+  undo: "/api/review/undo",
   /** The answers on the free flashcards. */
   practice: "/api/review/practice",
   /** What the reviews and those answers add up to. */

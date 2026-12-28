@@ -261,9 +261,10 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       They are a view of <code>/learn</code>, whose HTML holds none of your
       data: only whether the reviews are set up
       (<code>server/middleware/reviews.ts</code>). The data is behind
-      <code>/api/review</code>, <code>/api/review/practice</code> for the free
-      flashcards and, for the progress page, <code>/api/review/progress</code>,
-      which are never cached and answer only when you are signed in:
+      <code>/api/review</code>, <code>/api/review/undo</code> to take an answer
+      back, <code>/api/review/practice</code> for the free flashcards and, for
+      the progress page, <code>/api/review/progress</code>, which are never
+      cached and answer only when you are signed in:
     </p>
     <ol>
       <li>
@@ -296,8 +297,9 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
       <code>shared/review.ts</code> works out the schedule (a form of SM-2) and
       the pace of new cards, <code>server/utils/weak-cards.ts</code> picks a
       revision, <code>app/utils/session.ts</code> orders a set, and each answer
-      carries an id of its own, so one sent twice counts once. The progress page
-      is counted from the same rows and stores nothing more, and so are the
+      carries an id of its own, so one sent twice counts once. It also keeps
+      where its card stood before, so the last one can be undone. The progress
+      page is counted from the same rows and stores nothing more, and so are the
       streak, the points and the stamps (<code>shared/streak.ts</code>); what is
       left today comes from the function the reviews themselves ask, so the two
       agree. The tables are in <code>supabase/migrations/</code>.
