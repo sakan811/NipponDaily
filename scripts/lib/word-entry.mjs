@@ -663,7 +663,12 @@ export function processesOf(text, morphemes, facts = {}) {
     ),
     "derivation",
   );
-  add(morphemes.some((m) => m.base) || has(/rendaku/i, text), "rendaku");
+  // A part can also change at its end (こく → こっ), which is not rendaku.
+  add(
+    morphemes.some((m) => m.base && m.base[0] !== m.reading[0]) ||
+      has(/rendaku/i, text),
+    "rendaku",
+  );
   add(
     facts.wasei ||
       has(
