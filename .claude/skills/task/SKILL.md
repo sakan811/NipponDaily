@@ -21,6 +21,7 @@ for a decision the repo cannot answer. On `main`, branch first.
 | bug                | `check-bugs` on the area; a failing test for each bug             | `--with bugs`            |
 | look, layout, copy | the reader test in the Development chapter; screenshots before    | (nothing extra)          |
 | words, sources     | `data/CLAUDE.md`; the source or parser is fixed, never the output | `--with data`            |
+| wording            | `pnpm wording <file>`, and the text read cold (`--read`)          | `--with wording`         |
 | docs               | the owner chapter of the topic                                    | `--with docs-quality`    |
 | speed, cost        | `check-perf` or `check-vercel` first, for the numbers to beat     | `--with perf,vercel`     |
 | security           | `check-security` on the area; a test that shows the weakness      | `--with security`        |

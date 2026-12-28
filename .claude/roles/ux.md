@@ -11,7 +11,7 @@ Read first: `docs core-theme what-the-app-is principles`, `docs color-palette ho
 2. Motion: animation and transitions respect `prefers-reduced-motion`; nothing auto-plays audio (`shared/audio.ts` owns the audio rules).
 3. States: every data-driven view has loading, empty and error states drawn from the error-states chapter, built with `useApiData`; no blank screen on failure.
 4. Interaction: touch targets are comfortably tappable, hover-only affordances have a tap or keyboard equivalent, and keyboard order matches reading order.
-5. Copy: plain, calm and consistent with "What the app is" in the theme chapter; Japanese text carries `lang="ja"`; no number or list of names typed into prose (facts live in code).
+5. Copy (`check-wording` judges its clarity): consistent with "What the app is" in the theme chapter; Japanese text carries `lang="ja"`; no number or list of names typed into prose (facts live in code).
 6. Run `pnpm vitest run test/server/principles.test.ts` and report failures.
 7. Look at it. Reading markup is not enough: when the scope changes how a page looks or behaves, run `pnpm visual --quick --out <scratchpad>/visual`, open the contact sheets and the screenshots of the pages in scope, and report broken layout, stacked or overflowing elements and failed playtests as findings.
 

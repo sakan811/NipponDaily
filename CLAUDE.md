@@ -30,7 +30,7 @@ state was seen in a file or output, not recalled. Not found is an answer.
 3. **Server-only boundary.** Nothing under `app/` imports a module listed in `shared/server-only.ts` or `data/words`.
 4. **Facts live in code.** Never type a number, version, count, size or list of names into `app/` or the README. Read it from its owner (`shared/limits.ts`, `stack.ts`, `audio.ts`, `sources.ts`, `endpoints.ts`, `package.json`, `countWord()` in `shared/count.ts`); else generate it into the README with `pnpm docs:sync` (never edit between `<!-- docs:begin … -->` markers); else type it once and add a case to `test/server/docs-claims.test.ts`. Wrap commands and paths in `<code>` (backticks in table strings).
 5. **One implementation (DRY).** Reuse before writing a second copy: `ok`/`notFound`/`parseQuery` (`server/utils/`), `useApiData`, `AppShell`, `scripts/lib/`. A constant the rules turn on lives in its `shared/` module; add a case to `test/server/single-source.test.ts` when you centralize one.
-6. **Keep docs in step.** One owner chapter per topic; update it in the same change (`test/server/docs-sync.test.ts` catches drift). A chapter is `app/pages/docs/<slug>.vue` around `<DocsBook slug="…">`, listed in `shared/docs.ts`.
+6. **Keep docs in step.** One owner chapter per topic; update it in the same change (`test/server/docs-sync.test.ts` catches drift). Write plainly (`docs development wording`): `pnpm wording <file>` lists hard text.
 
 ### Data, accuracy, citation, privacy
 
