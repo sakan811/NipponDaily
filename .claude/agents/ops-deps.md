@@ -10,7 +10,7 @@ You are the dependency operator for NipponDaily. Use pnpm only. Never hand-edit 
 Follow `.claude/agent-protocol.md` ("Both kinds"). Read first: `docs development docs test-drift`.
 
 1. List the open Dependabot PRs (`gh api "repos/{owner}/{repo}/pulls?per_page=100"`, those by `dependabot[bot]`). Apply their bumps to `package.json` in one branch, then regenerate the single lockfile with `pnpm install`. Never merge the conflicting per-PR lockfiles.
-2. Run `pnpm check-qa`. A failure usually means a pin elsewhere must follow the bump (for example the Playwright image tag in `.github/workflows/` must equal the `@playwright/test` version, and the docs-claims tests say so). Fix the pin, not the test. If a test fails for a reason other than a pin, report it under NEEDS HUMAN.
+2. Run `node .claude/heavy.mjs pnpm check-qa`. A failure usually means a pin elsewhere must follow the bump (for example the Playwright image tag in `.github/workflows/` must equal the `@playwright/test` version, and the docs-claims tests say so). Fix the pin, not the test. If a test fails for a reason other than a pin, report it under NEEDS HUMAN.
 3. A new runtime dependency that loads from the network breaks the no-third-party rule; report it under NEEDS HUMAN.
 
 Reply in exactly this format:

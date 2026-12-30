@@ -129,7 +129,7 @@ describe("agent notes", () => {
       ),
     ].filter((f) => existsSync(`${ROOT}${f}`));
     const bad = [
-      /\/home\//,
+      /\/(?:home|Users)\//,
       /[\w.+-]+@[\w-]+\.[a-z]{2,}/i,
       /\b(?:sk-|ghp_|gho_|github_pat_|xox[bp]-|AKIA)[\w-]{16,}/,
     ];

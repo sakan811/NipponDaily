@@ -14,6 +14,9 @@ parts `check` and `fix` need; the operators read "Both kinds" here.
 - "Look, do not guess" in `CLAUDE.md` holds here. `{{ X }}` in a section is a
   value to look up in the module printed with it. For a package's API, read its
   types in `node_modules/`.
+- A heavy command in a role file (a build, a browser, the full tests) runs as
+  `node .claude/heavy.mjs <command>`; join several with `sh -c`. See Memory in
+  `CLAUDE.md`.
 
 ## Checker
 
@@ -26,7 +29,6 @@ Scratch output goes to the scratchpad or `/tmp`, never the repo.
   `git status --short` (untracked files count). Check only the scope.
 - Report only what you verified by reading a file, running a command or seeing
   a screenshot. If unsure, leave it out.
-- Run one heavy job at a time (see "Memory" in `CLAUDE.md`).
 
 Reply in exactly this format and nothing else:
 
