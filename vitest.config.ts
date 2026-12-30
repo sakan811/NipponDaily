@@ -2,6 +2,12 @@ import { defineConfig } from "vitest/config";
 import { resolve } from "path";
 import vue from "@vitejs/plugin-vue";
 
+/** A limit is there to end a test that hangs, not to time one. Beside the other
+ *  suites a test takes several times as long as alone (measured: 4s alone went
+ *  past 5s, 12s and 14s went past 30s). */
+const UNIT_TIMEOUT = 30_000;
+const WHOLE_DATA_TIMEOUT = 90_000;
+
 export default defineConfig({
   plugins: [vue()],
   test: {
@@ -18,6 +24,7 @@ export default defineConfig({
           // Threads start faster than forks; files stay isolated because they
           // use vi.mock, which leaks between files without isolation.
           pool: "threads",
+          testTimeout: UNIT_TIMEOUT,
           include: [
             "test/unit/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}",
           ],
@@ -36,7 +43,7 @@ export default defineConfig({
           // share a worker and skip the per-file startup (measured: 29s to 22s).
           isolate: false,
           include: ["test/content/**/*.test.ts"],
-          testTimeout: 30000,
+          testTimeout: WHOLE_DATA_TIMEOUT,
         },
       },
       // The built app answering real requests (slow: it builds Nuxt first).
@@ -66,8 +73,7 @@ export default defineConfig({
           // Same reason as content (measured: 45s to 25s). A test that needs
           // a clean module registry calls vi.resetModules() itself.
           isolate: false,
-          // Drawing a share image or reading the fonts can pass the default 5s.
-          testTimeout: 30000,
+          testTimeout: WHOLE_DATA_TIMEOUT,
           include: [
             "test/server/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}",
           ],
