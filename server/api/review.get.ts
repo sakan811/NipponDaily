@@ -21,7 +21,12 @@ import { byFrequency } from "~~/shared/explore";
 import { distinctKanji } from "~~/shared/japanese";
 import { JLPT_LEVELS } from "~~/shared/jlpt";
 import { daysBetween } from "~~/shared/jst";
-import { kanjiCard, kanjiIndex } from "~~/shared/kanji";
+import {
+  kanjiCard,
+  kanjiGap,
+  kanjiIndex,
+  kanjiLookAlikes,
+} from "~~/shared/kanji";
 import {
   REVIEW_CHOICE_POOL,
   REVIEW_KANJI_WORDS,
@@ -74,12 +79,7 @@ const DECKS: Record<
   {
     from: (pick: Pick, today: string, begun: Begun) => readonly string[];
     item: (card: string, today: string, begun: Begun) => ReviewItem | undefined;
-    /** `grown` are the asked ones that have been known for a while. */
-    others: (
-      asked: ReadonlySet<string>,
-      today: string,
-      grown: readonly string[],
-    ) => ReviewItem[];
+    others: (asked: ReadonlySet<string>, today: string) => ReviewItem[];
   }
 > = {
   word: {
@@ -93,15 +93,15 @@ const DECKS: Record<
       const entry = entryForDate(date);
       return entry && reviewWordOf(entry);
     },
-    others: (asked, today, grown) => {
+    others: (asked, today) => {
       const words = openWords(today);
       const levels = new Set(
         words.filter((e) => asked.has(e.date)).map((e) => e.level),
       );
       const free = words.filter((e) => !asked.has(e.date));
-      // A grown word is asked by its writing, so those written like it are
-      // sent for it, whatever their level.
-      const near = grown.flatMap((date) => {
+      // A word can be asked among those written like it, so they are sent for
+      // it, whatever their level.
+      const near = [...asked].flatMap((date) => {
         const word = entryForDate(date);
         return word ? lookAlikes(word, free) : [];
       });
@@ -132,12 +132,14 @@ const DECKS: Record<
       const written = openWords(today)
         .filter((e) => e.term.includes(char))
         .sort(byLevel);
+      const words = ahead(written, (e) => begun.has(e.date)).map(reviewWordOf);
+      const gap = kanjiGap(char, words, today);
       return (
         card && {
           ...card,
-          words: ahead(written, (e) => begun.has(e.date))
-            .slice(0, REVIEW_KANJI_WORDS)
-            .map(reviewWordOf),
+          words: words.slice(0, REVIEW_KANJI_WORDS),
+          lookAlikes: kanjiLookAlikes(char, today),
+          ...(gap && { gap }),
         }
       );
     },
@@ -231,14 +233,14 @@ export default defineEventHandler(async (event) => {
     weak: weak.length,
     grown,
     sentences: Object.fromEntries(
-      (deck === "word" ? grown : []).flatMap((date) => {
+      (deck === "word" ? [...asked] : []).flatMap((date) => {
         const entry = entryForDate(date);
         const sentence = entry && gapSentenceOf(entry, today);
         return sentence ? [[date, sentence]] : [];
       }),
     ),
     nextInDays: state.nextDue ? daysBetween(today, state.nextDue) : undefined,
-    others: others(asked, today, grown),
+    others: others(asked, today),
     elsewhere: Object.fromEntries([
       ...rest.map(([of, other]) => [of, leftOf(other)]),
       // A revision is not of today's cards, so its own deck's are told too.

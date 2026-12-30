@@ -1,5 +1,5 @@
 <template>
-  <div v-if="mode !== 'term' && mode !== 'kana'" class="min-w-0 max-w-full">
+  <div v-if="!wordUp" class="min-w-0 max-w-full">
     <dt class="kicker text-stone-600 dark:text-stone-400">Word</dt>
     <dd
       data-testid="learn-term"
@@ -25,7 +25,7 @@
       data-testid="learn-meaning"
       :class="[
         'font-body-serif text-stone-900 dark:text-white break-words [overflow-wrap:anywhere]',
-        mode === 'term' || mode === 'kana' ? 'text-2xl' : 'text-lg',
+        wordUp ? 'text-2xl' : 'text-lg',
       ]"
     >
       <JaText :text="word.meaning" />
@@ -34,12 +34,17 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from "vue";
 import JaText from "./JaText.vue";
 import type { WordSide } from "../utils/learn";
 
 /** The answer side of a word's flashcard: all but the side that faced up. */
-defineProps<{
+const props = defineProps<{
   word: { term: string; kana: string; meaning: string };
   mode: WordSide;
 }>();
+/** Whether the word itself faced up. */
+const wordUp = computed(() =>
+  ["term", "kana", "alike", "tiles"].includes(props.mode),
+);
 </script>

@@ -7,10 +7,17 @@
     @answered="$emit('answered', $event)"
   />
   <FlashQuiz
+    v-else-if="asks === 'choose' && mode === 'tiles'"
+    v-model:revealed="revealed"
+    :tiles="readingTiles(word, pool, seed)"
+    :is-right="(built) => isReading(built, word.kana)"
+    @answered="$emit('answered', $event)"
+  />
+  <FlashQuiz
     v-else-if="asks === 'choose' && choices.length"
     v-model:revealed="revealed"
     :choices="choices"
-    :lang="mode === 'term' ? undefined : 'ja'"
+    :lang="mode === 'term' || mode === 'alike' ? undefined : 'ja'"
     @answered="$emit('answered', $event)"
   />
 </template>
@@ -19,7 +26,7 @@
 import { computed } from "vue";
 import FlashQuiz from "./FlashQuiz.vue";
 import type { CardStyle, WordSide } from "../utils/learn";
-import { isReading, wordChoices } from "../utils/quiz";
+import { isReading, readingTiles, wordChoices } from "../utils/quiz";
 import type { ReviewWord } from "~~/types/index";
 
 /** A word card's question in the style it asks in (`wordStyle`), or nothing

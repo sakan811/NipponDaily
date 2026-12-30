@@ -571,3 +571,24 @@ export const kanaCards = (script?: KanaScript): KanaCard[] =>
       mnemonic: e[`${s}Mnemonic`],
     })),
   );
+
+/** The kana of the guide that are easily taken for one another by their shape,
+ *  each string a group. Editorial, as the mnemonics are: they only pick which
+ *  wrong choices are offered. */
+const KANA_ALIKE = [
+  ..."あお いり うら えん きさち けはほ くへ こに しつ すむ たな ぬめ ねれわ のめ はまほ もし るろ".split(
+    " ",
+  ),
+  ..."アマ イト ウワフ エユ オホ カヤ クケタ コユヨ サセ シツ ソンノ スヌ チテ ナメ ニハ ラヲフ ルレ コロ ヌメ ミシ".split(
+    " ",
+  ),
+];
+
+/** The kana a kana is easily taken for, of its own script. */
+export const kanaLookAlikes = (kana: string): string[] => [
+  ...new Set(
+    KANA_ALIKE.filter((group) => group.includes(kana))
+      .flatMap((group) => [...group])
+      .filter((other) => other !== kana),
+  ),
+];

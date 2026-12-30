@@ -97,6 +97,26 @@ const openWordAndBack = async (page) => {
   return { shown, y: await page.evaluate(() => window.scrollY) };
 };
 
+/** Turns a card that asks for a reading in tiles and says it was known, in
+ *  place of putting the reading together. False when the card on top, a word
+ *  known for a while, is asked with choices today. */
+async function gradeTiles(page) {
+  const tiles = page.getByTestId("quiz-tiles");
+  await tiles.or(page.getByTestId("quiz-choices")).waitFor();
+  if (!(await tiles.count())) return false;
+  const position = page.getByTestId("learn-position");
+  const was = await position.textContent();
+  await page.getByTestId("learn-reveal").click();
+  await page.getByTestId("review-good").click();
+  await page.waitForFunction(
+    (before) =>
+      document.querySelector("[data-testid=learn-position]")?.textContent !==
+      before,
+    was,
+  );
+  return true;
+}
+
 export const flows = {
   "navigate every section": async ({ page, open, phone, shot }) => {
     await open("/");
@@ -777,6 +797,48 @@ export const flows = {
     );
   },
 
+  "reviews: every way to ask, in each deck": async ({
+    page,
+    open,
+    phone,
+    shot,
+  }) => {
+    await stubReviews(page, { count: 3, grown: true });
+    for (const [deck, ways] of [
+      ["word", ["alike", "tiles", "gap"]],
+      ["kanji", ["alike", "reading", "gap"]],
+      ["kana", ["sound", "alike", "pair"]],
+    ]) {
+      await open(`/learn?view=today&deck=${deck}`);
+      await visible(page.getByTestId("learn-card"), `a ${deck} to review`);
+      for (const way of ways) {
+        if (phone) await page.getByTestId("learn-options").click();
+        await page.getByTestId(`learn-way-${way}`).click();
+        if (way === ways[0]) await shot(`${deck}-ways`);
+        if (phone) await page.getByTestId("learn-options").click();
+        const asked =
+          way === "tiles"
+            ? page.getByTestId("quiz-tiles")
+            : page.getByTestId("quiz-right");
+        await visible(asked, `${deck}, asked by ${way}`);
+        await audited(page, phone, `${deck} by ${way}`);
+        await shot(`${deck}-${way}`);
+      }
+      if (deck === "word") {
+        if (phone) await page.getByTestId("learn-options").click();
+        await page.getByTestId("learn-way-tiles").click();
+        if (phone) await page.getByTestId("learn-options").click();
+        await page.getByTestId("quiz-tile").first().click();
+        await page.getByTestId("quiz-check").click();
+      } else await page.getByTestId("quiz-right").click();
+      await visible(page.getByTestId("review-next"), "Next");
+      await audited(page, phone, `${deck}, answered`);
+      await shot(`${deck}-answered`);
+      await page.keyboard.press("Enter");
+      await page.getByTestId("review-next").waitFor({ state: "hidden" });
+    }
+  },
+
   "reviews: turn a card, answer it, reach the end": async ({
     page,
     open,
@@ -1173,7 +1235,11 @@ export const flows = {
     await open("/learn?view=today");
     const shown = new Set();
     for (let i = 0; i < 8; i++) {
-      await visible(page.getByTestId("quiz-choices"), "the choices");
+      const tiles = page.getByTestId("quiz-tiles");
+      await visible(
+        page.getByTestId("quiz-choices").or(tiles),
+        "the choices or the tiles",
+      );
       const gap = page.getByTestId("sentence-gap");
       const side = (await gap.count())
         ? "gap"
@@ -1196,6 +1262,7 @@ export const flows = {
           ),
           `the card (${slug}) is wider than the phone`,
         );
+      if (await gradeTiles(page)) continue;
       await page.getByTestId("quiz-right").click();
       await visible(page.getByTestId("review-next"), "Next");
       check(!(await gap.count()), "the gap stays open after the answer");
@@ -1305,6 +1372,7 @@ export const flows = {
       await audited(page, phone, "revision");
       await shot("streak-revision");
       for (let i = 0; i < 2; i++) {
+        if (await gradeTiles(page)) continue;
         await page.getByTestId("quiz-right").click();
         await page.getByTestId("review-next").click();
       }

@@ -625,6 +625,11 @@ export type ReviewKanji = KanjiSummary &
     /** Some open words written with it, those begun first; only on a card
      *  that is asked. */
     words?: ReviewWord[];
+    /** The kanji it is most like; only on a card that is asked. */
+    lookAlikes?: KanjiLookAlike[];
+    /** An open word to leave it out of, and the look-alikes that do not fit
+     *  there; only on a card that is asked. */
+    gap?: { word: ReviewWord; without: KanjiLookAlike[] };
   };
 
 /** A kana to review: the page holds its sound and mnemonic. */
@@ -652,7 +657,7 @@ export interface ReviewPayload {
   /** The cards dealt that stay away for a while already, so a word is asked
    *  in harder ways. */
   grown: string[];
-  /** For each such word that has one, a sentence to leave it out of. */
+  /** For each word dealt that has one, a sentence to leave it out of. */
   sentences: Record<string, WordExample>;
   /** Null while the database cannot count the days. */
   streak: Streak | null;

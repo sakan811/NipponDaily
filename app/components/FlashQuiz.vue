@@ -36,6 +36,71 @@
       </button>
     </div>
     <form
+      v-else-if="tiles"
+      data-testid="quiz-tiles"
+      class="space-y-2"
+      @submit.prevent="check"
+    >
+      <p
+        ref="builtBox"
+        tabindex="-1"
+        role="status"
+        data-testid="quiz-built"
+        class="flex min-h-11 items-center justify-center border-b-2 border-primary-500 px-3 text-2xl font-serif text-stone-900 dark:text-white break-all"
+      >
+        <span class="sr-only">Your reading:</span>
+        <span lang="ja">{{ typed }}</span>
+      </p>
+      <div
+        v-if="!revealed"
+        role="group"
+        aria-label="Kana to pick from"
+        class="flex flex-wrap justify-center gap-2"
+      >
+        <!-- A used tile stays in place, so the others do not move. -->
+        <button
+          v-for="(tile, i) in tiles"
+          :key="i"
+          type="button"
+          data-testid="quiz-tile"
+          :aria-disabled="used.includes(i)"
+          :class="[
+            CHOICE,
+            'w-auto! min-w-12 font-serif text-xl',
+            used.includes(i)
+              ? 'border-dashed border-stone-300 dark:border-stone-700 text-stone-600 dark:text-stone-400'
+              : OPEN_LOOK,
+          ]"
+          @click="use(i)"
+        >
+          <span lang="ja">{{ tile }}</span>
+        </button>
+      </div>
+      <div v-if="!revealed" class="flex justify-center gap-2">
+        <UButton
+          type="button"
+          data-testid="quiz-tile-back"
+          class="tap-target"
+          color="neutral"
+          variant="outline"
+          size="sm"
+          @click="used = used.slice(0, -1)"
+        >
+          Remove last
+        </UButton>
+        <UButton
+          type="submit"
+          data-testid="quiz-check"
+          class="tap-target"
+          color="primary"
+          variant="solid"
+          size="sm"
+        >
+          Check
+        </UButton>
+      </div>
+    </form>
+    <form
       v-else
       class="flex items-center justify-center gap-2"
       @submit.prevent="check"
@@ -102,7 +167,7 @@ import type { Choice } from "../utils/quiz";
 
 /**
  * A card's question, between its front and its turn button: choices to pick
- * from, or, without any, a box to type in. An answer turns the card and says
+ * from, tiles to put an answer together from, or, without either, a box to type in. An answer turns the card and says
  * whether it was right; turning the card back asks again. Mount it by card.
  */
 const props = defineProps<{
@@ -111,7 +176,9 @@ const props = defineProps<{
   lang?: string;
   /** The choices are told apart by their small strokes, so they are drawn big. */
   large?: boolean;
-  /** What to type, and whether what was typed is it. */
+  /** The pieces an answer is put together from. */
+  tiles?: string[];
+  /** What to type, and whether what was typed or put together is it. */
   hint?: string;
   isRight?: (typed: string) => boolean;
 }>();
@@ -122,10 +189,20 @@ const revealed = defineModel<boolean>("revealed", { required: true });
 const picked = shallowRef<Choice | null>(null);
 const typed = ref("");
 const right = ref<boolean | null>(null);
+/** The tiles picked, in order, by their place. */
+const used = ref<number[]>([]);
+const builtBox = ref<HTMLElement | null>(null);
+watch(used, (now) => {
+  typed.value = now.map((i) => props.tiles?.[i] ?? "").join("");
+});
+const use = (i: number) => {
+  if (!used.value.includes(i)) used.value = [...used.value, i];
+};
 watch(revealed, (shown) => {
   if (shown) return;
   picked.value = null;
   typed.value = "";
+  used.value = [];
   right.value = null;
 });
 
@@ -142,11 +219,14 @@ const pick = (choice: Choice) => {
 const check = () => {
   if (revealed.value || !typed.value.trim()) return;
   answer(props.isRight?.(typed.value) ?? false);
+  // The button pressed is gone: from here Enter moves on.
+  builtBox.value?.focus({ preventScroll: true });
 };
 
+const OPEN_LOOK =
+  "cursor-pointer border-stone-500 bg-white dark:bg-stone-900/50 text-stone-900 dark:text-white hover:border-primary-500";
 const look = (choice: Choice): string => {
-  if (!revealed.value)
-    return "cursor-pointer border-stone-500 bg-white dark:bg-stone-900/50 text-stone-900 dark:text-white hover:border-primary-500";
+  if (!revealed.value) return OPEN_LOOK;
   if (choice.right) return CHIP_ON;
   return choice === picked.value
     ? "border-error-500 text-error-600 dark:text-error-400"

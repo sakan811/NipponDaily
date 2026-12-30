@@ -24,9 +24,16 @@ export const LEARN_MODES = [
 
 export type LearnMode = (typeof LEARN_MODES)[number]["id"];
 
-/** What a word's card shows: a side of it, or a sentence with a gap for it,
- *  which the reviews alone ask. */
-export type WordSide = LearnMode | "gap";
+/** How a word's card asks: by a side of it or, in the reviews alone, by a
+ *  sentence with a gap for it (`gap`), by its meaning among those of words
+ *  written like it (`alike`), or by its reading put together from kana
+ *  (`tiles`). */
+export type WordSide = LearnMode | "gap" | "alike" | "tiles";
+
+/** The side of the word that faces up when a review asks in one of its own
+ *  ways, for the ones that show a side. */
+export const faceOf = (mode: Exclude<WordSide, "gap">): LearnMode =>
+  mode === "alike" ? "term" : mode === "tiles" ? "kana" : mode;
 
 /** Whether a mode turns on the reading, so a word in kana alone is left out. */
 export const needsKanji = (mode: WordSide): boolean =>
@@ -57,6 +64,57 @@ export const KANJI_MODES = [
 ] as const;
 
 export type KanjiMode = (typeof KANJI_MODES)[number]["id"];
+
+/** How a review asks for a kanji, and for a kana. */
+export type KanjiSide = "kanji" | "alike" | "reading" | "gap";
+export type KanaSide = KanaMode | "alike" | "pair";
+
+/** The ways the reader can have the reviews of each deck ask. “Mixed” asks a
+ *  card the plain way until it has been known for a while, then another way each
+ *  day; the others ask every card that way, where the card has what it takes. */
+export const MIXED = { id: "mixed", label: "Mixed" } as const;
+export const WORD_WAYS = [
+  MIXED,
+  ...LEARN_MODES,
+  { id: "alike", label: "Look-alikes" },
+  { id: "tiles", label: "Kana tiles" },
+  { id: "gap", label: "Sentence gap" },
+] as const satisfies readonly { id: WordSide | "mixed"; label: string }[];
+export const KANJI_WAYS = [
+  MIXED,
+  {
+    id: "kanji",
+    label: "Kanji → meaning",
+    prompt: "What does this kanji mean?",
+  },
+  { id: "alike", label: "Look-alikes", prompt: "Which kanji is it?" },
+  {
+    id: "reading",
+    label: "Kanji → reading",
+    prompt: "Which is a reading of it?",
+  },
+  { id: "gap", label: "Word gap", prompt: "Which kanji completes the word?" },
+] as const;
+export const KANA_WAYS = [
+  MIXED,
+  { id: "kana", label: "Kana → sound", prompt: "How does it sound?" },
+  { id: "sound", label: "Sound → kana", prompt: "Which kana is it?" },
+  { id: "alike", label: "Look-alikes", prompt: "Which kana is it?" },
+  {
+    id: "pair",
+    label: "Script pairs",
+    prompt: "Which is the same sound?",
+  },
+] as const;
+export const REVIEW_WAYS: Record<
+  CardDeck,
+  readonly { id: ReviewWay; label: string; prompt?: string }[]
+> = { word: WORD_WAYS, kanji: KANJI_WAYS, kana: KANA_WAYS };
+export type ReviewWay = WordSide | KanjiSide | KanaSide | "mixed";
+
+/** The question a kanji's or a kana's review asks on its front. */
+export const cardQuestion = (deck: "kanji" | "kana", side: ReviewWay): string =>
+  REVIEW_WAYS[deck].find((w) => w.id === side)?.prompt ?? "";
 
 /** A deck for each group of the kanji index, with its address; `numbered` is a
  *  primary grade, whose label is the number alone. */
@@ -114,6 +172,7 @@ export const wordStyle = (
   style === "type" &&
   (mode === "reading" ||
     mode === "gap" ||
+    mode === "alike" ||
     (mode === "term" && word.term === word.kana))
     ? "choose"
     : style;
@@ -124,4 +183,6 @@ export const wordQuestion = (mode: WordSide, asks: CardStyle): string =>
     ? "Which word fits?"
     : asks === "type"
       ? "How is it read?"
-      : LEARN_MODES.find((m) => m.id === mode)!.prompt;
+      : mode === "tiles" && asks === "choose"
+        ? "Put its reading together"
+        : LEARN_MODES.find((m) => m.id === faceOf(mode))!.prompt;

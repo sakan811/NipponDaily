@@ -207,9 +207,18 @@ describe("/api/review", () => {
     answers["rpc/review_state"] = state();
     const { data } = await get({ level: "N5" });
     const asked = data.fresh.map((w: any) => w.date);
-    expect(data.others).toHaveLength(REVIEW_CHOICE_POOL);
+    // A pool of the level, and the words written like those asked, of any.
+    expect(data.others.length).toBeGreaterThanOrEqual(REVIEW_CHOICE_POOL);
+    const alike = new Set(
+      asked.flatMap((date: string) =>
+        lookAlikes(
+          reviewWordOf(openWords(TODAY).find((w) => w.date === date)!),
+          openWords(TODAY).filter((w) => !asked.includes(w.date)),
+        ).map((w) => w.date),
+      ),
+    );
     for (const w of data.others) {
-      expect(w.level).toBe("N5");
+      if (!alike.has(w.date)) expect(w.level).toBe("N5");
       expect(w.date <= TODAY).toBe(true);
       expect(asked).not.toContain(w.date);
     }
@@ -343,6 +352,10 @@ describe("/api/review", () => {
     expect(data.due[0].meanings.length).toBeGreaterThan(0);
     expect(data.fresh).toHaveLength(REVIEW_NEW_PER_DAY.kanji - 1);
     expect(data.fresh[0].char).toBe(first);
+    for (const k of [...data.due, ...data.fresh]) {
+      expect(k.lookAlikes.length, k.char).toBeGreaterThan(0);
+      if (k.gap) expect(k.gap.word.term.split(k.char)).toHaveLength(2);
+    }
     const asked = [...data.due, ...data.fresh].map((k: any) => k.char);
     expect(data.others).toHaveLength(REVIEW_CHOICE_POOL);
     for (const k of data.others) expect(asked).not.toContain(k.char);
@@ -900,7 +913,7 @@ describe("/api/review", () => {
     log.mockRestore();
   });
 
-  it("sends the words written like a grown one for its choices", async () => {
+  it("sends the words written like one it asks for its choices", async () => {
     const words = openWords(TODAY);
     const grown = words.find(
       (w) => lookAlikes(reviewWordOf(w), words).length === 3,
@@ -917,10 +930,11 @@ describe("/api/review", () => {
     expect(near.length).toBeGreaterThan(REVIEW_CHOICE_POOL);
     expect(new Set(near).size).toBe(near.length);
     expect(near).not.toContain(grown.date);
-    expect(await others(1)).toHaveLength(REVIEW_CHOICE_POOL);
+    // The reader may ask for look-alikes of a word begun only now.
+    expect(await others(1)).toEqual(near);
   });
 
-  it("sends a grown word's own sentence to leave it out of", async () => {
+  it("sends a word's own sentence to leave it out of", async () => {
     const fit = (w: { term: string; examples?: any[] }) =>
       (w.examples ?? []).filter(
         (ex) => ex.form === w.term && ex.ja.split(w.term).length === 2,
@@ -940,7 +954,9 @@ describe("/api/review", () => {
       ],
     };
     const { sentences } = (await get()).data;
-    expect(Object.keys(sentences)).toEqual([grown.date]);
+    expect(sentences).toHaveProperty(grown.date);
+    expect(sentences).toHaveProperty(young.date);
+    expect(sentences).not.toHaveProperty(bare.date);
     expect(fit(grown)).toContainEqual(sentences[grown.date]);
     // Tomorrow brings another one.
     vi.setSystemTime(new Date("2012-10-10T12:00:00Z"));

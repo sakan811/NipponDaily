@@ -3,7 +3,8 @@
     ><span
       v-if="gap && piece.hit"
       data-testid="sentence-gap"
-      class="mx-1 inline-block h-[1em] w-[3em] border-b-2 border-primary-500 align-baseline"
+      class="mx-1 inline-block h-[1em] border-b-2 border-primary-500 align-baseline"
+      :class="one ? 'w-[1em]' : 'w-[3em]'"
       ><span class="sr-only">{{ GAP }}</span></span
     ><component
       :is="piece.hit ? 'mark' : 'span'"
@@ -23,8 +24,12 @@ import { GAP, sentencePieces } from "../utils/sentence";
 import type { WordExample } from "~~/types/index";
 
 /** An example sentence with its readings, the word in it marked or, with `gap`,
- *  left out. */
-const props = defineProps<{ example: WordExample; gap?: boolean }>();
+ *  left out; `one` when that is a single character and not a word. */
+const props = defineProps<{
+  example: Pick<WordExample, "ja" | "form" | "furigana">;
+  gap?: boolean;
+  one?: boolean;
+}>();
 const pieces = computed(() => {
   const { ja, form, furigana } = props.example;
   const all = sentencePieces(ja, form, furigana);

@@ -279,7 +279,7 @@ export const RESEARCH: readonly {
   {
     found:
       "Words close in meaning are mixed up more when they are learned together, and spacing makes such mistakes fewer.",
-    does: "Wrong choices that look like the word wait until you have known it for a while.",
+    does: "Wrong choices that look like the word wait until you have known it for a while, unless you ask for them.",
     cite: "Nakata and Suzuki, 2019, Studies in Second Language Acquisition",
     url: "https://www.cambridge.org/core/journals/studies-in-second-language-acquisition/article/effects-of-massing-and-spacing-on-the-learning-of-semantically-related-and-unrelated-words/F58BA8D70385603B9C42E408BFCB8A10",
   },

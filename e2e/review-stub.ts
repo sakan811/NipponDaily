@@ -163,7 +163,15 @@ const sampleKanji = (page: Page) =>
         const detail = await get(
           `${ROUTES.kanjiDetail}?char=${encodeURIComponent(char)}`,
         );
-        return { ...detail, words: detail.words.slice(0, REVIEW_KANJI_WORDS) };
+        const word = detail.words.find(
+          (w: { term: string }) =>
+            w.term.split(char).length === 2 && w.term !== char,
+        );
+        return {
+          ...detail,
+          words: detail.words.slice(0, REVIEW_KANJI_WORDS),
+          ...(word && { gap: { word, without: detail.lookAlikes } }),
+        };
       }),
     );
   })());

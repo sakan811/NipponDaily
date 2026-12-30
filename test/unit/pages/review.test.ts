@@ -431,13 +431,20 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
       sentences: { "2010-01-01": sentence },
     };
     const seen = new Set<string>();
-    for (let day = 1; day <= 28 && seen.size < 4; day++) {
+    for (let day = 1; day <= 28 && seen.size < 6; day++) {
       vi.setSystemTime(new Date(Date.UTC(2012, 1, day)));
       const { find, press, wrapper } = await open();
-      const side = grownSide(word(1) as any, jstDate(), true);
+      const side = grownSide(word(1) as any, jstDate(), {
+        sentence: true,
+        alike: true,
+      });
       seen.add(side);
-      const right = side === "kana" ? "ご1" : "語1";
-      expect(find("quiz-right").text(), side).toBe(right);
+      if (side === "tiles")
+        expect(find("quiz-tiles").exists(), side).toBe(true);
+      else
+        expect(find("quiz-right").text(), side).toBe(
+          { kana: "ご1", alike: "word 1" }[side as string] ?? "語1",
+        );
       const prompt = find("learn-prompt").text();
       if (side === "gap") {
         expect(prompt).not.toContain("語1");
@@ -450,14 +457,14 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
           expect(find(id).exists(), id).toBe(true);
       } else
         expect(prompt).toBe(
-          { term: "", meaning: "word 1", kana: "語1", reading: "ご1" }[side],
+          { meaning: "word 1", reading: "ご1" }[side as string] ?? "語1",
         );
       await press("learn-style-type");
       expect(find("learn-prompt").text()).toBe("語1");
       await press("learn-style-choose");
       wrapper.unmount();
     }
-    expect(seen.size).toBe(4);
+    expect(seen.size).toBe(6);
     vi.useRealTimers();
   });
 
@@ -797,6 +804,100 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     on: ["スイ"],
     kun: ["みず"],
     meanings: [meaning],
+  });
+
+  it("puts a reading together from tiles, when the reader asks for it", async () => {
+    const { find, press, wrapper } = await open();
+    await press("learn-way-tiles");
+    const place = async (text: string) => {
+      const tile = wrapper
+        .findAll('[data-testid="quiz-tile"]')
+        .find(
+          (t) => t.text() === text && t.attributes("aria-disabled") !== "true",
+        );
+      await tile!.trigger("click");
+    };
+    await place("1");
+    expect(find("quiz-built").text()).toContain("1");
+    await press("quiz-tile-back");
+    await place("ご");
+    await place("1");
+    await find("quiz-tiles").trigger("submit");
+    await flushPromises();
+    expect(find("quiz-verdict").text()).toBe("Right.");
+    expect(document.activeElement).toBe(find("quiz-built").element);
+    expect(posted[0]).toMatchObject({ card: "2010-01-01", grade: "good" });
+    // The next card is asked the same way, and a wrong answer is a miss.
+    await press("review-next");
+    await place("ご");
+    await find("quiz-tiles").trigger("submit");
+    await flushPromises();
+    expect(posted[1]).toMatchObject({ card: "2010-01-02", grade: "again" });
+  });
+
+  it("asks a kanji by its look-alikes, its reading and a word it is left out of", async () => {
+    const alikes = [
+      { char: "氷", meanings: ["ice"] },
+      { char: "永", meanings: ["eternity"] },
+    ];
+    payload = {
+      due: [
+        {
+          ...kanji("水", "water"),
+          lookAlikes: alikes,
+          gap: {
+            word: {
+              ...word(1),
+              term: "水車",
+              kana: "すいしゃ",
+              meaning: "water wheel",
+            },
+            without: alikes.slice(1),
+          },
+        },
+      ],
+      fresh: [],
+      dueCount: 1,
+      others: [{ ...kanji("木", "tree"), on: ["モク"], kun: ["き"] }],
+    };
+    const { find, press } = await open({ view: "today", deck: "kanji" });
+    await press("learn-way-alike");
+    expect(find("learn-prompt").text()).toBe("water");
+    expect(find("quiz-right").text()).toBe("水");
+    await press("learn-way-reading");
+    expect(find("learn-prompt").text()).toBe("水");
+    expect(["モク", "き"]).toContain(find("quiz-wrong").text());
+    await press("learn-way-gap");
+    expect(find("learn-prompt").text()).not.toContain("水");
+    expect(find("learn-gap-en").text()).toContain("すいしゃ");
+    expect(find("quiz-wrong").text()).toBe("永");
+    await press("quiz-right");
+    expect(find("learn-prompt").text()).toBe("水車");
+    expect(posted[0]).toMatchObject({
+      deck: "kanji",
+      card: "水",
+      grade: "good",
+    });
+  });
+
+  it("asks a kana by its sound, its look-alikes and its twin", async () => {
+    payload = { due: [{ kana: "シ" }], fresh: [], dueCount: 1, others: [] };
+    const { wrapper, find, press } = await open({
+      view: "today",
+      deck: "kana",
+    });
+    await press("learn-way-alike");
+    expect(find("learn-prompt").text()).toBe("shi");
+    expect(find("quiz-right").text()).toBe("シ");
+    expect(
+      wrapper.findAll('[data-testid="quiz-wrong"]').map((w) => w.text()),
+    ).toContain("ツ");
+    await press("learn-way-pair");
+    expect(find("learn-prompt").text()).toBe("シ");
+    expect(find("quiz-right").text()).toBe("し");
+    await press("quiz-right");
+    expect(find("kana-answer-twin").text()).toBe("し");
+    expect(find("kana-answer").text()).toBe("shi");
   });
 
   it("reviews the kanji: chosen by meaning or typed by reading, with their credit", async () => {
