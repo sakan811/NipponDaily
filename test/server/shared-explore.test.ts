@@ -452,6 +452,19 @@ describe("exploreWords best match", () => {
     );
   });
 
+  it("lists a counter or an affix on the first page of its own search", () => {
+    const waved = WORD_ENTRIES.filter((e) => /^[～〜]|[～〜]$/.test(e.term));
+    expect(waved.length).toBeGreaterThan(0);
+    const last = WORD_ENTRIES.at(-1)!.date;
+    for (const { term, date } of waved)
+      expect(
+        exploreWords({ q: term }, last, EXPLORE_PAGE_SIZE).words.map(
+          (w) => w.date,
+        ),
+        term,
+      ).toContain(date);
+  });
+
   it("ranks exact, then beginning, then a whole word, then inside", () => {
     const list = [
       {
