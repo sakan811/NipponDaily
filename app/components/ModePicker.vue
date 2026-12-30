@@ -11,7 +11,14 @@
     >
     <div
       class="grid gap-1.5 sm:gap-2 sm:flex-1"
-      :class="modes.length === 3 ? 'grid-cols-3' : 'grid-cols-2'"
+      :class="[
+        modes.length === 3 ? 'grid-cols-3' : 'grid-cols-2',
+        modes.length > 6
+          ? 'sm:grid-cols-4'
+          : modes.length > 4
+            ? 'sm:grid-cols-3'
+            : '',
+      ]"
     >
       <button
         v-for="m in modes"
@@ -43,9 +50,10 @@
 import { CHIP, CHIP_OFF, CHIP_ON } from "../utils/chip";
 
 /** A row of chips that chooses one way to use a deck of flashcards: which side
- *  faces up (`mode`), or how a card asks (`style`). */
+ *  faces up (`mode`), how a card is answered (`style`), or what the reviews ask
+ *  (`way`). */
 defineProps<{
-  name: "mode" | "style";
+  name: "mode" | "style" | "way";
   label: string;
   group: string;
   modes: readonly { id: M; label: string }[];

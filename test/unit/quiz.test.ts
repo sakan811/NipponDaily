@@ -1,17 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { kanaCards } from "~/app/data/kana-guide";
+import { kanaCards, kanaLookAlikes } from "~/app/data/kana-guide";
 import { LEARN_MODES } from "~/app/utils/learn";
+import { moraeOf } from "~/app/utils/pitch";
 import {
   grownSide,
   isReading,
   isKanjiReading,
   isSound,
   kanaCardChoices,
+  kanaSides,
+  kanaTwin,
+  kanjiReadingChoices,
+  kanjiSides,
   kanjiChoices,
   lookAlikeChoices,
   lookAlikes,
+  readingTiles,
   wordChoices,
+  wordSides,
 } from "~/app/utils/quiz";
+import { kanjiCard, kanjiIndex } from "~~/shared/kanji";
 import { openWords } from "~~/shared/words";
 import type { ReviewWord } from "~~/types/index";
 
@@ -199,6 +207,98 @@ describe("a card's choices", () => {
   });
 });
 
+describe("the reviews' own ways to ask", () => {
+  const pool = openWords("2012-10-09").slice(0, 120);
+
+  it("ask a word's meaning among those of words written like it", () => {
+    const train = word({ term: "電車", kana: "でんしゃ", meaning: "train" });
+    const phone = word({
+      date: "1",
+      term: "電話",
+      kana: "でんわ",
+      meaning: "telephone",
+      level: "N1",
+    });
+    const choices = wordChoices(train, "alike", [...pool, phone]);
+    expect(choices.find((c) => c.right)!.text).toBe("train");
+    expect(choices).toContainEqual({
+      text: "telephone",
+      of: "電話",
+      right: false,
+    });
+  });
+
+  it("give the tiles of every reading, and some that are not in it", () => {
+    for (const w of openWords("2012-10-09")) {
+      if (!wordSides(w, { sentence: false, alike: false }).includes("tiles"))
+        continue;
+      const tiles = readingTiles(w, pool);
+      // The longest first: りょ before り.
+      const rest = [...tiles].sort((a, b) => b.length - a.length);
+      let built = "";
+      const said = w.kana.replace(/[(（].*?[)）]|[～〜\s・]/g, "");
+      while (built.length < said.length) {
+        const at = rest.findIndex((t) => said.startsWith(built + t));
+        expect(at, `${w.kana}: ${tiles.join(" ")}`).toBeGreaterThanOrEqual(0);
+        built += rest.splice(at, 1)[0];
+      }
+      expect(isReading(built, w.kana), w.kana).toBe(true);
+      expect(rest, w.kana).toHaveLength(3);
+      for (const t of rest) expect(moraeOf(said)).not.toContain(t);
+      expect(readingTiles(w, pool)).toEqual(tiles);
+    }
+  });
+
+  it("offer one reading of a kanji, and none of its own as wrong", () => {
+    const today = "2012-10-09";
+    const cards = kanjiIndex(today)
+      .slice(0, 90)
+      .map((k) => kanjiCard(k.char, today)!);
+    for (const card of cards)
+      for (const seed of ["", "1", "2"]) {
+        const choices = kanjiReadingChoices(card, cards, seed);
+        expect(choices, card.char).toHaveLength(4);
+        for (const { text, right } of choices)
+          expect(
+            isKanjiReading(text.replace(".", ""), card),
+            `${card.char} ${text}`,
+          ).toBe(right);
+      }
+    expect(kanjiReadingChoices(kanji("々", []), cards)).toEqual([]);
+  });
+
+  it("ask a kanji only in the ways it has", () => {
+    const bare = kanji("水", ["water"]);
+    expect(kanjiSides(bare)).toEqual(["kanji"]);
+    const ice = [{ char: "氷", meanings: ["ice"] }];
+    expect(
+      kanjiSides({
+        ...bare,
+        on: ["スイ"],
+        lookAlikes: ice,
+        gap: { word: word({ term: "水車" }), without: ice },
+      }),
+    ).toEqual(["kanji", "alike", "reading", "gap"]);
+  });
+
+  it("offer the kana that look alike, and the same sound in the other script", () => {
+    const cards = kanaCards();
+    const of = (kana: string) => cards.find((c) => c.kana === kana)!;
+    const texts = (kana: string, mode: "alike" | "pair") =>
+      kanaCardChoices(of(kana), mode, cards).map((c) => c.text);
+    expect(texts("ソ", "alike")).toEqual(expect.arrayContaining(["ソ", "ン"]));
+    expect(texts("し", "pair")).toEqual(expect.arrayContaining(["シ", "ツ"]));
+    for (const card of cards) {
+      expect(kanaTwin(card, cards)!.script).not.toBe(card.script);
+      expect(kanaSides(card)).toContain("pair");
+      for (const other of kanaLookAlikes(card.kana)) {
+        expect(of(other)?.script, other).toBe(card.script);
+        expect(kanaLookAlikes(other)).toContain(card.kana);
+      }
+    }
+  });
+});
+
 describe("a typed answer", () => {
   it("is any reading of a kanji, with its okurigana or without", () => {
     const life = { on: ["セイ", "ショウ"], kun: ["い.きる", "なま-"] };
@@ -289,22 +389,37 @@ describe("how a word known for a while is asked", () => {
   const days = Array.from({ length: 60 }, (_, i) =>
     new Date(Date.UTC(2012, 0, 1 + i)).toISOString().slice(0, 10),
   );
-  const sides = (over: Partial<ReviewWord>, hasSentence = true) =>
-    [
-      ...new Set(days.map((day) => grownSide(word(over), day, hasSentence))),
-    ].sort();
+  const all = { sentence: true, alike: true };
+  const none = { sentence: false, alike: false };
+  const sides = (over: Partial<ReviewWord>, has = all) =>
+    [...new Set(days.map((day) => grownSide(word(over), day, has)))].sort();
 
   it("changes with the day, and stays the same within it", () => {
-    expect(sides({})).toEqual(["gap", "kana", "meaning", "reading"]);
-    expect(grownSide(word({}), days[0]!, true)).toBe(
-      grownSide(word({}), days[0]!, true),
+    expect(sides({})).toEqual([
+      "alike",
+      "gap",
+      "kana",
+      "meaning",
+      "reading",
+      "tiles",
+    ]);
+    expect(grownSide(word({}), days[0]!, all)).toBe(
+      grownSide(word({}), days[0]!, all),
     );
   });
 
   it("asks only what the word and its level have", () => {
-    expect(sides({}, false)).toEqual(["kana", "meaning", "reading"]);
+    expect(sides({}, none)).toEqual(["kana", "meaning", "reading", "tiles"]);
     // The hardest level does not ask how a word is written.
-    expect(sides({ level: "N1" })).toEqual(["gap", "kana", "meaning"]);
-    expect(sides({ term: "これ", kana: "これ" }, false)).toEqual(["meaning"]);
+    expect(sides({ level: "N1" })).toEqual([
+      "alike",
+      "gap",
+      "kana",
+      "meaning",
+      "tiles",
+    ]);
+    // A reading of one beat has nothing to put together.
+    expect(sides({ kana: "み" }, none)).toEqual(["kana", "meaning", "reading"]);
+    expect(sides({ term: "これ", kana: "これ" }, none)).toEqual(["meaning"]);
   });
 });

@@ -28,7 +28,11 @@
         >
       </p>
       <div class="mt-1.5 sm:mt-2 text-sm">
-        <CardOptions :modes="picks" :mode="picked ?? ''">
+        <CardOptions
+          :modes="picks"
+          :mode="picked ?? ''"
+          :also="way === 'mixed' ? undefined : `${wayLabel}, ${styleLabel}`"
+        >
           <LevelPicker
             v-if="deck === 'word' && !revising"
             label="New words by JLPT level"
@@ -48,6 +52,14 @@
             :choices="deckPicks"
             :wrap="deck === 'kanji'"
           />
+          <ModePicker
+            name="way"
+            label="Ask"
+            group="What the cards ask"
+            :modes="REVIEW_WAYS[deck]"
+            :mode="way"
+            @pick="ways = { ...ways, [deck]: $event }"
+          />
           <StylePicker />
         </CardOptions>
       </div>
@@ -63,7 +75,7 @@
         :shown="teaching"
         :prompt-label="question"
         :prompt-text="front"
-        :prompt-lang="faces === 'meaning' ? undefined : 'ja'"
+        :prompt-lang="frontIsJapanese ? 'ja' : undefined"
       >
         <template #prompt>
           <template v-if="gap">
@@ -81,17 +93,37 @@
               {{ gap.en }}
             </p>
           </template>
+          <template v-else-if="kanjiGap">
+            <p
+              data-testid="learn-prompt"
+              lang="ja"
+              class="term-title text-5xl sm:text-6xl leading-tight break-all max-w-full"
+            >
+              <SentenceText
+                :example="{ ja: kanjiGap.term, form: kanji!.char }"
+                :gap="!revealed"
+                one
+              />
+            </p>
+            <p
+              data-testid="learn-gap-en"
+              class="text-sm sm:text-base font-body-serif text-stone-700 dark:text-stone-300"
+            >
+              <span lang="ja">{{ kanjiGap.kana }}</span> ·
+              <JaText :text="kanjiGap.meaning" />
+            </p>
+          </template>
           <p
-            v-else-if="word && faces === 'meaning'"
+            v-else-if="meaningUp"
             data-testid="learn-prompt"
             class="text-xl sm:text-3xl font-body-serif text-stone-900 dark:text-white break-words [overflow-wrap:anywhere] max-w-full"
           >
-            <JaText :text="word.meaning" />
+            <JaText :text="front" />
           </p>
           <p
             v-else
             data-testid="learn-prompt"
-            lang="ja"
+            :lang="frontIsJapanese ? 'ja' : undefined"
             class="term-title leading-tight break-all max-w-full"
             :class="word ? 'text-5xl sm:text-6xl' : 'text-6xl sm:text-7xl'"
           >
@@ -101,7 +133,7 @@
         <template v-if="asks !== 'flip' && !teaching" #ask>
           <WordQuiz
             v-if="word"
-            :key="`${word.date}:${done}:${asks}`"
+            :key="`${word.date}:${done}:${faces}:${asks}`"
             v-model:revealed="revealed"
             :word="word"
             :mode="faces"
@@ -112,27 +144,42 @@
           />
           <FlashQuiz
             v-else-if="asks === 'type'"
-            :key="`${front}:${done}:type`"
+            :key="`${cardOf(item)}:${done}:type`"
             v-model:revealed="revealed"
             :hint="kanji ? 'A reading, in kana or romaji' : 'Sound, in romaji'"
             :is-right="
               (typed) =>
-                kanji ? isKanjiReading(typed, kanji) : isSound(typed, front)
+                kanji
+                  ? isKanjiReading(typed, kanji)
+                  : isSound(typed, cardOf(item!))
             "
             @answered="onAnswered"
           />
           <FlashQuiz
             v-else
-            :key="`${front}:${done}:choose`"
+            :key="`${cardOf(item)}:${done}:${side}:choose`"
             v-model:revealed="revealed"
             :choices="choices"
+            :lang="side === 'kanji' || side === 'kana' ? undefined : 'ja'"
+            :large="['alike', 'gap', 'sound', 'pair'].includes(side)"
             @answered="onAnswered"
           />
         </template>
         <template #answer>
           <FlashAnswer v-if="word" :word="word" :mode="faces" />
-          <KanjiAnswer v-else-if="kanji" :kanji="kanji" mode="kanji" />
-          <KanaAnswer v-else-if="kana" :card="kana" mode="kana" />
+          <KanjiAnswer
+            v-else-if="kanji"
+            :kanji="kanji"
+            :mode="
+              side === 'alike' ? 'alike' : side === 'gap' ? 'shape' : 'kanji'
+            "
+          />
+          <KanaAnswer
+            v-else-if="kana"
+            :card="kana"
+            :mode="side === 'sound' || side === 'alike' ? 'sound' : 'kana'"
+            :twin="side === 'pair' ? kanaTwin(kana, kanaCards()) : undefined"
+          />
         </template>
         <template #more>
           <FlashMore
@@ -409,6 +456,7 @@ import KanjiAnswer from "./KanjiAnswer.vue";
 import KanjiCredit from "./KanjiCredit.vue";
 import LevelPicker from "./LevelPicker.vue";
 import LinkRow from "./LinkRow.vue";
+import ModePicker from "./ModePicker.vue";
 import PageSkeleton from "./PageSkeleton.vue";
 import ReviewMissed from "./ReviewMissed.vue";
 import ReviewTrouble from "./ReviewTrouble.vue";
@@ -420,6 +468,7 @@ import StreakStrip from "./StreakStrip.vue";
 import StylePicker from "./StylePicker.vue";
 import WordQuiz from "./WordQuiz.vue";
 import { useCardStyle } from "../composables/useCardStyle";
+import { useReviewWays } from "../composables/useReviewWays";
 import { useNewDay } from "../composables/useNewDay";
 import { useReviews } from "../composables/useReviews";
 import { KANA_SCRIPTS, kanaCards } from "../data/kana-guide";
@@ -429,18 +478,31 @@ import {
   type LinkChoice,
 } from "../utils/deck-picks";
 import {
+  CARD_STYLES,
   DECK_INFO,
   KANJI_DECKS,
+  REVIEW_WAYS,
+  cardQuestion,
   wordQuestion,
   wordStyle,
+  type KanaSide,
+  type KanjiSide,
   type WordSide,
 } from "../utils/learn";
 import {
+  grownCardSide,
   grownSide,
   isKanjiReading,
   isSound,
   kanaCardChoices,
+  kanaSides,
+  kanaTwin,
   kanjiChoices,
+  kanjiReadingChoices,
+  kanjiSides,
+  lookAlikeChoices,
+  lookAlikes,
+  wordSides,
 } from "../utils/quiz";
 import { GAP } from "../utils/sentence";
 import { cardOf, isKana, isKanji, isWord } from "../utils/review-item";
@@ -561,13 +623,59 @@ const kana = computed(() => {
   return isKana(now) ? kanaCards().find((c) => c.kana === now.kana) : undefined;
 });
 const style = useCardStyle();
-/** A word known for a while is asked in the harder ways the JLPT has. */
+const styleLabel = computed(
+  () => CARD_STYLES.find((s) => s.id === style.value)!.label,
+);
+/** What the reader wants this deck's cards to ask. */
+const ways = useReviewWays();
+const way = computed(() => ways.value[deck.value]);
+const wayLabel = computed(
+  () => REVIEW_WAYS[deck.value].find((w) => w.id === way.value)?.label,
+);
+/** Whether the card on top is asked in a harder way, another one each day: the
+ *  reader picked none, and it has been known for a while. */
+const mixing = computed(
+  () =>
+    way.value === "mixed" &&
+    style.value === "choose" &&
+    !!item.value &&
+    grown.value.includes(cardOf(item.value)),
+);
+/** How a word is asked: the way picked, where the word has what it takes. */
 const faces = computed<WordSide>(() => {
   const now = word.value;
-  return style.value === "choose" && now && grown.value.includes(now.date)
-    ? grownSide(now, jstDate(), !!sentences.value[now.date])
-    : "term";
+  if (!now) return "term";
+  const has = {
+    sentence: !!sentences.value[now.date],
+    alike: lookAlikes(now, words.value).length > 0,
+  };
+  if (mixing.value) return grownSide(now, jstDate(), has);
+  return wordSides(now, has).find((s) => s === way.value) ?? "term";
 });
+/** How a kanji or a kana is asked, in the same way. */
+const side = computed<KanjiSide | KanaSide>(() => {
+  const now = kanji.value ?? kana.value;
+  if (!now) return "kanji";
+  const sides: (KanjiSide | KanaSide)[] =
+    "char" in now ? kanjiSides(now) : kanaSides(now);
+  if (mixing.value) return grownCardSide(sides, cardOf(now), jstDate());
+  return sides.find((s) => s === way.value) ?? sides[0]!;
+});
+/** The word the kanji on top is left out of. */
+const kanjiGap = computed(() =>
+  side.value === "gap" ? kanji.value?.gap?.word : undefined,
+);
+/** Whether a meaning faces up, and whether what does is Japanese. */
+const meaningUp = computed(() =>
+  word.value
+    ? faces.value === "meaning"
+    : !!kanji.value && side.value === "alike",
+);
+const frontIsJapanese = computed(
+  () =>
+    !meaningUp.value &&
+    !(kana.value && (side.value === "sound" || side.value === "alike")),
+);
 /** The sentence the word on top is left out of. */
 const gap = computed(() =>
   word.value && faces.value === "gap"
@@ -578,6 +686,12 @@ const gap = computed(() =>
 const front = computed(() => {
   if (gap.value)
     return `${gap.value.ja.replace(gap.value.form, GAP)} ${gap.value.en}`;
+  if (kanjiGap.value) {
+    const { term, kana: read, meaning } = kanjiGap.value;
+    return `${term.replace(kanji.value!.char, GAP)} ${read} ${meaning}`;
+  }
+  if (kanji.value && meaningUp.value) return kanji.value.meanings.join(", ");
+  if (kana.value && !frontIsJapanese.value) return kana.value.romaji;
   const now = word.value;
   if (!now) return item.value ? cardOf(item.value) : "";
   return faces.value === "meaning"
@@ -661,19 +775,26 @@ const sumText = computed(() => {
     `${points} points`,
   ].join(" · ");
 });
-const choices = computed(() =>
-  kanji.value
-    ? kanjiChoices(kanji.value, pool.value.filter(isKanji), String(done.value))
-    : kana.value
-      ? kanaCardChoices(kana.value, "kana", kanaCards())
-      : [],
-);
+const choices = computed(() => {
+  if (kana.value)
+    return kanaCardChoices(kana.value, side.value as KanaSide, kanaCards());
+  if (!kanji.value) return [];
+  if (side.value === "alike" || side.value === "gap")
+    return lookAlikeChoices(kanji.value, side.value);
+  return (side.value === "reading" ? kanjiReadingChoices : kanjiChoices)(
+    kanji.value,
+    pool.value.filter(isKanji),
+    String(done.value),
+  );
+});
 /** How the card asks. A kanji with no reading to type offers choices, and one
  *  with nothing to choose from is only turned. */
 const asks = computed(() => {
   if (word.value) return wordStyle(style.value, faces.value, word.value);
-  const typed =
-    !kanji.value || kanji.value.on.length + kanji.value.kun.length > 0;
+  const typed = kanji.value
+    ? (side.value === "kanji" || side.value === "reading") &&
+      kanji.value.on.length + kanji.value.kun.length > 0
+    : side.value === "kana";
   if (style.value === "type" && typed) return "type";
   return style.value !== "flip" && choices.value.length ? "choose" : "flip";
 });
@@ -681,11 +802,11 @@ const question = computed(() =>
   teaching.value
     ? `New ${cardNoun(deck.value, 1)}`
     : kana.value
-      ? "How does it sound?"
+      ? cardQuestion("kana", side.value)
       : kanji.value
         ? asks.value === "type"
           ? "How is it read?"
-          : "What does this kanji mean?"
+          : cardQuestion("kanji", side.value)
         : wordQuestion(faces.value, asks.value),
 );
 

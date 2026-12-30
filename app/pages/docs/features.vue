@@ -198,7 +198,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Learn With It",
     description:
-      "Flashcards of the words, kanji and kana at `/learn`, by JLPT level, school grade or script, or from an Explore search. On the words and the kana you choose the answer, type it or turn the card. The kanji can also be asked among others that look like them, or by a shape they contain. A card shows an example sentence when you ask for one. There is also today's word at your level, a “Test yourself” switch on kanji and the pitch accent explained as you read it.",
+      "Flashcards of the words, kanji and kana at `/learn`, by JLPT level, school grade or script, or from an Explore search. On the words and the kana you choose the answer, type it or turn the card. The kanji can also be asked among others that look like them, or by a shape they contain. The reviews can also ask among look-alikes, with kana tiles, or with a gap in a word or a sentence. A card shows an example sentence when you ask for one. There is also today's word at your level, a “Test yourself” switch on kanji and the pitch accent explained as you read it.",
     group: LEARNING,
     see: { to: "/docs/learning", label: "Learning" },
   },

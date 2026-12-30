@@ -2,7 +2,9 @@ import { describe, it, expect } from "vitest";
 import {
   ASKED_SHAPES,
   kanjiDetail,
+  kanjiGap,
   kanjiIndex,
+  kanjiLookAlikes,
   readingKindOf,
 } from "~~/shared/kanji";
 import KANJI_REFERENCE from "~~/data/reference/kanji.json";
@@ -42,6 +44,35 @@ describe("kanjiIndex", () => {
     )!;
     expect(kanjiIndex(first.date).map((k) => k.char)).not.toContain(only);
     expect(kanjiIndex(later.date).map((k) => k.char)).toContain(only);
+  });
+});
+
+describe("kanjiGap", () => {
+  it("leaves a kanji out of a word where no choice also fits", () => {
+    const kunOf = (c: string) =>
+      (KANJI_REFERENCE.kanji as any)[c].kun.map((k: string) =>
+        k.replace(/-/g, ""),
+      );
+    let gaps = 0;
+    for (const { char } of kanjiIndex(TODAY).slice(0, 150)) {
+      const gap = kanjiGap(char, withChar(char), TODAY);
+      if (!gap) continue;
+      gaps++;
+      expect(gap.word.term).not.toBe(char);
+      expect(gap.word.term.split(char)).toHaveLength(2);
+      const near = kanjiLookAlikes(char, TODAY)!.map((k) => k.char);
+      for (const other of gap.without) {
+        expect(near).toContain(other.char);
+        const term = gap.word.term.replace(char, other.char);
+        expect(
+          open.some((e) => e.term === term && e.kana === gap.word.kana),
+          term,
+        ).toBe(false);
+        for (const kun of kunOf(other.char))
+          expect(kunOf(char), `${char} ${other.char}`).not.toContain(kun);
+      }
+    }
+    expect(gaps).toBeGreaterThan(100);
   });
 });
 

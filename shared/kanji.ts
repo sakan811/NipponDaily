@@ -19,6 +19,7 @@ import type {
   KanjiLookAlike,
   KanjiSummary,
   ReviewKanji,
+  ReviewWord,
   KanjiWordRef,
   Morpheme,
 } from "~~/types/index";
@@ -97,6 +98,50 @@ const byLikeness = (char: string, index: KanjiSummary[]) =>
     .filter((k) => k.char !== char)
     .map((k) => ({ char: k.char, like: likeness(char, k.char) }))
     .sort((a, b) => b.like - a.like);
+
+const fewAlike = (list: ReturnType<typeof byLikeness>): KanjiLookAlike[] =>
+  list.slice(0, KANJI_LOOK_ALIKE_LIMIT).map((k) => ({
+    char: k.char,
+    meanings: [...(RECORDS[k.char]?.meanings ?? [])],
+  }));
+
+/** The other kanji of open words that share shapes with one, the most alike
+ *  first. Memoized by kanji and day. */
+export const kanjiLookAlikes = memoByDayAndKey(
+  (char: string, today: string): KanjiLookAlike[] =>
+    fewAlike(byLikeness(char, kanjiIndex(today)).filter((k) => k.like > 0)),
+  todayJst,
+);
+
+/**
+ * A word among `words` to leave a kanji out of, with the look-alikes that do
+ * not fit there. One that makes an open word read the same, or that has the
+ * same kun'yomi (as kanji that can stand for one another do), is left out, since
+ * it could be right too. Undefined when no word or no look-alike is left.
+ */
+export function kanjiGap(
+  char: string,
+  words: readonly ReviewWord[],
+  today: string,
+): ReviewKanji["gap"] {
+  const kunOf = (c: string) =>
+    (RECORDS[c]?.kun ?? []).map((kun) => kun.replace(/-/g, ""));
+  const mine = new Set(kunOf(char));
+  const unlike = kanjiLookAlikes(char, today)!.filter(
+    (k) => !kunOf(k.char).some((kun) => mine.has(kun)),
+  );
+  for (const word of words) {
+    if (word.term === char || word.term.split(char).length !== 2) continue;
+    const without = unlike.filter((k) => {
+      const written = word.term.replace(char, k.char);
+      return !openWords(today).some(
+        (e) => e.term === written && e.kana === word.kana,
+      );
+    });
+    if (without.length) return { word, without };
+  }
+  return undefined;
+}
 
 /** Every kanji an open word is written with: most-used first, then by grade
  *  (earlier grades first, the ungraded last), then by character. Memoized by
@@ -218,11 +263,6 @@ function computeKanjiDetail(
     });
   if (!words.length) return undefined;
   const others = byLikeness(char, kanjiIndex(today));
-  const few = (list: typeof others): KanjiLookAlike[] =>
-    list.slice(0, KANJI_LOOK_ALIKE_LIMIT).map((k) => ({
-      char: k.char,
-      meanings: [...(RECORDS[k.char]?.meanings ?? [])],
-    }));
   const alikes = others.filter((k) => k.like > 0);
   return {
     char,
@@ -240,12 +280,12 @@ function computeKanjiDetail(
     ...(COMPONENTS[char]
       ? { components: componentsOf(char, kanjiIndex(today)) }
       : {}),
-    ...(alikes.length ? { lookAlikes: few(alikes) } : {}),
+    ...(alikes.length ? { lookAlikes: fewAlike(alikes) } : {}),
     ...(shape
       ? {
           shape: {
             text: shape,
-            without: few(others.filter((k) => !holdsShape(k.char, shape))),
+            without: fewAlike(others.filter((k) => !holdsShape(k.char, shape))),
           },
         }
       : {}),

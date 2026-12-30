@@ -1,5 +1,6 @@
-import type { KanaCard } from "../data/kana-guide";
-import type { KanaMode, WordSide } from "./learn";
+import { kanaLookAlikes, type KanaCard } from "../data/kana-guide";
+import type { KanaSide, KanjiSide, WordSide } from "./learn";
+import { moraeOf } from "./pitch";
 import {
   foldForSearch,
   longVowels,
@@ -7,7 +8,7 @@ import {
   soundOf,
   kanaOf,
 } from "~~/shared/search-text";
-import { distinctKanji } from "~~/shared/japanese";
+import { distinctKanji, katakanaToHiragana } from "~~/shared/japanese";
 import { JLPT_LEVELS, jlptAsks } from "~~/shared/jlpt";
 import { kanjiGradeGroup } from "~~/shared/word-labels";
 import type { KanjiDetail, ReviewKanji, ReviewWord } from "~~/types/index";
@@ -84,25 +85,61 @@ const alike = (word: ReviewWord, other: ReviewWord): boolean => {
   );
 };
 
+/** Whether a card asks for a word's meaning. */
+const asksMeaning = (mode: WordSide) => mode === "term" || mode === "alike";
+
 /** What a card asks for: the meaning, the reading, or the word itself. */
 const answerOf = (word: ReviewWord, mode: WordSide): string =>
-  mode === "term" ? word.meaning : mode === "kana" ? word.kana : word.term;
+  asksMeaning(mode) ? word.meaning : mode === "kana" ? word.kana : word.term;
 
-/** How a word known for a while is asked on `day`: by its meaning, or as the
- *  JLPT asks a word of its level (how it is read, how it is written, which word
- *  fits a sentence). Another day brings another way. */
+/** What a word has to be asked by, beside its own three sides. */
+export interface WordHas {
+  sentence: boolean;
+  /** A word written like it, to tell it from. */
+  alike: boolean;
+}
+
+/** The ways a word can be asked: a word in kana alone has no reading to ask
+ *  for, and one of a single beat no reading to put together. */
+export const wordSides = (word: ReviewWord, has: WordHas): WordSide[] => [
+  "term",
+  "meaning",
+  ...(word.term === word.kana
+    ? []
+    : (["kana", "reading"] as const satisfies WordSide[])),
+  ...(word.term !== word.kana && beatsOf(word.kana).length > 1
+    ? (["tiles"] as const)
+    : []),
+  ...(has.alike ? (["alike"] as const) : []),
+  ...(has.sentence ? (["gap"] as const) : []),
+];
+
+/** The way `day` brings a card, of those it has. */
+const sideOn = <S>(sides: readonly S[], card: string, day: string): S =>
+  sides[hash(`${card}:${day}`) % sides.length]!;
+
+/** The question of the JLPT each way stands for, where it is one of them. */
+const EXAM_ITEM = {
+  kana: "reading",
+  tiles: "reading",
+  reading: "orthography",
+  gap: "context",
+} as const;
+
+/** How a word known for a while is asked on `day`: by its meaning, among words
+ *  written like it, or as the JLPT asks a word of its level (how it is read, how
+ *  it is written, which word fits a sentence). Another day brings another way. */
 export function grownSide(
   word: ReviewWord,
   day: string,
-  hasSentence: boolean,
+  has: WordHas,
 ): WordSide {
-  const sides: WordSide[] = ["meaning"];
-  if (word.term !== word.kana) {
-    if (jlptAsks("reading", word.level)) sides.push("kana");
-    if (jlptAsks("orthography", word.level)) sides.push("reading");
-  }
-  if (hasSentence && jlptAsks("context", word.level)) sides.push("gap");
-  return sides[hash(`${word.date}:${day}`) % sides.length]!;
+  const sides = wordSides(word, has).filter((side) => {
+    if (side === "term") return false;
+    const item = side in EXAM_ITEM && EXAM_ITEM[side as keyof typeof EXAM_ITEM];
+    return !item || jlptAsks(item, word.level);
+  });
+  return sideOn(sides, word.date, day);
 }
 
 /** The kana a word is written to end in, or nothing: 食べる and 見る end alike. */
@@ -153,7 +190,7 @@ export function wordChoices(
   const right = answerOf(word, mode);
   const near = new Set(mode === "term" ? [] : lookAlikes(word, pool));
   const closeness = (o: ReviewWord) =>
-    (mode === "term" ? 0 : 6 * Number(ending(o) === ending(word))) +
+    (asksMeaning(mode) ? 0 : 6 * Number(ending(o) === ending(word))) +
     3 * Number(near.has(o)) +
     Number(o.level === word.level) +
     Number(isVerb(o) === isVerb(word));
@@ -164,7 +201,7 @@ export function wordChoices(
     .sort((a, b) => closeness(b) - closeness(a))
     .map((o) => ({
       text: answerOf(o, mode),
-      of: mode === "term" || mode === "kana" ? o.term : o.meaning,
+      of: asksMeaning(mode) || mode === "kana" ? o.term : o.meaning,
     }));
   const picked = pickWrong(wrong, right);
   return picked.length ? deal(right, picked, key) : [];
@@ -204,19 +241,26 @@ export function kanjiChoices(
 }
 
 /** The kanji to choose between when a kanji is asked for by its meaning
- *  (`alike`) or by a shape in it (`shape`): those it looks most like, or none
- *  when there is no wrong one to offer. By meaning, one that shares a meaning
- *  is never offered as wrong; by shape, none contains the shape. */
+ *  (`alike`), by a shape in it (`shape`) or by a word it is left out of
+ *  (`gap`): those it looks most like, or none when there is no wrong one to
+ *  offer. One that shares a meaning is never offered as wrong, except by shape,
+ *  where none contains the shape. */
 export function lookAlikeChoices(
-  kanji: KanjiDetail,
-  mode: "alike" | "shape",
+  kanji: Pick<KanjiDetail, "char" | "meanings" | "lookAlikes"> &
+    Pick<ReviewKanji, "gap"> & {
+      /** A review card has the shape alone, so it cannot be asked by it. */
+      shape?: KanjiDetail["shape"] | string;
+    },
+  mode: "alike" | "shape" | "gap",
 ): Choice[] {
   const mine = new Set(senses(kanji.meanings.join(",")));
   if (mode === "alike" && !mine.size) return [];
   const others =
     mode === "shape"
-      ? (kanji.shape?.without ?? [])
-      : (kanji.lookAlikes ?? []).filter(
+      ? typeof kanji.shape === "object"
+        ? kanji.shape.without
+        : []
+      : ((mode === "gap" ? kanji.gap?.without : kanji.lookAlikes) ?? []).filter(
           (o) => !senses(o.meanings.join(",")).some((s) => mine.has(s)),
         );
   const wrong = others
@@ -226,21 +270,100 @@ export function lookAlikeChoices(
   return picked.length ? deal(kanji.char, picked, `${kanji.char}:${mode}`) : [];
 }
 
-/** The choices for a kana card, from the other cards of its script. */
+/** A kanji's reading as a card offers it: the okurigana's dot stays, as on the
+ *  kanji's page, and the mark of a prefix or suffix goes. */
+const bareReading = (reading: string) => reading.replace(/-/g, "");
+
+/** The choices for a kanji's reading: one of the first its kind lists, among
+ *  readings of the same kind that are none of its own, the nearest in length
+ *  first. None when it has no reading or `pool` no wrong one. */
+export function kanjiReadingChoices(
+  kanji: ReviewKanji,
+  pool: readonly ReviewKanji[],
+  seed = "",
+): Choice[] {
+  const key = `${kanji.char}:reading:${seed}`;
+  const kinds = (["on", "kun"] as const).filter((k) => kanji[k].length);
+  const kind = kinds[hash(key) % kinds.length];
+  if (!kind) return [];
+  const mine = [...new Set(kanji[kind].map(bareReading))].slice(0, 2);
+  const right = mine[hash(`${key}:which`) % mine.length]!;
+  /** A reading with its okurigana and without, in one script. */
+  const forms = (reading: string) => {
+    const kana = katakanaToHiragana(bareReading(reading));
+    return [kana.replace(".", ""), kana.split(".")[0]!];
+  };
+  const own = new Set([...kanji.on, ...kanji.kun].flatMap(forms));
+  const wrong = byHash(
+    pool
+      .filter((o) => o.char !== kanji.char)
+      .flatMap((o) =>
+        o[kind]
+          .slice(0, 2)
+          .map((r) => ({ text: bareReading(r), of: `a reading of ${o.char}` })),
+      )
+      .filter(({ text }) => !forms(text).some((form) => own.has(form))),
+    ({ text, of }) => `${key}:${of}:${text}`,
+  ).sort(
+    (a, b) =>
+      Number(b.text.includes(".") === right.includes(".")) -
+        Number(a.text.includes(".") === right.includes(".")) ||
+      Math.abs(a.text.length - right.length) -
+        Math.abs(b.text.length - right.length),
+  );
+  const picked = pickWrong(wrong, right);
+  return picked.length ? deal(right, picked, key) : [];
+}
+
+/** The ways a kanji can be asked. */
+export const kanjiSides = (kanji: ReviewKanji): KanjiSide[] => [
+  "kanji",
+  ...(lookAlikeChoices(kanji, "alike").length ? (["alike"] as const) : []),
+  ...(kanji.on.length + kanji.kun.length ? (["reading"] as const) : []),
+  ...(lookAlikeChoices(kanji, "gap").length ? (["gap"] as const) : []),
+];
+
+/** The same sound in the other script. */
+export const kanaTwin = (
+  card: KanaCard,
+  cards: readonly KanaCard[],
+): KanaCard | undefined =>
+  cards.find((c) => c.script !== card.script && c.romaji === card.romaji);
+
+/** The ways a kana can be asked. */
+export const kanaSides = (card: KanaCard): KanaSide[] => [
+  "kana",
+  "sound",
+  ...(kanaLookAlikes(card.kana).length ? (["alike"] as const) : []),
+  "pair",
+];
+
+/** How a kanji or a kana known for a while is asked on `day`. */
+export const grownCardSide = sideOn;
+
+/** The choices for a kana card, from the other cards of the script its answer
+ *  is in: those that look like the answer first, when it is asked among
+ *  look-alikes or for its twin. */
 export function kanaCardChoices(
   card: KanaCard,
-  mode: KanaMode,
+  mode: KanaSide,
   cards: readonly KanaCard[],
 ): Choice[] {
+  const answer = mode === "pair" ? kanaTwin(card, cards) : card;
+  if (!answer) return [];
   const face = mode === "kana" ? "romaji" : "kana";
-  const right = card[face];
+  const right = answer[face];
   const others = cards
-    .filter((c) => c.script === card.script)
+    .filter((c) => c.script === answer.script)
     .map((c) => ({
       text: c[face],
       of: c[mode === "kana" ? "kana" : "romaji"],
     }));
-  const wrong = byHash(others, ({ text }) => `${right}:${text}`);
+  const near =
+    mode === "alike" || mode === "pair" ? kanaLookAlikes(answer.kana) : [];
+  const wrong = byHash(others, ({ text }) => `${right}:${text}`).sort(
+    (a, b) => Number(near.includes(b.text)) - Number(near.includes(a.text)),
+  );
   return deal(right, pickWrong(wrong, right), right);
 }
 
@@ -271,6 +394,51 @@ const spells = (typed: string, kana: string): boolean => {
  *  suffix (～かい) and the brackets of a note (けっこん (する)). */
 const UNSAID = /[~～〜()（）]/g;
 const NOTE = /[(（][^)）]*[)）]/g;
+
+/** The beats of a reading that are said, without its marks and note. */
+const beatsOf = (kana: string): string[] =>
+  moraeOf(unspaced(kana.replace(NOTE, "").replace(UNSAID, "")));
+
+/** A beat with its voicing mark added or taken away (か and が), where there is
+ *  such a kana. */
+const voicedTwin = (beat: string): string | undefined => {
+  const [first = "", ...rest] = beat;
+  const split = first.normalize("NFD");
+  const twin = split.length > 1 ? split[0]! : `${first}\u3099`.normalize("NFC");
+  return twin.length === 1 && !"ゔヴ".includes(twin)
+    ? twin + rest.join("")
+    : undefined;
+};
+
+/** Tiles that belong to no place in the reading, mixed in with its own. */
+const DECOY_TILES = 3;
+
+/** The kana to put a word's reading together from, one beat a tile: its own and
+ *  a few that are not in it, one that differs by its voicing first, the rest
+ *  from the readings of `pool`. */
+export function readingTiles(
+  word: ReviewWord,
+  pool: readonly ReviewWord[],
+  seed = "",
+): string[] {
+  const key = `${word.date}:tiles:${seed}`;
+  const own = beatsOf(word.kana);
+  const twins = byHash(
+    own.flatMap((beat) => voicedTwin(beat) ?? []),
+    (beat) => `${key}:${beat}`,
+  );
+  const others = byHash(
+    pool.flatMap((o) => beatsOf(o.kana)),
+    (beat) => `${key}:${beat}`,
+  );
+  const decoys = [...new Set([...twins.slice(0, 1), ...others])]
+    .filter((beat) => !own.includes(beat))
+    .slice(0, DECOY_TILES);
+  return byHash(
+    [...own, ...decoys].map((text, i) => ({ text, i })),
+    ({ text, i }) => `${key}:${i}:${text}`,
+  ).map(({ text }) => text);
+}
 
 /** `ti` and `di` are ち and ぢ in one romaji and ティ and ディ in another. Asked
  *  for a reading that has ティ or ディ, they are read as it is. */

@@ -32,4 +32,7 @@ export const numberPressed = (event: KeyboardEvent): number =>
 /** Whether focus rests on a card's question. Once it is answered, Enter and
  *  Space there move on. */
 export const onQuestion = (event: Event): boolean =>
-  pressedIn(event, "[data-testid=quiz-choices], #quiz-typed");
+  pressedIn(
+    event,
+    "[data-testid=quiz-choices], [data-testid=quiz-tiles], #quiz-typed",
+  );
