@@ -654,9 +654,6 @@ export interface ReviewPayload {
   newPerDay: number;
   /** How many cards a revision would hold (`?revise=1`). */
   weak: number;
-  /** The cards dealt that stay away for a while already, so a word is asked
-   *  in harder ways. */
-  grown: string[];
   /** For each word dealt that has one, a sentence to leave it out of. */
   sentences: Record<string, WordExample>;
   /** Null while the database cannot count the days. */

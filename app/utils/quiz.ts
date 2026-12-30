@@ -126,16 +126,16 @@ const EXAM_ITEM = {
   gap: "context",
 } as const;
 
-/** How a word known for a while is asked on `day`: by its meaning, among words
- *  written like it, or as the JLPT asks a word of its level (how it is read, how
- *  it is written, which word fits a sentence). Another day brings another way. */
-export function grownSide(
+/** How “Mixed” asks a word on `day`: for its meaning, by its meaning, among
+ *  words written like it, or as the JLPT asks a word of its level (how it is
+ *  read, how it is written, which word fits a sentence). Another day brings
+ *  another way. */
+export function mixedSide(
   word: ReviewWord,
   day: string,
   has: WordHas,
 ): WordSide {
   const sides = wordSides(word, has).filter((side) => {
-    if (side === "term") return false;
     const item = side in EXAM_ITEM && EXAM_ITEM[side as keyof typeof EXAM_ITEM];
     return !item || jlptAsks(item, word.level);
   });
@@ -338,8 +338,8 @@ export const kanaSides = (card: KanaCard): KanaSide[] => [
   "pair",
 ];
 
-/** How a kanji or a kana known for a while is asked on `day`. */
-export const grownCardSide = sideOn;
+/** How “Mixed” asks a kanji or a kana on `day`. */
+export const mixedCardSide = sideOn;
 
 /** The choices for a kana card, from the other cards of the script its answer
  *  is in: those that look like the answer first, when it is asked among

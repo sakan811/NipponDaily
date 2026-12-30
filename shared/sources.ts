@@ -265,7 +265,7 @@ export const RESEARCH: readonly {
   {
     found:
       "Recalling a word from different sentences teaches its meaning better than always from the same one, though learners tend to believe the opposite.",
-    does: "A word you know is asked another way on another day, and in another sentence where it has more than one.",
+    does: "A word is asked another way on another day, and in another sentence where it has more than one.",
     cite: "“The role of variable retrieval in effective learning”, 2024, PNAS",
     url: "https://www.pnas.org/doi/10.1073/pnas.2413511121",
   },
