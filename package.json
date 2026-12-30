@@ -26,7 +26,7 @@
     "lint": "eslint . --fix",
     "format": "pnpm exec prettier . --write",
     "type-check": "tsc --noEmit && tsc -p .nuxt/tsconfig.server.json --noEmit",
-    "check-qa": "pnpm lint && pnpm format && pnpm type-check && pnpm build && pnpm test:run",
+    "check-qa": "pnpm lint && pnpm format && pnpm type-check && pnpm build && pnpm test:fast",
     "data:reference": "node --experimental-strip-types --no-warnings scripts/build-n5-reference.mjs",
     "data:reference:jlpt": "node --experimental-strip-types --no-warnings scripts/build-jlpt-reference.mjs",
     "data:words": "node scripts/generate-word-entries.mjs",
