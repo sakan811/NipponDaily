@@ -56,8 +56,10 @@ function relevanceOrder(
   words: { text: string; reading?: string }[],
 ): (a: WordEntry, b: WordEntry) => number {
   const fitOf = (e: WordEntry, s: { text: string; reading?: string }) => {
-    const term = fold(e.term);
-    const kana = fold(e.kana);
+    // The wave of ～日 is no part of what is matched.
+    const bare = (text: string) => fold(text).replace(/^[~〜]+|[~〜]+$/g, "");
+    const term = bare(e.term);
+    const kana = bare(e.kana);
     const meaning = fold(e.meaning);
     const senses = e.meaning
       .split(/[,;]/)

@@ -95,10 +95,15 @@ function memoOnEntry<T>(compute: (e: WordEntry) => T): (e: WordEntry) => T {
   };
 }
 
+/** A spelling or reading without the wave where another word goes (～日), which
+ *  `queryFor` drops from what is typed too. */
+const unwaved = (text: string): string =>
+  foldForSearch(text).replace(/^[~〜]+|[~〜]+$/g, "");
+
 const foldedFieldsOf = memoOnEntry<FoldedFields>((e) => ({
-  term: foldForSearch(e.term),
-  kana: foldForSearch(e.kana),
-  sound: soundOf(e.kana),
+  term: unwaved(e.term),
+  kana: unwaved(e.kana),
+  sound: soundOf(unwaved(e.kana)),
   meaning: foldForSearch(e.meaning),
 }));
 
