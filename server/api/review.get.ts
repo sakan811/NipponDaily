@@ -33,12 +33,7 @@ import {
   REVIEW_SESSION_LIMIT,
   STREAK_HISTORY_DAYS,
 } from "~~/shared/limits";
-import {
-  CARD_DECKS,
-  newPerDay,
-  reviewStage,
-  type CardDeck,
-} from "~~/shared/review";
+import { CARD_DECKS, newPerDay, type CardDeck } from "~~/shared/review";
 import { streakOf } from "~~/shared/streak";
 import { kanjiGradeGroup } from "~~/shared/word-labels";
 import { entryForDate, openWords, todayJst } from "~~/shared/words";
@@ -220,9 +215,6 @@ export default defineEventHandler(async (event) => {
   const leftOf = (of?: Awaited<ReturnType<typeof standing>> | null) =>
     of ? of.state.dueCount + of.newLeft : undefined;
   const asked = new Set([...due, ...fresh]);
-  const grown = (progress?.words ?? []).flatMap(([card, days]) =>
-    asked.has(card) && reviewStage(days) !== "learning" ? [card] : [],
-  );
 
   const payload: ReviewPayload = {
     due: items(due),
@@ -231,7 +223,6 @@ export default defineEventHandler(async (event) => {
     heldNew: joining.length - fresh.length,
     newPerDay: mine.perDay,
     weak: weak.length,
-    grown,
     sentences: Object.fromEntries(
       (deck === "word" ? [...asked] : []).flatMap((date) => {
         const entry = entryForDate(date);

@@ -490,8 +490,6 @@ import {
   type WordSide,
 } from "../utils/learn";
 import {
-  grownCardSide,
-  grownSide,
   isKanjiReading,
   isSound,
   kanaCardChoices,
@@ -502,6 +500,8 @@ import {
   kanjiSides,
   lookAlikeChoices,
   lookAlikes,
+  mixedCardSide,
+  mixedSide,
   wordSides,
 } from "../utils/quiz";
 import { GAP } from "../utils/sentence";
@@ -593,7 +593,6 @@ const {
   streak,
   perDay,
   weak,
-  grown,
   sentences,
   teaching,
   taught,
@@ -632,14 +631,10 @@ const way = computed(() => ways.value[deck.value]);
 const wayLabel = computed(
   () => REVIEW_WAYS[deck.value].find((w) => w.id === way.value)?.label,
 );
-/** Whether the card on top is asked in a harder way, another one each day: the
- *  reader picked none, and it has been known for a while. */
+/** Whether the card on top is asked in any of its ways, another one each day.
+ *  Typing asks for the reading alone, and a new card is shown the plain way. */
 const mixing = computed(
-  () =>
-    way.value === "mixed" &&
-    style.value === "choose" &&
-    !!item.value &&
-    grown.value.includes(cardOf(item.value)),
+  () => way.value === "mixed" && style.value !== "type" && !teaching.value,
 );
 /** How a word is asked: the way picked, where the word has what it takes. */
 const faces = computed<WordSide>(() => {
@@ -649,7 +644,7 @@ const faces = computed<WordSide>(() => {
     sentence: !!sentences.value[now.date],
     alike: lookAlikes(now, words.value).length > 0,
   };
-  if (mixing.value) return grownSide(now, jstDate(), has);
+  if (mixing.value) return mixedSide(now, jstDate(), has);
   return wordSides(now, has).find((s) => s === way.value) ?? "term";
 });
 /** How a kanji or a kana is asked, in the same way. */
@@ -658,7 +653,7 @@ const side = computed<KanjiSide | KanaSide>(() => {
   if (!now) return "kanji";
   const sides: (KanjiSide | KanaSide)[] =
     "char" in now ? kanjiSides(now) : kanaSides(now);
-  if (mixing.value) return grownCardSide(sides, cardOf(now), jstDate());
+  if (mixing.value) return mixedCardSide(sides, cardOf(now), jstDate());
   return sides.find((s) => s === way.value) ?? sides[0]!;
 });
 /** The word the kanji on top is left out of. */

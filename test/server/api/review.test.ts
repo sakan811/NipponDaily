@@ -767,7 +767,6 @@ describe("/api/review", () => {
     expect(data.due.map((w: any) => w.date)).toEqual([forgotten, missed, easy]);
     expect(data.fresh).toEqual([]);
     expect(data.dueCount).toBe(3);
-    expect(data.grown).toEqual([forgotten]);
     // What the day itself has left is told beside it.
     expect(data.elsewhere.word).toBe(1 + REVIEW_NEW_PER_DAY.word);
     expect((await get()).data.weak).toBe(3);

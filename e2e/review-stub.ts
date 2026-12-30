@@ -189,13 +189,13 @@ export async function stubReviews(
     count = 3,
     later = 0,
     fresh = 0,
-    grown = false,
+    sentences = false,
   }: {
     count?: number;
     later?: number;
     fresh?: number;
-    /** The words have been known for a while, each with a sentence. */
-    grown?: boolean;
+    /** Each word has a sentence to leave it out of. */
+    sentences?: boolean;
   } = {},
 ) {
   const saved: { id: string; deck: string; card: string; grade: string }[] = [];
@@ -206,7 +206,6 @@ export async function stubReviews(
     heldNew: 0,
     newPerDay: 10,
     weak: 3,
-    grown: [],
     streak: sampleStreak(17 + saved.length),
   });
   const stub = { saved, practised, fail: false, refused: false };
@@ -277,7 +276,6 @@ export async function stubReviews(
           json: {
             data: {
               ...beside(),
-              grown: weak.slice(0, 1).map((w: { date: string }) => w.date),
               due: weak,
               fresh: [],
               others: data.words.slice(count + 2),
@@ -295,8 +293,7 @@ export async function stubReviews(
         json: {
           data: {
             ...beside(),
-            ...(grown && {
-              grown: left.map((w: { date: string }) => w.date),
+            ...(sentences && {
               sentences: Object.fromEntries(
                 left.map((w: { date: string; term: string }, i: number) => [
                   w.date,
@@ -340,4 +337,16 @@ export async function stubReviews(
     });
   });
   return stub;
+}
+
+/** Has the cards asked one way: “Mixed” picks by the day, and a test must not. */
+export async function askBy(page: Page, way: string) {
+  const pick = page.getByTestId(`learn-way-${way}`);
+  const options = page.getByTestId("learn-options");
+  await page.getByTestId("learn-card").waitFor();
+  // A phone folds the options away.
+  const folded = !(await pick.isVisible());
+  if (folded) await options.click();
+  await pick.click();
+  if (folded) await options.click();
 }

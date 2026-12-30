@@ -192,20 +192,19 @@
     </p>
     <ul>
       <li>
-        <strong>What a card asks.</strong> A word asks for its meaning, or its
-        reading when you type. Once its reviews are
-        {{ REVIEW_GROWING_DAYS }} days or more apart, “Choose” asks it in harder
-        ways, a different one on another day. A kanji asks for its meaning. When
-        you type, it asks for any one of its readings, with or without its
-        okurigana (the kana written after the kanji). A kana asks for its sound.
-        Both are asked in harder ways too, once their reviews are as far apart.
+        <strong>What a card asks.</strong> “Ask” starts at “{{ MIXED.label }}”.
+        “Choose” and “Flip” then ask each card in any of the ways listed below
+        that it has, from its first review on. Another day can bring another
+        way. “Type” asks a word or a kanji for its reading, and a kana for its
+        sound. For a kanji any one reading will do, with or without its
+        okurigana (the kana written after the kanji).
       </li>
       <li>
-        <strong>Pick what the cards ask.</strong> “Ask” starts at “{{
+        <strong>Pick what the cards ask.</strong> Pick another way than “{{
           MIXED.label
-        }}”, which works as above. Pick another way and every card of the deck
-        is asked like that, new ones too. A card that lacks what the way needs
-        is asked the plain way. Your pick lasts until you reload the page.
+        }}” and every card of the deck is asked like that, new ones too. A card
+        that lacks what the way needs is asked the plain way. Your pick lasts
+        until you reload the page.
       </li>
       <li>
         <strong>Words:</strong> {{ wordWays }}. “{{ wordWay.alike }}” offers the

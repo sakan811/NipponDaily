@@ -9,7 +9,7 @@
  * renamed control fails here and there together. The seasons are read from the
  * season menu itself, the sections from `shared/nav.ts`.
  */
-import { stubReviews } from "../../e2e/review-stub.ts";
+import { askBy, stubReviews } from "../../e2e/review-stub.ts";
 import { ERROR_COPY } from "../../shared/error-copy.ts";
 import { EXPLORE_PAGE_SIZE } from "../../shared/limits.ts";
 import { NAV_SECTIONS, PROGRESS_VIEWS } from "../../shared/nav.ts";
@@ -758,6 +758,8 @@ export const flows = {
     const { saved } = await stubReviews(page, { count: 2 });
     await open("/learn?view=today&deck=kanji");
     await visible(page.getByTestId("learn-card"), "a kanji to review");
+    // The height below is of a card asked the plain way.
+    await askBy(page, "kanji");
     await audited(page, phone, "kanji, face down");
     await shot("kanji");
     if (phone) {
@@ -803,7 +805,7 @@ export const flows = {
     phone,
     shot,
   }) => {
-    await stubReviews(page, { count: 3, grown: true });
+    await stubReviews(page, { count: 3, sentences: true });
     for (const [deck, ways] of [
       ["word", ["alike", "tiles", "gap"]],
       ["kanji", ["alike", "reading", "gap"]],
@@ -1225,13 +1227,13 @@ export const flows = {
       check(loads.length === 1, `the numbers were read ${loads.length} times`);
     },
 
-  "reviews: a word known for a while is asked as the exam asks": async ({
+  "reviews: “Mixed” asks the words in different ways": async ({
     page,
     open,
     phone,
     shot,
   }) => {
-    await stubReviews(page, { count: 8, grown: true });
+    await stubReviews(page, { count: 8, sentences: true });
     await open("/learn?view=today");
     const shown = new Set();
     for (let i = 0; i < 8; i++) {
@@ -1254,7 +1256,7 @@ export const flows = {
         .trim()
         .toLowerCase()
         .replace(/[^a-z]+/g, "-");
-      if (first) await shot(`grown-${slug}`);
+      if (first) await shot(`mixed-${slug}`);
       if (phone)
         check(
           await page.evaluate(
@@ -1266,7 +1268,7 @@ export const flows = {
       await page.getByTestId("quiz-right").click();
       await visible(page.getByTestId("review-next"), "Next");
       check(!(await gap.count()), "the gap stays open after the answer");
-      if (first && side === "gap") await shot("grown-gap-answer");
+      if (first && side === "gap") await shot("mixed-gap-answer");
       await page.getByTestId("review-next").click();
     }
     await visible(page.getByTestId("review-done"), "the end of the set");
@@ -1277,6 +1279,7 @@ export const flows = {
     async ({ page, open, phone, shot }) => {
       await stubReviews(page, { count: 2 });
       await open("/learn?view=today");
+      await askBy(page, "term");
       await visible(page.getByTestId("quiz-choices"), "the choices");
       const prompt = page.getByTestId("learn-prompt");
       const first = await prompt.textContent();
@@ -1340,6 +1343,7 @@ export const flows = {
     async ({ page, open, phone, shot }) => {
       await stubReviews(page, { count: 3 });
       await open("/learn?view=today");
+      await askBy(page, "term");
       const strip = page.getByTestId("streak-strip");
       await visible(strip, "the streak");
       await shot("streak-start");
@@ -1391,6 +1395,7 @@ export const flows = {
     async ({ page, open, phone, shot }) => {
       const { saved } = await stubReviews(page, { count: 2, fresh: 2 });
       await open("/learn?view=today");
+      await askBy(page, "term");
       await visible(page.getByTestId("review-learn"), "Got it");
       await page
         .getByTestId("learn-sentence")

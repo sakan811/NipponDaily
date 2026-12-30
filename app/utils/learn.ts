@@ -69,9 +69,9 @@ export type KanjiMode = (typeof KANJI_MODES)[number]["id"];
 export type KanjiSide = "kanji" | "alike" | "reading" | "gap";
 export type KanaSide = KanaMode | "alike" | "pair";
 
-/** The ways the reader can have the reviews of each deck ask. “Mixed” asks a
- *  card the plain way until it has been known for a while, then another way each
- *  day; the others ask every card that way, where the card has what it takes. */
+/** The ways the reader can have the reviews of each deck ask. “Mixed” asks
+ *  each card in one of the ways it has, another one each day; the others ask
+ *  every card that way, where the card has what it takes. */
 export const MIXED = { id: "mixed", label: "Mixed" } as const;
 export const WORD_WAYS = [
   MIXED,

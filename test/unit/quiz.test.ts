@@ -3,7 +3,7 @@ import { kanaCards, kanaLookAlikes } from "~/app/data/kana-guide";
 import { LEARN_MODES } from "~/app/utils/learn";
 import { moraeOf } from "~/app/utils/pitch";
 import {
-  grownSide,
+  mixedSide,
   isReading,
   isKanjiReading,
   isSound,
@@ -385,14 +385,14 @@ describe("a typed answer", () => {
   });
 });
 
-describe("how a word known for a while is asked", () => {
+describe("how “Mixed” asks a word", () => {
   const days = Array.from({ length: 60 }, (_, i) =>
     new Date(Date.UTC(2012, 0, 1 + i)).toISOString().slice(0, 10),
   );
   const all = { sentence: true, alike: true };
   const none = { sentence: false, alike: false };
   const sides = (over: Partial<ReviewWord>, has = all) =>
-    [...new Set(days.map((day) => grownSide(word(over), day, has)))].sort();
+    [...new Set(days.map((day) => mixedSide(word(over), day, has)))].sort();
 
   it("changes with the day, and stays the same within it", () => {
     expect(sides({})).toEqual([
@@ -401,25 +401,41 @@ describe("how a word known for a while is asked", () => {
       "kana",
       "meaning",
       "reading",
+      "term",
       "tiles",
     ]);
-    expect(grownSide(word({}), days[0]!, all)).toBe(
-      grownSide(word({}), days[0]!, all),
+    expect(mixedSide(word({}), days[0]!, all)).toBe(
+      mixedSide(word({}), days[0]!, all),
     );
   });
 
   it("asks only what the word and its level have", () => {
-    expect(sides({}, none)).toEqual(["kana", "meaning", "reading", "tiles"]);
+    expect(sides({}, none)).toEqual([
+      "kana",
+      "meaning",
+      "reading",
+      "term",
+      "tiles",
+    ]);
     // The hardest level does not ask how a word is written.
     expect(sides({ level: "N1" })).toEqual([
       "alike",
       "gap",
       "kana",
       "meaning",
+      "term",
       "tiles",
     ]);
     // A reading of one beat has nothing to put together.
-    expect(sides({ kana: "み" }, none)).toEqual(["kana", "meaning", "reading"]);
-    expect(sides({ term: "これ", kana: "これ" }, none)).toEqual(["meaning"]);
+    expect(sides({ kana: "み" }, none)).toEqual([
+      "kana",
+      "meaning",
+      "reading",
+      "term",
+    ]);
+    expect(sides({ term: "これ", kana: "これ" }, none)).toEqual([
+      "meaning",
+      "term",
+    ]);
   });
 });

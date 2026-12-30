@@ -3,7 +3,9 @@ import { reactive } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
 import { useRequestEvent, useRoute } from "#app";
 import LearnPage from "~/app/pages/learn.vue";
-import { grownSide } from "~/app/utils/quiz";
+import { useReviewWays } from "~/app/composables/useReviewWays";
+import { kanaCards } from "~/app/data/kana-guide";
+import { kanaSides, mixedCardSide, mixedSide } from "~/app/utils/quiz";
 import { REVIEW_DB_BEHIND, REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
 import { LEARN_BROWSE_PATH, PROGRESS_PATH, REVIEW_PATH } from "~~/shared/nav";
 import { DAILY_GOAL, REVIEW_NEW_PER_DAY, RUN_PRAISED } from "~~/shared/limits";
@@ -51,6 +53,8 @@ const setUp = (on: boolean) =>
 describe("The Learn page's reviews (/learn?view=today)", () => {
   beforeEach(() => {
     (global as any).clearStates();
+    // “Mixed” asks by the day, so only its own tests leave it on.
+    useReviewWays().value = { word: "term", kanji: "kanji", kana: "kana" };
     setUp(true);
     payload = {
       due: [word(1), word(2)],
@@ -416,7 +420,34 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     expect(find("streak-strip").exists()).toBe(false);
   });
 
-  it("asks a word known for a while in every harder way, by the day", async () => {
+  it("mixes the kana from the first review, turned or chosen, but not a new or a typed one", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    (global as any).clearStates();
+    const card = kanaCards().find((c) => c.kana === "ア")!;
+    const plain = "ア";
+    const day = Array.from({ length: 60 }, (_, i) =>
+      new Date(Date.UTC(2012, 1, 1 + i)).toISOString().slice(0, 10),
+    ).find((d) => mixedCardSide(kanaSides(card), plain, d) === "sound")!;
+    vi.setSystemTime(new Date(`${day}T03:00:00Z`));
+    const query = { view: "today", deck: "kana" };
+    payload = { due: [{ kana: plain }], fresh: [], dueCount: 1, others: [] };
+    const { find, press, wrapper } = await open(query);
+    expect(find("learn-prompt").text()).toBe("a");
+    await press("learn-style-flip");
+    expect(find("learn-prompt").text()).toBe("a");
+    await press("learn-style-type");
+    expect(find("learn-prompt").text()).toBe(plain);
+    await press("learn-style-choose");
+    wrapper.unmount();
+    payload = { due: [], fresh: [{ kana: plain }], dueCount: 0, others: [] };
+    const fresh = await open(query);
+    expect(fresh.find("learn-prompt").text()).toBe(plain);
+    await fresh.press("review-learn");
+    expect(fresh.find("learn-prompt").text()).toBe("a");
+    vi.useRealTimers();
+  });
+
+  it("mixes every way to ask a word, by the day", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     const sentence = {
       id: 11,
@@ -427,14 +458,14 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     };
     payload = {
       ...payload,
-      grown: ["2010-01-01"],
       sentences: { "2010-01-01": sentence },
     };
+    (global as any).clearStates();
     const seen = new Set<string>();
-    for (let day = 1; day <= 28 && seen.size < 6; day++) {
+    for (let day = 1; day <= 60 && seen.size < 7; day++) {
       vi.setSystemTime(new Date(Date.UTC(2012, 1, day)));
       const { find, press, wrapper } = await open();
-      const side = grownSide(word(1) as any, jstDate(), {
+      const side = mixedSide(word(1) as any, jstDate(), {
         sentence: true,
         alike: true,
       });
@@ -443,7 +474,8 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
         expect(find("quiz-tiles").exists(), side).toBe(true);
       else
         expect(find("quiz-right").text(), side).toBe(
-          { kana: "ご1", alike: "word 1" }[side as string] ?? "語1",
+          { kana: "ご1", alike: "word 1", term: "word 1" }[side as string] ??
+            "語1",
         );
       const prompt = find("learn-prompt").text();
       if (side === "gap") {
@@ -464,7 +496,7 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
       await press("learn-style-choose");
       wrapper.unmount();
     }
-    expect(seen.size).toBe(6);
+    expect(seen.size).toBe(7);
     vi.useRealTimers();
   });
 

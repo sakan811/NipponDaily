@@ -1,6 +1,6 @@
 import { test as plain } from "@playwright/test";
 import { test, expect, hydrated } from "./fixtures";
-import { stubReviews } from "./review-stub";
+import { askBy, stubReviews } from "./review-stub";
 
 test("the owner's reviews: turn, answer, ask a forgotten word again, finish", async ({
   page,
@@ -56,6 +56,7 @@ test("a new word is shown first, then asked, and a miss is explained and listed"
   const { saved } = await stubReviews(page, { count: 2, fresh: 2 });
   await page.goto("/learn?view=today");
   await hydrated(page);
+  await askBy(page, "term");
   const card = page.getByTestId("learn-card");
   await expect(card).toContainText("New word");
   await expect(page.getByTestId("learn-meaning")).toBeVisible();
@@ -97,6 +98,7 @@ test("a missed choice is asked again, and the progress page adds it up", async (
   const { saved } = await stubReviews(page, { count: 2 });
   await page.goto("/learn?view=today");
   await hydrated(page);
+  await askBy(page, "term");
   await page.getByTestId("quiz-wrong").first().click();
   await expect(page.getByTestId("quiz-verdict")).toHaveText("Not this time.");
   await expect(page.getByTestId("review-again")).toHaveCount(0);
@@ -158,6 +160,7 @@ test("the kanji and the kana have reviews of their own, one leading to the next"
   await expect(page.getByTestId("review-done")).toBeVisible();
   await page.getByTestId("review-go-kana").click();
   await expect(page).toHaveURL(/deck=kana$/);
+  await askBy(page, "kana");
   await expect(page.getByTestId("learn-prompt")).toHaveText("あ");
   await page.getByTestId("quiz-right").click();
   await expect(page.getByTestId("review-next")).toBeVisible();
