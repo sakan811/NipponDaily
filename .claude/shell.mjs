@@ -138,36 +138,71 @@ const WRAPPERS = {
   xargs: ["-n", "-P", "-I", "-L", "-d", "-s"],
   timeout: ["-k", "-s"],
   "systemd-run": ["-p", "-u"],
+  caffeinate: ["-t", "-w"],
+  corepack: [],
+  "heavy.mjs": ["--cap", "--time"],
 };
 
-/** The program a simple command really starts, and its arguments. */
+/** The program a simple command really starts, its arguments, and whether
+ *  `heavy.mjs` starts it. */
 function unwrapped(words) {
   let rest = [...words];
+  let capped = false;
   for (;;) {
     while (rest.length && (KEYWORDS.test(rest[0]) || /^\w+=/.test(rest[0])))
       rest.shift();
+    // `node …/heavy.mjs` is a wrapper that needs `node` to start it.
+    if (/(?:^|\/)node$/.test(rest[0]) && /\bheavy\.mjs$/.test(rest[1] ?? ""))
+      rest.shift();
     const name = rest[0]?.split("/").pop() ?? "";
-    if (!Object.hasOwn(WRAPPERS, name)) return { name, args: rest.slice(1) };
+    if (name === "heavy.mjs") capped = true;
+    if (!Object.hasOwn(WRAPPERS, name))
+      return { name, args: rest.slice(1), capped };
     rest.shift();
     // `command -v npm` asks where a program is; it does not run it.
     if (name === "command" && /^-[vV]$/.test(rest[0] ?? ""))
-      return { name, args: rest };
+      return { name, args: rest, capped };
     while (rest[0]?.startsWith("-"))
       if (WRAPPERS[name].includes(rest.shift())) rest.shift();
     if (name === "timeout") rest.shift();
   }
 }
 
-/** Every program a command line starts, in order: `{ name, args, files }`. */
-export function programs(text, depth = 0) {
+/** What `find … -exec` runs, on the folders it searches in place of `{}`. */
+function found(args, from, capped) {
+  const end = args.findIndex((a, i) => i >= from && /^[;+]$/.test(a));
+  const { name, args: own } = unwrapped(
+    args.slice(from, end < 0 ? undefined : end),
+  );
+  const roots = searched(args);
+  const filled = own.flatMap((a) => (a === "{}" ? roots : [a]));
+  return [{ name, args: filled, files: [], ...(capped && { capped }) }];
+}
+
+/** The folders a `find` starts from. */
+export const searched = (args) => {
+  const first = args.findIndex((a) => /^[-(!]/.test(a));
+  const roots = first < 0 ? args : args.slice(0, first);
+  return roots.length ? roots : ["."];
+};
+
+/** Every program a command line starts, in order: `{ name, args, files }`, and
+ *  `capped` when `heavy.mjs` runs it. */
+export function programs(text, depth = 0, within = false) {
   return simpleCommands(text).flatMap(({ words, files }) => {
-    const { name, args } = unwrapped(words);
+    const { name, args, ...how } = unwrapped(words);
+    const capped = within || how.capped;
     const script = /^(?:ba|da|z)?sh$/.test(name)
       ? args[args.findIndex((a) => /^-\w*c$/.test(a)) + 1 || args.length]
       : name === "eval"
         ? args.join(" ")
         : undefined;
-    const own = { name, args, files };
-    return script && depth < 5 ? [own, ...programs(script, depth + 1)] : [own];
+    const own = { name, args, files, ...(capped && { capped }) };
+    const inside = script ? programs(script, depth + 1, capped) : [];
+    if (name === "find") {
+      const from = args.findIndex((a) => /^-(?:exec|ok)(?:dir)?$/.test(a)) + 1;
+      if (from) inside.push(...found(args, from, capped));
+    }
+    return depth < 5 ? [own, ...inside] : [own];
   });
 }

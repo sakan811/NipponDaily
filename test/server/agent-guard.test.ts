@@ -59,6 +59,10 @@ describe("the guard, on a command", () => {
     "if true; then npm i; fi",
     'echo "$(npm root)"',
     "/usr/bin/npm i",
+    "pnpx foo",
+    "bunx foo",
+    "corepack npm i",
+    "caffeinate -i npm i",
     "gh pr merge 1 --squash",
     "gh api -X PUT repos/a/b/pulls/1/merge -f merge_method=squash",
     "gh api --method PUT repos/a/b/pulls/1/ccr/auto_merge",
@@ -97,6 +101,11 @@ describe("the guard, on a command", () => {
     "cd data && rm words/a.json",
     "cp /tmp/a.json data/words/a.json",
     "git rm data/words/a.json",
+    "touch data/words/new.json",
+    "pushd data; rm words/a.json",
+    "find data/words -name x -delete",
+    "find data/words -exec sed -i s/a/b/ {} +",
+    "perl -pi -e s/a/b/ data/words/a.json",
     "rm -rf data",
     `cat > ${MERGED} <<'E'\nselect 1;\nE`,
   ])("rule 7 refuses %s", (c) => expect(bash(c)).toMatch(/Rule 7/));
@@ -117,11 +126,84 @@ describe("the guard, on a command", () => {
     "cp data/words/a.json /tmp/",
     "sed -n 1,5p data/words/a.json 2>/dev/null",
     "pnpm data:words 2>&1 | tail -3",
+    "cd data && sed -i '' s/a/b/ word-plan/x.json",
+    "find data/words -name x",
+    "find data/words -exec cat {} +",
     "gh api repos/a/b/pulls/1/merge",
     "gh api -X PUT repos/a/b/pulls/1/merge -f merge_method=rebase",
     "echo 'unclosed",
     "",
   ])("lets %s run", (c) => expect(bash(c)).toBeUndefined());
+
+  it.each([
+    "sed -i '' s/a/b/ README.md",
+    "sed -i -e s/a/b/ README.md",
+    "echo x > app/new/a.ts",
+    "cat > shared/x.ts <<'E'\nx\nE",
+    "git mv README.md b.md",
+    "git rebase topic",
+    "git switch -c topic; git checkout main; rm README.md",
+  ])("rule 1 refuses %s while on main, as it does an edit", (c) => {
+    expect(bash(c, "main")).toMatch(/Rule 1/);
+    if (!c.includes("checkout main")) expect(bash(c)).toBeUndefined();
+  });
+
+  it.each([
+    "sed -i s/a/b/ /tmp/x",
+    "echo x > /tmp/a 2>/dev/null",
+    'echo x > "$DIR/a"',
+    "cd ~/other && echo x > a",
+    "git switch -c topic && echo x > README.md",
+    "rm -rf /tmp/x",
+  ])("lets %s run on main: it changes nothing there", (c) =>
+    expect(bash(c, "main")).toBeUndefined(),
+  );
+
+  it("lets a file that git ignores be written on main", () => {
+    const call = (command: string) =>
+      refusal(
+        { tool_name: "Bash", tool_input: { command } },
+        () => "main",
+        () => false,
+        (file: string) => file === `${ROOT}.output/x`,
+      );
+    expect(call("rm .output/x")).toBeUndefined();
+    expect(call("rm README.md")).toMatch(/Rule 1/);
+  });
+
+  it.each(["git branch -f main topic", "git branch -D main"])(
+    "rule 1 refuses %s",
+    (c) => expect(bash(c)).toMatch(/Rule 1/),
+  );
+
+  it.each([
+    "pnpm build",
+    "pnpm run build",
+    "pnpm --silent build",
+    "NODE_OPTIONS=--x pnpm check-qa 2>&1 | tail",
+    "pnpm exec nuxt build",
+    "pnpm exec playwright test",
+    "pnpm test:run",
+    "pnpm vitest run",
+    "pnpm visual --quick",
+    "sh -c 'pnpm build && pnpm test:run'",
+  ])("%s runs only under the cap", (c) => {
+    expect(bash(c)).toMatch(/heavy\.mjs pnpm/);
+    const line = `node .claude/heavy.mjs --time 900 sh -c '${c.replaceAll("'", '"')}'`;
+    expect(bash(line)).toBeUndefined();
+  });
+
+  it.each([
+    "pnpm vitest run test/server/agent-guard.test.ts",
+    "pnpm test:run test/server",
+    "pnpm test:guards",
+    "pnpm visual --help",
+    "pnpm lint",
+    "node .claude/heavy.mjs pnpm build",
+  ])("%s needs no cap of its own", (c) => expect(bash(c)).toBeUndefined());
+
+  it("still reads what the runner starts", () =>
+    expect(bash("node .claude/heavy.mjs --cap 9 npm i")).toMatch(/Rule 2/));
 
   it("lets main be brought up to date, and left", () => {
     for (const c of [

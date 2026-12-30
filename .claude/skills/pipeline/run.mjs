@@ -350,7 +350,9 @@ function main() {
         "FINDINGS:",
         state.agents[step.suffix].findings,
       ],
-      gate: () => ["NEXT: run `pnpm check-qa` and record the gate"],
+      gate: () => [
+        "NEXT: run `node .claude/heavy.mjs pnpm check-qa` and record the gate",
+      ],
       repair: () => ["NEXT: repair what `pnpm check-qa` reported"],
       triage: () => [
         `NEXT: TRIAGE: ${names(step.left) || "nothing failed"}`,

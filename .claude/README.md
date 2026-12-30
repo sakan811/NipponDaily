@@ -11,6 +11,7 @@ chores. Project rules are in `/CLAUDE.md`.
 | `look.mjs`          | prints one part of the docs, a file's outline, or a role with its protocol |
 | `guard.mjs`         | the hook that refuses what the root rules forbid (`.claude/settings.json`) |
 | `shell.mjs`         | reads a command line as the programs it starts, for the guard              |
+| `heavy.mjs`         | runs one heavy job under a memory cap and a time limit                     |
 | `skills/`           | the workflows below                                                        |
 
 `check-<role>` and `fix-<role>` in these notes mean that agent in that role:

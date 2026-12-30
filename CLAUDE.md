@@ -50,12 +50,11 @@ before and after a change. Add a playtest to
 
 11. **Public text never mentions the AI tooling** (agents, skills, commands, `.claude`). `test/server/docs-private.test.ts` holds README, docs and app copy to it.
 
-Memory: size every heavy job to the machine.
+Memory: a heavy job runs under a cap, so that it dies and not the machine.
 
-- Heavy jobs: build, `pnpm visual`, browser, full test run, sub-agent. One at a time; never two builds in one tree.
-- Before one, read `free -m` (`available`) and `nproc`; if little is free, stop other jobs first.
-- Cap it so the job dies instead of the machine: `systemd-run --user --scope -q -p MemoryMax=<cap> -p MemorySwapMax=<cap/4> timeout 600 <cmd>`. Set `<cap>` to about 40% of available memory, never above it. If it dies at the cap, leave that check to CI.
-- Without `systemd-run`, use `ulimit -d`, a container limit, or skip the run.
+- Heavy jobs: build, `pnpm visual`, browser, full test run, `pnpm check-qa`. `node .claude/heavy.mjs <command>` sets the cap from free memory, stops the job at it or at `--time` seconds, and runs one at a time. The guard refuses them without it.
+- `node .claude/heavy.mjs --free` shows what is left. If that is little, stop your own jobs first; never raise the cap. A check that dies at the cap is left to CI.
+- One sub-agent at a time. Light checks that do not depend on each other can run together.
 - Prefer `pnpm vitest run <file>` over `pnpm test:run`.
 
 ## Commands

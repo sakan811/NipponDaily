@@ -1,19 +1,27 @@
 #!/usr/bin/env node
 /**
- * The root rules a machine can hold, checked before a tool runs: a refusal
- * names the rule and what to do instead. Wired up in `settings.json`. It stops
- * slips, not intent: what a script does once it runs is not seen.
+ * The root rules a machine can hold, and the cap on heavy jobs, checked before
+ * a tool runs: a refusal names the rule and what to do instead. Wired up in
+ * `settings.json`. It stops slips, not intent: what a script does once it runs
+ * is not seen.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ROOT } from "../scripts/lib/cli.mjs";
-import { programs } from "./shell.mjs";
+import { programs, searched } from "./shell.mjs";
 
 const GENERATED = /^data(?:$|\/(?:words|reference)(?:\/|$))/;
 const MIGRATION = /^supabase\/migrations\/.+\.sql$/;
-const NEW_COMMITS = ["commit", "merge", "cherry-pick", "revert", "am"];
+const NEW_COMMITS = [
+  "commit",
+  "merge",
+  "cherry-pick",
+  "revert",
+  "am",
+  "rebase",
+];
 
 /** Why this file may not be written, or undefined. */
 function keptFile(file, published) {
@@ -31,16 +39,46 @@ function keptFile(file, published) {
 
 /** The files a program writes, moves or removes, as far as its arguments say. */
 function written(name, args) {
-  const plain = args.filter((a) => !a.startsWith("-"));
+  const plain = args.filter((a) => a && !a.startsWith("-"));
   if (name === "git") return /^(?:rm|mv)$/.test(plain[0]) ? plain.slice(1) : [];
-  if (/^(?:rm|mv|tee|truncate|unlink|shred)$/.test(name)) return plain;
+  if (/^(?:rm|mv|tee|touch|truncate|unlink|shred)$/.test(name)) return plain;
   if (/^(?:cp|install|ln|rsync)$/.test(name)) return plain.slice(-1);
   if (name === "dd")
     return args.filter((a) => a.startsWith("of=")).map((a) => a.slice(3));
   const inPlace = /^(?:-[a-zA-Z]*i|--in-place)/;
-  if (/^(?:sed|perl)$/.test(name) && args.some((a) => inPlace.test(a)))
-    return plain;
+  if (/^(?:sed|perl)$/.test(name) && args.some((a) => inPlace.test(a))) {
+    // The script is no file: it follows `-e`, or comes first without one.
+    const script = (a) => /^-[a-zA-Z]*e$/.test(a ?? "");
+    const files = args.filter(
+      (a, i) => plain.includes(a) && !script(args[i - 1]),
+    );
+    return args.some(script) ? files : files.slice(1);
+  }
+  if (name === "find" && args.includes("-delete")) return searched(args);
   return [];
+}
+
+/** A path as the shell would find it. `~` and a variable are not expanded, so
+ *  what they start is taken to lie outside the repo. */
+const place = (base, path) => resolve(/^[~$]/.test(path) ? "/" : base, path);
+
+/** The jobs that build or browse, by script name. */
+const HEAVY =
+  /^(?:build|visual|check-qa|test:(?:fast|coverage|e2e|e2e:dev)|assets:showcase)$/;
+
+/** Whether a program is a heavy job (Memory in `CLAUDE.md`). */
+function heavy(name, args) {
+  if (name !== "pnpm") return false;
+  const words = args.filter((a) => !/^(?:run|exec)$/.test(a));
+  const at = words.findIndex((a) => !a.startsWith("-"));
+  const [script, ...rest] = words.slice(at);
+  if (rest.some((a) => /^(?:--help|-h)$/.test(a))) return false;
+  if (script === "nuxt") return rest[0] === "build";
+  if (script === "playwright") return rest[0] === "test";
+  // Named files are a light run.
+  if (/^(?:vitest|test|test:run)$/.test(script))
+    return !rest.some((a) => a !== "run" && !a.startsWith("-"));
+  return HEAVY.test(script);
 }
 
 /** A git call apart: the folder it works in, the subcommand, its arguments. */
@@ -84,35 +122,53 @@ function mergesOtherwise(args) {
   return merges && puts && !args.includes("merge_method=rebase");
 }
 
+/** The checked-out branch of the folder a file is in, or will be made in. */
+function branchOf(file, branch) {
+  let dir = dirname(file);
+  while (!existsSync(dir)) dir = dirname(dir);
+  return branch(dir);
+}
+
 /**
  * Why this call is refused, or undefined when it may run.
  *
  * `branch(dir)`: the branch checked out in a folder, undefined when that is
  * another repository. `published(path)`: whether `main` holds the file.
+ * `ignored(file)`: whether git ignores it, so that no branch holds it.
  */
-export function refusal(call, branch, published = () => false) {
+export function refusal(
+  call,
+  branch,
+  published = () => false,
+  ignored = () => false,
+) {
   const { tool_name: tool, tool_input: input = {}, cwd = ROOT } = call;
   if (/^(?:Edit|Write|NotebookEdit)$/.test(tool)) {
     const file = resolve(cwd, input.file_path ?? input.notebook_path ?? "");
     if (relative(ROOT, file).startsWith("..")) return undefined;
     const kept = keptFile(file, published);
     if (kept) return kept;
-    let dir = dirname(file);
-    while (!existsSync(dir)) dir = dirname(dir);
-    if (branch(dir) === "main")
+    if (branchOf(file, branch) === "main" && !ignored(file))
       return "Rule 1: you are on main. Create a branch, then edit.";
   }
   if (tool !== "Bash") return undefined;
 
   let at = cwd;
   let switched; // the branch an earlier part of the same line moves to
-  for (const { name, args, files } of programs(input.command ?? "")) {
-    if (name === "cd" && args[0]) at = resolve(at, args[0]);
-    if (/^(?:npm|npx|yarn)$/.test(name))
+  for (const { name, args, files, capped } of programs(input.command ?? "")) {
+    if (/^(?:cd|pushd)$/.test(name) && args[0]) at = place(at, args[0]);
+    if (/^(?:npm|npx|yarn|pnpx|bunx?)$/.test(name))
       return `Rule 2: pnpm only, not ${name}.`;
-    for (const file of [...files, ...written(name, args)]) {
-      const kept = keptFile(resolve(at, file), published);
+    if (!capped && heavy(name, args))
+      return `Memory: start a heavy job with the runner that caps it: node .claude/heavy.mjs ${name} ${args.join(" ")}`;
+    for (const path of [...files, ...written(name, args)]) {
+      const file = place(at, path);
+      const kept = keptFile(file, published);
       if (kept) return kept;
+      if (relative(ROOT, file).startsWith("..")) continue;
+      const here = branchOf(file, branch);
+      if (here && (switched ?? here) === "main" && !ignored(file))
+        return `Rule 1: you are on main. Create a branch, then change ${path}.`;
     }
     if (name === "gh" && mergesOtherwise(args))
       return "Rule 2: rebase merge only (`merge_method=rebase`).";
@@ -124,6 +180,9 @@ export function refusal(call, branch, published = () => false) {
       if (i >= 0) switched = rest[i + 1];
       else if (rest.length === 1) switched = rest[0];
     }
+    const moves = rest.some((a) => /^(?:-[fDM]|--force)$/.test(a));
+    if (sub === "branch" && moves && rest.includes("main") && branch(dir))
+      return "Rule 1: main is never moved or deleted by hand.";
     if (sub !== "push" && !NEW_COMMITS.includes(sub)) continue;
     const here = branch(dir);
     if (here === undefined) continue; // another repository
@@ -163,13 +222,22 @@ function onMain(path) {
   }
 }
 
+function isIgnored(file) {
+  try {
+    git(ROOT, "check-ignore", "-q", file);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function main() {
   let call = "";
   process.stdin.on("data", (chunk) => (call += chunk));
   process.stdin.on("end", () => {
     let why;
     try {
-      why = refusal(JSON.parse(call), branchIn, onMain);
+      why = refusal(JSON.parse(call), branchIn, onMain, isIgnored);
     } catch (error) {
       // Any other exit code would let the call through unseen.
       why = `The guard could not read this call: ${error.message}`;
