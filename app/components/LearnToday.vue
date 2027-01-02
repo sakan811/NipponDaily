@@ -161,6 +161,7 @@
             :asks="asks"
             :pool="words"
             :seed="String(done)"
+            :mix-up="mixUp"
             @answered="onAnswered"
           />
           <FlashQuiz
@@ -181,6 +182,7 @@
             :key="`${cardOf(item)}:${done}:${side}:choose`"
             v-model:revealed="revealed"
             :choices="choices"
+            :mix-up="mixUp"
             :lang="side === 'kanji' || side === 'kana' ? undefined : 'ja'"
             :large="['alike', 'gap', 'sound', 'pair'].includes(side)"
             @answered="onAnswered"
@@ -311,7 +313,7 @@
             </p>
           </div>
         </div>
-        <ReviewMissed v-if="missed.length" :missed="missed" />
+        <ReviewMissed v-if="missed.length" :missed="missed" :mix-ups="mixUps" />
         <p v-if="quick && !done">
           No {{ cardNoun(deck, 2) }} are due now.
           {{
@@ -537,6 +539,7 @@ import {
   mixedCardSide,
   mixedSide,
   wordSides,
+  type MixUp,
 } from "../utils/quiz";
 import { GAP } from "../utils/sentence";
 import { CHIP, CHIP_OFF } from "../utils/chip";
@@ -796,13 +799,19 @@ watch(revealed, (shown) => {
 /** The day in Japan turned while a card was being answered. */
 let dayTurned = false;
 
+/** What each card was last mixed up with, and the side it was asked by: kept
+ *  while the reviews are open, and sent nowhere. */
+const mixUps = ref<Record<string, MixUp & { side: string }>>({});
+
 /** Right answers in a row, and the most of them, in this set. */
 const run = ref(0);
 const bestRun = ref(0);
-/** Both as they were before the last answer, for an undo. */
+/** Both, and the mix-ups, as they were before the last answer, for an undo. */
 let runsBefore = [0, 0] as const;
+let mixUpsBefore: typeof mixUps.value = {};
 const countRun = (was: boolean) => {
   runsBefore = [run.value, bestRun.value];
+  mixUpsBefore = mixUps.value;
   run.value = was ? run.value + 1 : 0;
   bestRun.value = Math.max(bestRun.value, run.value);
 };
@@ -846,6 +855,11 @@ const asks = computed(() => {
     : side.value === "kana";
   if (style.value === "type" && typed) return "type";
   return style.value !== "flip" && choices.value.length ? "choose" : "flip";
+});
+const askedBy = computed<string>(() => (word.value ? faces.value : side.value));
+const mixUp = computed(() => {
+  const was = item.value && mixUps.value[cardOf(item.value)];
+  return was?.side === askedBy.value ? was : undefined;
 });
 const question = computed(() =>
   teaching.value
@@ -922,10 +936,15 @@ const learn = async (alreadyKnown = false) => {
 /** Quiz answers auto-grade immediately (right → good, wrong → again) while
  *  keeping the answer visible until the reader advances. The first answer
  *  counts, not one given after the card was turned back. */
-const onAnswered = (was: boolean) => {
+const onAnswered = (was: boolean, mixed?: MixUp) => {
   if (right.value !== null) return;
   right.value = was;
   countRun(was);
+  if (mixed && item.value)
+    mixUps.value = {
+      ...mixUps.value,
+      [cardOf(item.value)]: { ...mixed, side: askedBy.value },
+    };
   autoSaving = record(was ? "good" : "again");
 };
 
@@ -956,11 +975,17 @@ const give = async (grade: ReviewGrade) => {
 /** Takes the last answer back and asks its card again. */
 const takeBack = async () => {
   if (!canUndo.value || undoing.value) return;
+  // Before the card is asked again: a mis-tap is no mix-up.
+  const mixed = mixUps.value;
+  mixUps.value = mixUpsBefore;
   if (await undo()) {
     [run.value, bestRun.value] = runsBefore;
     await focusAfterMove();
     // An answer given meanwhile was not sent; "Next" sends it now.
-  } else autoSaving = null;
+  } else {
+    autoSaving = null;
+    mixUps.value = { ...mixed, ...mixUps.value };
+  }
 };
 
 /** Whether a control has focus that Enter and Space already work. The quiz is

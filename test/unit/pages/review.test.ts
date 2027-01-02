@@ -645,7 +645,9 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     expect(document.activeElement).not.toBe(find("learn-sentence").element);
     await press("review-next");
     await press("quiz-right");
-    expect(find("quiz-picked").text()).toBe("");
+    expect(find("quiz-picked").text()).toBe(
+      `Last time you picked “${picked}”.`,
+    );
     expect(find("learn-sentence").exists()).toBe(false);
     await press("review-next");
     const link = find("review-missed").find("a");
@@ -826,6 +828,48 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
       expect(find("learn-prompt").text()).toBe("語2");
     },
   );
+
+  it("offers the choice a card was mixed up with again, and names it", async () => {
+    payload = {
+      ...payload,
+      others: Array.from({ length: 30 }, (_, i) => ({
+        ...word(3),
+        date: `2011-01-${String(i + 1).padStart(2, "0")}`,
+        term: `他${i}`,
+        kana: `た${i}`,
+        meaning: `other ${i}`,
+      })),
+    };
+    const { find, press, wrapper } = await open();
+    const wrongs = () =>
+      wrapper.findAll('[data-testid="quiz-wrong"]').map((c) => c.text());
+    const [picked] = wrongs();
+    await press("quiz-wrong");
+    await press("review-next");
+    await press("quiz-right");
+    expect(find("quiz-picked").text()).toBe("");
+    await press("review-next");
+    expect(find("learn-prompt").text()).toBe("語1");
+    expect(wrongs()).toContain(picked);
+    expect(wrongs()).toHaveLength(3);
+    await press("quiz-right");
+    expect(find("quiz-picked").text()).toBe(
+      `Last time you picked “${picked}”.`,
+    );
+    await press("review-next");
+    expect(find("review-mix-up").text()).toContain(
+      `You picked “${picked}” (他`,
+    );
+  });
+
+  it("forgets a mix-up that was taken back", async () => {
+    const { find, press } = await open();
+    await press("quiz-wrong");
+    await press("review-next");
+    await press("review-undo");
+    await press("quiz-right");
+    expect(find("quiz-picked").text()).toBe("");
+  });
 
   it("keeps a right answer right when the card is turned back and shown", async () => {
     const { find, press } = await open();

@@ -17,6 +17,7 @@ import {
   lookAlikes,
   readingTiles,
   wordChoices,
+  withMixUp,
   wordSides,
 } from "~/app/utils/quiz";
 import { kanjiCard, kanjiIndex } from "~~/shared/kanji";
@@ -437,5 +438,29 @@ describe("how “Mixed” asks a word", () => {
       "meaning",
       "term",
     ]);
+  });
+});
+
+describe("withMixUp", () => {
+  const choices = [
+    { text: "a", right: false },
+    { text: "b", right: true },
+    { text: "c", right: false },
+  ];
+  const wrong = { text: "x", right: false, of: "y" };
+
+  it("puts the mix-up in place of another wrong choice", () => {
+    const dealt = withMixUp(choices, { right: "b", wrong });
+    expect(dealt).toHaveLength(choices.length);
+    expect(dealt).toContain(wrong);
+    expect(dealt.filter((c) => c.right)).toEqual([choices[1]]);
+  });
+
+  it("leaves the choices that hold it, or ask for another answer", () => {
+    expect(withMixUp(choices)).toBe(choices);
+    expect(withMixUp(choices, { right: "z", wrong })).toBe(choices);
+    expect(withMixUp(choices, { right: "b", wrong: choices[0]! })).toBe(
+      choices,
+    );
   });
 });

@@ -17,8 +17,9 @@
     v-else-if="asks === 'choose' && choices.length"
     v-model:revealed="revealed"
     :choices="choices"
+    :mix-up="mixUp"
     :lang="mode === 'term' || mode === 'alike' ? undefined : 'ja'"
-    @answered="$emit('answered', $event)"
+    @answered="(right, mixed) => $emit('answered', right, mixed)"
   />
 </template>
 
@@ -26,7 +27,12 @@
 import { computed } from "vue";
 import FlashQuiz from "./FlashQuiz.vue";
 import type { CardStyle, WordSide } from "../utils/learn";
-import { isReading, readingTiles, wordChoices } from "../utils/quiz";
+import {
+  isReading,
+  readingTiles,
+  wordChoices,
+  type MixUp,
+} from "../utils/quiz";
 import type { ReviewWord } from "~~/types/index";
 
 /** A word card's question in the style it asks in (`wordStyle`), or nothing
@@ -39,8 +45,10 @@ const props = defineProps<{
   pool: readonly ReviewWord[];
   /** Deals other choices when the same word is asked again. */
   seed?: string;
+  /** What the word was mixed up with before. */
+  mixUp?: MixUp;
 }>();
-defineEmits<{ answered: [right: boolean] }>();
+defineEmits<{ answered: [right: boolean, mixUp?: MixUp] }>();
 const revealed = defineModel<boolean>("revealed", { required: true });
 
 const choices = computed(() =>
