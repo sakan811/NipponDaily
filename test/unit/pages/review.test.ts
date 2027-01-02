@@ -3,6 +3,7 @@ import { reactive } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
 import { useRequestEvent, useRoute } from "#app";
 import LearnPage from "~/app/pages/learn.vue";
+import { useCardStyle } from "~/app/composables/useCardStyle";
 import { useReviewWays } from "~/app/composables/useReviewWays";
 import { kanaCards } from "~/app/data/kana-guide";
 import { kanaSides, mixedCardSide, mixedSide } from "~/app/utils/quiz";
@@ -508,6 +509,51 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     expect((await open()).find("review-pace").text()).toContain(
       `fewer than the usual ${REVIEW_NEW_PER_DAY.word}`,
     );
+  });
+
+  it("offers a quick review only while cards are due", async () => {
+    expect((await open()).find("review-quick").attributes("href")).toBe(
+      "/learn?view=today&quick=1",
+    );
+    payload = { ...payload, due: [], fresh: [word(1)], dueCount: 0 };
+    expect((await open()).find("review-quick").exists()).toBe(false);
+  });
+
+  it("asks a few due cards by choices alone in a quick review", async () => {
+    useReviewWays().value.word = "mixed";
+    useCardStyle().value = "type";
+    payload = { ...payload, due: [word(1)], dueCount: 3, heldNew: 4 };
+    const { find, press, route } = await open({ view: "today", quick: "1" });
+    const asked = (global as any).$fetch.mock.calls.filter(
+      (c: any) => c[0] === "/api/review",
+    );
+    expect(asked[0][1].query).toEqual({ deck: "word", quick: "1" });
+    expect(find("quick-note").exists()).toBe(true);
+    expect(find("learn-options").exists()).toBe(false);
+    expect(find("learn-prompt").text()).toBe("語1");
+    expect(find("today-decks-kanji").attributes("href")).toContain("quick=1");
+    await press("quiz-right");
+    await press("review-next");
+    expect(posted[0]).toMatchObject({ card: "2010-01-01", grade: "good" });
+    expect(find("review-done").text()).toContain("6 more words are waiting");
+    expect(find("review-more").text()).toBe("Another quick set");
+    expect(find("review-back").attributes("to")).toBe("/learn?view=today");
+    expect(useCardStyle().value).toBe("type");
+    // Only new cards are left: a quick set has nothing to ask.
+    payload = { due: [], fresh: [], dueCount: 0, heldNew: 4, others: [] };
+    route.query = { view: "today", quick: "1", deck: "kana" };
+    await flushPromises();
+    expect(find("review-done").text()).toContain("No kana are due now");
+    expect(find("review-done").text()).toContain("New ones wait");
+    expect(find("review-more").exists()).toBe(false);
+    // With nothing left for today, it does not lead back to an empty deck.
+    payload = { due: [word(1)], fresh: [], dueCount: 1, others: [] };
+    route.query = { view: "today", quick: "1" };
+    await flushPromises();
+    await press("learn-reveal");
+    await press("review-good");
+    expect(find("review-back").exists()).toBe(false);
+    expect(find("review-revise").exists()).toBe(true);
   });
 
   it("revises the weakest words apart from the day's", async () => {

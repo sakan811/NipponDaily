@@ -1,23 +1,26 @@
 <template>
   <div class="flex flex-col gap-1.5 sm:gap-2">
-    <button
-      type="button"
-      data-testid="learn-options"
-      :aria-expanded="open"
-      aria-controls="card-options"
-      class="flex w-full items-center justify-center gap-2 cursor-pointer sm:upright:hidden!"
-      :class="[CHIP, CHIP_OFF]"
-      @click="open = !open"
-    >
-      <UIcon
-        :name="open ? 'i-heroicons-minus' : 'i-heroicons-plus'"
-        class="h-4 w-4 shrink-0"
-      />
-      <span class="min-w-0"
-        >Card options:
-        <span data-testid="learn-options-chosen">{{ chosen }}</span></span
+    <div class="flex gap-1.5">
+      <button
+        type="button"
+        data-testid="learn-options"
+        :aria-expanded="open"
+        aria-controls="card-options"
+        class="flex min-w-0 flex-1 items-center justify-center gap-2 cursor-pointer sm:upright:hidden!"
+        :class="[CHIP, CHIP_OFF]"
+        @click="open = !open"
       >
-    </button>
+        <UIcon
+          :name="open ? 'i-heroicons-minus' : 'i-heroicons-plus'"
+          class="h-4 w-4 shrink-0"
+        />
+        <span class="min-w-0"
+          >Card options:
+          <span data-testid="learn-options-chosen">{{ chosen }}</span></span
+        >
+      </button>
+      <slot name="beside" />
+    </div>
     <div
       id="card-options"
       class="space-y-1.5 sm:space-y-2"

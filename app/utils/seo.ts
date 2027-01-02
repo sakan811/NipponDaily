@@ -76,5 +76,9 @@ export const todayPath = (deck: CardDeck, pick?: string): string =>
 export const revisePath = (deck: CardDeck): string =>
   `${todayPath(deck)}&revise=1`;
 
+/** A few of the deck's due cards, with none that are new. */
+export const quickPath = (deck: CardDeck): string =>
+  `${todayPath(deck)}&quick=1`;
+
 export const learnTodayPath = (level?: JlptLevel): string =>
   todayPath("word", level);

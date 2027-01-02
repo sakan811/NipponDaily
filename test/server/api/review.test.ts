@@ -18,6 +18,7 @@ import {
   REVIEW_KANJI_WORDS,
   REVIEW_KNOWN_DAYS,
   REVIEW_NEW_PER_DAY,
+  REVIEW_QUICK_LIMIT,
   REVIEW_SESSION_LIMIT,
 } from "~~/shared/limits";
 import { REVIEW_DB_BEHIND, REVIEW_KEY_REFUSED } from "~~/shared/error-copy";
@@ -736,6 +737,24 @@ describe("/api/review", () => {
     expect((await get({ deck: "kana" })).data.elsewhere.word).toBe(
       data.newPerDay,
     );
+  });
+
+  it("deals a few due cards and no new one for a quick review", async () => {
+    const due = openWords(TODAY)
+      .slice(0, REVIEW_QUICK_LIMIT + 2)
+      .map((w) => w.date);
+    answers["rpc/review_state"] = state({ due, dueCount: due.length });
+    const { data } = await get({ quick: "1" });
+    expect(data.due).toHaveLength(REVIEW_QUICK_LIMIT);
+    expect(data.dueCount).toBe(due.length);
+    expect(data.fresh).toEqual([]);
+    expect(data.heldNew).toBe(REVIEW_NEW_PER_DAY.word);
+    answers["rpc/review_state"] = state({ due: due.slice(0, 1), dueCount: 1 });
+    const few = (await get({ quick: "1" })).data;
+    expect(few.due).toHaveLength(1);
+    expect(few.fresh).toEqual([]);
+    expect(few.heldNew).toBe(REVIEW_NEW_PER_DAY.word);
+    expect((await failure(get({ quick: "yes" })))?.statusCode).toBe(400);
   });
 
   it("revises the weakest words: begun, not due, not well known", async () => {

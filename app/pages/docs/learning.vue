@@ -303,6 +303,17 @@
       words written with it; the kanji's page lists the rest.
     </p>
 
+    <h3 id="quick">Quick review</h3>
+    <p>
+      “Quick review”, over today's cards, is for a lazy day. It asks up to
+      {{ REVIEW_QUICK_LIMIT }} due cards, those that would fade most by tomorrow
+      when more are waiting, and brings in no new ones. Each card is asked the
+      plain way with answers to pick from, whatever “Ask” and “Answer” say. The
+      answers count like any others, towards the streak too, and the cards you
+      leave stay in today's reviews. The address is
+      <code>{{ quickPath("word") }}</code>, and each deck has its own.
+    </p>
+
     <h3 id="revision">Revision</h3>
     <p>
       “Revise your weakest words”, at the end of a set and on the progress page,
@@ -497,7 +508,7 @@
 <script setup lang="ts">
 import DocsBook from "../../components/DocsBook.vue";
 import JaText from "../../components/JaText.vue";
-import { revisePath, todayPath } from "../../utils/seo";
+import { quickPath, revisePath, todayPath } from "../../utils/seo";
 import { JLPT_ITEMS_URL, RESEARCH } from "~~/shared/sources";
 import { JLPT_LEVELS, JLPT_VOCABULARY_ITEMS } from "~~/shared/jlpt";
 import { andList } from "~~/shared/count";
@@ -521,6 +532,7 @@ import {
   REVIEW_RECALL_GOAL,
   REVIEW_RECALL_PACE,
   REVIEW_RETRY_GAP,
+  REVIEW_QUICK_LIMIT,
   REVIEW_SESSION_LIMIT,
   STREAK_REST_DAYS,
 } from "~~/shared/limits";

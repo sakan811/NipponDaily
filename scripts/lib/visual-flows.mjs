@@ -1339,6 +1339,30 @@ export const flows = {
       );
     },
 
+  "quick review: a few due cards by choices alone, then back to the day's":
+    async ({ page, open, phone, shot }) => {
+      await stubReviews(page, { count: 3, later: 4 });
+      await open("/learn?view=today");
+      await visible(page.getByTestId("learn-card"), "a word to review");
+      await shot("quick-offer");
+      await page.getByTestId("review-quick").click();
+      await visible(page.getByTestId("quick-note"), "what a quick review is");
+      await visible(page.getByTestId("learn-card"), "a card to answer");
+      await audited(page, phone, "quick review");
+      await shot("quick-card");
+      const done = page.getByTestId("review-done");
+      for (let i = 0; i < 4 && !(await done.count()); i++) {
+        await page.getByTestId("quiz-right").click();
+        await page.getByTestId("review-next").click();
+        await page.waitForTimeout(300);
+      }
+      await visible(page.getByTestId("review-back"), "the quick review's end");
+      await audited(page, phone, "quick review, finished");
+      await shot("quick-finished");
+      await page.getByTestId("review-back").click();
+      await visible(page.getByTestId("review-quick"), "the day's reviews");
+    },
+
   "streak: a good set meets the goal, then a revision and the progress page":
     async ({ page, open, phone, shot }) => {
       await stubReviews(page, { count: 3 });

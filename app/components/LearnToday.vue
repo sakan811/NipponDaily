@@ -15,24 +15,45 @@
 
     <template v-else>
       <p
-        v-if="revising"
-        data-testid="revise-note"
+        v-if="revising || quick"
+        :data-testid="quick ? 'quick-note' : 'revise-note'"
         class="mt-2 text-sm text-stone-700 dark:text-stone-300"
       >
-        Revision: the {{ cardNoun(deck, 2) }} you know least. A miss brings one
-        back into today's reviews.
+        <template v-if="quick">
+          Quick review: up to {{ REVIEW_QUICK_LIMIT }} due
+          {{ cardNoun(deck, 2) }}, none of them new. Just pick the answers.
+        </template>
+        <template v-else>
+          Revision: the {{ cardNoun(deck, 2) }} you know least. A miss brings
+          one back into today's reviews.
+        </template>
         <NuxtLink
           :to="todayPath(deck)"
           class="underline underline-offset-2 hover:text-primary-600 dark:hover:text-primary-400"
           >Back to today's</NuxtLink
         >
       </p>
-      <div class="mt-1.5 sm:mt-2 text-sm">
+      <div v-if="!quick" class="mt-1.5 sm:mt-2 text-sm">
         <CardOptions
           :modes="picks"
           :mode="picked ?? ''"
           :also="way === 'mixed' ? undefined : `${wayLabel}, ${styleLabel}`"
         >
+          <template v-if="quickOffered" #beside>
+            <div class="flex items-center sm:gap-3">
+              <span
+                class="kicker sr-only whitespace-nowrap sm:upright:not-sr-only sm:upright:w-20 sm:upright:shrink-0 text-stone-600 dark:text-stone-400"
+                >Lazy day</span
+              >
+              <NuxtLink
+                :to="quickPath(deck)"
+                data-testid="review-quick"
+                class="inline-flex items-center justify-center text-center"
+                :class="[CHIP, CHIP_OFF]"
+                >Quick review</NuxtLink
+              >
+            </div>
+          </template>
           <LevelPicker
             v-if="deck === 'word' && !revising"
             label="New words by JLPT level"
@@ -291,7 +312,15 @@
           </div>
         </div>
         <ReviewMissed v-if="missed.length" :missed="missed" />
-        <p v-if="later > 0">
+        <p v-if="quick && !done">
+          No {{ cardNoun(deck, 2) }} are due now.
+          {{
+            later
+              ? "New ones wait in today's reviews."
+              : nextText && `${nextText}.`
+          }}
+        </p>
+        <p v-else-if="later > 0">
           {{ later }} more {{ cardNoun(deck, later) }}
           {{ later === 1 ? "is" : "are" }} waiting.
         </p>
@@ -313,18 +342,19 @@
           Nothing to review now{{ nextText ? `. ${nextText}` : "" }}.
         </p>
         <UButton
-          v-if="later > 0"
+          v-if="quick ? laterDue > 0 : later > 0"
           data-testid="review-more"
           size="md"
           @click="reload"
         >
-          Next set
+          {{ quick ? "Another quick set" : "Next set" }}
         </UButton>
         <UButton
-          v-if="revising"
+          v-if="revising || (quick && later > 0)"
           data-testid="review-back"
           :to="todayPath(deck)"
           size="md"
+          :variant="quick && laterDue > 0 ? 'outline' : 'solid'"
           >Back to today's {{ cardNoun(deck, 2) }}</UButton
         >
         <UButton
@@ -335,7 +365,10 @@
           :variant="others.length ? 'outline' : 'solid'"
           >Revise your weakest {{ cardNoun(deck, 2) }}</UButton
         >
-        <div v-if="others.length" class="flex flex-wrap gap-2">
+        <div
+          v-if="others.length && !(quick && later > 0)"
+          class="flex flex-wrap gap-2"
+        >
           <UButton
             v-for="(other, i) in others"
             :key="other.id"
@@ -404,7 +437,7 @@
         >
       </p>
       <p
-        v-if="!revising"
+        v-if="!revising && !quick"
         data-testid="review-pace"
         class="mt-2 text-sm text-stone-600 dark:text-stone-400"
       >
@@ -481,6 +514,7 @@ import {
   CARD_STYLES,
   DECK_INFO,
   KANJI_DECKS,
+  PLAIN_WAY,
   REVIEW_WAYS,
   cardQuestion,
   wordQuestion,
@@ -505,6 +539,7 @@ import {
   wordSides,
 } from "../utils/quiz";
 import { GAP } from "../utils/sentence";
+import { CHIP, CHIP_OFF } from "../utils/chip";
 import { cardOf, isKana, isKanji, isWord } from "../utils/review-item";
 import {
   TROUBLE_TEXT,
@@ -512,13 +547,14 @@ import {
 } from "../utils/review-trouble";
 import { isPlainPress, nothingFocused, onQuestion } from "../utils/keys";
 import { goalText, percent, streakText } from "../utils/progress";
-import { learnTodayPath, revisePath, todayPath } from "../utils/seo";
+import { learnTodayPath, quickPath, revisePath, todayPath } from "../utils/seo";
 import { isJlptLevel, JLPT_LEVELS } from "~~/shared/jlpt";
 import { jstDate } from "~~/shared/jst";
 import {
   DAILY_GOAL,
   PROGRESS_RECENT_DAYS,
   REVIEW_NEW_PER_DAY,
+  REVIEW_QUICK_LIMIT,
   RUN_PRAISED,
 } from "~~/shared/limits";
 import { PROGRESS_PATH } from "~~/shared/nav";
@@ -569,6 +605,8 @@ const deckPicks = computed(() => {
 });
 /** A revision of the weakest cards, in place of the day's. */
 const revising = computed(() => route?.query?.revise === "1");
+/** A few due cards, each asked the plain way with answers to pick from. */
+const quick = computed(() => !revising.value && route?.query?.quick === "1");
 /** The picks by name, for the button that folds them on a phone. */
 const picks = computed(() => [
   { id: "", label: revising.value ? "Revision" : `Every ${picker.value}` },
@@ -587,6 +625,8 @@ const {
   done,
   total,
   later,
+  dueCount,
+  laterDue,
   nextInDays,
   left,
   knew,
@@ -610,7 +650,18 @@ const {
 } = useReviews(
   () => deck.value,
   (): Record<string, string | undefined> =>
-    revising.value ? { revise: "1" } : { [picker.value]: picked.value },
+    revising.value
+      ? { revise: "1" }
+      : quick.value
+        ? { quick: "1" }
+        : { [picker.value]: picked.value },
+);
+
+/** Offered while it has something to ask. */
+const quickOffered = computed(
+  () =>
+    !revising.value &&
+    (loading.value || (dueCount.value > 0 && !!(item.value || later.value))),
 );
 
 const word = computed(() => (isWord(item.value) ? item.value : undefined));
@@ -621,13 +672,16 @@ const kana = computed(() => {
   const now = item.value;
   return isKana(now) ? kanaCards().find((c) => c.kana === now.kana) : undefined;
 });
-const style = useCardStyle();
+const pickedStyle = useCardStyle();
+const style = computed(() => (quick.value ? "choose" : pickedStyle.value));
 const styleLabel = computed(
   () => CARD_STYLES.find((s) => s.id === style.value)!.label,
 );
 /** What the reader wants this deck's cards to ask. */
 const ways = useReviewWays();
-const way = computed(() => ways.value[deck.value]);
+const way = computed(() =>
+  quick.value ? PLAIN_WAY[deck.value] : ways.value[deck.value],
+);
 const wayLabel = computed(
   () => REVIEW_WAYS[deck.value].find((w) => w.id === way.value)?.label,
 );
@@ -700,7 +754,7 @@ const decks = computed<LinkChoice[]>(() =>
   CARD_DECKS.map((id) => ({
     id,
     label: DECK_INFO[id].label,
-    to: todayPath(id),
+    to: quick.value ? quickPath(id) : todayPath(id),
     current: deck.value === id,
     left: left.value[id],
   })),

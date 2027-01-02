@@ -147,6 +147,8 @@ export const REVIEW_RECALL_PACE = { least: 0.75, most: 1.25 } as const;
 /** The most due cards one set of reviews deals, and the most a revision holds;
  *  the rest follow in the next set, the new ones after them. */
 export const REVIEW_SESSION_LIMIT = 20;
+/** The most due cards a quick review deals, with no new ones. */
+export const REVIEW_QUICK_LIMIT = 5;
 
 /** How many other cards come between a miss, or a new card just shown, and the
  *  same card again. */

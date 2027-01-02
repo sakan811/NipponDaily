@@ -34,7 +34,7 @@ export const useReviewsOn = () =>
 export function useReviews(
   deck: () => CardDeck,
   /** Where new cards come from (a level, a school grade or a script), or that
-   *  the weakest cards are asked for instead. */
+   *  the weakest cards, or a few due ones, are asked for instead. */
   pick: () => Record<string, string | undefined>,
 ) {
   const loading = ref(true);
@@ -45,6 +45,9 @@ export function useReviews(
   const done = ref(0);
   /** The day's cards this set does not hold, due and new. */
   const later = ref(0);
+  /** How many cards were due when the set was dealt, and those it left out. */
+  const dueCount = ref(0);
+  const laterDue = ref(0);
   const nextInDays = ref<number>();
   /** How many cards each deck has left today, as far as it is known. */
   const left = ref<Partial<Record<CardDeck, number>>>({});
@@ -92,7 +95,9 @@ export function useReviews(
       if (mine !== loads) return;
       queue.value = mixIn(data.due, data.fresh);
       pool.value = [...queue.value, ...data.others];
-      later.value = data.dueCount - data.due.length + (data.heldNew ?? 0);
+      dueCount.value = data.dueCount;
+      laterDue.value = data.dueCount - data.due.length;
+      later.value = laterDue.value + (data.heldNew ?? 0);
       nextInDays.value = data.nextInDays;
       // The server tells the deck's own number only beside a revision.
       apart = !!pick().revise;
@@ -300,6 +305,8 @@ export function useReviews(
     done,
     total: computed(() => done.value + queue.value.length),
     later,
+    dueCount,
+    laterDue,
     nextInDays,
     left,
     knew,

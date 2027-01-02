@@ -30,6 +30,7 @@ import {
 import {
   REVIEW_CHOICE_POOL,
   REVIEW_KANJI_WORDS,
+  REVIEW_QUICK_LIMIT,
   REVIEW_SESSION_LIMIT,
   STREAK_HISTORY_DAYS,
 } from "~~/shared/limits";
@@ -45,6 +46,7 @@ const reviewQuerySchema = z.object({
   grade: z.enum(KANJI_DECKS.map((d) => d.id)).optional(),
   script: z.enum(KANA_SCRIPTS).optional(),
   revise: z.literal("1").optional(),
+  quick: z.literal("1").optional(),
 });
 type Pick = z.output<typeof reviewQuerySchema>;
 
@@ -153,7 +155,7 @@ const DECKS: Record<
 /** Today's reviews of one deck. The level, school grade
  *  or script picks the new cards only: one already begun comes back whatever
  *  it is of. With `revise`, the deck's weakest cards instead, due or new ones
- *  left out. */
+ *  left out. With `quick`, a few due cards and no new ones. */
 export default defineEventHandler(async (event) => {
   const config = await requireOwner(event);
   const pick = parseQuery(event, reviewQuerySchema);
@@ -190,13 +192,15 @@ export default defineEventHandler(async (event) => {
     ? weakCards(deck, cards[deck], state.due, progress, practice)
     : [];
   const revise = !!pick.revise;
+  const quick = !!pick.quick && !revise;
+  const limit = quick ? REVIEW_QUICK_LIMIT : REVIEW_SESSION_LIMIT;
   // New cards wait for the set that ends the due ones.
-  const held = state.dueCount > REVIEW_SESSION_LIMIT;
+  const held = state.dueCount > limit;
   const due = revise
     ? weak
     : (held ? await byFading(config, deck, state.due, today) : state.due).slice(
         0,
-        REVIEW_SESSION_LIMIT,
+        limit,
       );
   const seen = new Set(state.seen);
   const begun: Begun = new Set(
@@ -209,7 +213,7 @@ export default defineEventHandler(async (event) => {
     : from(pick, today, begun)
         .filter((card) => !seen.has(card))
         .slice(0, mine.newLeft);
-  const fresh = held ? [] : joining;
+  const fresh = held || quick ? [] : joining;
   const items = (list: readonly string[]) =>
     list.flatMap((card) => item(card, today, begun) ?? []);
   const leftOf = (of?: Awaited<ReturnType<typeof standing>> | null) =>

@@ -17,6 +17,7 @@ import {
   PROGRESS_AHEAD_DAYS,
   PROGRESS_DAYS,
   REVIEW_NEW_PER_DAY,
+  REVIEW_QUICK_LIMIT,
   REVIEW_SESSION_LIMIT,
   SITEMAP_RECENT_DAYS,
   STROKE_SQUARE,
@@ -195,7 +196,7 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
   {
     method: "GET",
     path: ROUTES.review,
-    query: "?deck=word&level=N5 or ?deck=word&revise=1",
+    query: "?deck=word&level=N5 or ?deck=word&quick=1 or ?deck=word&revise=1",
     returns:
       "Your spaced-repetition reviews, never cached: a `404` when they are not set up, a `403` when you are not signed in. One deck at a time: `deck` is " +
       choicesText(CARD_DECKS) +
@@ -205,7 +206,9 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
       CARD_DECKS.map(
         (deck) => `${REVIEW_NEW_PER_DAY[deck]} ${cardNoun(deck, 2)}`,
       ).join(", ") +
-      " a day, of `level` (words), `grade` (kanji) or `script` (kana) when it is given. `newPerDay` is that number at the pace of the last days' answers, and `heldNew` how many new ones wait until the due ones fit in one answer. With `revise=1` it deals the begun cards known least instead, `weak` of them. `sentences` holds, by day, an example sentence that a word can be left out of. `others` holds other cards of the deck, for the wrong choices of a multiple-choice card, the words written like those asked among them, and `elsewhere` how many the other decks have left today. `streak` is the days studied in a row over every deck and the free flashcards, `{ days, longest, today, points, week }`, or `null` while the database cannot count them.",
+      " a day, of `level` (words), `grade` (kanji) or `script` (kana) when it is given. `newPerDay` is that number at the pace of the last days' answers, and `heldNew` how many new ones wait until the due ones fit in one answer. With `quick=1` it deals at most " +
+      REVIEW_QUICK_LIMIT +
+      " due cards and no new ones. With `revise=1` it deals the begun cards known least instead, `weak` of them. `sentences` holds, by day, an example sentence that a word can be left out of. `others` holds other cards of the deck, for the wrong choices of a multiple-choice card, the words written like those asked among them, and `elsewhere` how many the other decks have left today. `streak` is the days studied in a row over every deck and the free flashcards, `{ days, longest, today, points, week }`, or `null` while the database cannot count them.",
   },
   {
     method: "GET",
