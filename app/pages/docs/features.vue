@@ -205,7 +205,7 @@ const features = computed<Feature[]>(() => [
   {
     title: "Reviews That Adapt",
     description:
-      "Spaced repetition: a word, kanji or kana you know comes back after a growing number of days, and one you missed comes back the same day. The days fit how well you remember, and when many cards are waiting, those about to fade come first. A new card is shown before it is asked, or put off for longer when you know it already. New words start from the easiest level, the most used first, and slow down while you miss a lot. New kanji come from the words you have started. A word you know is asked in the ways the JLPT asks: how it is read, how it is written or which word fits a sentence. The wrong choices are often words that look like it. A revision gathers what you know least.",
+      "Spaced repetition: a word, kanji or kana you know comes back after a growing number of days, and one you missed comes back the same day. The days fit how well you remember, and when many cards are waiting, those about to fade come first. A new card is shown before it is asked, or put off for longer when you know it already. New words start from the easiest level, the most used first, and slow down while you miss a lot. New kanji come from the words you have started. A word you know is asked in the ways the JLPT asks: how it is read, how it is written or which word fits a sentence. The wrong choices are often words that look like it. A quick review asks only a few due cards, for a lazy day. A revision gathers what you know least.",
     group: LEARNING,
     see: { to: "/docs/learning#reviews", label: "Learning" },
   },

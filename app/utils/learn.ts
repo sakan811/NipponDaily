@@ -111,6 +111,12 @@ export const REVIEW_WAYS: Record<
   readonly { id: ReviewWay; label: string; prompt?: string }[]
 > = { word: WORD_WAYS, kanji: KANJI_WAYS, kana: KANA_WAYS };
 export type ReviewWay = WordSide | KanjiSide | KanaSide | "mixed";
+/** The way any card of a deck can be asked. */
+export const PLAIN_WAY = {
+  word: "term",
+  kanji: "kanji",
+  kana: "kana",
+} as const satisfies Record<CardDeck, ReviewWay>;
 
 /** The question a kanji's or a kana's review asks on its front. */
 export const cardQuestion = (deck: "kanji" | "kana", side: ReviewWay): string =>
