@@ -9,7 +9,7 @@
  * renamed control fails here and there together. The seasons are read from the
  * season menu itself, the sections from `shared/nav.ts`.
  */
-import { askBy, stubReviews } from "../../e2e/review-stub.ts";
+import { answerBy, askBy, stubReviews } from "../../e2e/review-stub.ts";
 import { ERROR_COPY } from "../../shared/error-copy.ts";
 import { EXPLORE_PAGE_SIZE } from "../../shared/limits.ts";
 import { NAV_SECTIONS, PROGRESS_VIEWS } from "../../shared/nav.ts";
@@ -97,8 +97,8 @@ const openWordAndBack = async (page) => {
   return { shown, y: await page.evaluate(() => window.scrollY) };
 };
 
-/** Turns a card that asks for a reading in tiles and says it was known, in
- *  place of putting the reading together. False when the card on top, a word
+/** Has a card that asks for a reading in tiles only turned and says it was known,
+ *  in place of putting the reading together. False when the card on top, a word
  *  known for a while, is asked with choices today. */
 async function gradeTiles(page) {
   const tiles = page.getByTestId("quiz-tiles");
@@ -106,6 +106,7 @@ async function gradeTiles(page) {
   if (!(await tiles.count())) return false;
   const position = page.getByTestId("learn-position");
   const was = await position.textContent();
+  await answerBy(page, "flip");
   await page.getByTestId("learn-reveal").click();
   await page.getByTestId("review-good").click();
   await page.waitForFunction(
@@ -114,6 +115,9 @@ async function gradeTiles(page) {
       before,
     was,
   );
+  // The set's last card leaves no options behind it.
+  if (await page.getByTestId("learn-card").count())
+    await answerBy(page, "choose");
   return true;
 }
 
@@ -850,6 +854,7 @@ export const flows = {
     const { saved } = await stubReviews(page, { count: 2 });
     await open("/learn?view=today&level=N5");
     await visible(page.getByTestId("learn-card"), "the first card");
+    await answerBy(page, "flip");
     await audited(page, phone, "face down");
     await shot("front");
     await page.getByTestId("learn-reveal").click();
@@ -922,6 +927,7 @@ export const flows = {
       );
       const stub = await stubReviews(page, { count: 2 });
       await open("/learn?view=today");
+      await answerBy(page, "flip");
       const prompt = page.getByTestId("learn-prompt");
       const first = await prompt.textContent();
       await page.getByTestId("learn-reveal").click();
@@ -1064,6 +1070,13 @@ export const flows = {
         await page.waitForTimeout(50);
       check(stub.practised.length === 1, "the answer was not saved once");
       await page.getByTestId("learn-view-browse").click();
+      await page.getByTestId("learn-reveal").click();
+      await visible(page.getByTestId("learn-answer"), "the answer shown");
+      check(!(await grade.count()), "a question shown asks if it was known");
+      await audited(page, phone, "an answer shown, not given");
+      await shot("practice-shown");
+      await page.getByTestId("learn-next").click();
+      await answerBy(page, "flip");
       await page.getByTestId("learn-reveal").click();
       await visible(grade, "the question under a word");
       await shot("practice-word");

@@ -89,6 +89,7 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
   afterEach(() => mounted.splice(0).forEach((w) => w.unmount()));
 
   it("offers Missed and Knew it only once the card is turned", async () => {
+    useCardStyle().value = "flip";
     const { find, press } = await open();
     expect(find("learn-prompt").text()).toBe("語1");
     expect(find("review-again").exists()).toBe(false);
@@ -103,6 +104,7 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
   });
 
   it("saves each answer, moves on face down, and ends", async () => {
+    useCardStyle().value = "flip";
     const { find, press } = await open();
     await press("learn-reveal");
     await press("review-good");
@@ -135,6 +137,7 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
   });
 
   it("keeps the card when an answer is not saved, and retries it under the same id", async () => {
+    useCardStyle().value = "flip";
     onPost = () => {
       if (posted.length === 1)
         throw Object.assign(new Error(), { statusCode: 502 });
@@ -151,6 +154,7 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
 
   describe("Undo last answer", () => {
     it("asks a mis-tapped card again, with every count as before", async () => {
+      useCardStyle().value = "flip";
       payload.streak = answered(3);
       const { find, press } = await open();
       expect(find("review-undo").exists()).toBe(false);
@@ -198,6 +202,7 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     });
 
     it("says why an answer stays, and can be tried again when offline", async () => {
+      useCardStyle().value = "flip";
       const { find, press } = await open();
       await press("learn-reveal");
       await press("review-again");
@@ -233,6 +238,7 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
   });
 
   it("sends a changed answer as another one, as the first may have been saved", async () => {
+    useCardStyle().value = "flip";
     onPost = () => {
       if (posted.length === 1)
         throw Object.assign(new Error(), { statusCode: 502 });
@@ -301,6 +307,7 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     });
 
     it("leaves a turned card to be answered first", async () => {
+      useCardStyle().value = "flip";
       payload = dayOf([1, 2]);
       const { find, press } = await open();
       await press("learn-reveal");
@@ -760,6 +767,7 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
   });
 
   it("offers a sentence on a turned card, asked for word by word", async () => {
+    useCardStyle().value = "flip";
     const { find, press } = await open();
     await press("learn-reveal");
     expect(find("learn-sentence-show").exists()).toBe(true);
@@ -795,6 +803,38 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     await press("review-next");
     // The missed word comes back at the end.
     expect(find("learn-prompt").text()).toBe("語1");
+  });
+
+  it.each(["choose", "type"] as const)(
+    "counts a question whose answer was shown as missed, once (%s)",
+    async (style) => {
+      useCardStyle().value = style;
+      const { find, press, wrapper } = await open();
+      await press("learn-reveal");
+      expect(find("quiz-verdict").text()).toBe("Not this time.");
+      expect(find("review-good").exists()).toBe(false);
+      expect(posted).toMatchObject([{ card: word(1).date, grade: "again" }]);
+      // Turned back and answered right, it is still missed.
+      await press("learn-reveal");
+      if (style === "type") {
+        await find("quiz-typed").setValue("ご1");
+        await wrapper.find("form").trigger("submit");
+      } else await press("quiz-right");
+      await flushPromises();
+      expect(posted).toHaveLength(1);
+      await press("review-next");
+      expect(find("learn-prompt").text()).toBe("語2");
+    },
+  );
+
+  it("keeps a right answer right when the card is turned back and shown", async () => {
+    const { find, press } = await open();
+    await press("quiz-right");
+    await press("learn-reveal");
+    await press("learn-reveal");
+    expect(find("quiz-verdict").text()).toBe("");
+    await press("review-next");
+    expect(posted).toMatchObject([{ card: word(1).date, grade: "good" }]);
   });
 
   it("advances an auto-graded quiz card with Enter", async () => {

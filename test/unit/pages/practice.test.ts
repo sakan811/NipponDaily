@@ -4,6 +4,7 @@ import { reactive } from "vue";
 import { useRequestEvent, useRoute } from "#app";
 import { jstDate } from "~~/shared/jst";
 import LearnPage from "~/app/pages/learn.vue";
+import { useCardStyle } from "~/app/composables/useCardStyle";
 import { kanaCards } from "~/app/data/kana-guide";
 
 const [first, second] = kanaCards();
@@ -165,7 +166,18 @@ describe("Answers on the free cards", () => {
     }
   });
 
+  it("counts a question whose answer was shown as missed, once", async () => {
+    const { find, press } = await open();
+    await press("learn-reveal");
+    expect(find("quiz-verdict").text()).toBe("Not this time.");
+    expect(find("practice-grade").exists()).toBe(false);
+    await press("learn-reveal");
+    await press("quiz-right");
+    expect(posted).toMatchObject([{ card: first!.kana, knew: false }]);
+  });
+
   it("asks whether a card only turned was known, saves it and moves on", async () => {
+    useCardStyle().value = "flip";
     const { find, press } = await open();
     expect(find("practice-grade").exists()).toBe(false);
     await press("learn-reveal");

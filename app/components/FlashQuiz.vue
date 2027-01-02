@@ -168,7 +168,8 @@ import type { Choice } from "../utils/quiz";
 /**
  * A card's question, between its front and its turn button: choices to pick
  * from, tiles to put an answer together from, or, without either, a box to type in. An answer turns the card and says
- * whether it was right; turning the card back asks again. Mount it by card.
+ * whether it was right; turning the card first, to see the answer, is a wrong
+ * one. Turning the card back asks again. Mount it by card.
  */
 const props = defineProps<{
   choices?: Choice[];
@@ -198,8 +199,13 @@ watch(used, (now) => {
 const use = (i: number) => {
   if (!used.value.includes(i)) used.value = [...used.value, i];
 };
+/** Whether this card was answered, also before it was turned back. */
+let answered = false;
 watch(revealed, (shown) => {
-  if (shown) return;
+  if (shown) {
+    if (!answered) answer(false);
+    return;
+  }
   picked.value = null;
   typed.value = "";
   used.value = [];
@@ -207,6 +213,7 @@ watch(revealed, (shown) => {
 });
 
 const answer = (was: boolean) => {
+  answered = true;
   right.value = was;
   revealed.value = true;
   emit("answered", was);

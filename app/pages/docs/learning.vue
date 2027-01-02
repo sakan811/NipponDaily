@@ -108,8 +108,8 @@
         for a kana by its sound, offers choices instead.
       </li>
       <li>
-        “{{ styleLabel.flip }}” only turns the card. “Show the answer” does so
-        in every style.
+        “{{ styleLabel.flip }}” only turns the card, and you say whether you
+        knew it. In the other styles “Show the answer” counts as a miss.
       </li>
     </ul>
     <h3 id="flashcards-cards">Using the cards</h3>
@@ -236,8 +236,9 @@
       </li>
       <li>
         <strong>Answers</strong> you choose or type are saved at once, and
-        “Next” (or Enter or Space) moves on. After a card you only turned, pick
-        {{ gradesText }} (keys 1 and 2).
+        “Next” (or Enter or Space) moves on. “Show the answer” before you
+        answered such a card saves it as missed. After a card that is only
+        turned, pick {{ gradesText }} (keys 1 and 2).
       </li>
       <li>
         <strong>“{{ REVIEW_GRADES[0].label }}”</strong> brings the card back
@@ -405,12 +406,13 @@
     <h3 id="practice">Answers on the free flashcards</h3>
     <p>
       Once you are signed in, the “Words”, “Kanji” and “Kana” cards save your
-      answers too, and the line under the deck says so. After a card you only
-      turned, pick {{ gradesText }}, or “Next” to leave it out. They count
-      towards your streak, goal and points, and never change when a card is due.
-      A miss moves the card up in your next <a href="#revision">revision</a>. An
-      answer that could not be sent waits in the tab, with “Try again”, and
-      counts for the day you gave it.
+      answers too, and the line under the deck says so. A question whose answer
+      you had shown is a miss. After a card that is only turned, pick
+      {{ gradesText }}, or “Next” to leave it out. They count towards your
+      streak, goal and points, and never change when a card is due. A miss moves
+      the card up in your next <a href="#revision">revision</a>. An answer that
+      could not be sent waits in the tab, with “Try again”, and counts for the
+      day you gave it.
     </p>
 
     <h2 id="kana">Learn the kana</h2>

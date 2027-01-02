@@ -1,6 +1,6 @@
 import { test as plain } from "@playwright/test";
 import { test, expect, hydrated } from "./fixtures";
-import { askBy, stubReviews } from "./review-stub";
+import { answerBy, askBy, stubReviews } from "./review-stub";
 
 test("the owner's reviews: turn, answer, ask a forgotten word again, finish", async ({
   page,
@@ -8,6 +8,7 @@ test("the owner's reviews: turn, answer, ask a forgotten word again, finish", as
   const { saved } = await stubReviews(page, { count: 2 });
   await page.goto("/learn?view=today");
   await hydrated(page);
+  await answerBy(page, "flip");
   const prompt = page.getByTestId("learn-prompt");
   const first = await prompt.innerText();
   await expect(page.getByTestId("review-good")).toHaveCount(0);
@@ -39,6 +40,7 @@ test("a mis-tapped answer is taken back, and its card asked again", async ({
   const { saved } = await stubReviews(page, { count: 2 });
   await page.goto("/learn?view=today");
   await hydrated(page);
+  await answerBy(page, "flip");
   const prompt = page.getByTestId("learn-prompt");
   const first = await prompt.innerText();
   await page.getByTestId("learn-reveal").click();
@@ -119,6 +121,25 @@ test("a missed choice is asked again, and the progress page adds it up", async (
   await expect(page.getByTestId("progress-overview")).toBeVisible();
 });
 
+test("a question whose answer was shown is saved as missed", async ({
+  page,
+}) => {
+  const { saved, practised } = await stubReviews(page, { count: 2 });
+  await page.goto("/learn?view=today");
+  await hydrated(page);
+  await askBy(page, "term");
+  await page.getByTestId("learn-reveal").click();
+  await expect(page.getByTestId("quiz-verdict")).toHaveText("Not this time.");
+  await expect(page.getByTestId("review-good")).toHaveCount(0);
+  await expect(page.getByTestId("review-next")).toBeVisible();
+  await expect.poll(() => saved.map((s) => s.grade)).toEqual(["again"]);
+  await page.getByTestId("learn-view-kana").click();
+  await expect(page.getByTestId("practice-saving")).toBeVisible();
+  await page.getByTestId("learn-reveal").click();
+  await expect(page.getByTestId("practice-grade")).toHaveCount(0);
+  await expect.poll(() => practised.map((p) => p.knew)).toEqual([false]);
+});
+
 test("the owner's answers on the free cards are saved, chosen or only turned, and reach the progress page", async ({
   page,
 }) => {
@@ -131,6 +152,7 @@ test("the owner's answers on the free cards are saved, chosen or only turned, an
   await page.getByTestId("quiz-right").click();
   await expect(page.getByTestId("practice-saving")).toContainText("1 so far");
   await page.getByTestId("learn-next").click();
+  await answerBy(page, "flip");
   await page.getByTestId("learn-reveal").click();
   await page.getByTestId("practice-again").click();
   await expect(page.getByTestId("learn-position")).toContainText("Card 3 of");
