@@ -240,8 +240,8 @@ importers:
         specifier: ^5.3.2
         version: 5.3.2
       '@fontsource/outfit':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/zen-old-mincho':
         specifier: ^5.3.2
         version: 5.3.2
@@ -891,8 +891,8 @@ packages:
   '@fontsource/noto-serif-jp@5.3.2':
     resolution: {integrity: sha512-vlykINRu2R4UgPfbf/Mh5KtgV+QWsAy6C0hMnLweIJdBAk05N5kim/MWG25R4TJRMbIDW03wQ+kKl/OyiX2L4Q==}
 
-  '@fontsource/outfit@5.3.1':
-    resolution: {integrity: sha512-lawNhYEgHNDe6Bm99TPkCOa/rzVN19NAbU5NlM4wo04xpNBI1tguR2kdlRR0v8AldQbgBPyZN5Z9DequdfbVxA==}
+  '@fontsource/outfit@6.0.0':
+    resolution: {integrity: sha512-GubOcuAWgNWAnaJ9fscQBNNB/kL0kPS0xm9sqX9RI9WpP0vqfVOd+186KztcRuWKmOMmBBzOrC8RQTGUyv5xbg==}
 
   '@fontsource/zen-old-mincho@5.3.2':
     resolution: {integrity: sha512-Fpzhjts1Qvcr18L/owGht3HtUTQ86AYwauI7rDJ51aC3OcmxVG9lnazHtKUPD2KL4tshJOph517bLMi0wQBKgg==}
@@ -5697,7 +5697,7 @@ snapshots:
 
   '@fontsource/noto-serif-jp@5.3.2': {}
 
-  '@fontsource/outfit@5.3.1': {}
+  '@fontsource/outfit@6.0.0': {}
 
   '@fontsource/zen-old-mincho@5.3.2': {}
 
