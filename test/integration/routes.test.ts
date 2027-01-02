@@ -42,6 +42,9 @@ await setup({
   server: true,
   browser: false,
   build: !reuse,
+  // The kit's own limit, which Vitest's `hookTimeout` does not raise: a slow CI
+  // runner takes minutes to build.
+  setupTimeout: 600_000,
   ...(reuse && {
     nuxtConfig: { nitro: { output: { dir: `${rootDir}.output` } } },
   }),
