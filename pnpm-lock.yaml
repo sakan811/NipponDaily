@@ -243,8 +243,8 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource/zen-old-mincho':
-        specifier: ^5.3.2
-        version: 5.3.2
+        specifier: ^6.0.1
+        version: 6.0.1
       '@nuxt/devtools':
         specifier: ^4.4.0
         version: 4.4.0(@devframes/agentic@1.6.0)(@devframes/hub-ui@1.6.0(@devframes/hub@1.6.0(@devframes/agentic@1.6.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.6.0))(@devframes/json-render@1.6.0(@devframes/hub@1.6.0(@devframes/agentic@1.6.0)(crossws@0.4.17(srvx@1.0.8))(devframe@1.6.0))(devframe@1.6.0))(devframe@1.6.0))(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.2)(mlly@1.8.2)(oxc-parser@0.153.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5)))(cac@7.1.1)(crossws@0.4.17(srvx@1.0.8))(esbuild@0.28.2)(nitropack@2.14.0(acorn@8.19.2)(bare-buffer@3.7.4)(oxc-parser@0.153.0)(rolldown@1.5.1)(srvx@1.0.8)(supports-color@10.2.2)(vite@8.4.5))(rolldown@1.5.1)(rollup@4.71.1)(srvx@1.0.8)(vite@8.4.5)(vue@3.5.48(typescript@6.0.3))
@@ -894,8 +894,8 @@ packages:
   '@fontsource/outfit@5.3.1':
     resolution: {integrity: sha512-lawNhYEgHNDe6Bm99TPkCOa/rzVN19NAbU5NlM4wo04xpNBI1tguR2kdlRR0v8AldQbgBPyZN5Z9DequdfbVxA==}
 
-  '@fontsource/zen-old-mincho@5.3.2':
-    resolution: {integrity: sha512-Fpzhjts1Qvcr18L/owGht3HtUTQ86AYwauI7rDJ51aC3OcmxVG9lnazHtKUPD2KL4tshJOph517bLMi0wQBKgg==}
+  '@fontsource/zen-old-mincho@6.0.1':
+    resolution: {integrity: sha512-VPFsQyNTh/JdsBf6FHfcSyLm3XqkP7HGCOneOk/3O1hTsPdGiW/X0uLeJkgFbgRhDxumplrmjtq7A2+OqniySA==}
 
   '@html-validate/stylish@6.2.0':
     resolution: {integrity: sha512-KBuDUKbUGGQ2BE5Ld2dYB5vrs7OHga5mm5igrafdK8qySPWV0fhsV8uKfsBb6TYSMtzPrM8/7+EaZ6i15R78bQ==}
@@ -5699,7 +5699,7 @@ snapshots:
 
   '@fontsource/outfit@5.3.1': {}
 
-  '@fontsource/zen-old-mincho@5.3.2': {}
+  '@fontsource/zen-old-mincho@6.0.1': {}
 
   '@html-validate/stylish@6.2.0': {}
 
