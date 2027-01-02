@@ -9,7 +9,7 @@
     >
       <!-- Kept focusable once answered, so the keyboard keeps its place. -->
       <button
-        v-for="(choice, i) in choices"
+        v-for="(choice, i) in offered"
         ref="choiceButtons"
         :key="choice.text"
         type="button"
@@ -153,17 +153,21 @@
       class="text-sm text-stone-700 dark:text-stone-300 break-words empty:-mt-2"
     >
       <JaText v-if="picked?.of" :text="`“${picked.text}” is ${picked.of}.`" />
+      <JaText
+        v-else-if="toldApart"
+        :text="`Last time you picked “${toldApart}”.`"
+      />
     </p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
+import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import JaText from "./JaText.vue";
 import { CHIP_ON, CHOICE, FIELD_CLASS } from "../utils/chip";
 import { numberPressed } from "../utils/keys";
 import { MAX_QUERY_LENGTH } from "~~/shared/limits";
-import type { Choice } from "../utils/quiz";
+import { withMixUp, type Choice, type MixUp } from "../utils/quiz";
 
 /**
  * A card's question, between its front and its turn button: choices to pick
@@ -182,9 +186,17 @@ const props = defineProps<{
   /** What to type, and whether what was typed or put together is it. */
   hint?: string;
   isRight?: (typed: string) => boolean;
+  /** What this card was mixed up with before, offered again. */
+  mixUp?: MixUp;
 }>();
-const emit = defineEmits<{ answered: [right: boolean] }>();
+const emit = defineEmits<{ answered: [right: boolean, mixUp?: MixUp] }>();
 const revealed = defineModel<boolean>("revealed", { required: true });
+
+/** As it was when the card was asked: a new mix-up is for the next time. */
+const before = props.mixUp;
+const offered = computed(
+  () => props.choices && withMixUp(props.choices, before),
+);
 
 /** Shallow, so it stays the same object as the one in the list. */
 const picked = shallowRef<Choice | null>(null);
@@ -212,16 +224,28 @@ watch(revealed, (shown) => {
   right.value = null;
 });
 
-const answer = (was: boolean) => {
+/** The choice taken for the right one last time, once it was not again. */
+const toldApart = computed(() => {
+  const wrong = before?.wrong.text;
+  return picked.value?.right && offered.value?.some((c) => c.text === wrong)
+    ? wrong
+    : undefined;
+});
+
+const answer = (was: boolean, mixUp?: MixUp) => {
   answered = true;
   right.value = was;
   revealed.value = true;
-  emit("answered", was);
+  emit("answered", was, mixUp);
 };
 const pick = (choice: Choice) => {
   if (revealed.value) return;
   picked.value = choice;
-  answer(choice.right);
+  const asked = offered.value?.find((c) => c.right)?.text;
+  answer(
+    choice.right,
+    choice.right || !asked ? undefined : { right: asked, wrong: choice },
+  );
 };
 const check = () => {
   if (revealed.value || !typed.value.trim()) return;
@@ -246,7 +270,7 @@ const choiceButtons = ref<HTMLButtonElement[]>([]);
 const onKey = (event: KeyboardEvent) => {
   if (revealed.value) return;
   const at = numberPressed(event);
-  const choice = props.choices?.[at];
+  const choice = offered.value?.[at];
   if (!choice) return;
   event.preventDefault();
   // As a click does: from there Enter moves on, and does not press the turn

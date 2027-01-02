@@ -31,6 +31,29 @@ type Wrong = Required<Omit<Choice, "right">>;
 /** Wrong answers offered beside the right one. */
 const WRONG_CHOICES = 3;
 
+/** A wrong choice a reader picked, and the right one it was taken for. */
+export interface MixUp {
+  right: string;
+  wrong: Choice;
+}
+
+/** The choices with the one the card was mixed up with among them, in place of
+ *  another wrong one. They stay as they are when it is there already, or
+ *  when the card asks for another answer this time. */
+export function withMixUp(
+  choices: readonly Choice[],
+  mixUp?: MixUp,
+): readonly Choice[] {
+  if (
+    !mixUp ||
+    !choices.some((c) => c.right && c.text === mixUp.right) ||
+    choices.some((c) => c.text === mixUp.wrong.text)
+  )
+    return choices;
+  const at = choices.findIndex((c) => !c.right);
+  return choices.map((c, i) => (i === at ? mixUp.wrong : c));
+}
+
 /** A stable number for a text (FNV-1a), so the server and the browser deal the
  *  same choices in the same places. */
 const hash = (text: string): number => {

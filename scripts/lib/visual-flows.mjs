@@ -1465,9 +1465,20 @@ export const flows = {
       await page.getByTestId("review-next").click();
       for (let i = 0; i < 2; i++) {
         await page.getByTestId("quiz-right").click();
+        if (i) {
+          check(
+            /Last time you picked/.test(
+              (await page.getByTestId("quiz-picked").textContent()) ?? "",
+            ),
+            "a word told apart does not name its mix-up",
+          );
+          await audited(page, phone, "told apart");
+          await shot("learn-told-apart");
+        }
         await page.getByTestId("review-next").click();
       }
       await visible(page.getByTestId("review-missed"), "the missed words");
+      await visible(page.getByTestId("review-mix-up"), "the mix-up, named");
       await audited(page, phone, "missed words");
       await shot("learn-missed-list");
     },
