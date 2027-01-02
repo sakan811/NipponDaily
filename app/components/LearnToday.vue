@@ -920,8 +920,10 @@ const learn = async (alreadyKnown = false) => {
 };
 
 /** Quiz answers auto-grade immediately (right → good, wrong → again) while
- *  keeping the answer visible until the reader advances. */
+ *  keeping the answer visible until the reader advances. The first answer
+ *  counts, not one given after the card was turned back. */
 const onAnswered = (was: boolean) => {
+  if (right.value !== null) return;
   right.value = was;
   countRun(was);
   autoSaving = record(was ? "good" : "again");

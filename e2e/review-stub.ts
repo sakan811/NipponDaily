@@ -339,14 +339,22 @@ export async function stubReviews(
   return stub;
 }
 
-/** Has the cards asked one way: “Mixed” picks by the day, and a test must not. */
-export async function askBy(page: Page, way: string) {
-  const pick = page.getByTestId(`learn-way-${way}`);
+/** Picks one of the card options, which a phone folds away. */
+async function pickOption(page: Page, testId: string) {
+  const pick = page.getByTestId(testId);
   const options = page.getByTestId("learn-options");
   await page.getByTestId("learn-card").waitFor();
-  // A phone folds the options away.
   const folded = !(await pick.isVisible());
   if (folded) await options.click();
   await pick.click();
   if (folded) await options.click();
 }
+
+/** Has the cards asked one way: “Mixed” picks by the day, and a test must not. */
+export const askBy = (page: Page, way: string) =>
+  pickOption(page, `learn-way-${way}`);
+
+/** Has the cards answered in one style: “flip” is the one that is only turned,
+ *  where the reader says whether they knew it. */
+export const answerBy = (page: Page, style: string) =>
+  pickOption(page, `learn-style-${style}`);
