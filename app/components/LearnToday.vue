@@ -161,7 +161,7 @@
             :asks="asks"
             :pool="words"
             :seed="String(done)"
-            :mix-up="mixUp"
+            :mix-ups="cardMixUps"
             @answered="onAnswered"
           />
           <FlashQuiz
@@ -182,7 +182,7 @@
             :key="`${cardOf(item)}:${done}:${side}:choose`"
             v-model:revealed="revealed"
             :choices="choices"
-            :mix-up="mixUp"
+            :mix-ups="cardMixUps"
             :lang="side === 'kanji' || side === 'kana' ? undefined : 'ja'"
             :large="['alike', 'gap', 'sound', 'pair'].includes(side)"
             @answered="onAnswered"
@@ -569,6 +569,7 @@ import {
   type ReviewGrade,
 } from "~~/shared/review";
 import { pointsOf } from "~~/shared/streak";
+import type { SavedMixUp } from "~~/types/index";
 
 /**
  * The Learn page's reviews: the words, kanji or kana due
@@ -637,6 +638,7 @@ const {
   perDay,
   weak,
   sentences,
+  mixUps: savedMixUps,
   teaching,
   taught,
   missed,
@@ -785,6 +787,8 @@ const revealed = ref(false);
 const right = ref<boolean | null>(null);
 /** Tracks the in-flight auto-save when a quiz question is answered. */
 let autoSaving: Promise<boolean> | null = null;
+/** The mix-up that answer is saved with, for another try. */
+let given: SavedMixUp | undefined;
 watch([item, done, teaching], () => {
   // A new card shows its answer from the start.
   revealed.value = teaching.value;
@@ -799,8 +803,8 @@ watch(revealed, (shown) => {
 /** The day in Japan turned while a card was being answered. */
 let dayTurned = false;
 
-/** What each card was last mixed up with, and the side it was asked by: kept
- *  while the reviews are open, and sent nowhere. */
+/** What each card was last mixed up with while the reviews are open, and the
+ *  side it was asked by. */
 const mixUps = ref<Record<string, MixUp & { side: string }>>({});
 
 /** Right answers in a row, and the most of them, in this set. */
@@ -857,9 +861,21 @@ const asks = computed(() => {
   return style.value !== "flip" && choices.value.length ? "choose" : "flip";
 });
 const askedBy = computed<string>(() => (word.value ? faces.value : side.value));
-const mixUp = computed(() => {
-  const was = item.value && mixUps.value[cardOf(item.value)];
-  return was?.side === askedBy.value ? was : undefined;
+/** What the card on top was mixed up with, now and on earlier visits. A kanji
+ *  left out of a word takes only its own: another could fit there. */
+const cardMixUps = computed<MixUp[]>(() => {
+  if (!item.value) return [];
+  const card = cardOf(item.value);
+  const now = mixUps.value[card];
+  return [
+    ...(now ? [now] : []),
+    ...(savedMixUps.value[card] ?? []).map(({ wrong, of, ...was }) => ({
+      ...was,
+      wrong: { text: wrong, of, right: false },
+    })),
+  ].filter(
+    (m) => !kanji.value || askedBy.value !== "gap" || m.side === askedBy.value,
+  );
 });
 const question = computed(() =>
   teaching.value
@@ -945,7 +961,13 @@ const onAnswered = (was: boolean, mixed?: MixUp) => {
       ...mixUps.value,
       [cardOf(item.value)]: { ...mixed, side: askedBy.value },
     };
-  autoSaving = record(was ? "good" : "again");
+  given = mixed && {
+    side: askedBy.value,
+    right: mixed.right,
+    wrong: mixed.wrong.text,
+    of: mixed.wrong.of,
+  };
+  autoSaving = record(was ? "good" : "again", given);
 };
 
 /** Advances after an auto-graded quiz card, retrying if the save failed. An
@@ -954,9 +976,9 @@ const onAnswered = (was: boolean, mixed?: MixUp) => {
 const next = async () => {
   if (right.value === null) return;
   const grade: ReviewGrade = right.value ? "good" : "again";
-  const ok = autoSaving ? await autoSaving : await record(grade);
+  const ok = autoSaving ? await autoSaving : await record(grade, given);
   if (!ok) {
-    if (saveTrouble.value) autoSaving = record(grade);
+    if (saveTrouble.value) autoSaving = record(grade, given);
     return;
   }
   autoSaving = null;

@@ -18,7 +18,7 @@ import {
   type ReviewCard,
   type ReviewGrade,
 } from "~~/shared/review";
-import type { DayAnswers } from "~~/types/index";
+import type { DayAnswers, SavedMixUp } from "~~/types/index";
 
 /** How long the database may take to answer. */
 const TIMEOUT_MS = 8000;
@@ -449,14 +449,24 @@ export async function readCard(
   );
 }
 
-/** Saves an answer with the card it leads to; false when `id` was saved before. */
-export const saveReview = (
+/** Saves an answer with the card it leads to; false when `id` was saved before.
+ *  A miss brings its mix-up, which is left out while the database has no place
+ *  for it yet: the answer counts more. */
+export async function saveReview(
   config: ReviewConfig,
-  answer: { id: string; deck: CardDeck; card: string; grade: ReviewGrade },
+  answer: {
+    id: string;
+    deck: CardDeck;
+    card: string;
+    grade: ReviewGrade;
+    mixUp?: SavedMixUp;
+  },
   card: ReviewCard,
   today: string,
-) =>
-  ask<boolean>(
+): Promise<boolean> {
+  const { mixUp, ...bare } = answer;
+  const mixed = answer.grade === "again" && mixUp;
+  const saved = ask<boolean>(
     config,
     `rpc/${answer.deck === "word" ? "record_review" : "record_deck_review"}`,
     {
@@ -471,8 +481,54 @@ export const saveReview = (
       p_ease: card.ease,
       p_reps: card.reps,
       p_lapses: card.lapses,
+      ...(mixed && { p_mix_up: mixUp }),
     },
   );
+  if (!mixed) return saved;
+  return (await unlessBehind(saved)) ?? saveReview(config, bare, card, today);
+}
+
+interface MixUpRow {
+  card: string;
+  mix_up: SavedMixUp;
+}
+const isMixUpRows = (v: unknown): v is MixUpRow[] =>
+  Array.isArray(v) &&
+  v.every(
+    (row) =>
+      isRecord(row) &&
+      typeof row.card === "string" &&
+      isRecord(row.mix_up) &&
+      [row.mix_up.side, row.mix_up.right, row.mix_up.wrong].every(
+        (text) => typeof text === "string",
+      ),
+  );
+
+/** The last mix-up of each of `cards` for each way it was asked. None when the
+ *  database cannot tell: they are a help, not a need. */
+export async function readMixUps(
+  config: ReviewConfig,
+  deck: CardDeck,
+  cards: readonly string[],
+): Promise<Record<string, SavedMixUp[]>> {
+  if (!cards.length) return {};
+  const [table, name] =
+    deck === "word"
+      ? ["review_log?", "word_date"]
+      : [`deck_log?deck=eq.${deck}&`, "card"];
+  const rows = await ask<unknown>(
+    config,
+    `${table}${name}=in.(${cards.map(encodeURIComponent).join(",")})&mix_up=not.is.null&select=card:${name},mix_up&order=reviewed_at.desc`,
+  )
+    .then((answer) => expectShape("the mix-ups", answer, isMixUpRows))
+    .catch(() => []);
+  const byCard: Record<string, SavedMixUp[]> = {};
+  for (const { card, mix_up } of rows) {
+    const kept = (byCard[card] ??= []);
+    if (!kept.some((m) => m.side === mix_up.side)) kept.push(mix_up);
+  }
+  return byCard;
+}
 
 /** Takes an answer back; false when its card was answered again since, or it was
  *  saved before the database kept what to go back to. */

@@ -360,12 +360,14 @@ e2e-dev/    Playwright run against nuxt dev, failing on a Vue warning</code></pr
     </ol>
     <p>
       The database holds each card's name (a word's day, a kanji or a kana), its
-      place in the schedule and the answers given, never a word's text. The
-      words have tables of their own; the kanji and the kana share a pair, told
-      apart by their deck. An answer on a free flashcard is a row of its own
-      (the word's day, the kanji or the kana, and whether it was known) and
-      never moves the schedule. The Learn page asks whether you are signed in
-      before it sends one. If you are not, the answer never leaves the browser.
+      place in the schedule and the answers given. The only text of a card it
+      holds is a mix-up: a miss on a card with choices keeps the right choice
+      and the wrong one you picked. The words have tables of their own; the
+      kanji and the kana share a pair, told apart by their deck. An answer on a
+      free flashcard is a row of its own (the word's day, the kanji or the kana,
+      and whether it was known) and never moves the schedule. The Learn page
+      asks whether you are signed in before it sends one. If you are not, the
+      answer never leaves the browser.
       <code>shared/review.ts</code> works out the schedule (a form of SM-2), how
       the days away fit the last answers, which due cards come first and the
       pace of new cards. <code>server/utils/weak-cards.ts</code> picks a

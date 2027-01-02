@@ -244,9 +244,10 @@
         <strong>“{{ REVIEW_GRADES[0].label }}”</strong> brings the card back
         after a few others and starts its days over. A word you chose or typed
         wrong opens its example sentence by itself. If you picked a wrong
-        answer, it is offered again when the same question comes back, so you
-        learn to tell the two apart. The list at the end of the set names it
-        too. The page remembers this only until you leave it.
+        answer, it is offered again when the card next asks for the same thing,
+        on a later day too. That way you learn to tell the two apart. This ends
+        once you know the card well. The list at the end of the set names your
+        pick too, and undoing the answer forgets it.
       </li>
       <li>
         <strong>“{{ REVIEW_GRADES[1].label }}”</strong> puts the card off

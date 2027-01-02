@@ -12,6 +12,7 @@ import type {
   ReviewPayload,
   ReviewSaved,
   ReviewUndone,
+  SavedMixUp,
 } from "~~/types/index";
 
 /**
@@ -59,6 +60,8 @@ export function useReviews(
   const weak = ref(0);
   /** The sentences some of the words can be left out of. */
   const sentences = ref<ReviewPayload["sentences"]>({});
+  /** What the cards were mixed up with before, as the saved answers tell. */
+  const mixUps = ref<ReviewPayload["mixUps"]>({});
   /** The new cards not shown yet: each is taught before it is asked. */
   const untaught = ref<readonly string[]>([]);
   /** The cards said to be known before they were shown. */
@@ -109,6 +112,7 @@ export function useReviews(
       perDay.value = data.newPerDay;
       weak.value = data.weak ?? 0;
       sentences.value = data.sentences ?? {};
+      mixUps.value = data.mixUps ?? {};
       untaught.value = data.fresh.map(cardOf);
       known = [];
       missed.value = [];
@@ -149,6 +153,7 @@ export function useReviews(
         card: string;
         grade: ReviewGrade;
         known?: true;
+        mixUp?: SavedMixUp;
       }
     | undefined;
   /** The outcome saved for the card on top, waiting for `advance()`. */
@@ -195,7 +200,11 @@ export function useReviews(
 
   /** Saves an answer to the card on top. With `hold`, keeps the card on screen
    *  until `advance()` is called so the reader can see the answer first. */
-  const save = async (grade: ReviewGrade, hold = false): Promise<boolean> => {
+  const save = async (
+    grade: ReviewGrade,
+    hold = false,
+    mixUp?: SavedMixUp,
+  ): Promise<boolean> => {
     const top = queue.value[0];
     if (!top) return false;
     const card = cardOf(top);
@@ -206,7 +215,7 @@ export function useReviews(
       // One from the deck just left: this answer goes out after it.
       await savingPromise;
       const now = queue.value[0];
-      return now && cardOf(now) === card ? save(grade, hold) : false;
+      return now && cardOf(now) === card ? save(grade, hold, mixUp) : false;
     }
     const mine = loads;
     if (sending?.card !== card || sending.grade !== grade)
@@ -216,6 +225,7 @@ export function useReviews(
         card,
         grade,
         ...(known.includes(card) ? { known: true } : {}),
+        ...(mixUp && { mixUp }),
       };
     saving.value = grade;
     saveTrouble.value = null;
@@ -257,8 +267,10 @@ export function useReviews(
    *  "again" comes back a few cards later. False when it was not saved. */
   const answer = (grade: ReviewGrade): Promise<boolean> => save(grade, false);
 
-  /** Saves the answer while keeping the current card visible until `advance`. */
-  const record = (grade: ReviewGrade): Promise<boolean> => save(grade, true);
+  /** Saves the answer, with what a wrong one was mixed up with, while keeping
+   *  the current card visible until `advance`. */
+  const record = (grade: ReviewGrade, mixUp?: SavedMixUp): Promise<boolean> =>
+    save(grade, true, mixUp);
 
   /** Takes the last answer back: the database forgets it, and its card is on
    *  top again, not answered yet. False when the answer stays. */
@@ -314,6 +326,7 @@ export function useReviews(
     perDay,
     weak,
     sentences,
+    mixUps,
     teaching,
     taught,
     missed,

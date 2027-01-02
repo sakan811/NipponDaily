@@ -639,6 +639,16 @@ export interface ReviewKana {
 
 export type ReviewItem = ReviewWord | ReviewKanji | ReviewKana;
 
+/** A wrong choice picked for the right one, as an answer saves it. */
+export interface SavedMixUp {
+  /** The way the card asked (`WordSide`, `KanjiSide`, `KanaSide`). */
+  side: string;
+  right: string;
+  wrong: string;
+  /** What the wrong choice is the answer to. */
+  of?: string;
+}
+
 /** What GET /api/review returns: today's reviews of one deck. */
 export interface ReviewPayload {
   /** Cards asked before that are due, longest due first; when a set cannot hold
@@ -656,6 +666,9 @@ export interface ReviewPayload {
   weak: number;
   /** For each word dealt that has one, a sentence to leave it out of. */
   sentences: Record<string, WordExample>;
+  /** For each due card that is not well known yet, by its id: the last mix-up
+   *  for each way it was asked. */
+  mixUps: Record<string, SavedMixUp[]>;
   /** Null while the database cannot count the days. */
   streak: Streak | null;
   /** Days until the next card is due, when one is waiting. */

@@ -37,18 +37,23 @@ export interface MixUp {
   wrong: Choice;
 }
 
+/** The mix-up a card's choices can offer again, the newest first: one for the
+ *  same right answer, whichever way the card asked for it. */
+export const mixUpFor = (
+  choices: readonly Choice[],
+  mixUps: readonly MixUp[] = [],
+): MixUp | undefined => {
+  const right = choices.find((c) => c.right)?.text;
+  return mixUps.find((m) => m.right === right && m.wrong.text !== right);
+};
+
 /** The choices with the one the card was mixed up with among them, in place of
- *  another wrong one. They stay as they are when it is there already, or
- *  when the card asks for another answer this time. */
+ *  another wrong one, unless it is there already. */
 export function withMixUp(
   choices: readonly Choice[],
   mixUp?: MixUp,
 ): readonly Choice[] {
-  if (
-    !mixUp ||
-    !choices.some((c) => c.right && c.text === mixUp.right) ||
-    choices.some((c) => c.text === mixUp.wrong.text)
-  )
+  if (!mixUp || choices.some((c) => c.text === mixUp.wrong.text))
     return choices;
   const at = choices.findIndex((c) => !c.right);
   return choices.map((c, i) => (i === at ? mixUp.wrong : c));

@@ -155,7 +155,7 @@
       <JaText v-if="picked?.of" :text="`“${picked.text}” is ${picked.of}.`" />
       <JaText
         v-else-if="toldApart"
-        :text="`Last time you picked “${toldApart}”.`"
+        :text="`You picked “${toldApart}” before.`"
       />
     </p>
   </div>
@@ -167,7 +167,7 @@ import JaText from "./JaText.vue";
 import { CHIP_ON, CHOICE, FIELD_CLASS } from "../utils/chip";
 import { numberPressed } from "../utils/keys";
 import { MAX_QUERY_LENGTH } from "~~/shared/limits";
-import { withMixUp, type Choice, type MixUp } from "../utils/quiz";
+import { mixUpFor, withMixUp, type Choice, type MixUp } from "../utils/quiz";
 
 /**
  * A card's question, between its front and its turn button: choices to pick
@@ -186,16 +186,17 @@ const props = defineProps<{
   /** What to type, and whether what was typed or put together is it. */
   hint?: string;
   isRight?: (typed: string) => boolean;
-  /** What this card was mixed up with before, offered again. */
-  mixUp?: MixUp;
+  /** What this card was mixed up with before, the newest first. */
+  mixUps?: readonly MixUp[];
 }>();
 const emit = defineEmits<{ answered: [right: boolean, mixUp?: MixUp] }>();
 const revealed = defineModel<boolean>("revealed", { required: true });
 
 /** As it was when the card was asked: a new mix-up is for the next time. */
-const before = props.mixUp;
+const before = props.mixUps;
+const mixUp = computed(() => props.choices && mixUpFor(props.choices, before));
 const offered = computed(
-  () => props.choices && withMixUp(props.choices, before),
+  () => props.choices && withMixUp(props.choices, mixUp.value),
 );
 
 /** Shallow, so it stays the same object as the one in the list. */
@@ -224,19 +225,16 @@ watch(revealed, (shown) => {
   right.value = null;
 });
 
-/** The choice taken for the right one last time, once it was not again. */
-const toldApart = computed(() => {
-  const wrong = before?.wrong.text;
-  return picked.value?.right && offered.value?.some((c) => c.text === wrong)
-    ? wrong
-    : undefined;
-});
+/** The choice taken for the right one before, once it was not again. */
+const toldApart = computed(() =>
+  picked.value?.right ? mixUp.value?.wrong.text : undefined,
+);
 
-const answer = (was: boolean, mixUp?: MixUp) => {
+const answer = (was: boolean, mixed?: MixUp) => {
   answered = true;
   right.value = was;
   revealed.value = true;
-  emit("answered", was, mixUp);
+  emit("answered", was, mixed);
 };
 const pick = (choice: Choice) => {
   if (revealed.value) return;

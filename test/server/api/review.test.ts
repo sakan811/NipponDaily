@@ -11,6 +11,7 @@ import { lookAlikes } from "~/app/utils/quiz";
 import { reviewWordOf } from "~/server/utils/review-word";
 import { isOwnerToken, reviewConfigOf } from "~/server/utils/review-access";
 import {
+  MAX_CHOICE_LENGTH,
   PROGRESS_AHEAD_DAYS,
   PROGRESS_DAYS,
   PROGRESS_HARD_WORDS,
@@ -868,6 +869,83 @@ describe("/api/review", () => {
       p_interval_days: 15,
       p_reps: 3,
     });
+  });
+
+  const MIX_UP = { side: "term", right: "water", wrong: "fire", of: "火" };
+  const miss = (over = {}) => ({
+    id: ID,
+    deck: "word",
+    card: openWords(TODAY)[0]!.date,
+    grade: "again",
+    mixUp: MIX_UP,
+    ...over,
+  });
+
+  it("saves what a wrong answer was mixed up with, and never needs it", async () => {
+    answers["rpc/record_review"] = true;
+    await post(miss());
+    expect(calls.at(-1)!.body).toMatchObject({
+      p_grade: "again",
+      p_mix_up: MIX_UP,
+    });
+    const without = [
+      miss({ grade: "good" }),
+      miss({ mixUp: undefined }),
+      miss({ mixUp: { ...MIX_UP, wrong: 1 } }),
+      miss({ mixUp: { ...MIX_UP, wrong: "x".repeat(MAX_CHOICE_LENGTH + 1) } }),
+    ];
+    for (const body of without) {
+      await post(body);
+      expect(calls.at(-1)!.body).not.toHaveProperty("p_mix_up");
+    }
+  });
+
+  it("saves a miss without its mix-up before that migration has run", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    Object.defineProperty(answers, "rpc/record_review", {
+      get: () =>
+        "p_mix_up" in calls.at(-1)!.body
+          ? new Response("{}", { status: 404 })
+          : true,
+    });
+    expect((await post(miss())).data.again).toBe(true);
+    const sent = calls.filter((c) => c.url === "rpc/record_review");
+    expect(sent.map((c) => "p_mix_up" in c.body)).toEqual([true, false]);
+    log.mockRestore();
+  });
+
+  it("deals the last mix-ups of the due cards not well known, or none", async () => {
+    const [a, b] = openWords(TODAY).map((e) => e.date) as [string, string];
+    answers["rpc/review_state"] = state({
+      due: [a, b],
+      dueCount: 2,
+      seen: [a, b],
+    });
+    answers["rpc/review_progress"] = {
+      ...noReviews,
+      words: [
+        [a, 0],
+        [b, REVIEW_KNOWN_DAYS],
+      ],
+    };
+    answers.review_log = [
+      { card: a, mix_up: MIX_UP },
+      { card: a, mix_up: { ...MIX_UP, wrong: "older" } },
+      { card: a, mix_up: { ...MIX_UP, side: "kana" } },
+    ];
+    expect((await get()).data.mixUps).toEqual({
+      [a]: [MIX_UP, { ...MIX_UP, side: "kana" }],
+    });
+    const asked = calls.find((c) => c.url.startsWith("review_log?"))!.url;
+    expect(asked).toContain(a);
+    expect(asked).not.toContain(b);
+
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    answers.review_log = new Response("{}", { status: 400 });
+    const { data } = await get();
+    expect(data.mixUps).toEqual({});
+    expect(data.due).toHaveLength(2);
+    log.mockRestore();
   });
 
   it("fits the days away to how the last answers went", async () => {

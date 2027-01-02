@@ -17,7 +17,7 @@
     v-else-if="asks === 'choose' && choices.length"
     v-model:revealed="revealed"
     :choices="choices"
-    :mix-up="mixUp"
+    :mix-ups="mixUps"
     :lang="mode === 'term' || mode === 'alike' ? undefined : 'ja'"
     @answered="(right, mixed) => $emit('answered', right, mixed)"
   />
@@ -46,7 +46,7 @@ const props = defineProps<{
   /** Deals other choices when the same word is asked again. */
   seed?: string;
   /** What the word was mixed up with before. */
-  mixUp?: MixUp;
+  mixUps?: readonly MixUp[];
 }>();
 defineEmits<{ answered: [right: boolean, mixUp?: MixUp] }>();
 const revealed = defineModel<boolean>("revealed", { required: true });
