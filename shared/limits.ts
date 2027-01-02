@@ -29,6 +29,9 @@ export const MAX_PART_LENGTH = 12;
  *  the same length (`test/server/single-source.test.ts` compares them). */
 export const MAX_CARD_LENGTH = 10;
 
+/** The longest text a saved mix-up may hold: a choice offered on a card. */
+export const MAX_CHOICE_LENGTH = 300;
+
 /** The longest an answer on a free card may have waited to be sent, in days. */
 export const PRACTICE_WAIT_DAYS = 365;
 

@@ -15,6 +15,7 @@ import {
   kanjiChoices,
   lookAlikeChoices,
   lookAlikes,
+  mixUpFor,
   readingTiles,
   wordChoices,
   withMixUp,
@@ -441,7 +442,7 @@ describe("how “Mixed” asks a word", () => {
   });
 });
 
-describe("withMixUp", () => {
+describe("a choice the card was mixed up with", () => {
   const choices = [
     { text: "a", right: false },
     { text: "b", right: true },
@@ -449,16 +450,20 @@ describe("withMixUp", () => {
   ];
   const wrong = { text: "x", right: false, of: "y" };
 
-  it("puts the mix-up in place of another wrong choice", () => {
+  it("is found by the right answer asked for, the newest first", () => {
+    const mine = { right: "b", wrong };
+    const other = { right: "z", wrong };
+    expect(mixUpFor(choices, [other, mine, { ...mine }])).toBe(mine);
+    expect(mixUpFor(choices, [other])).toBeUndefined();
+    expect(mixUpFor(choices)).toBeUndefined();
+  });
+
+  it("is offered in place of another wrong one, unless it is there", () => {
     const dealt = withMixUp(choices, { right: "b", wrong });
     expect(dealt).toHaveLength(choices.length);
     expect(dealt).toContain(wrong);
     expect(dealt.filter((c) => c.right)).toEqual([choices[1]]);
-  });
-
-  it("leaves the choices that hold it, or ask for another answer", () => {
     expect(withMixUp(choices)).toBe(choices);
-    expect(withMixUp(choices, { right: "z", wrong })).toBe(choices);
     expect(withMixUp(choices, { right: "b", wrong: choices[0]! })).toBe(
       choices,
     );

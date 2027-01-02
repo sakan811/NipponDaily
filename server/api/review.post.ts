@@ -5,14 +5,27 @@ import { deckHolds } from "../utils/card-decks";
 import { readJson } from "../utils/owner-body";
 import { requireOwner } from "../utils/review-access";
 import { readCard, readRecall, saveReview } from "../utils/review-store";
+import { MAX_CHOICE_LENGTH } from "~~/shared/limits";
 import { REVIEW_GRADE_IDS, recallPace, schedule } from "~~/shared/review";
 import { todayJst } from "~~/shared/words";
 import type { ReviewSaved } from "~~/types/index";
 
+const choiceText = z.string().min(1).max(MAX_CHOICE_LENGTH);
 const gradedSchema = answerSchema.extend({
   grade: z.enum(REVIEW_GRADE_IDS),
   /** Said to be known before the card was ever shown. */
   known: z.boolean().optional(),
+  /** What a wrong choice was picked for. A help for later: one that cannot be
+   *  read is left out, and the answer still saved. */
+  mixUp: z
+    .object({
+      side: choiceText,
+      right: choiceText,
+      wrong: choiceText,
+      of: choiceText.optional(),
+    })
+    .optional()
+    .catch(undefined),
 });
 
 /** Saves an answer to one word, kanji or kana. */

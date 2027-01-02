@@ -200,7 +200,7 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     returns:
       "Your spaced-repetition reviews, never cached: a `404` when they are not set up, a `403` when you are not signed in. One deck at a time: `deck` is " +
       choicesText(CARD_DECKS) +
-      ", the words when left out. `{ due, fresh, dueCount, heldNew, newPerDay, weak, sentences, nextInDays, others, elsewhere, streak }`: the cards due today, oldest first (or, when more are due than one answer holds, those that would fade most by tomorrow), a kanji with some `words` written with it, the kanji it looks most like (`lookAlikes`) and a word to leave it out of (`gap`: `{ word, without }`, the look-alikes that do not fit there) (at most " +
+      ", the words when left out. `{ due, fresh, dueCount, heldNew, newPerDay, weak, sentences, mixUps, nextInDays, others, elsewhere, streak }`: the cards due today, oldest first (or, when more are due than one answer holds, those that would fade most by tomorrow), a kanji with some `words` written with it, the kanji it looks most like (`lookAlikes`) and a word to leave it out of (`gap`: `{ word, without }`, the look-alikes that do not fit there) (at most " +
       REVIEW_SESSION_LIMIT +
       "), and the day's new ones, up to " +
       CARD_DECKS.map(
@@ -208,7 +208,7 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
       ).join(", ") +
       " a day, of `level` (words), `grade` (kanji) or `script` (kana) when it is given. `newPerDay` is that number at the pace of the last days' answers, and `heldNew` how many new ones wait until the due ones fit in one answer. With `quick=1` it deals at most " +
       REVIEW_QUICK_LIMIT +
-      " due cards and no new ones. With `revise=1` it deals the begun cards known least instead, `weak` of them. `sentences` holds, by day, an example sentence that a word can be left out of. `others` holds other cards of the deck, for the wrong choices of a multiple-choice card, the words written like those asked among them, and `elsewhere` how many the other decks have left today. `streak` is the days studied in a row over every deck and the free flashcards, `{ days, longest, today, points, week }`, or `null` while the database cannot count them.",
+      " due cards and no new ones. With `revise=1` it deals the begun cards known least instead, `weak` of them. `sentences` holds, by day, an example sentence that a word can be left out of. `mixUps` holds, for each due card you do not know well yet, the wrong choices you last picked: `{ side, right, wrong, of? }`, `side` being the way the card asked and `of` what the wrong choice is the answer to. `others` holds other cards of the deck, for the wrong choices of a multiple-choice card, the words written like those asked among them, and `elsewhere` how many the other decks have left today. `streak` is the days studied in a row over every deck and the free flashcards, `{ days, longest, today, points, week }`, or `null` while the database cannot count them.",
   },
   {
     method: "GET",
@@ -224,9 +224,9 @@ export const API_ENDPOINTS: readonly ApiEndpoint[] = [
     method: "POST",
     path: ROUTES.review,
     returns:
-      "Saves your answer to one word, kanji or kana, sent as JSON: `{ id, deck, card, grade, known? }`, where `id` is a new UUID (a repeated one changes nothing), `card` is a word's day, a kanji of the open words or a kana, and `grade` is " +
+      "Saves your answer to one word, kanji or kana, sent as JSON: `{ id, deck, card, grade, known?, mixUp? }`, where `id` is a new UUID (a repeated one changes nothing), `card` is a word's day, a kanji of the open words or a kana, and `grade` is " +
       choicesText(REVIEW_GRADE_IDS) +
-      ". `known: true` says a new card was known before it was shown, so a right answer puts it off for longer. Answers `{ card, again }`, `again` being whether the card is asked once more today. The same `404` and `403` as reading it.",
+      ". `known: true` says a new card was known before it was shown, so a right answer puts it off for longer. `mixUp` is the wrong choice picked on a miss, as the reviews return it; one that cannot be read is left out and the answer still saved. Answers `{ card, again }`, `again` being whether the card is asked once more today. The same `404` and `403` as reading it.",
   },
   {
     method: "POST",

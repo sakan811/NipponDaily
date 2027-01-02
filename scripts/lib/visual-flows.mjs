@@ -1467,7 +1467,7 @@ export const flows = {
         await page.getByTestId("quiz-right").click();
         if (i) {
           check(
-            /Last time you picked/.test(
+            /You picked/.test(
               (await page.getByTestId("quiz-picked").textContent()) ?? "",
             ),
             "a word told apart does not name its mix-up",

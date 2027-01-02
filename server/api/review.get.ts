@@ -8,6 +8,7 @@ import { gapSentenceOf, reviewWordOf } from "../utils/review-word";
 import {
   byFading,
   newCardsLeft,
+  readMixUps,
   readPractice,
   readProgress,
   readState,
@@ -34,7 +35,12 @@ import {
   REVIEW_SESSION_LIMIT,
   STREAK_HISTORY_DAYS,
 } from "~~/shared/limits";
-import { CARD_DECKS, newPerDay, type CardDeck } from "~~/shared/review";
+import {
+  CARD_DECKS,
+  newPerDay,
+  reviewStage,
+  type CardDeck,
+} from "~~/shared/review";
 import { streakOf } from "~~/shared/streak";
 import { kanjiGradeGroup } from "~~/shared/word-labels";
 import { entryForDate, openWords, todayJst } from "~~/shared/words";
@@ -202,6 +208,17 @@ export default defineEventHandler(async (event) => {
         0,
         limit,
       );
+  // A card well known has settled what it was mixed up with.
+  const settled = new Set(
+    progress?.words
+      .filter(([, days]) => reviewStage(days) === "known")
+      .map(([card]) => card),
+  );
+  const mixUps = await readMixUps(
+    config,
+    deck,
+    due.filter((card) => !settled.has(card)),
+  );
   const seen = new Set(state.seen);
   const begun: Begun = new Set(
     deck === "word"
@@ -234,6 +251,7 @@ export default defineEventHandler(async (event) => {
         return sentence ? [[date, sentence]] : [];
       }),
     ),
+    mixUps,
     nextInDays: state.nextDue ? daysBetween(today, state.nextDue) : undefined,
     others: others(asked, today),
     elsewhere: Object.fromEntries([

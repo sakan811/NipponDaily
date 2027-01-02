@@ -645,9 +645,7 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     expect(document.activeElement).not.toBe(find("learn-sentence").element);
     await press("review-next");
     await press("quiz-right");
-    expect(find("quiz-picked").text()).toBe(
-      `Last time you picked “${picked}”.`,
-    );
+    expect(find("quiz-picked").text()).toBe(`You picked “${picked}” before.`);
     expect(find("learn-sentence").exists()).toBe(false);
     await press("review-next");
     const link = find("review-missed").find("a");
@@ -853,13 +851,33 @@ describe("The Learn page's reviews (/learn?view=today)", () => {
     expect(wrongs()).toContain(picked);
     expect(wrongs()).toHaveLength(3);
     await press("quiz-right");
-    expect(find("quiz-picked").text()).toBe(
-      `Last time you picked “${picked}”.`,
-    );
+    expect(find("quiz-picked").text()).toBe(`You picked “${picked}” before.`);
     await press("review-next");
     expect(find("review-mix-up").text()).toContain(
       `You picked “${picked}” (他`,
     );
+  });
+
+  it("offers a mix-up of an earlier visit, and saves a new one", async () => {
+    payload.mixUps = {
+      [word(1).date]: [
+        { side: "kana", right: "ご1", wrong: "よる", of: "夜" },
+        { side: "alike", right: "word 1", wrong: "night", of: "夜" },
+      ],
+    };
+    const { find, press, wrapper } = await open();
+    const choices = wrapper.findAll('[data-testid="quiz-wrong"]');
+    expect(choices.map((c) => c.text())).toContain("night");
+    await press("quiz-right");
+    expect(find("quiz-picked").text()).toBe("You picked “night” before.");
+    expect(posted[0]).not.toHaveProperty("mixUp");
+    await press("review-next");
+    const wrong = find("quiz-wrong").text();
+    await press("quiz-wrong");
+    expect(posted[1]).toMatchObject({
+      grade: "again",
+      mixUp: { side: "term", right: "word 2", wrong, of: expect.any(String) },
+    });
   });
 
   it("forgets a mix-up that was taken back", async () => {
